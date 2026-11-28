@@ -42,6 +42,15 @@ export function withTimeout(promise, ms = 15000) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(t));
 }
 
+// Cooldown between two "change password by email" requests, so a double tap or a
+// retry loop cannot fire several reset emails (and hit the provider rate limit).
+export const PASSWORD_RESET_COOLDOWN_MS = 30000;
+export function passwordResetCooldownLeft(lastSentAt, now = Date.now()) {
+  if (!Number.isFinite(lastSentAt) || lastSentAt <= 0) return 0;
+  const leftMs = PASSWORD_RESET_COOLDOWN_MS - (now - lastSentAt);
+  return leftMs > 0 ? Math.ceil(leftMs / 1000) : 0;
+}
+
 export const RECOVERY_KEY = "gymak_pw_recovery_v1";
 export const RECOVERY_TTL_MS = 60 * 60 * 1000;
 export function recoveryActive(storage, now = Date.now()) {

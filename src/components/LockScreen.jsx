@@ -18,6 +18,10 @@ export default function LockScreen({ onUnlock }) {
       if (r.ok) { onUnlock(); return; }
       setMsg(r.waitMs ? txf(`حاول تاني بعد {0} ثانية`, [Math.ceil(r.waitMs / 1000)]) : tx("الرمز غلط"));
       setPin(""); setBusy(false);
+    }).catch(() => {
+      // A rejected verify (crypto unavailable) must not freeze the pad busy.
+      setMsg(tx("حصل خطأ. جرّب تاني."));
+      setPin(""); setBusy(false);
     });
   }, [pin]);
 
@@ -26,9 +30,18 @@ export default function LockScreen({ onUnlock }) {
       title: tx("هنمسح بيانات التطبيق من الجهاز ونشيل القفل. لو مسجل دخول بياناتك على حسابك هترجع مع المزامنة. متأكد؟"),
       danger: true, confirmLabel: tx("امسح وافتح"), cancelLabel: tx("إلغاء"),
     });
-    if (!ok) return;
-    clearPin(); await clearLocalData(); Store.resetAllData();
-    window.location.assign("/profile");
+    if (!ok || busy) return;
+    setBusy(true);
+    try {
+      // Wipe first, then drop the PIN: if the wipe fails the lock stays as it was.
+      await clearLocalData();
+      clearPin();
+      Store.resetAllData();
+      window.location.assign("/profile");
+    } catch {
+      setMsg(tx("معرفناش نمسح البيانات. جرّب تاني."));
+      setBusy(false);
+    }
   }
 
   const press = (d) => { if (pin.length < 4 && !busy) { setMsg(""); setPin(pin + d); } };

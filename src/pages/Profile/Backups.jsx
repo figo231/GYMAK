@@ -2,7 +2,7 @@ import { appLocale } from "../../lib/i18n/locale";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "../../hooks/useToast";
 import { useConfirm } from "../../hooks/useDialog";
-import { listSnapshots, createSnapshot, restoreText, validateBackup, downloadCurrent } from "../../lib/backup";
+import { listSnapshots, snapshotNow, restoreText, validateBackup, downloadCurrent } from "../../lib/backup";
 import { tx, txf } from "../../lib/i18n/tx";
 
 const fmtDate = (ts) => new Date(ts).toLocaleString(appLocale(), { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
@@ -11,14 +11,19 @@ export default function Backups() {
   const toast = useToast();
   const confirm = useConfirm();
   const [snaps, setSnaps] = useState([]);
+  const [snapBusy, setSnapBusy] = useState(false);
   const fileRef = useRef(null);
   const refresh = () => listSnapshots().then(setSnaps);
   useEffect(() => { refresh(); }, []);
 
   async function now() {
-    const s = await createSnapshot("manual");
-    toast(s ? tx("اتعملت نسخة احتياطية") : tx("مفيش بيانات تتحفظ لسه"));
-    refresh();
+    if (snapBusy) return;
+    setSnapBusy(true);
+    try {
+      const r = await snapshotNow("manual");
+      toast(r.ok ? tx("اتعملت نسخة احتياطية") : r.reason === "no-data" ? tx("مفيش بيانات تتحفظ لسه") : tx("معرفناش نحفظ النسخة على الجهاز. راجع مساحة التخزين وجرّب تاني."));
+      refresh();
+    } finally { setSnapBusy(false); }
   }
   async function restore(text, label, extras) {
     const ok = await confirm({ title: tx("استرجاع النسخة؟"), label: txf(`{0}. بياناتك الحالية هتتحفظ في نسخة قبل الاسترجاع.`, [label]), confirmLabel: tx("استرجع"), danger: true });
@@ -44,7 +49,7 @@ export default function Backups() {
       <p className="notif-note">{tx("التطبيق بياخد نسخة تلقائية من بياناتك على الموبايل مرة في اليوم تقريبًا ويحتفظ بآخر 5. لو سجّلت دخول، بياناتك كمان بتتزامن على حسابك.")}</p>
       <p className="notif-note">{tx("القياسات والمياه والتحديات والصور بتتحفظ على الجهاز ده بس ومش بتتزامن مع الحساب. قبل ما تغيّر موبايلك صدّر نسخة احتياطية.")}</p>
       <div className="ad-actions">
-        <button type="button" className="btn btn-primary" onClick={now}>{tx("انسخ دلوقتي")}</button>
+        <button type="button" className="btn btn-primary" onClick={now} disabled={snapBusy}>{tx("انسخ دلوقتي")}</button>
         <button type="button" className="btn" onClick={downloadCurrent}>{tx("تصدير ملف")}</button>
         <button type="button" className="btn" onClick={() => fileRef.current && fileRef.current.click()}>{tx("استيراد ملف")}</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />

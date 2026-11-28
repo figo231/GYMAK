@@ -94,6 +94,16 @@ export async function createSnapshot(kind = "auto") {
     return snap;
   } catch { return null; }
 }
+// Manual "snapshot now" with an honest outcome: "no-data" when there is nothing
+// meaningful to save, "storage" when the device refused the write (IndexedDB down
+// or full) — the old flow showed "no data yet" for both, hiding real failures.
+export async function snapshotNow(kind = "manual") {
+  let text = null;
+  try { text = localStorage.getItem(STATE_KEY); } catch { return { ok: false, reason: "no-data" }; }
+  if (!text || !isMeaningful(summarize(text))) return { ok: false, reason: "no-data" };
+  const snap = await createSnapshot(kind);
+  return snap ? { ok: true, snap } : { ok: false, reason: "storage" };
+}
 export async function autoSnapshotIfDue() {
   const list = await listSnapshots();
   const lastAuto = list.find((x) => x.kind === "auto");

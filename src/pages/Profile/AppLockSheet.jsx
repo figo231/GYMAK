@@ -15,24 +15,30 @@ export default function AppLockSheet({ onClose, onChanged }) {
   async function enable() {
     if (!validPin(next)) { toast(tx("الرمز لازم يكون 4 أرقام.")); return; }
     if (next !== again) { toast(tx("الرمزين مش زي بعض.")); return; }
-    setBusy(true); await setPin(next); setBusy(false);
-    toast(tx("القفل اتفعّل.")); onChanged(); onClose();
+    setBusy(true);
+    // try/finally: a rejected hash/store call must not leave the sheet stuck busy.
+    try { await setPin(next); toast(tx("القفل اتفعّل.")); onChanged(); onClose(); }
+    catch { toast(tx("معرفناش نحفظ القفل. جرّب تاني.")); }
+    finally { setBusy(false); }
   }
   async function checkCurrent() {
-    const r = await verifyPin(cur);
-    if (!r.ok) toast(r.waitMs ? txf(`حاول بعد {0} ثانية`, [Math.ceil(r.waitMs / 1000)]) : tx("الرمز الحالي غلط."));
-    return r.ok;
+    try {
+      const r = await verifyPin(cur);
+      if (!r.ok) toast(r.waitMs ? txf(`حاول بعد {0} ثانية`, [Math.ceil(r.waitMs / 1000)]) : tx("الرمز الحالي غلط."));
+      return r.ok;
+    } catch { toast(tx("معرفناش نتحقق من الرمز. جرّب تاني.")); return false; }
   }
   async function disable() {
     setBusy(true);
-    if (await checkCurrent()) { clearPin(); toast(tx("القفل اتقفل.")); onChanged(); onClose(); }
-    setBusy(false);
+    try { if (await checkCurrent()) { clearPin(); toast(tx("القفل اتقفل.")); onChanged(); onClose(); } }
+    finally { setBusy(false); }
   }
   async function change() {
     if (!validPin(next)) { toast(tx("الرمز الجديد لازم يكون 4 أرقام.")); return; }
     setBusy(true);
-    if (await checkCurrent()) { await setPin(next); toast(tx("الرمز اتغيّر.")); onChanged(); onClose(); }
-    setBusy(false);
+    try { if (await checkCurrent()) { await setPin(next); toast(tx("الرمز اتغيّر.")); onChanged(); onClose(); } }
+    catch { toast(tx("معرفناش نحفظ القفل. جرّب تاني.")); }
+    finally { setBusy(false); }
   }
   const field = (id, label, val, set, auto) => (
     <div className="edit-field">

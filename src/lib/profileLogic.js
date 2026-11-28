@@ -37,8 +37,15 @@ export function coachLine(workoutDays, today = localISO()) {
 }
 
 // Local keys wiped by "reset all data" (identity, theme and sync bookkeeping stay).
-export const RESET_KEYS = ["gymak_state_v1", "gymak_measure_v1", "gymak_water_v1", "gymak_rest_v1"];
-export const RESET_DBS = ["gymak_photos_v1", "gymak_exmedia_v1", "gymak_chat_photos_v1"];
+// Besides the main state this covers every other key that holds personal data:
+// challenges, cached reports, the notification inbox, the crash log, the remote-content
+// cache, and the full-state copies made before migration and before a file import —
+// otherwise a "wipe this device" would silently leave full copies behind on a shared phone.
+export const RESET_KEYS = ["gymak_state_v1", "gymak_measure_v1", "gymak_water_v1", "gymak_rest_v1",
+  "gymak_challenge30_v1", "gymak_weekly_challenge_v1", "gymak_weekly_report_v1",
+  "gymak_inbox_v1", "gymak_inbox_dismissed_v1", "gymak_crash_buffer_v1", "gymak_remote_content_v1",
+  "gymak_migration_snapshot_v1", "gymak_before_import_v1"];
+export const RESET_DBS = ["gymak_photos_v1", "gymak_exmedia_v1", "gymak_chat_photos_v1", "gymak-backups"];
 export async function clearLocalData(storage = localStorage, idb = typeof indexedDB !== "undefined" ? indexedDB : null) {
   RESET_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });
   if (idb) await Promise.all(RESET_DBS.map((n) => new Promise((res) => { try { const r = idb.deleteDatabase(n); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch { res(); } })));

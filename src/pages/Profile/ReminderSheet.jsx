@@ -14,8 +14,10 @@ export default function ReminderSheet({ initialEnabled, initialTime, onClose, on
     getPushPermission().then(setPerm);
   }, []);
   async function enablePush() {
-    await initBroadcastPush();
-    setPerm(await getPushPermission());
+    // initBroadcastPush rejects on offline / Firebase errors: show feedback
+    // instead of a silent dead button.
+    try { await initBroadcastPush(); } catch { toast(tx("معرفناش نفعّل الإشعارات دلوقتي. جرّب تاني.")); }
+    try { setPerm(await getPushPermission()); } catch { /* keep the previous state */ }
   }
 
   async function handleSave() {

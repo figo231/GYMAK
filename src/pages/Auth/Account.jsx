@@ -11,7 +11,8 @@ import { useToast } from "../../hooks/useToast";
 import { buildCsv, exportPayload, clearLocalData, parseBackup, applyBackup, timeAgoAr } from "../../lib/profileLogic";
 import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
-import { tx } from "../../lib/i18n/tx";
+import { tx, txf } from "../../lib/i18n/tx";
+import { passwordResetCooldownLeft } from "../../lib/authLogic";
 import { localISO } from "../../lib/dateKey";
 
 /* Enabled 2026-11-22: edge function deployed and verified end to end with a disposable account (function, session invalidation, row cascade). */
@@ -33,6 +34,7 @@ export default function Account() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const importRef = useRef(null);
+  const pwResetSentAt = useRef(0);
   const confirmAsync = useConfirm();
   const toast = useToast();
 
@@ -89,9 +91,20 @@ export default function Account() {
   }
 
   async function handleChangePassword() {
-    if (!user?.email) return;
-    const { error } = await resetPasswordForEmail(user.email);
-    toast(error ? tx("معرفناش نبعت الرسالة دلوقتي، جرب تاني.") : tx("بعتنالك رسالة على الإيميل لتغيير كلمة السر."));
+    if (!user?.email || busy) return;
+    const left = passwordResetCooldownLeft(pwResetSentAt.current);
+    if (left > 0) { toast(txf(`استنى {0} ثانية قبل ما تطلب رسالة تانية.`, [left])); return; }
+    setBusy(true);
+    try {
+      const { error } = await resetPasswordForEmail(user.email);
+      if (error) { toast(tx("معرفناش نبعت الرسالة دلوقتي، جرب تاني.")); return; }
+      pwResetSentAt.current = Date.now();
+      toast(tx("بعتنالك رسالة على الإيميل لتغيير كلمة السر."));
+    } catch {
+      // resetPasswordForEmail rejects on the 15s client timeout and on network
+      // failures — without this catch the tap failed silently with no feedback.
+      toast(tx("معرفناش نبعت الرسالة دلوقتي، جرب تاني."));
+    } finally { setBusy(false); }
   }
 
   async function handleSignOut() {
@@ -192,7 +205,7 @@ export default function Account() {
 
       <div className="glass" style={{ padding: 16, marginBottom: 16 }}>
         <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10 }}>{tx("الحساب والبيانات")}</div>
-        <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleChangePassword}>{tx("تغيير كلمة السر (بالإيميل)")}</button>
+        <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleChangePassword} disabled={busy}>{tx("تغيير كلمة السر (بالإيميل)")}</button>
         <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleExport}>{tx("تحميل نسخة من بياناتي")}</button>
         <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleExportCsv}>{tx("تصدير Excel (CSV)")}</button>
         <button type="button" className="btn" style={{ width: "100%" }} onClick={() => importRef.current?.click()}>{tx("استرجاع من نسخة")}</button>

@@ -333,4 +333,11 @@ export const EN_EXTRA = {
   "وجبة فيها بروتين وكارب بعد التمرين بساعتين بتساعد جسمك يرجع قوته ويبني عضلاته 🥣": "A meal with protein and carbs within two hours after training helps your body recover and build muscle 🥣",
   "اسألي دكتورة عن تحليل الحديد وفيتامين D قبل ما تاخدي أي مكمل، مش كل واحدة محتاجاه 🧪": "Ask a doctor about iron and vitamin D tests before taking any supplement. Not everyone needs one 🧪",
   "السمسم والطحينة والتين مصادر للكالسيوم، بس بكميات صغيرة عشان سعراتهم عالية 🌰": "Sesame, tahini and figs contain calcium, but eat small amounts because they are high in calories 🌰",
+  "معرفناش نحفظ النسخة على الجهاز. راجع مساحة التخزين وجرّب تاني.": "Couldn't save the snapshot on this device. Check storage and try again.",
+  "معرفناش نفعّل الإشعارات دلوقتي. جرّب تاني.": "Couldn't turn notifications on right now. Try again.",
+  "معرفناش نحفظ القفل. جرّب تاني.": "Couldn't save the lock. Try again.",
+  "معرفناش نتحقق من الرمز. جرّب تاني.": "Couldn't verify the PIN. Try again.",
+  "معرفناش نمسح البيانات. جرّب تاني.": "Couldn't erase the data. Try again.",
+  "حصل خطأ. جرّب تاني.": "Something went wrong. Try again.",
+  "استنى {0} ثانية قبل ما تطلب رسالة تانية.": "Wait {0} seconds before requesting another email.",
 };
