@@ -1,4 +1,5 @@
 import Store from "../../lib/store/gymakStore";
+import { parseNumberInput } from "../../lib/numInput";
 import { fmt } from "../../lib/format";
 import { setsRepsFull } from "../../lib/exerciseMeta";
 import { tx, txf } from "../../lib/i18n/tx";
@@ -151,9 +152,10 @@ export function answerFor(q) {
 
 /** Called after the async goal-weight dialog resolves, to produce the same text the original returned post-prompt(). */
 export function resolveGoalAnswer(val) {
-  if (val && !isNaN(parseFloat(val))) {
-    Store.setGoalWeight(parseFloat(val));
-    return txf(`تمام، هدفك الجديد هو {0} كجم. هتلاقيه محدث في الصفحة الرئيسية.`, [fmt(parseFloat(val))]);
+  const n = parseNumberInput(val);
+  if (n != null) {
+    Store.setGoalWeight(n);
+    return txf(`تمام، هدفك الجديد هو {0} كجم. هتلاقيه محدث في الصفحة الرئيسية.`, [fmt(n)]);
   }
   return tx("محدّش أي تغيير في الهدف.");
 }

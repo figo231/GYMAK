@@ -1,4 +1,5 @@
 import { tx, txf } from "./i18n/tx";
+import { parseNumberInput } from "./numInput";
 // Pure helpers for logging a set on the exercise detail page.
 export const LIMITS = { weightKg: 1000, sets: 50, reps: 1000 };
 
@@ -18,8 +19,8 @@ export function initialForm(ex, last, toDisplay) {
 
 // Validates what the user typed. weightKg is converted already. Zero weight is fine (body weight / holds).
 export function parseLogForm({ weight, sets, reps }, fromDisplay, timed = false) {
-  const w = parseFloat(weight);
-  if (!Number.isFinite(w) || w < 0) return { ok: false, field: "weight", error: tx("اكتب الوزن (0 لو بوزن الجسم).") };
+  const w = parseNumberInput(weight);
+  if (w == null || w < 0) return { ok: false, field: "weight", error: tx("اكتب الوزن (0 لو بوزن الجسم).") };
   const kg = fromDisplay(w);
   if (kg > LIMITS.weightKg) return { ok: false, field: "weight", error: tx("الوزن كبير أوي، راجعه.") };
   const s = parseInt(sets, 10);
@@ -35,8 +36,8 @@ export function stepFor(field, unitLabel) {
   return 1;
 }
 export function stepValue(current, dir, field, unitLabel) {
-  const cur = parseFloat(current);
-  const base = Number.isFinite(cur) ? cur : 0;
+  const cur = parseNumberInput(current);
+  const base = cur == null ? 0 : cur;
   const next = Math.max(field === "weight" ? 0 : 1, base + dir * stepFor(field, unitLabel));
   return String(Math.round(next * 100) / 100);
 }

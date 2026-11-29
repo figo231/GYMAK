@@ -1,4 +1,5 @@
 import AvatarImage from "../../components/AvatarImage";
+import { parseNumberInput } from "../../lib/numInput";
 import HomeSection from "../../components/HomeSection";
 import LineIcon from "../../components/LineIcon";
 import "./dashboard25.css";
@@ -72,7 +73,7 @@ export default function Dashboard() {
     const current = Store.getProfile().heightCm;
     const val = await promptAsync({ title: tx("اكتب طولك بالسنتيمتر (لحساب BMI):"), inputType: "number", defaultValue: current || "" });
     if (val === null || val === undefined || val === "") return;
-    const n = parseFloat(val);
+    const n = parseNumberInput(val);
     if (!validHeight(n)) { toast(txf(`الطول لازم يكون بين {0} و {1} سم.`, [HEIGHT_RANGE[0], HEIGHT_RANGE[1]])); return; }
     Store.setHeight(n); refresh();
   }
@@ -82,7 +83,7 @@ export default function Dashboard() {
     const currentDisp = currentKg != null ? Store.toDisplayWeight(currentKg) : "";
     const val = await promptAsync({ title: txf(`اكتب وزنك المستهدف ({0}):`, [Store.unitLabel()]), inputType: "number", defaultValue: currentDisp });
     if (val === null || val === undefined || val === "") return;
-    const kg = Store.fromDisplayWeight(parseFloat(val));
+    const kg = Store.fromDisplayWeight(parseNumberInput(val));
     if (!validGoalKg(kg)) { toast(txf(`الوزن المستهدف لازم يكون بين {0} و {1} كجم.`, [GOAL_RANGE_KG[0], GOAL_RANGE_KG[1]])); return; }
     Store.setGoalWeight(kg); refresh();
   }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseNumberInput } from "../../lib/numInput";
 import Store from "../../lib/store/gymakStore";
 import { fmt } from "../../lib/format";
 import { useToast } from "../../hooks/useToast";
@@ -24,7 +25,7 @@ export default function GoalCard({ history }) {
   const progress = goalProgress(history, goal, deadline, today);
 
   function save() {
-    const g = goalInput.trim() ? Store.fromDisplayWeight(parseFloat(goalInput)) : goal;
+    const g = goalInput.trim() ? Store.fromDisplayWeight(parseNumberInput(goalInput)) : goal;
     if (goalInput.trim() && !(g >= 30 && g <= 300)) { toast(tx(`الوزن المستهدف لازم يكون بين 30 و 300 كجم.`)); return; }
     if (dateInput && dateInput <= today) { toast(tx("اختار معاد في المستقبل.")); return; }
     if (goalInput.trim()) Store.setGoalWeight(g);

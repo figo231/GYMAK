@@ -1,5 +1,6 @@
 /* Body measurements (cm). Device-local, separate key (not part of synced store state). */
 import { localISO } from "../dateKey";
+import { parseNumberInput } from "../numInput";
 import { tx, txf } from "../i18n/tx";
 const KEY = "gymak_measure_v1";
 export const FIELDS = [
@@ -19,8 +20,8 @@ function save(a) { localStorage.setItem(KEY, JSON.stringify(a)); }
 export function saveMeasure(values, date = todayKey()) {
   const clean = {};
   for (const [k] of FIELDS) {
-    const n = parseFloat(values[k]);
-    if (Number.isFinite(n) && n >= 10 && n <= 300) clean[k] = Math.round(n * 10) / 10;
+    const n = parseNumberInput(values[k]);
+    if (n != null && n >= 10 && n <= 300) clean[k] = Math.round(n * 10) / 10;
   }
   if (!Object.keys(clean).length) return null;
   const all = loadMeasures();
@@ -49,8 +50,8 @@ export function validateMeasures(values) {
   for (const [k, label] of FIELDS) {
     const raw = values[k];
     if (raw === "" || raw == null) continue;
-    const n = parseFloat(raw);
-    if (!Number.isFinite(n) || n < RANGE_CM[0] || n > RANGE_CM[1]) errors[k] = txf(`{0}: اكتب رقم بين {1} و {2} سم.`, [label, RANGE_CM[0], RANGE_CM[1]]);
+    const n = parseNumberInput(raw);
+    if (n == null || n < RANGE_CM[0] || n > RANGE_CM[1]) errors[k] = txf(`{0}: اكتب رقم بين {1} و {2} سم.`, [label, RANGE_CM[0], RANGE_CM[1]]);
     else count++;
   }
   return { errors, count, ok: count > 0 && Object.keys(errors).length === 0 };
@@ -84,7 +85,7 @@ export function latestByField(entries = loadMeasures()) {
 
 /** Atomic form replacement, including date changes and intentionally cleared fields. */
 export function replaceMeasure(values,date,previousDate=date){
- const clean={};for(const [k] of FIELDS){const n=parseFloat(values[k]);if(Number.isFinite(n)&&n>=10&&n<=300)clean[k]=Math.round(n*10)/10;}
+ const clean={};for(const [k] of FIELDS){const n=parseNumberInput(values[k]);if(n!=null&&n>=10&&n<=300)clean[k]=Math.round(n*10)/10;}
  if(!Object.keys(clean).length)return null;
  const current=loadMeasures();
  if(date!==previousDate&&current.some(e=>e.date===date))throw Error('measurement_date_exists');
