@@ -171,12 +171,17 @@ export function AuthProvider({ children }) {
     return { error };
   }
 
-  async function signOut() {
+  async function signOut(options) {
     if (!supabase) return { error: NO_CLIENT_ERROR };
-    // Sign-out must work offline: a failed token revoke is queued for retry inside removePushToken.
-    try { await removePushToken({explicit:true}); } catch { /* never block sign-out */ }
-    if (!window.Capacitor?.isNativePlatform?.()) { try { const {stopWebPush}=await import("../lib/push/webPush"); await stopWebPush(); } catch { /* offline: never block sign-out */ } }
-    const { error } = await supabase.auth.signOut();
+    // scope:"local" drops the session on this device without a server call, for
+    // when the network revoke cannot go through (offline forgot-PIN recovery).
+    const localOnly = options?.scope === "local";
+    if (!localOnly) {
+      // Sign-out must work offline: a failed token revoke is queued for retry inside removePushToken.
+      try { await removePushToken({explicit:true}); } catch { /* never block sign-out */ }
+      if (!window.Capacitor?.isNativePlatform?.()) { try { const {stopWebPush}=await import("../lib/push/webPush"); await stopWebPush(); } catch { /* offline: never block sign-out */ } }
+    }
+    const { error } = await supabase.auth.signOut(localOnly ? { scope: "local" } : undefined);
     return { error };
   }
 
