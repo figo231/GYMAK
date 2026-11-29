@@ -86,14 +86,21 @@ function PublishedList({ table, label }) {
     }catch {toast(tx("ماقدرناش نحمّل القائمة. اتأكد من الاتصال وحاول تاني."));}
   };
   useEffect(() => { load(); }, [table]);
+  const [busyRow, setBusyRow] = useState("");
   async function toggle(r) {
-    try { await setContentActive(table, r.id, !r.active); load(); } catch (e) { toast(tx("فشل: ") + tx("اتأكد من الاتصال وحاول تاني.")); }
+    // One toggle at a time: a double tap used to fire two writes and flip the
+    // row back to where it started.
+    if (busyRow) return;
+    setBusyRow(r.id);
+    try { await setContentActive(table, r.id, !r.active); await load(); }
+    catch { toast(tx("فشل. اتأكد من الاتصال وحاول تاني.")); }
+    finally { setBusyRow(""); }
   }
   if (!rows.length) return <p className="notif-note">{txf("لسه مفيش {0} منشورة من هنا.", [label])}</p>;
   return rows.map((r) => (
     <div key={r.id} style={{ ...card, display: "flex", alignItems: "center", gap: 10, opacity: r.active ? 1 : 0.5 }}>
       <div style={{ flex: 1, fontWeight: 700, fontSize: 13 }}>{r.data.name || (r.data.names || [])[0]}</div>
-      <button type="button" className="btn" onClick={() => toggle(r)} style={{ padding: "6px 12px", borderRadius: 10, border: "1px solid var(--border-soft)", background: "none", cursor: "pointer", color: "inherit" }}>{r.active ? tx("إخفاء") : tx("إظهار")}</button>
+      <button type="button" className="btn" disabled={!!busyRow} onClick={() => toggle(r)} style={{ padding: "6px 12px", borderRadius: 10, border: "1px solid var(--border-soft)", background: "none", cursor: "pointer", color: "inherit" }}>{r.active ? tx("إخفاء") : tx("إظهار")}</button>
     </div>
   ));
 }

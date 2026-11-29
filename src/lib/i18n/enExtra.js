@@ -344,4 +344,10 @@ export const EN_EXTRA = {
   "امسح واخرج": "Erase & sign out",
   "مسحنا بيانات الجهاز بس معرفناش نعمل خروج من حسابك. جرّب تاني.": "Device data was erased, but we couldn't sign you out. Try again.",
   "اتمسح حسابك، بس معرفناش نمسح بيانات الجهاز. امسح بيانات التطبيق من إعدادات الموبايل.": "Your account was deleted, but we couldn't erase the app data on this device. Clear the app data from your phone settings.",
+  "فشل. اتأكد من الاتصال وحاول تاني.": "Failed. Check your connection and try again.",
+  "مقدرناش نبعت الدعوة. اتأكد من الاتصال وحاول تاني.": "Couldn't send the invite. Check your connection and try again.",
+  "هيتوقف وصول المدرب لبيانات المتدرب ده. متأكد؟": "This coach will lose access to this trainee's data. Sure?",
+  "اتلغت المتابعة": "Following stopped",
+  "فشل الإرسال. اتأكد من الاتصال وحاول تاني.": "Sending failed. Check your connection and try again.",
+  "بيبعت...": "Sending...",
 };
