@@ -343,4 +343,5 @@ export const EN_EXTRA = {
   "هنمسح بيانات التطبيق من الجهاز ونشيل القفل ونعمل خروج من حسابك. بياناتك هترجع بس لما تسجل دخول بالإيميل وكلمة السر. متأكد؟": "We'll erase app data from this device, remove the lock and sign you out. Your account data only comes back when you sign in with your email and password. Sure?",
   "امسح واخرج": "Erase & sign out",
   "مسحنا بيانات الجهاز بس معرفناش نعمل خروج من حسابك. جرّب تاني.": "Device data was erased, but we couldn't sign you out. Try again.",
+  "اتمسح حسابك، بس معرفناش نمسح بيانات الجهاز. امسح بيانات التطبيق من إعدادات الموبايل.": "Your account was deleted, but we couldn't erase the app data on this device. Clear the app data from your phone settings.",
 };

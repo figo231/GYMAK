@@ -13,6 +13,7 @@ import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { tx, txf } from "../../lib/i18n/tx";
 import { passwordResetCooldownLeft } from "../../lib/authLogic";
+import { finishAccountDeletion } from "../../lib/accountDeletion";
 import { localISO } from "../../lib/dateKey";
 
 /* Enabled 2026-11-22: edge function deployed and verified end to end with a disposable account (function, session invalidation, row cascade). */
@@ -48,9 +49,16 @@ export default function Account() {
     try {
       const { error } = await supabase.functions.invoke("delete-account", { body: {} });
       if (error) throw error;
-      await signOut();
-      toast(tx("اتمسح حسابك"));
-      navigate("/profile", { replace: true });
+      // Server copy is gone now: erase this device's copy too, then leave the
+      // user on the login screen.
+      const r = await finishAccountDeletion({
+        wipe: clearLocalData,
+        resetStore: () => Store.resetAllData(),
+        signOut,
+        signOutLocal: () => signOut({ scope: "local" }),
+        navigate: (to) => navigate(to, { replace: true }),
+      });
+      toast(r.ok ? tx("اتمسح حسابك") : tx("اتمسح حسابك، بس معرفناش نمسح بيانات الجهاز. امسح بيانات التطبيق من إعدادات الموبايل."));
     } catch {
       toast(tx("معرفناش نحذف الحساب دلوقتي، جرب تاني أو ابعتلنا على الإيميل."));
     } finally { setBusy(false); }
