@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useToast } from "../../hooks/useToast";
+import { useConfirm } from "../../hooks/useDialog";
+import { userFacingError } from "../../lib/coach/errors";
 import Store from "../../lib/store/gymakStore";
 import { sentAssignments, assignProgram, latestAssignment, isCoach, myInvites, respondInvite, inviteTrainee, myTrainees, revokeLink, traineeReport } from "../../lib/coach/coachApi";
 import { activityStrip, attention, filterTrainees, sortTrainees, summarize, weightTrend } from "../../lib/coach/dashboard";
@@ -28,10 +30,14 @@ function Detail({ trainee, onClose }) {
   const toast = useToast();
   const [prog, setProg] = useState(() => Store.getPrograms()[0]?.id);
   const [sent, setSent] = useState([]);
-  useEffect(() => { sentAssignments(trainee.trainee_id).then(setSent); }, [trainee.trainee_id]);
+  const [sending, setSending] = useState(false);
+  useEffect(() => { sentAssignments(trainee.trainee_id).then(setSent).catch(() => setSent([])); }, [trainee.trainee_id]);
   async function send() {
+    if (sending) return;
+    setSending(true);
     try { await assignProgram(trainee.trainee_id, prog); toast(tx("اتبعت البرنامج للمتدرب ✅")); setSent(await sentAssignments(trainee.trainee_id)); }
-    catch (e) { toast(tx("فشل الإرسال: ") + e.message); }
+    catch (e) { toast(userFacingError(e, tx("فشل الإرسال. اتأكد من الاتصال وحاول تاني."))); }
+    finally { setSending(false); }
   }
   useEffect(() => { traineeReport(trainee.trainee_id).then(setR).catch(() => setR({ errors: true })); }, [trainee.trainee_id]);
   const Row = ({ k, v }) => (<div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border-soft)", fontSize: 13 }}><span style={{ opacity: 0.7 }}>{k}</span><b>{v}</b></div>);
@@ -62,7 +68,7 @@ function Detail({ trainee, onClose }) {
           <select value={prog} onChange={(e) => setProg(e.target.value)} style={{ flex: 1, padding: 9, borderRadius: 10, border: "1px solid var(--border-soft)", fontFamily: "inherit" }}>
             {Store.getPrograms().map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <button type="button" className="btn btn-primary" style={{ padding: "9px 14px", borderRadius: 10 }} onClick={send}>{tx("إرسال")}</button>
+          <button type="button" className="btn btn-primary" style={{ padding: "9px 14px", borderRadius: 10 }} disabled={sending} onClick={send}>{sending ? tx("بيبعت...") : tx("إرسال")}</button>
         </div>
         {sent.length > 0 && (
           <div style={{ marginTop: 10, fontSize: 12 }}>
@@ -86,6 +92,8 @@ export default function Coach() {
   const [open, setOpen] = useState(null);
   const [assign, setAssign] = useState(null);
   const [q, setQ] = useState("");
+  const [pendingAction, setPendingAction] = useState("");
+  const confirmAsync = useConfirm();
 
   async function load() {
     try {
@@ -98,16 +106,36 @@ export default function Coach() {
         setTrainees(t);
         t.filter((x) => x.status === "active" && x.trainee_id).forEach((x) => traineeReport(x.trainee_id).then((r) => setReports((p) => ({ ...p, [x.id]: r }))).catch(() => {}));
       }
-    } catch (e) { toast(tx("فشل التحميل: ") + e.message); }
+    } catch (e) { toast(tx("فشل التحميل: ") + tx("اتأكد من الاتصال وحاول تاني.")); }
   }
   useEffect(() => { load(); }, []);
 
   const sum = summarize(trainees, reports);
   const list = sortTrainees(filterTrainees(trainees, reports, q), reports);
 
-  async function answer(id, ok) { try { await respondInvite(id, ok); load(); toast(ok ? tx("اتفعّل المدرب ✅") : tx("اتلغى")); } catch (e) { toast(tx("فشل: ") + e.message); } }
-  async function invite() { try { await inviteTrainee(email); setEmail(""); load(); toast(tx("اتبعتت الدعوة ✅")); } catch (e) { toast(e.message); } }
-  async function revoke(id) { try { await revokeLink(id); load(); } catch (e) { toast(tx("فشل: ") + e.message); } }
+  async function answer(id, ok) {
+    if (pendingAction) return;
+    setPendingAction("answer:" + id);
+    try { await respondInvite(id, ok); await load(); toast(ok ? tx("اتفعّل المدرب ✅") : tx("اتلغى")); }
+    catch (e) { toast(userFacingError(e, tx("فشل. اتأكد من الاتصال وحاول تاني."))); }
+    finally { setPendingAction(""); }
+  }
+  async function invite() {
+    if (pendingAction) return;
+    setPendingAction("invite");
+    try { await inviteTrainee(email); setEmail(""); await load(); toast(tx("اتبعتت الدعوة ✅")); }
+    catch (e) { toast(userFacingError(e, tx("مقدرناش نبعت الدعوة. اتأكد من الاتصال وحاول تاني."))); }
+    finally { setPendingAction(""); }
+  }
+  async function revoke(id) {
+    if (pendingAction) return;
+    const ok = await confirmAsync({ title: tx("هيتوقف وصول المدرب لبيانات المتدرب ده. متأكد؟"), danger: true, confirmLabel: tx("إزالة"), cancelLabel: tx("إلغاء") });
+    if (!ok) return;
+    setPendingAction("revoke:" + id);
+    try { await revokeLink(id); await load(); toast(tx("اتلغت المتابعة")); }
+    catch (e) { toast(userFacingError(e, tx("فشل. اتأكد من الاتصال وحاول تاني."))); }
+    finally { setPendingAction(""); }
+  }
 
   return (
     <>
@@ -121,8 +149,8 @@ export default function Coach() {
           <div dir="ltr" style={{ fontSize: 13, marginBottom: 6 }}>{i.coach_email || tx("مدرب")}</div>
           <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 8 }}>{i.status === "pending" ? tx("لو قبلت، المدرب هيشوف (للقراءة بس): اسمك وطولك، أيام تمرينك، وزنك، أكلك وسعراتك، وأرقامك القياسية. مش هيشوف إيميلك. تقدر توقف في أي وقت. تقبل؟") : tx("بيتابعك دلوقتي: بيشوف اسمك وطولك وتمرينك ووزنك وأكلك وأرقامك القياسية (للقراءة بس).")}</div>
           <div style={{ display: "flex", gap: 8 }}>
-            {i.status === "pending" && <button type="button" className="btn btn-primary" style={{ flex: 1, padding: 9, borderRadius: 10 }} onClick={() => answer(i.id, true)}>{tx("قبول")}</button>}
-            <button type="button" style={{ ...ghost, flex: 1 }} onClick={() => answer(i.id, false)}>{i.status === "pending" ? tx("رفض") : tx("إيقاف المتابعة")}</button>
+            {i.status === "pending" && <button type="button" className="btn btn-primary" style={{ flex: 1, padding: 9, borderRadius: 10 }} disabled={!!pendingAction} onClick={() => answer(i.id, true)}>{tx("قبول")}</button>}
+            <button type="button" style={{ ...ghost, flex: 1 }} disabled={!!pendingAction} onClick={() => answer(i.id, false)}>{i.status === "pending" ? tx("رفض") : tx("إيقاف المتابعة")}</button>
           </div>
         </div>
       ))}
@@ -143,7 +171,7 @@ export default function Coach() {
           <div style={{ fontWeight: 800, fontSize: 13.5, margin: "16px 0 8px" }}>{tx("المتدربين")}</div>
           <div style={card}>
             <div className="edit-field"><label>{tx("ضيف متدرب بإيميله (لازم يكون مسجل في GYMAK)")}</label><input dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-            <button type="button" className="btn btn-primary" style={{ width: "100%" }} onClick={invite}>{tx("إرسال دعوة")}</button>
+            <button type="button" className="btn btn-primary" style={{ width: "100%" }} disabled={!!pendingAction || !email.trim()} onClick={invite}>{tx("إرسال دعوة")}</button>
           </div>
           {trainees.length === 0 && <p className="notif-note">{tx("لسه مفيش متدربين.")}</p>}
           {trainees.length > 0 && (
@@ -170,7 +198,7 @@ export default function Coach() {
                   <div dir="ltr" style={{ fontSize: 13, fontWeight: 700 }}>{r?.name || t.trainee_email}</div>
                   <div style={{ fontSize: 11.5, opacity: 0.7 }}>{t.status === "pending" ? tx("في انتظار القبول") : r ? txf(`{0} · {1}/7 أيام، آخر تمرين {2}`, [LEVEL[level][1], r.last7, r.lastWorkout || tx("لسه")]) : "..."}</div>
                 </div>
-                <button type="button" style={ghost} onClick={() => revoke(t.id)}>{t.status === "pending" ? tx("إلغاء") : tx("إزالة")}</button>
+                <button type="button" style={ghost} disabled={!!pendingAction} onClick={() => revoke(t.id)}>{t.status === "pending" ? tx("إلغاء") : tx("إزالة")}</button>
               </div>
             );
           })}

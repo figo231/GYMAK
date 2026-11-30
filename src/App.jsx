@@ -1,7 +1,12 @@
+import { tx } from "./lib/i18n/tx";
+import NativeOtaPrompt from './components/NativeOtaPrompt';
+import PrivateAgePrompt from './components/PrivateAgePrompt';
+import NativeReminderLifecycle from "./components/NativeReminderLifecycle";
 import AnnouncementNotice from "./components/AnnouncementNotice";
+import NotificationAsk from "./components/NotificationAsk";
+import StorageFullNotice from "./components/StorageFullNotice";
 import ForegroundPushBanner from "./components/ForegroundPushBanner";
 import Store from "./lib/store/gymakStore";
-import { isNative, syncMissedReminder } from "./lib/push/nativeReminder";
 import { autoSnapshotIfDue } from "./lib/backup";
 import { initializeOta } from "./lib/update/otaUpdateStrategy";
 import { Suspense, useEffect, useState } from "react";
@@ -17,7 +22,6 @@ import SplashScreen from "./components/SplashScreen";
 import Onboarding from "./components/Onboarding";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
 import CompleteIdentityPrompt from "./components/CompleteIdentityPrompt";
-import EncouragementNotice from "./components/EncouragementNotice";
 import ApkUpdateSheet from "./components/ApkUpdateSheet";
 import RestTimer from "./components/RestTimer";
 import LockScreen from "./components/LockScreen";
@@ -29,7 +33,7 @@ const ONBOARD_KEY = "gymak_onboarded_v1";
 function RouteFallback() {
   // Lightweight, matches the glass aesthetic — shown only during lazy chunk loads.
   return (
-    <div className="app" aria-busy="true" aria-label="جاري التحميل">
+    <div className="app" aria-busy="true" aria-label={tx("جاري التحميل")}>
       <div className="sk sk-head" />
       <div className="sk sk-card" style={{ height: 120 }} />
       <div className="sk sk-card" style={{ height: 150 }} />
@@ -53,7 +57,7 @@ export default function App() {
   useEffect(() => {
     let hiddenAt = 0;
     const onVis = () => {
-      if (isNative()) { const trained = Store.trainedOn(); syncMissedReminder(Store.getReminderPrefs(), trained, !document.hidden); }
+
       if (document.hidden) { hiddenAt = Date.now(); return; }
       if (isLockEnabled() && shouldRelock(hiddenAt)) setLocked(true);
       hiddenAt = 0;
@@ -90,16 +94,19 @@ export default function App() {
         <I18nProvider>
           <PWAUpdatePrompt />
           <ApkUpdateSheet />
+          <NativeOtaPrompt />
           <ToastProvider>
             <DialogProvider>
               <AuthProvider>
+                <NativeReminderLifecycle />
                 <Suspense fallback={<RouteFallback />}>
                   <RouterProvider router={router} />
                 </Suspense>
-                {!showSplash && !locked && onboarded && <EncouragementNotice key={"encouragement"} />}
                 {!showSplash && !locked && onboarded && <ForegroundPushBanner />}
-                {!showSplash && !locked && onboarded && <CompleteIdentityPrompt key={"identity"} />}
+                {!showSplash && !locked && onboarded && <><CompleteIdentityPrompt key={"identity"} /><PrivateAgePrompt key={"private-age"}/></>}
                 {!showSplash && !locked && onboarded && <AnnouncementNotice />}
+                {!showSplash && !locked && onboarded && <NotificationAsk />}
+                <StorageFullNotice />
                 <RestTimer />
                 <Celebration />
                 {showSplash && <SplashScreen />}

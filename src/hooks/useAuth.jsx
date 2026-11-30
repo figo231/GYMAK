@@ -1,4 +1,10 @@
+import DefaultChatAvatarSync from '../components/DefaultChatAvatarSync';
+import { tx } from "../lib/i18n/tx";
+import {savePrivateAge,syncPrivateAge,validAge} from '../lib/privateAge';
 import {markGuestData,hasGuestImport,inspectGuestImport,finishGuestImport,dataOwner,bindDataOwner} from "../lib/guestImport";
+import {clearSignupFailure,takeSignupFailure} from "../lib/authFailureProbe";
+import {findAccountStash,restoreAccountData,startFreshForAccount} from "../lib/accountSwitch";
+import {flushPushPreferences} from "../lib/push/serverPreferences";
 import { flushEncouragementStop } from "../lib/encouragement";
 import { recordAppActivity,resetActivitySession } from '../lib/appActivity';
 import { createContext, useContext, useEffect, useState } from "react";
@@ -16,7 +22,7 @@ if (BOOT.type === "recovery" && typeof sessionStorage !== "undefined") setRecove
 
 const AuthContext = createContext(null);
 
-const NO_CLIENT_ERROR = { message: "لسه معملناش ربط مع Supabase (متغيرات البيئة ناقصة). راجع .env.example." };
+const NO_CLIENT_ERROR = { message: tx("لسه معملناش ربط مع Supabase (متغيرات البيئة ناقصة). راجع .env.example.") };
 
 /**
  * Session persistence: supabase-js already persists the session to
@@ -84,12 +90,19 @@ export function AuthProvider({ children }) {
     if(loading)return;
     if(!id||isPasswordRecovery){setGuestImport({status:"ready"});return;}
     const owner=dataOwner();
-    if(owner&&owner!==id){setGuestImport({status:"accountMismatch",userId:id});return;}
+    if(owner&&owner!==id){
+      // This account has its own saved copy on this device: swap it back in (the other account's data is stashed, never deleted).
+      if(findAccountStash(id)){try{if(restoreAccountData(id)){setGuestImport({status:"ready",userId:id});return;}}catch{}}
+      setGuestImport({status:"accountMismatch",userId:id});return;}
     if(!hasGuestImport()){bindDataOwner(id);setGuestImport({status:"ready",userId:id});return;}
     setGuestImport({status:"checking",userId:id});
     inspectGuestImport(id,supabase).then(review=>{if(active)setGuestImport({status:"review",userId:id,review});}).catch(error=>{if(active)setGuestImport({status:"error",userId:id,error});});
     return()=>{active=false;};
   },[session?.user?.id,isPasswordRecovery,loading]);
+  function continueFreshOnDevice(){
+    const id=session?.user?.id;if(!id||guestImport.userId!==id||guestImport.status!=="accountMismatch")throw Error("session_changed");
+    startFreshForAccount(id);setGuestImport({status:"ready",userId:id});
+  }
   async function completeGuestImport(choices){
     const id=session?.user?.id;if(!id||guestImport.userId!==id)throw Error("session_changed");
     await finishGuestImport(guestImport.review,choices,supabase);
@@ -112,6 +125,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const userId = session?.user?.id;
     if (userId && !isPasswordRecovery) {
+      flushPushPreferences(userId).catch(()=>{});
       registerForPush(userId);
     } else {
       removePushToken();
@@ -121,7 +135,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const id=session?.user?.id;
     if(!id || isPasswordRecovery){resetActivitySession();return;}
-    const tick=()=>recordAppActivity(id);tick();
+    const tick=()=>{recordAppActivity(id);flushPushPreferences(id).catch(()=>{});};tick();
     document.addEventListener('visibilitychange',tick);
     window.addEventListener('online',tick);
     const timer=setInterval(tick,15*60*1000);
@@ -135,14 +149,19 @@ export function AuthProvider({ children }) {
     return()=>{window.removeEventListener('online',tick);document.removeEventListener('visibilitychange',tick);};
   },[session?.user?.id,isPasswordRecovery]);
 
+  useEffect(()=>{const id=session?.user?.id;if(!id||isPasswordRecovery)return;const tick=()=>syncPrivateAge(id,supabase).catch(()=>{});tick();window.addEventListener('online',tick);window.addEventListener('gymak-private-age',tick);return()=>{window.removeEventListener('online',tick);window.removeEventListener('gymak-private-age',tick);};},[session?.user?.id,isPasswordRecovery]);
+
   async function signUp(email, password, identity) {
     if (!supabase) return { error: NO_CLIENT_ERROR };
+    clearSignupFailure();
     const { data, error } = await withTimeout(supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/login`, ...(identity ? {data:{identity_version:"v1",display_name:identity.name.trim(),gender:identity.gender,username:identity.username.trim().toLowerCase()}} : {}) },
+      options: { emailRedirectTo: `${window.location.origin}/auth/login`, ...(identity ? {data:{identity_version:"v1",display_name:identity.name.trim(),gender:identity.gender,username:identity.username.trim().toLowerCase(),private_age:Number(identity.age),private_age_recorded_at:Date.now()}} : {}) },
     }));
-    return { error, data, duplicate: !error && isDuplicateSignup(data) };
+    if(!error&&!isDuplicateSignup(data)&&data?.user?.id&&validAge(identity?.age)){try{savePrivateAge(data.user.id,identity.age);}catch{}}
+    const detail = takeSignupFailure();
+    return { error, data, detail: error ? detail : null, duplicate: !error && isDuplicateSignup(data) };
   }
 
   async function signIn(email, password) {
@@ -152,10 +171,17 @@ export function AuthProvider({ children }) {
     return { error };
   }
 
-  async function signOut() {
+  async function signOut(options) {
     if (!supabase) return { error: NO_CLIENT_ERROR };
-    if (!window.Capacitor?.isNativePlatform?.()) { const {stopWebPush}=await import("../lib/push/webPush"); await stopWebPush(); }
-    const { error } = await supabase.auth.signOut();
+    // scope:"local" drops the session on this device without a server call, for
+    // when the network revoke cannot go through (offline forgot-PIN recovery).
+    const localOnly = options?.scope === "local";
+    if (!localOnly) {
+      // Sign-out must work offline: a failed token revoke is queued for retry inside removePushToken.
+      try { await removePushToken({explicit:true}); } catch { /* never block sign-out */ }
+      if (!window.Capacitor?.isNativePlatform?.()) { try { const {stopWebPush}=await import("../lib/push/webPush"); await stopWebPush(); } catch { /* offline: never block sign-out */ } }
+    }
+    const { error } = await supabase.auth.signOut(localOnly ? { scope: "local" } : undefined);
     return { error };
   }
 
@@ -192,11 +218,12 @@ export function AuthProvider({ children }) {
     signUp,
     signIn,
     signOut,
+    continueFreshOnDevice,
     resetPasswordForEmail,
     updatePassword,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}><DefaultChatAvatarSync userId={!isPasswordRecovery&&guestImport.status==='ready'?session?.user?.id:null}/>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

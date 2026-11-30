@@ -1,3 +1,5 @@
+import { appLocale } from "./i18n/locale";
+import {validSavedState} from "./savedStateShape";
 // Pure helpers for the Profile / Account pages.
 import { localISO, shiftISO } from "./dateKey";
 import { tx, txf } from "./i18n/tx";
@@ -9,7 +11,7 @@ export const validHeight = (cm) => Number.isFinite(cm) && cm >= HEIGHT_RANGE[0] 
 export const validGoalKg = (kg) => Number.isFinite(kg) && kg >= GOAL_RANGE_KG[0] && kg <= GOAL_RANGE_KG[1];
 
 export function bmiCategory(bmi) {
-  if (bmi == null) return "";
+  if (bmi == null || !Number.isFinite(Number(bmi)) || bmi <= 0) return "";
   if (bmi < 18.5) return tx("نحافة");
   if (bmi < 25) return tx("طبيعي");
   if (bmi < 30) return tx("زيادة وزن");
@@ -35,8 +37,15 @@ export function coachLine(workoutDays, today = localISO()) {
 }
 
 // Local keys wiped by "reset all data" (identity, theme and sync bookkeeping stay).
-export const RESET_KEYS = ["gymak_state_v1", "gymak_measure_v1", "gymak_water_v1", "gymak_rest_v1"];
-export const RESET_DBS = ["gymak_photos_v1", "gymak_exmedia_v1", "gymak_chat_photos_v1"];
+// Besides the main state this covers every other key that holds personal data:
+// challenges, cached reports, the notification inbox, the crash log, the remote-content
+// cache, and the full-state copies made before migration and before a file import —
+// otherwise a "wipe this device" would silently leave full copies behind on a shared phone.
+export const RESET_KEYS = ["gymak_state_v1", "gymak_measure_v1", "gymak_water_v1", "gymak_rest_v1",
+  "gymak_challenge30_v1", "gymak_weekly_challenge_v1", "gymak_weekly_report_v1",
+  "gymak_inbox_v1", "gymak_inbox_dismissed_v1", "gymak_crash_buffer_v1", "gymak_remote_content_v1",
+  "gymak_migration_snapshot_v1", "gymak_before_import_v1"];
+export const RESET_DBS = ["gymak_photos_v1", "gymak_exmedia_v1", "gymak_chat_photos_v1", "gymak-backups"];
 export async function clearLocalData(storage = localStorage, idb = typeof indexedDB !== "undefined" ? indexedDB : null) {
   RESET_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });
   if (idb) await Promise.all(RESET_DBS.map((n) => new Promise((res) => { try { const r = idb.deleteDatabase(n); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch { res(); } })));
@@ -64,7 +73,7 @@ export function timeAgoAr(ts, now = Date.now()) {
   if (min < 60) return txf(`من {0} دقيقة`, [min]);
   const hr = Math.round(min / 60);
   if (hr < 24) return txf(`من {0} ساعة`, [hr]);
-  return new Date(ts).toLocaleDateString("ar-EG");
+  return new Date(ts).toLocaleDateString(appLocale());
 }
 
 // Validates a backup file made by exportPayload(). Returns { ok, error?, payload? }.
@@ -73,17 +82,22 @@ export function parseBackup(text) {
   let p;
   try { p = JSON.parse(text); } catch { return { ok: false, error: tx("الملف مش نسخة GYMAK صالحة.") }; }
   const st = p && p.state;
-  const good = p && p.app === "GYMAK" && st && typeof st === "object" && Array.isArray(st.weightLogs)
-    && st.exerciseLogs && typeof st.exerciseLogs === "object" && !Array.isArray(st.exerciseLogs)
-    && Array.isArray(st.workoutDays) && st.profile && typeof st.profile === "object";
+  const good = p?.app==='GYMAK'&&validSavedState(st,{requireCore:true});
   if (!good) return { ok: false, error: tx("الملف مش نسخة GYMAK صالحة.") };
   if (p.measurements != null && !Array.isArray(p.measurements)) return { ok: false, error: tx("قياسات الجسم في الملف تالفة.") };
   return { ok: true, payload: p };
 }
 export function applyBackup(payload, storage = localStorage) {
-  storage.setItem("gymak_state_v1", JSON.stringify(payload.state));
-  if (payload.measurements) storage.setItem("gymak_measure_v1", JSON.stringify(payload.measurements));
-  if (payload.water) storage.setItem("gymak_water_v1", JSON.stringify(payload.water));
+  if(!validSavedState(payload?.state,{requireCore:true}))throw Error('invalid_backup');
+  const next={gymak_state_v1:JSON.stringify(payload.state)};
+  if(payload.measurements)next.gymak_measure_v1=JSON.stringify(payload.measurements);
+  if(payload.water)next.gymak_water_v1=JSON.stringify(payload.water);
+  const previous=Object.fromEntries(Object.keys(next).map(k=>[k,storage.getItem(k)]));
+  // Keep an original recovery copy before the first multi-key change.
+  storage.setItem('gymak_before_import_v1',JSON.stringify({at:Date.now(),data:previous}));
+  try {for(const [key,value] of Object.entries(next))storage.setItem(key,value);}
+  catch(error){for(const [key,value] of Object.entries(previous)){try{if(value===null)storage.removeItem(key);else storage.setItem(key,value);}catch{/* original recovery snapshot remains */}}throw error;}
+
 }
 
 export function exercisesWord(n) { if (isEn()) return n === 1 ? "exercise" : "exercises"; return n === 1 ? "تمرين" : n === 2 ? "تمرينين" : n >= 3 && n <= 10 ? "تمارين" : "تمرين"; }
@@ -94,11 +108,22 @@ const csvCell = (v) => {
   if (/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) s = "'" + s; // block formula injection
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
-export function buildCsv(state) {
+export function buildCsv(state, nameOf = (id) => id) {
   const s = state || {};
   const rows = [[tx("النوع"), tx("التاريخ"), tx("الاسم"), tx("قيمة 1"), tx("قيمة 2"), tx("قيمة 3"), tx("قيمة 4")]];
   for (const w of s.weightLogs || []) rows.push([tx("وزن"), w.date, tx("الوزن (كجم)"), w.weight, w.bodyFat ?? "", "", ""]);
   for (const d of s.foodLog || []) for (const it of d.items || []) rows.push([tx("أكل"), d.date, it.name, it.grams, it.kcal, it.protein, it.carbs]);
-  for (const [id, logs] of Object.entries(s.exerciseLogs || {})) for (const l of logs || []) rows.push([tx("تمرين"), l.date, id, l.weight, l.sets, l.reps, ""]);
+  for (const [id, logs] of Object.entries(s.exerciseLogs || {})) for (const l of logs || []) rows.push([tx("تمرين"), l.date, nameOf(id), l.weight, l.sets, l.reps, ""]);
   return "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+}
+
+/**
+ * The "old data transfer" row only means something when this device actually has
+ * data to transfer (or a transfer already failed). A brand-new account with an
+ * empty device was being shown a pending transfer that would never happen.
+ */
+export function shouldShowMigrationRow({ lastMigration, isMigrating, hasLocalData } = {}) {
+  if (isMigrating) return true;
+  if (lastMigration && lastMigration.status === "failed") return true;
+  return !!hasLocalData;
 }

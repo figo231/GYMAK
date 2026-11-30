@@ -1,3 +1,4 @@
+import { appLocale } from "../../lib/i18n/locale";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EmptyState from "../../components/ui/EmptyState";
@@ -123,7 +124,7 @@ export default function History() {
             }
             return (
             <section key={d.date} className="th-day" aria-label={dayLabel(d.date, today)}>
-              <div className="th-date"><b>{dt.getDate()}</b><span>{dt.toLocaleDateString("ar-EG", { month: "short" })}</span></div>
+              <div className="th-date"><b>{dt.getDate()}</b><span>{dt.toLocaleDateString(appLocale(), { month: "short" })}</span></div>
               <div className="th-card">
                 <div className="th-head"><span className="th-name">{dayLabel(d.date, today)}</span><span className="th-sum">{d.exercises} {d.exercises === 1 ? tx("تمرين") : tx("تمارين")} · {d.sets} {tx("مجموعة")}{d.volume > 0 ? ` · ${fmtKg(d.volume)}` : ""}</span></div>
                 {groups.map((g) => (
@@ -147,7 +148,7 @@ export default function History() {
       ))}
 
       {tab === "food" && (foodDays.length === 0 ? (
-        <EmptyState type="chat" title={tx("لسه مسجلتش أي أكل")} subtitle="اكتب للمدرب الذكي اللي أكلته وهو يحسب السعرات." ctaLabel="افتح المدرب" onCta={() => { navigate("/ai-coach"); }} />
+        <EmptyState type="chat" title={tx("لسه مسجلتش أي أكل")} subtitle={tx("اكتب في المقترحات اللي أكلته وهو يحسب السعرات.")} ctaLabel={tx("افتح المقترحات")} onCta={() => { navigate("/ai-coach"); }} />
       ) : foodDays.map((day) => (
         <section key={day.date} className="hist-day" aria-label={dayLabel(day.date, today)}>
           <div className="hist-day-head">
@@ -167,7 +168,7 @@ export default function History() {
       )))}
 
       {tab === "weight" && (weights.length === 0 ? (
-        <EmptyState type="trophy" title={tx("لسه مسجلتش وزنك")} subtitle="سجّل وزنك من الصفحة الرئيسية وهتشوف تغييرك هنا." />
+        <EmptyState type="trophy" title={tx("لسه مسجلتش وزنك")} subtitle={tx("سجّل وزنك من الصفحة الرئيسية وهتشوف تغييرك هنا.")} />
       ) : weights.map((w) => (
         <div className="glass hist-row" key={w.date}>
           <div className="hist-main">

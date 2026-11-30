@@ -1,3 +1,4 @@
+import { appLocale } from "../../lib/i18n/locale";
 import {subscribeIdentity} from "../../lib/chatLiveIdentity";
 import PhotoReportDialog from "../../components/PhotoReportDialog";
 import ChatPhoto from "../../components/ChatPhoto";
@@ -30,10 +31,20 @@ import "./privateChat.css";
 import { tx, txf } from "../../lib/i18n/tx";
 
 function stamp(value) {
-  try { return new Date(value).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
+  try { return new Date(value).toLocaleString(appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
 }
 function ErrorBox({ text }) { return text ? <p className="pc-error" role="alert">{text}</p> : null; }
-function PrivacyNote() { return <details className="pc-privacy"><summary>{tx("خصوصية الرسائل وحدود الخدمة")}</summary><p>{CHAT_PRIVACY}</p><p>{tx("التعديل هيظهر للطرفين بعلامة معدّلة. أي بلاغ اتبعت قبل التعديل بيحتفظ بالنص وقت البلاغ.")}</p><p>{CHAT_HEALTH_NOTE}</p><p>خطط التغذية ونسخ التمرين والمواعيد واختيار نسخة الخطة بتتحفظ على السيرفر لطرفي المحادثة. بتشوف مراجعة قبل كل مشاركة أو طلب أو قبول. حذف ملخص محلي مش بيسحب رسالة اتبعتت. إيقاف المتابعة مش بيمسح السجل القديم، وحذف حساب أحد الطرفين بيحذف بيانات المحادثة من الخدمة، مش النسخ اللي احتفظ بيها الطرف التاني.</p><p>{tx("الصور بتتبعت بموافقة منفصلة. نسخة السيرفر مؤقتة لحد تأكيد حفظ الطرف التاني على جهازه أو 7 أيام. النسخ المحلية مش بتتنقل تلقائي لجهاز تاني، وممكن تضيع مع مسح البيانات أو إعادة التثبيت. بلاغ الصورة مش بيرفقها إلا باختيارك، والنسخة المرفقة بتفضل للمراجعة لحد 30 يوم. مفيش اتصال فيديو داخل التطبيق.")}</p></details>; }
+function PrivacyNote() { return <details className="pc-privacy"><summary>{tx("خصوصية الرسائل وحدود الخدمة")}</summary><p>{CHAT_PRIVACY}</p><p>{tx("التعديل هيظهر للطرفين بعلامة معدّلة. أي بلاغ اتبعت قبل التعديل بيحتفظ بالنص وقت البلاغ.")}</p><p>{CHAT_HEALTH_NOTE}</p><p>{tx("خطط التغذية ونسخ التمرين والمواعيد واختيار نسخة الخطة بتتحفظ على السيرفر لطرفي المحادثة. بتشوف مراجعة قبل كل مشاركة أو طلب أو قبول. حذف ملخص محلي مش بيسحب رسالة اتبعتت. إيقاف المتابعة مش بيمسح السجل القديم، وحذف حساب أحد الطرفين بيحذف بيانات المحادثة من الخدمة، مش النسخ اللي احتفظ بيها الطرف التاني.")}</p><p>{tx("الصور بتتبعت بموافقة منفصلة. نسخة السيرفر مؤقتة لحد تأكيد حفظ الطرف التاني على جهازه أو 7 أيام. النسخ المحلية مش بتتنقل تلقائي لجهاز تاني، وممكن تضيع مع مسح البيانات أو إعادة التثبيت. بلاغ الصورة مش بيرفقها إلا باختيارك، والنسخة المرفقة بتفضل للمراجعة لحد 30 يوم. مفيش اتصال فيديو داخل التطبيق.")}</p></details>; }
+
+const CONSENT_DETAILS = [
+  CHAT_PRIVACY,
+  tx("التعديل هيظهر للطرفين بعلامة معدّلة. أي بلاغ اتبعت قبل التعديل بيحتفظ بالنص وقت البلاغ."),
+  CHAT_HEALTH_NOTE,
+  tx("خطط التغذية ونسخ التمرين والمواعيد واختيار نسخة الخطة بتتحفظ على السيرفر لطرفي المحادثة. بتشوف مراجعة قبل كل مشاركة أو طلب أو قبول. حذف ملخص محلي مش بيسحب رسالة اتبعتت. إيقاف المتابعة مش بيمسح السجل القديم، وحذف حساب أحد الطرفين بيحذف بيانات المحادثة من الخدمة، مش النسخ اللي احتفظ بيها الطرف التاني."),
+  tx("بدء المحادثة بيشارك رسالتك واسمك الظاهر مع الطرف اللي اخترته بس. المتابعة مع مدرب ومشاركة بيانات التمرين ليها موافقة منفصلة."),
+  tx("الرسايل بتتحفظ على السيرفر، ومش بتدخل في نسخة بيانات التمرين المحلية. حذف الحساب بيحذف محادثاته من الخدمة، لكن مش بيمسح نسخة أو لقطة شاشة احتفظ بيها الطرف التاني."),
+  tx("الصور بتتبعت بموافقة منفصلة. نسخة السيرفر مؤقتة لحد تأكيد حفظ الطرف التاني على جهازه أو 7 أيام. النسخ المحلية مش بتتنقل تلقائي لجهاز تاني، وممكن تضيع مع مسح البيانات أو إعادة التثبيت. بلاغ الصورة مش بيرفقها إلا باختيارك، والنسخة المرفقة بتفضل للمراجعة لحد 30 يوم. مفيش اتصال فيديو داخل التطبيق."),
+];
 
 export function Consent({ onAccept }) {
   const [agree, setAgree] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
@@ -44,11 +55,16 @@ export function Consent({ onAccept }) {
   }
   return <section className="pc-consent glass">
     <h2>{tx("قبل أول محادثة")}</h2>
-    <p><b>{tx("شروط الاستخدام (باختصار):")}</b> {tx("ممنوع التحرش أو الإساءة أو المحتوى غير اللائق أو الاحتيال أو انتحال الشخصية أو مشاركة بيانات الغير. الرسائل للإرشادات العامة ومش للطوارئ. تقدر تبلّغ عن أي رسالة أو مستخدم، وتحظر أي طرف من محادثتك معاه، وصاحب التطبيق بيراجع المحتوى المُبلَّغ عنه بس.")} <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{tx("اقرأ شروط الاستخدام كاملة")}</a>.</p>
-    <p>{CHAT_PRIVACY}</p><p>{tx("التعديل هيظهر للطرفين بعلامة معدّلة. أي بلاغ اتبعت قبل التعديل بيحتفظ بالنص وقت البلاغ.")}</p><p>{CHAT_HEALTH_NOTE}</p><p>خطط التغذية ونسخ التمرين والمواعيد واختيار نسخة الخطة بتتحفظ على السيرفر لطرفي المحادثة. بتشوف مراجعة قبل كل مشاركة أو طلب أو قبول. حذف ملخص محلي مش بيسحب رسالة اتبعتت. إيقاف المتابعة مش بيمسح السجل القديم، وحذف حساب أحد الطرفين بيحذف بيانات المحادثة من الخدمة، مش النسخ اللي احتفظ بيها الطرف التاني.</p>
-    <p>{tx("بدء المحادثة بيشارك رسالتك واسمك الظاهر مع الطرف اللي اخترته بس. المتابعة مع مدرب ومشاركة بيانات التمرين ليها موافقة منفصلة.")}</p>
-    <p>{tx("الرسايل بتتحفظ على السيرفر، ومش بتدخل في نسخة بيانات التمرين المحلية. حذف الحساب بيحذف محادثاته من الخدمة، لكن مش بيمسح نسخة أو لقطة شاشة احتفظ بيها الطرف التاني.")}</p>
-    <label className="pc-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{tx("قرأت")} <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{tx("شروط الاستخدام")}</a> {tx("وموافق عليها، وفاهم إن ده مش E2EE، وموافق على حفظ الرسائل ومشاركتها مع الطرف اللي هختاره.")}</label>
+    <ul className="pc-consent-points">
+      <li>{tx("ممنوع التحرش أو الإساءة أو الاحتيال أو انتحال الشخصية أو نشر بيانات الغير. الرسائل إرشادات عامة ومش للطوارئ.")}</li>
+      <li>{tx("الرسائل بتتحفظ على السيرفر ومش مشفّرة من الطرف للطرف، وصاحب التطبيق بيراجع المحتوى المُبلَّغ عنه بس.")}</li>
+      <li>{tx("تقدر تبلّغ أو تحظر أي طرف، وحذف حسابك بيمسح محادثاتك من الخدمة.")}</li>
+    </ul>
+    <p className="pc-consent-link"><a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{tx("اقرأ الشروط والتفاصيل الكاملة")}</a></p>
+    <details className="pc-privacy"><summary>{tx("التفاصيل الكاملة قبل ما توافق")}</summary>
+      {CONSENT_DETAILS.map((line, i) => <p key={i}>{line}</p>)}
+    </details>
+    <label className="pc-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{tx("قرأت")} <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{tx("شروط الاستخدام")}</a> {tx("وموافق عليها، وفاهم إن الرسائل مش E2EE وبتتحفظ على السيرفر وتظهر للطرف اللي هختاره.")}</label>
     <ErrorBox text={err} /><button type="button" className="btn btn-primary" disabled={!agree || busy} onClick={accept}>{busy ? tx("بيتحفظ...") : tx("موافق، افتح الرسائل")}</button>
   </section>;
 }
@@ -110,14 +126,14 @@ function Inbox() {
   }
   return <>
     <div className="inbox-masthead"><div><span className="inbox-eyebrow">GYMAK MESSAGES</span><h1>{isEn()?"Your conversations":"رسايلك"}</h1><p>{isEn()?"A little support. A better next step.":"سؤال صغير. خطوة أحسن."}</p></div><Link to="/chat-profile" className="inbox-settings" aria-label={isEn()?"My profile and privacy":"ملفي وخصوصية الرسايل"}><LineIcon name="user" size={23}/></Link></div><div className="inbox-quicklinks"><UsernameSearch/><Link to="/professionals">{isEn()?"Find a coach":"مدربين ودكاترة"}<span>↗</span></Link><button type="button" disabled={busy} onClick={load} aria-label={isEn()?"Refresh":"تحديث"}><LineIcon name="refresh" size={17}/></button></div>
-    <label className="inbox-search"><LineIcon name="search" size={19}/><input aria-label={isEn()?"Search conversations by name":"بحث في المحادثات بالاسم"} type="search" maxLength={80} value={search} onChange={e=>setSearch(e.target.value)} placeholder={isEn()?"Search by name":"دور بالاسم"}/></label>
+    <label className="inbox-search"><LineIcon name="search" size={19}/><input aria-label={isEn()?"Search existing conversations only by name or username":"بحث في المحادثات الحالية فقط بالاسم أو اليوزر"} type="search" maxLength={80} value={search} onChange={e=>setSearch(e.target.value)} placeholder={isEn()?"Filter your existing conversations":"فلتر محادثاتك الحالية بس"}/></label>
     {developerSelf && <Link to="/chat-profile" className="developer-contact developer-self-preview"><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span><strong>{isEn()?"GYMAK developer":"مطور GYMAK"} <VerifiedBadge developer/></strong><small>{isEn()?"Your pinned developer card · edit your profile":"حسابك المثبت للمستخدمين · تعديل ملفك"}</small></span><LineIcon name="user" size={20}/></Link>}
     {contacts.some(c=>c.is_developer)&&<div className="developer-contacts">{contacts.filter(c=>c.is_developer).map(c=><button type="button" className="developer-contact" key={c.user_id} disabled={!!starting} onClick={()=>open(c)}><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span><strong>{c.label} <VerifiedBadge developer/></strong><small>{isEn()?"GYMAK developer · contact support":"مطور GYMAK · تواصل معايا"}</small></span><LineIcon name="chat" size={20}/></button>)}</div>}
     <ErrorBox text={err} />
     {!busy && !err && rows.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
     <div className="pc-list inbox-list">{rows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className="pc-thread">
       <ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>
-      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}</strong><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':'ar-EG',{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':'ar-EG',{day:'numeric',month:'short'})}</time></span><span className="inbox-preview">{r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة")}</span><small>{r.kind==='support'?(isEn()?"App developer":"مطور التطبيق"):(r.kind==='direct'?(isEn()?'Member':'عضو'):CHAT_ROLE_LABELS[r.kind])}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
+      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}</strong><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span><span className="inbox-preview">{r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة")}</span><small>{r.kind==='support'?(isEn()?"App developer":"مطور التطبيق"):(r.kind==='direct'?(isEn()?'Member':'عضو'):CHAT_ROLE_LABELS[r.kind])}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
       {Number(r.unread)>0&&<span className="pc-unread" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}>{r.unread>99?'99+':r.unread}</span>}
     </Link>)}</div>
     {more && <button type="button" className="pc-small" disabled={busy} onClick={older}>{tx("محادثات أقدم")}</button>}
@@ -148,8 +164,8 @@ function MessageText({ body }) {
   return <><p className="pc-message-text">{splitChatLinks(body).map((part, i) => part.href ? <a key={i} href={part.href} target="_blank" rel="noopener noreferrer nofollow" referrerPolicy="no-referrer" onClick={(event) => open(event, part.href)}>{part.text}<small className="pc-link-host" dir="ltr">{part.host}</small></a> : <span key={i}>{part.text}</span>)}</p>{err && <small role="alert">{err}</small>}</>;
 }
 
-function chatDay(value) { return new Date(value).toLocaleDateString("ar-EG", {day:"numeric",month:"long",year:"numeric"}); }
-function chatTime(value) { return new Date(value).toLocaleTimeString("ar-EG", {hour:"2-digit",minute:"2-digit"}); }
+function chatDay(value) { return new Date(value).toLocaleDateString(appLocale(), {day:"numeric",month:"long",year:"numeric"}); }
+function chatTime(value) { return new Date(value).toLocaleTimeString(appLocale(), {hour:"2-digit",minute:"2-digit"}); }
 function Thread({ id, userId }) {
   const [actionMessage,setActionMessage]=useState(null);
   const [receipt,setReceipt]=useState(null);const [identityVersion,setIdentityVersion]=useState(0);
@@ -255,10 +271,10 @@ function Thread({ id, userId }) {
     </header>
     {showTools && <aside className="pc-chat-tools">
     {thread && <div className="pc-thread-actions">
-      {["coach","doctor"].includes(thread.kind)&&<button type="button" className="pc-small" onClick={()=>{setShowAppointments(x=>!x);setShowSearch(false);setShowPlan(false);setShowHistory(false);}}>مواعيد المتابعة</button>}
-      <button type="button" className="pc-small" onClick={()=>{setShowSearch(x=>!x);setShowAppointments(false);setShowPlan(false);setShowHistory(false);}}>بحث والمثبتة</button>
-      {thread.kind === "coach" && <button type="button" className="pc-small" onClick={()=>{setShowHistory(x=>!x);setShowAppointments(false);setShowSearch(false);setShowPlan(false);}}>سجل خطة التمرين</button>}
-      {thread.kind === "doctor" && <button type="button" className="pc-small" onClick={()=>{setShowPlan(x=>!x);setShowAppointments(false);setShowSearch(false);setShowHistory(false);}}>خطة التغذية</button>}
+      {["coach","doctor"].includes(thread.kind)&&<button type="button" className="pc-small" onClick={()=>{setShowAppointments(x=>!x);setShowSearch(false);setShowPlan(false);setShowHistory(false);}}>{tx("مواعيد المتابعة")}</button>}
+      <button type="button" className="pc-small" onClick={()=>{setShowSearch(x=>!x);setShowAppointments(false);setShowPlan(false);setShowHistory(false);}}>{tx("بحث والمثبتة")}</button>
+      {thread.kind === "coach" && <button type="button" className="pc-small" onClick={()=>{setShowHistory(x=>!x);setShowAppointments(false);setShowSearch(false);setShowPlan(false);}}>{tx("سجل خطة التمرين")}</button>}
+      {thread.kind === "doctor" && <button type="button" className="pc-small" onClick={()=>{setShowPlan(x=>!x);setShowAppointments(false);setShowSearch(false);setShowHistory(false);}}>{tx("خطة التغذية")}</button>}
       <button type="button" className="pc-small" onClick={() => setReport({ kind: "user" })}>{tx("إبلاغ")}</button>
       <button type="button" className="pc-small" disabled={blockBusy} onClick={toggleBlock}>{blockBusy ? "..." : blockedByMe ? tx("إلغاء الحظر") : tx("حظر")}</button>
     </div>}
@@ -281,6 +297,7 @@ function Thread({ id, userId }) {
       <div className="pc-watermark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 15 L19.6 32.5 L19.6 67.5 L50 85 L80.4 67.5 L80.4 50 L53 50"/></svg><span>GYMAK</span></div>
       {rows.map((m,index) => <div className="pc-message-row" key={m.id}>
         {(index===0||chatDay(rows[index-1].created_at)!==chatDay(m.created_at)) && <div className="pc-day"><span>{chatDay(m.created_at)}</span></div>}
+        {m.author_id!==userId&&(index===0||rows[index-1].author_id!==m.author_id||chatDay(rows[index-1].created_at)!==chatDay(m.created_at))&&<ChatAvatar identityVersion={identityVersion} className="pc-message-avatar" userId={m.author_id} label={thread?.peer_label||''} developer={thread?.is_developer}/>}
         <article aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${index>0&&rows[index-1].author_id===m.author_id&&chatDay(rows[index-1].created_at)===chatDay(m.created_at)?"grouped":""}`}>
 
         {m.photo_id?<ChatPhoto photoId={m.photo_id} userId={userId} mine={m.author_id===userId}/>:<MessageText body={m.body} />}
@@ -299,7 +316,7 @@ function Thread({ id, userId }) {
     {photo&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog photo-preview" role="dialog" aria-modal="true" aria-label={isEn()?"Send photo":"إرسال صورة"}><h2>{isEn()?"Send a photo":"إرسال صورة"}</h2><img src={photo.url} alt={isEn()?"Photo preview":"معاينة الصورة"}/><p>{isEn()?"The recipient saves it on one device. The server copy is deleted after that device confirms saving, or expires after 7 days. Clearing app data or reinstalling can lose your copy. This is not E2EE.":"الطرف التاني بيحفظها على جهاز واحد. نسخة السيرفر بتتمسح بعد تأكيد الحفظ أو بتنتهي بعد 7 أيام. مسح بيانات التطبيق أو تثبيته من جديد ممكن يضيّع نسختك. ده مش E2EE."}</p>{thread?.kind==='doctor'&&<p className="pc-error">{isEn()?"Avoid faces, IDs, prescriptions and medical records unless necessary. This is not a medical-record service or emergency care.":"متبعتش وشوش أو بطايق أو وصفات وتقارير طبية إلا لو ضروري. دي مش خدمة حفظ سجلات طبية ولا للطوارئ."}</p>}<label className="pc-check"><input type="checkbox" checked={photoAgree} disabled={photoBusy} onChange={e=>setPhotoAgree(e.target.checked)}/>{isEn()?"I reviewed this photo and agree to share it with this person.":"راجعت الصورة وموافق أشاركها مع الشخص ده."}</label><ErrorBox text={photoError}/><div className="pc-edit-buttons"><button className="btn btn-primary" disabled={photoBusy||!photoAgree||!online} onClick={deliverPhoto}>{photoBusy?'…':isEn()?'Send photo':'إرسال الصورة'}</button><button className="pc-small" disabled={photoBusy} onClick={()=>{URL.revokeObjectURL(photo.url);setPhoto(null);setPhotoError("");}}>{isEn()?'Cancel':'إلغاء'}</button></div></section></div>}
     {actionMessage&&<div className="pc-actions-backdrop" onClick={e=>{if(e.target===e.currentTarget)setActionMessage(null);}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات الرسالة")} onKeyDown={e=>{if(e.key==='Escape')setActionMessage(null);if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{tx("خيارات الرسالة")}</h2><p className="pc-action-preview">{actionMessage.body}</p>
           {actionMessage.author_id === userId && !actionMessage.photo_id && thread?.writable && <button type="button" disabled={!online || editBusy} onClick={()=>{setActionMessage(null);setEditing(actionMessage);setEditText(actionMessage.body);setEditErr("");setNote("");}}>{tx("تعديل الرسالة")}</button>}
-          <button type="button" disabled={pinBusy} onClick={async()=>{if(pinBusy)return;setActionMessage(null);setPinBusy(true);try{await chatToolsRpc("care_chat_pin",{p_thread:id,p_message:actionMessage.id,p_pin:true});if(live.current)setNote("اتثبتت عندك بس. افتح بحث والمثبتة عشان ترجع لها.");}catch{if(live.current)setNote("التثبيت متعملش. محتاج تفعيل السيرفر، والحد 30 رسالة للمحادثة.");}finally{if(live.current)setPinBusy(false);}}}>{tx("ثبّت عندي")}</button>
+          <button type="button" disabled={pinBusy} onClick={async()=>{if(pinBusy)return;setActionMessage(null);setPinBusy(true);try{await chatToolsRpc("care_chat_pin",{p_thread:id,p_message:actionMessage.id,p_pin:true});if(live.current)setNote(tx("اتثبتت عندك بس. افتح بحث والمثبتة عشان ترجع لها."));}catch{if(live.current)setNote(tx("التثبيت متعملش. محتاج تفعيل السيرفر، والحد 30 رسالة للمحادثة."));}finally{if(live.current)setPinBusy(false);}}}>{tx("ثبّت عندي")}</button>
           {actionMessage.author_id !== userId && <button type="button" onClick={() => {setActionMessage(null);setReport({ kind: "message", message: actionMessage });}}>{tx("إبلاغ")}</button>}
         <button type="button" autoFocus className="pc-action-cancel" onClick={()=>setActionMessage(null)}>{tx("إلغاء")}</button></section></div>}
     {editing && <div className="pc-edit-backdrop"><section className="pc-edit-dialog glass" role="dialog" aria-modal="true" aria-labelledby="pc-edit-title" onKeyDown={e=>{if(e.key==="Escape"&&!editBusy)setEditing(null);if(e.key==="Tab"){const nodes=[...e.currentTarget.querySelectorAll("button:not(:disabled),textarea:not(:disabled)")];const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}}>
@@ -320,7 +337,7 @@ function ChatSession({ userId }) {
   const { threadId } = useParams(); const [boot, setBoot] = useState(null); const [err, setErr] = useState("");
   const [reload, setReload] = useState(0);
   useEffect(() => { let active = true; setBoot(null); setErr(""); chatBootstrap().then((b) => { if (active) setBoot(b); }).catch((e) => { if (active) setErr(chatError(e)); }); return () => { active = false; }; }, [userId, reload]);
-  return <div className="pc-page" dir="rtl">
+  return <div className="pc-page" dir={isEn()?"ltr":"rtl"}>
     {!threadId && <><DetailTopBar title={tx("المحادثات")} backTo="/profile" /></>}
     {err ? <><ErrorBox text={err} /><button type="button" className="pc-small" onClick={() => setReload((n) => n + 1)}>{tx("جرّب تاني")}</button><Link to="/profile" className="pc-small">{tx("حسابي")}</Link></> : !boot ? <p role="status" className="pc-hint">{tx("بنجهّز الرسائل...")}</p> : !boot.consent ? <Consent onAccept={() => setReload((n) => n + 1)} /> : threadId ? <Thread key={threadId} id={threadId} userId={userId} /> : <Inbox />}
   </div>;

@@ -1,3 +1,8 @@
+import AvatarImage from "../../components/AvatarImage";
+import { parseNumberInput } from "../../lib/numInput";
+import VerifiedBadge from '../../components/VerifiedBadge';
+import {subscribeIdentity} from '../../lib/chatLiveIdentity';
+import PrivateAgeField from '../../components/PrivateAgeField';
 import {getChatProfile,saveChatProfile,uploadChatAvatar} from "../../lib/chatIdentity";
 import {performTrainingReset,clearTrainingLocally} from '../../lib/trainingReset';
 import {supabase} from '../../lib/supabaseClient';
@@ -46,6 +51,8 @@ export default function Profile({ panel = null }) {
   const toast = useToast();
   const { lang: currentLang, setLang } = useI18n();
   const { user } = useAuth();
+  const [myIdentity,setMyIdentity]=useState(null);
+  useEffect(()=>{let live=true;setMyIdentity(null);const load=()=>{if(user?.id)getChatProfile(user.id).then(p=>{if(live)setMyIdentity(p);}).catch(()=>{});};load();const off=subscribeIdentity(user?.id,load);const visible=()=>{if(!document.hidden)load();};document.addEventListener('visibilitychange',visible);return()=>{live=false;off();document.removeEventListener('visibilitychange',visible);};},[user?.id]);
   const identityOwnerRef=useRef(user?.id);identityOwnerRef.current=user?.id;
   const { theme: activeTheme } = useTheme();
 
@@ -192,7 +199,7 @@ export default function Profile({ panel = null }) {
     const current = Store.getProfile().heightCm;
     const val = await promptAsync({ title: tx("اكتب طولك بالسنتيمتر (لحساب BMI):"), inputType: "number", defaultValue: current || "" });
     if (val === null || val === undefined || val === "") return;
-    const n = parseFloat(val);
+    const n = parseNumberInput(val);
     if (!validHeight(n)) { toast(txf(`الطول لازم يكون بين {0} و {1} سم.`, [HEIGHT_RANGE[0], HEIGHT_RANGE[1]])); return; }
     Store.setHeight(n); refresh();
   }
@@ -202,7 +209,7 @@ export default function Profile({ panel = null }) {
     const currentDisp = currentKg != null ? Store.toDisplayWeight(currentKg) : "";
     const val = await promptAsync({ title: txf(`اكتب وزنك المستهدف ({0}):`, [Store.unitLabel()]), inputType: "number", defaultValue: currentDisp });
     if (val === null || val === undefined || val === "") return;
-    const kg = Store.fromDisplayWeight(parseFloat(val));
+    const kg = Store.fromDisplayWeight(parseNumberInput(val));
     if (!validGoalKg(kg)) { toast(txf(`الوزن المستهدف لازم يكون بين {0} و {1} كجم.`, [GOAL_RANGE_KG[0], GOAL_RANGE_KG[1]])); return; }
     Store.setGoalWeight(kg); refresh();
   }
@@ -263,7 +270,7 @@ export default function Profile({ panel = null }) {
     const ok=await confirmAsync({title:en?'Reset training history permanently?':'تصفير سجل التدريب نهائيًا؟',label:en?'Clears synced workouts, weight, food, records and XP, plus measurements, water and progress photos on this device. Keeps your account, identity, chats, exercises, favorites and saved meals. Local photos on other devices cannot be erased remotely.':'هيمسح التمارين والأوزان والأكل والأرقام القياسية والنقاط من الحساب، والقياسات والمية وصور التقدم من الجهاز ده. حسابك وهويتك والشات والتمارين والمفضلة والوجبات المحفوظة هيفضلوا. صور الأجهزة التانية المحلية مش بتتمسح عن بعد.',danger:true,confirmLabel:en?'Continue':'متابعة',cancelLabel:en?'Cancel':'إلغاء'});
     if(!ok)return;
     const answer=await promptAsync({title:en?'Final confirmation':'التأكيد النهائي',label:en?'Type exactly RESET TRAINING (or the Arabic phrase تصفير التدريب), no extra spaces':'اكتب بالظبط: تصفير التدريب (أو RESET TRAINING) من غير مسافات زيادة',placeholder:en?'RESET TRAINING':'تصفير التدريب',defaultValue:'',danger:true,confirmLabel:en?'Reset permanently':'تصفير نهائي',cancelLabel:en?'Cancel':'إلغاء'});
-    const norm=v=>String(v||'').normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();if(answer===null||answer===undefined||answer===false)return;if(![ 'RESET TRAINING','تصفير التدريب'].map(norm).includes(norm(answer))){toast(en?'Phrase did not match. Type exactly RESET TRAINING or تصفير التدريب, no extra spaces.':'الكلمة مش مطابقة. اكتب بالظبط: تصفير التدريب أو RESET TRAINING من غير مسافات زيادة.');return;}
+    const norm=v=>String(v||'').normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();if(answer===null||answer===undefined||answer===false)return;if(![ 'RESET TRAINING',tx("تصفير التدريب")].map(norm).includes(norm(answer))){toast(en?'Phrase did not match. Type exactly RESET TRAINING or تصفير التدريب, no extra spaces.':'الكلمة مش مطابقة. اكتب بالظبط: تصفير التدريب أو RESET TRAINING من غير مسافات زيادة.');return;}
     if(identityOwnerRef.current!==uid){toast(en?'Account changed. Try again.':'الحساب اتغير. حاول تاني.');return;}
     resetBusy.current=true;
     try{
@@ -286,15 +293,16 @@ export default function Profile({ panel = null }) {
         </div>
         <div className="profile-head-body">
           <div className="p-avatar-wrap">
-            <div className="p-avatar-ring"><img src={profile.avatar || "/icon-192.png"} alt={tx("صورتي")} /></div>
+            <div className="p-avatar-ring"><AvatarImage src={profile.avatar || "/avatar-default.svg"} alt={tx("صورتي")} /></div>
             <div className="p-level-badge">Lv. {profile.level}</div>
             <button className="avatar-edit-btn" aria-label={tx("تغيير الصورة الشخصية")} onClick={() => setShowEdit(true)}>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" /><circle cx="12" cy="13" r="4" /></svg>
             </button>
           </div>
-          <p className="p-name" style={{ cursor: "pointer" }} {...press(() => setShowEdit(true))}>{profile.name || tx("بطل الجيم")}</p>
+          <p className="p-name" style={{ cursor: "pointer" }} {...press(() => setShowEdit(true))}>{profile.name || tx("بطل الجيم")} {myIdentity?.verified && <VerifiedBadge developer={myIdentity.is_developer}/>}</p>
           {profile.username && <p className="p-username">@{profile.username}</p>}
           {profile.bio && <p className="p-bio">{profile.bio}</p>}
+          <Link className="pc-small" to="/chat-profile">{tx("صورتي وخصوصيتي في المحادثات")}</Link>
           <p className="p-role">{tx("عضو منذ")} {arDateFull(profile.memberSince)}</p>
 
 
@@ -318,6 +326,7 @@ export default function Profile({ panel = null }) {
       </div>
       {pTab==='me'&&<><Profile panel="training"/><Profile panel="body"/></>}
       {pTab==='ach'&&<Profile panel="ach"/>}
+      {pTab==='me'&&<PrivateAgeField key={user?.id}/>}
       {pTab==='set'&&<div className="profile-legacy-settings"><section className="ux-group"><h3 className="legacy-settings-title">{tx("الحساب ومزامنة البيانات")}</h3><div className="ux-group-body"><Link to={user ? "/account" : "/auth/login"} className="settings-row" style={{ textDecoration: "none", color: "inherit" }}>
           <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--info-text)" strokeWidth="2" strokeLinecap="round"><path d="M4 12a8 8 0 0 1 14.93-4M20 12a8 8 0 0 1-14.93 4" /><path d="M4 4v4h4M20 20v-4h-4" /></svg></div>
           <span className="settings-name">{user ? tx("حسابي ومزامنة البيانات") : tx("تسجيل الدخول ومزامنة البيانات")}</span>
@@ -345,14 +354,14 @@ export default function Profile({ panel = null }) {
           <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="2" strokeLinecap="round"><path d="M12 2a7 7 0 0 0-7 7v3.6c0 .5-.2 1-.6 1.4L3 16.5h18l-1.4-2.5c-.4-.4-.6-.9-.6-1.4V9a7 7 0 0 0-7-7Z" /><path d="M9 19a3 3 0 0 0 6 0" /></svg></div>
           <span className="settings-name">{tx("التذكير اليومي")}</span>
           <svg className="settings-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>
-        </div><Link to="/notifications" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("التنبيهات ←")}</Link></div></section><section className="ux-group"><h3 className="legacy-settings-title">{tx("المساعدة والدعم")}</h3><div className="ux-group-body"><Link to="/help" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("المساعدة وأسئلة شائعة ←")}</Link><Link to="/chat-profile" className="glass coach-card" style={{padding:14,display:"block",fontWeight:700,marginBottom:10}}>{tx("ملفي وخصوصيتي في المحادثات ←")}</Link><Link to="/contact" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("تواصل معانا ←")}</Link><Link to="/tour" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("جولة تعريفية بالتطبيق ←")}</Link><a
+        </div><Link to="/notifications" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("التنبيهات ←")}</Link></div></section><section className="ux-group"><h3 className="legacy-settings-title">{tx("المساعدة والدعم")}</h3><div className="ux-group-body"><Link to="/help" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("المساعدة وأسئلة شائعة ←")}</Link><Link to="/friends" className="glass coach-card" style={{padding:14,display:"block",fontWeight:700,marginBottom:10}}>{currentLang==='en'?"Friends and ranking ←":"الأصدقاء والترتيب ←"}</Link><Link to="/chat-profile" className="glass coach-card" style={{padding:14,display:"block",fontWeight:700,marginBottom:10}}>{tx("ملفي وخصوصيتي في المحادثات ←")}</Link><Link to="/contact" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("تواصل معانا ←")}</Link><Link to="/tour" className="glass coach-card" style={{ textDecoration: "none", color: "inherit", marginBottom: 10, padding: 14, display: "block", fontWeight: 700 }}>{tx("جولة تعريفية بالتطبيق ←")}</Link><a
           href={Store.getDeveloperWhatsAppUrl()} target="_blank" rel="noreferrer"
           className="settings-row" style={{ textDecoration: "none", color: "inherit" }}
         >
           <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success)" strokeWidth="2" strokeLinecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" /></svg></div>
           <span className="settings-name">{tx("تواصل مع المطور")}</span>
           <svg className="settings-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>
-        </a></div></section><section className="ux-group"><h3 className="legacy-settings-title">{tx("عن التطبيق والمشاركة")}</h3><div className="ux-group-body"><button type="button" className="glass coach-card" style={{ marginBottom: 10, padding: 14, display: "block", width: "100%", textAlign: "start", color: "inherit", font: "inherit", fontWeight: 700 }} onClick={async () => { const r = await shareText({ title: "GYMAK", text: tx("بتمرن وبتتابع أكلك؟ جرّب GYMAK، تطبيق جيم وتغذية بالعربي ببلاش."), url: APP_URL }); if (r === "copied") toast(tx("اللينك اتنسخ")); }}>{tx("شارك التطبيق مع صحابك ←")}</button><div
+        </a></div></section><section className="ux-group"><h3 className="legacy-settings-title">{tx("عن التطبيق والمشاركة")}</h3><div className="ux-group-body"><button type="button" className="glass coach-card" style={{ marginBottom: 10, padding: 14, display: "block", width: "100%", textAlign: "start", color: "inherit", font: "inherit", fontWeight: 700 }} onClick={async () => { try { const r = await shareText({ title: "GYMAK", text: tx("بتمرن وبتتابع أكلك؟ جرّب GYMAK، تطبيق جيم وتغذية بالعربي ببلاش."), url: APP_URL }); if (r === "copied") toast(tx("اللينك اتنسخ")); else if (r === "failed") toast(tx("معرفناش نشارك اللينك.")); } catch { toast(tx("معرفناش نشارك اللينك.")); } }}>{tx("شارك التطبيق مع صحابك ←")}</button><div
           className="settings-row"
           style={{ cursor: checkingUpdate ? "default" : "pointer", opacity: checkingUpdate ? 0.6 : 1 }}
           {...press(() => window.dispatchEvent(new Event("gymak-open-update-center")))}
@@ -430,12 +439,12 @@ export default function Profile({ panel = null }) {
           <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="2" strokeLinecap="round"><path d="M12 8v4l3 2" /><circle cx="12" cy="12" r="9" /></svg></div>
           <span className="settings-name">{tx("سجل التمارين والأكل والوزن")}</span>
           <svg className="settings-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>
-        </Link></>}{panel === "training" && <><Link to="/weekly-check-in" className="glass coach-card" style={{display:"block",padding:16,marginBottom:10,color:"inherit",textDecoration:"none",fontWeight:800}}>متابعتي الأسبوعية ←</Link><button type="button" className="glass coach-card" aria-pressed={Store.getRamadan()} style={{ marginBottom: 10, padding: 14, display: "block", width: "100%", textAlign: "start", color: "inherit", font: "inherit", fontWeight: 700 }} onClick={() => { const on = Store.setRamadan(!Store.getRamadan()); toast(on ? tx("وضع رمضان اتفعّل") : tx("وضع رمضان اتقفل")); }}>{tx("وضع رمضان:")} {Store.getRamadan() ? tx("شغّال") : tx("مقفول")}</button><Link to="/ai-coach" className="glass coach-card" style={{ textDecoration: "none", color: "inherit" }}>
+        </Link></>}{panel === "training" && <><Link to="/weekly-check-in" className="glass coach-card" style={{display:"block",padding:16,marginBottom:10,color:"inherit",textDecoration:"none",fontWeight:800}}>{tx("متابعتي الأسبوعية ←")}</Link><button type="button" className="glass coach-card" aria-pressed={Store.getRamadan()} style={{ marginBottom: 10, padding: 14, display: "block", width: "100%", textAlign: "start", color: "inherit", font: "inherit", fontWeight: 700 }} onClick={() => { const on = Store.setRamadan(!Store.getRamadan()); toast(on ? tx("وضع رمضان اتفعّل") : tx("وضع رمضان اتقفل")); }}>{tx("وضع رمضان:")} {Store.getRamadan() ? tx("شغّال") : tx("مقفول")}</button><Link to="/ai-coach" className="glass coach-card" style={{ textDecoration: "none", color: "inherit" }}>
         <div className="coach-ic">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a4 4 0 0 0-4 4v1a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4Z" /><path d="M6 21v-1a6 6 0 0 1 12 0v1" /><path d="M9 10.5s1 1 3 1 3-1 3-1" /></svg>
         </div>
         <div className="coach-info">
-          <p className="coach-title">{tx("مدرّبك الذكي")}</p>
+          <p className="coach-title">{tx("مقترحات")}</p>
           <p className="coach-sub">{coachLine(Store.getWorkoutDays ? Store.getWorkoutDays() : [])}</p>
         </div>
         <svg className="coach-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>

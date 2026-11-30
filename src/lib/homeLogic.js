@@ -1,5 +1,6 @@
 // Pure helpers for the home page (Dashboard).
 import { localISO, shiftISO } from "./dateKey";
+import { parseNumberInput } from "./numInput";
 import { weightTone } from "./stats/format";
 import { tx, txf } from "./i18n/tx";
 import { isEn } from "./i18n/lang";
@@ -9,27 +10,29 @@ export const BODYFAT_RANGE = [2, 70];
 
 // Parses what the user typed into the weight sheet. weightKg is converted already.
 export function parseWeightForm({ weight, bodyFat, date }, fromDisplay, today = localISO()) {
-  const w = parseFloat(weight);
-  if (!Number.isFinite(w)) return { ok: false, error: tx("اكتب وزنك.") };
+  const w = parseNumberInput(weight);
+  if (w == null) return { ok: false, error: tx("اكتب وزنك.") };
   const kg = fromDisplay(w);
   if (!(kg >= WEIGHT_RANGE_KG[0] && kg <= WEIGHT_RANGE_KG[1])) {
     return { ok: false, error: txf(`الوزن لازم يكون بين {0} و {1} كجم.`, [WEIGHT_RANGE_KG[0], WEIGHT_RANGE_KG[1]]) };
   }
   let bf = null;
   if (bodyFat !== "" && bodyFat != null) {
-    bf = parseFloat(bodyFat);
+    bf = parseNumberInput(bodyFat);
     if (!(bf >= BODYFAT_RANGE[0] && bf <= BODYFAT_RANGE[1])) return { ok: false, error: txf(`نسبة الدهون لازم تكون بين {0} و {1}%.`, [BODYFAT_RANGE[0], BODYFAT_RANGE[1]]) };
   }
   const day = date || today;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false, error: tx("التاريخ مش صحيح.") };
   if (day > today) return { ok: false, error: tx("مينفعش تسجّل وزن في تاريخ لسه ماجاش.") };
   return { ok: true, kg, bodyFat: bf, date: day };
 }
 
 // "النهارده" / "امبارح" / "من 3 أيام" / "من أسبوع" ...
 export function relDayAr(iso, today = localISO()) {
-  if (!iso) return "";
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "";
   const n = Math.round((Date.UTC(...today.split("-").map((v, i) => (i === 1 ? +v - 1 : +v))) - Date.UTC(...iso.split("-").map((v, i) => (i === 1 ? +v - 1 : +v)))) / 86400000);
-  if (n <= 0) return tx("النهارده");
+  if (n < 0) return "";
+  if (n === 0) return tx("النهارده");
   if (n === 1) return tx("امبارح");
   if (n === 2) return tx("من يومين");
   if (n <= 10) return txf(`من {0} أيام`, [n]);

@@ -1,3 +1,6 @@
+import {validSavedState} from "../savedStateShape";
+import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
+import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel} from "../workoutSession";
 import { GYM_EXPANSION_MORE } from "../content/gymExpansionMore";
 import {GYM_EXPANSION} from "../content/gymExpansion";
 /* =========================================================
@@ -55,7 +58,7 @@ let ownerView = false;
       cheatDays: [], // ISO dates: free days that don't break the streak
       savedMeals: [], // {id, name, items:[{name,grams,kcal,protein,carbs,fat}]}
       foodLog: [], // {date, items:[{name,grams,kcal,protein,carbs,fat}], totalKcal, totalProtein, totalCarbs, totalFat}
-      settings: { unit: "kg", notifEnabled: false, notifTime: "19:00", lang: "ar" },
+      settings: { unit: "kg", notificationsMaster:true, notifEnabled: true, notifTime: "19:00", lang: "ar" },
       // Local deletions not yet confirmed on the server (see Store.deleteXxx and sync/domains.js).
       // Stops a pull from resurrecting a row the user deleted while offline.
       pendingDeletes: { weight: [], food: [], exerciseLogs: [], prs: [] },
@@ -81,17 +84,20 @@ let ownerView = false;
       { title: "كور وتحمل", exerciseIds: ["dumbbell-lunges", "pushup", "plank", "hanging-leg-raise", "crunch"] },
     ],
     "arnold-split": [
-      { title: "صدر وظهر", exerciseIds: ["bench-press-barbell", "incline-dumbbell-press", "cable-crossover", "dumbbell-fly", "lat-pulldown", "barbell-row", "seated-cable-row"] },
-      { title: "أكتاف وذراعين", exerciseIds: ["shoulder-press-barbell", "lateral-raise", "rear-delt-fly", "front-raise", "barbell-curl", "tricep-pushdown", "skullcrusher"] },
+      { title: "صدر وظهر", exerciseIds: ["bench-press-barbell", "lat-pulldown", "incline-dumbbell-press", "barbell-row", "cable-crossover", "seated-cable-row"] },
+      { title: "أكتاف وذراعين", exerciseIds: ["shoulder-press-barbell", "lateral-raise", "rear-delt-fly", "barbell-curl", "skullcrusher", "overhead-rope-extension"] },
       { title: "أرجل", exerciseIds: ["squat-barbell", "leg-press", "leg-extension", "lying-leg-curl", "calf-raise"] },
-      { title: "صدر وظهر (تكرار)", exerciseIds: ["bench-press-barbell", "incline-dumbbell-press", "lat-pulldown", "deadlift"] },
-      { title: "أكتاف وذراعين (تكرار)", exerciseIds: ["dumbbell-shoulder-press", "lateral-raise", "hammer-curl", "dips", "preacher-curl"] },
-      { title: "أرجل (تكرار)", exerciseIds: ["squat-barbell", "dumbbell-lunges", "hip-thrust", "seated-calf-raise"] },
+      { title: "صدر وظهر 2", exerciseIds: ["deadlift", "incline-barbell-press", "pullup", "decline-bench-press", "t-bar-row", "machine-chest-fly"] },
+      { title: "أكتاف وذراعين 2", exerciseIds: ["arnold-press", "cable-lateral-raise", "face-pull", "incline-db-curl", "hammer-curl", "dips"] },
+      { title: "أرجل 2", exerciseIds: ["hack-squat", "romanian-deadlift", "dumbbell-lunges", "hip-thrust", "seated-calf-raise"] },
     ],
     "push-pull-legs": [
       { title: "دفع (صدر/أكتاف/ترايسبس)", exerciseIds: ["bench-press-barbell", "incline-dumbbell-press", "shoulder-press-barbell", "lateral-raise", "tricep-pushdown", "dumbbell-triceps-extension"] },
-      { title: "سحب (ظهر/بايسبس)", exerciseIds: ["deadlift", "lat-pulldown", "barbell-row", "seated-cable-row", "face-pull", "barbell-curl", "hammer-curl"] },
+      { title: "سحب (ظهر/بايسبس)", exerciseIds: ["deadlift", "lat-pulldown", "barbell-row", "face-pull", "barbell-curl", "hammer-curl"] },
       { title: "أرجل", exerciseIds: ["squat-barbell", "leg-press", "romanian-deadlift", "leg-extension", "calf-raise"] },
+      { title: "دفع 2 (صدر/أكتاف/ترايسبس)", exerciseIds: ["incline-barbell-press", "dumbbell-shoulder-press", "dips", "cable-crossover", "cable-lateral-raise", "overhead-rope-extension"] },
+      { title: "سحب 2 (ظهر/بايسبس)", exerciseIds: ["chin-up", "t-bar-row", "seated-cable-row", "rear-delt-fly", "incline-db-curl", "preacher-curl"] },
+      { title: "أرجل 2", exerciseIds: ["hack-squat", "walking-lunge", "hip-thrust", "lying-leg-curl", "seated-calf-raise"] },
     ],
     "upper-lower": [
       { title: "علوي 1", exerciseIds: ["bench-press-barbell", "barbell-row", "shoulder-press-barbell", "barbell-curl", "tricep-pushdown"] },
@@ -112,6 +118,13 @@ let ownerView = false;
     ],
   };
 
+  // Sensible size of one session: at most 6 exercises and 22 working sets, and on a
+  // day that trains several muscle groups at most 3 exercises (about 10-12 sets) per group (legs count up to 5: quads, hamstrings, glutes and calves are one group in the app).
+  // Rationale: weekly sets per muscle matter most (about 10+ per week), and the extra
+  // benefit of more sets inside ONE session flattens out, so extra volume is better
+  // placed on another day of the week than stacked into one session.
+  const PROGRAM_DAY_LIMITS = { maxExercises: 6, maxSets: 22, maxPerMuscleMultiDay: 3, maxLegsExercises: 5 };
+
   const PROGRAMS = [
     ...WOMEN_PROGRAMS,
     {
@@ -130,7 +143,7 @@ let ownerView = false;
       desc: "تقسيم بسيط يناسب اللي وقته محدود — 4 أيام بس في الأسبوع، وبيدي توازن كويس بين الجزء العلوي والسفلي مع راحة كافية.",
     },
     {
-      id: "glutes-tone", goal: "fitness", name: "أرداف وتشكيل", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع",
+      id: "glutes-tone", only: "female", goal: "fitness", name: "أرداف وتشكيل", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع",
       dayChips: ["أرداف وأرجل", "علوي وكور", "أرداف وسمانة"],
       desc: "برنامج بيركز على الأرداف والأرجل مع يوم علوي وكور لتشكيل متوازن. مناسب للبنات وأي حد هدفه تشكيل الجزء السفلي.",
     },
@@ -155,18 +168,24 @@ let ownerView = false;
   // kcal/protein/carbs/fat per 100g. pieceWeight (grams) used when someone counts by حبة/رغيف/etc.
   const FOOD_DB = [
     ...EGYPT_FOODS,
-    { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
+    { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "chicken", "دجاج مشوي", "دجاج", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
     { names: ["فراخ مقلية", "فراخ بانيه"], per100: { kcal: 260, protein: 22, carbs: 12, fat: 15 }, en: "Fried chicken" },
-    { names: ["لحمة مفرومة", "كفتة", "لحمة"], per100: { kcal: 250, protein: 26, carbs: 0, fat: 17 }, en: "Ground beef" },
+    { names: ["لحمة مفرومة", "كفتة", "لحمة"], pieceWeight: 100, per100: { kcal: 250, protein: 26, carbs: 0, fat: 17 }, en: "Ground beef" },
     { names: ["كباب", "كباب حلة"], per100: { kcal: 230, protein: 25, carbs: 1, fat: 14 }, en: "Kebab" },
     { names: ["سمك بلطي", "سمك مشوي", "سمك", "بوري"], per100: { kcal: 128, protein: 26, carbs: 0, fat: 3 }, en: "Tilapia" },
     { names: ["تونة", "تونة معلبة"], per100: { kcal: 130, protein: 26, carbs: 0, fat: 3 }, en: "Tuna" },
-    { names: ["كبدة"], per100: { kcal: 175, protein: 26, carbs: 4, fat: 6 }, en: "Liver" },
+    { names: ["كبدة"], pieceWeight: 100, per100: { kcal: 175, protein: 26, carbs: 4, fat: 6 }, en: "Liver" },
     { names: ["سجق"], per100: { kcal: 300, protein: 15, carbs: 3, fat: 25 }, en: "Sausage" },
-    { names: ["بسطرمة"], per100: { kcal: 190, protein: 30, carbs: 2, fat: 7 }, en: "Pastrami" },
+    // Iron/calcium-rich foods. Per 100 g, USDA FoodData Central (SR Legacy) values.
+    { names: ["سبانخ", "سبانخ مطبوخة", "سبانخ مسلوقة"], per100: { kcal: 23, protein: 3, carbs: 3.8, fat: 0.3 }, en: "Spinach, cooked" },
+    { names: ["بروكلي", "بروكلي مسلوق"], per100: { kcal: 35, protein: 2.4, carbs: 7.2, fat: 0.4 }, en: "Broccoli, cooked" },
+    { names: ["جرجير"], per100: { kcal: 25, protein: 2.6, carbs: 3.7, fat: 0.7 }, en: "Arugula (rocket), raw" },
+    { names: ["سمسم"], per100: { kcal: 573, protein: 17.7, carbs: 23.5, fat: 49.7 }, en: "Sesame seeds" },
+    { names: ["كينوا", "كينوا مطبوخة"], per100: { kcal: 120, protein: 4.4, carbs: 21.3, fat: 1.9 }, en: "Quinoa, cooked" },
+    { names: ["بسطرمة"], pieceWeight: 20, per100: { kcal: 190, protein: 30, carbs: 2, fat: 7 }, en: "Pastrami" },
     { names: ["بيضة مسلوقة", "بيضة", "بيض", "بيضة مقلية"], pieceWeight: 50, per100: { kcal: 155, protein: 13, carbs: 1.1, fat: 11 }, en: "Boiled egg" },
     { names: ["زبادي", "زبادي كامل الدسم"], per100: { kcal: 61, protein: 3.5, carbs: 4.7, fat: 3.3 }, en: "Yogurt" },
-    { names: ["لبن", "لبن كامل الدسم"], per100: { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 }, en: "Milk" },
+    { names: ["لبن", "لبن كامل الدسم", "حليب"], per100: { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 }, en: "Milk" },
     { names: ["جبنة قريش"], per100: { kcal: 98, protein: 11, carbs: 3.4, fat: 4.3 }, en: "Qareesh cheese" },
     { names: ["جبنة بيضاء", "جبنة فيتا"], per100: { kcal: 264, protein: 14, carbs: 4, fat: 21 }, en: "White cheese" },
     { names: ["جبنة رومي"], per100: { kcal: 380, protein: 25, carbs: 2, fat: 30 }, en: "Roumy cheese" },
@@ -196,7 +215,7 @@ let ownerView = false;
     { names: ["لوز"], per100: { kcal: 579, protein: 21, carbs: 22, fat: 50 }, en: "Almonds" },
     { names: ["فول سوداني", "سوداني"], per100: { kcal: 567, protein: 26, carbs: 16, fat: 49 }, en: "Peanuts" },
     { names: ["زيت زيتون", "زيت"], per100: { kcal: 884, protein: 0, carbs: 0, fat: 100 }, en: "Olive oil" },
-    { names: ["عسل"], per100: { kcal: 304, protein: 0.3, carbs: 82, fat: 0 }, en: "Honey" },
+    { names: ["عسل"], pieceWeight: 20, per100: { kcal: 304, protein: 0.3, carbs: 82, fat: 0 }, en: "Honey" },
     { names: ["حلاوة طحينية", "طحينة"], per100: { kcal: 545, protein: 15, carbs: 47, fat: 34 }, en: "Halawa" },
     { names: ["فطير مشلتت", "فطير"], per100: { kcal: 330, protein: 6, carbs: 40, fat: 16 }, en: "Feteer meshaltet" },
     { names: ["كنافة"], per100: { kcal: 350, protein: 5, carbs: 45, fat: 17 }, en: "Kunafa" },
@@ -212,7 +231,7 @@ let ownerView = false;
     { names: ["لحمة ضاني", "ضاني"], per100: { kcal: 294, protein: 25, carbs: 0, fat: 21 }, en: "Lamb" },
     { names: ["لحمة بقري مشوية", "استيك"], per100: { kcal: 271, protein: 26, carbs: 0, fat: 18 }, en: "Grilled beef" },
     { names: ["فراخ بانيه", "بانيه"], per100: { kcal: 290, protein: 20, carbs: 18, fat: 16 }, en: "Chicken pane" },
-    { names: ["شاورما فراخ", "شاورما"], per100: { kcal: 220, protein: 18, carbs: 8, fat: 13 }, en: "Chicken shawarma" },
+    { names: ["شاورما فراخ", "شاورما", "ساندوتش شاورما", "ساندوتش شاورما فراخ"], pieceWeight: 200, per100: { kcal: 220, protein: 18, carbs: 8, fat: 13 }, en: "Chicken shawarma" },
     { names: ["برجر لحمة", "برجر"], per100: { kcal: 250, protein: 17, carbs: 20, fat: 12 }, en: "Beef burger" },
     { names: ["هوت دوج"], per100: { kcal: 290, protein: 10, carbs: 22, fat: 18 }, en: "Hot dog" },
     { names: ["جمبري", "روبيان"], per100: { kcal: 99, protein: 24, carbs: 0.2, fat: 0.3 }, en: "Shrimp" },
@@ -231,7 +250,7 @@ let ownerView = false;
     { names: ["زبدة"], per100: { kcal: 717, protein: 0.9, carbs: 0.1, fat: 81 }, en: "Butter" },
     { names: ["قشطة", "كريمة"], per100: { kcal: 340, protein: 2.8, carbs: 2.9, fat: 36 }, en: "Cream" },
     { names: ["آيس كريم فانيليا"], per100: { kcal: 207, protein: 3.5, carbs: 24, fat: 11 }, en: "Vanilla ice cream" },
-    { names: ["رايب"], per100: { kcal: 65, protein: 3.4, carbs: 4.5, fat: 3.5 }, en: "Rayeb milk" },
+    { names: ["رايب", "لبن رايب"], per100: { kcal: 65, protein: 3.4, carbs: 4.5, fat: 3.5 }, en: "Rayeb milk" },
 
     // ===== حبوب ونشويات إضافية =====
     { names: ["شوفان"], per100: { kcal: 389, protein: 17, carbs: 66, fat: 7 }, en: "Oats" },
@@ -284,8 +303,34 @@ let ownerView = false;
     { names: ["بسبوسة"], per100: { kcal: 350, protein: 4, carbs: 55, fat: 13 }, en: "Basbousa" },
     { names: ["كيك", "كيكة"], per100: { kcal: 371, protein: 5, carbs: 55, fat: 15 }, en: "Cake" },
     { names: ["بوظة", "جيلاتي"], per100: { kcal: 207, protein: 3.5, carbs: 24, fat: 11 }, en: "Ice cream (boza)" },
+    { names: ["لحم", "لحم بقري"], pieceWeight: 120, per100: { kcal: 250, protein: 26, carbs: 0, fat: 15 }, en: "Beef (cooked)" },
+    { names: ["سمنة", "سمن", "سمنه"], per100: { kcal: 876, protein: 0.3, carbs: 0, fat: 99.5 }, en: "Ghee" },
+    { names: ["سكر"], per100: { kcal: 387, protein: 0, carbs: 100, fat: 0 }, pieceWeight: 5, en: "Sugar" },
     { names: ["كورن دوج"], per100: { kcal: 300, protein: 9, carbs: 25, fat: 18 }, en: "Corn dog" },
     { names: ["بوشار", "فشار"], per100: { kcal: 387, protein: 12, carbs: 78, fat: 4.5 }, en: "Popcorn" },
+
+    // ===== أكلات شائعة كانت ناقصة (نوفمبر 2026) =====
+    // Generic words people actually type. Longest-match keeps "جبنة بيضاء" and
+    // "لحمة مفرومة" winning over these; they only fill in when nothing more
+    // specific was written.
+    { names: ["جبنة", "جبن"], pieceWeight: 30, per100: { kcal: 264, protein: 14, carbs: 4, fat: 21 }, en: "Cheese" },
+    { names: ["فرخة كاملة", "دجاجة", "فرخة"], pieceWeight: 1000, per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Whole chicken" },
+    { names: ["رنجة"], pieceWeight: 200, per100: { kcal: 190, protein: 22, carbs: 0, fat: 11 }, en: "Smoked herring" },
+    { names: ["شوربة", "شوربة خضار"], pieceWeight: 250, per100: { kcal: 40, protein: 1.5, carbs: 6, fat: 1 }, en: "Soup" },
+    { names: ["تين"], pieceWeight: 50, per100: { kcal: 74, protein: 0.8, carbs: 19, fat: 0.3 }, en: "Figs" },
+    { names: ["بسلة"], per100: { kcal: 81, protein: 5, carbs: 14, fat: 0.4 }, en: "Peas" },
+    { names: ["لوبيا"], per100: { kcal: 116, protein: 7.7, carbs: 21, fat: 0.5 }, en: "Black-eyed peas" },
+    { names: ["قرنبيط"], per100: { kcal: 25, protein: 1.9, carbs: 5, fat: 0.3 }, en: "Cauliflower" },
+    { names: ["كاليماري", "سيبيا"], per100: { kcal: 92, protein: 15.6, carbs: 3, fat: 1.4 }, en: "Squid" },
+    { names: ["شكشوكة"], pieceWeight: 250, per100: { kcal: 120, protein: 6, carbs: 8, fat: 7 }, en: "Shakshuka" },
+    { names: ["شيش طاووق"], per100: { kcal: 170, protein: 28, carbs: 3, fat: 5 }, en: "Shish tawook" },
+    { names: ["فسيخ"], pieceWeight: 150, per100: { kcal: 250, protein: 30, carbs: 0, fat: 14 }, en: "Fesikh (salted fish)" },
+    { names: ["ناجتس"], pieceWeight: 20, per100: { kcal: 296, protein: 15, carbs: 16, fat: 19 }, en: "Nuggets" },
+    { names: ["ليمون"], pieceWeight: 60, per100: { kcal: 29, protein: 1.1, carbs: 9, fat: 0.3 }, en: "Lemon" },
+    { names: ["خشاف"], pieceWeight: 250, per100: { kcal: 80, protein: 0.5, carbs: 20, fat: 0.1 }, en: "Khoshaf (dried fruit compote)" },
+    { names: ["كريب", "كريب فراخ"], pieceWeight: 150, per100: { kcal: 250, protein: 8, carbs: 30, fat: 11 }, en: "Crepe" },
+    { names: ["مقلوبة", "مقلوبة فراخ"], pieceWeight: 300, per100: { kcal: 180, protein: 7, carbs: 25, fat: 6 }, en: "Maqluba" },
+    { names: ["بليلة"], pieceWeight: 250, per100: { kcal: 150, protein: 4, carbs: 27, fat: 3 }, en: "Belila (wheat pudding)" },
   ];
 
   const UNIT_GRAMS = {
@@ -294,8 +339,19 @@ let ownerView = false;
     "كوب": 200, "كوباية": 200,
     "معلقة كبيرة": 15, "ملعقة كبيرة": 15,
     "معلقة صغيرة": 5, "ملعقة صغيرة": 5,
+    "معلقة": 10, "ملعقة": 10,
+    "طبق": 300, "صحن": 300, "علبة": 150, "كيس": 30, "شريحة": 30, "برطمان": 30,
   };
-  const AR_NUMBER_WORDS = { "واحد": 1, "واحدة": 1, "اتنين": 2, "أتنين": 2, "تلاتة": 3, "ثلاثة": 3, "أربعة": 4, "اربعة": 4, "خمسة": 5, "زوج": 2 };
+  // "نص فرخة"، "تلات أرباع طبق"، "ربع كيلو": fractions people write instead of numbers.
+  const FRACTION_WORDS = { "نص": 0.5, "نصف": 0.5, "ربع": 0.25, "تلت": 0.33, "ثلث": 0.33, "تلات أرباع": 0.75, "ثلاثة أرباع": 0.75 };
+  // "طبق كبير"، "كوباية صغيرة": the size word changes the portion, not the food.
+  const SIZE_WORDS = { "كبير": 1.5, "كبيرة": 1.5, "كبيره": 1.5, "وسط": 1, "صغير": 0.75, "صغيرة": 0.75, "صغيره": 0.75 };
+  // Written against the letter-folded text (ة→ه), so every word carries both endings.
+  const UNIT_WORDS_RE = "(جم|جرام|غرام|g|كيلو|كجم|كوب|كوباي[ةه]|معلق[ةه] كبير[ةه]|ملعق[ةه] كبير[ةه]|معلق[ةه] صغير[ةه]|ملعق[ةه] صغير[ةه]|معلق[ةه]|ملعق[ةه]|حب[ةه]|حبات|رغيف|رغفان|قطع[ةه]|شريح[ةه]|كيس|علب[ةه]|طبق|صحن|برطمان)";
+  // "تلات أرباع" arrives folded as "تلات ارباع".
+  const FRACTION_RE = "(تلات ارباع|تلاته ارباع|ثلاث ارباع|ثلاثه ارباع|نصف|نص|ربع|تلت|ثلث)";
+  const SIZE_RE = "(كبير|كبير[ةه]|وسط|صغير|صغير[ةه])";
+  const AR_NUMBER_WORDS = { "واحد": 1, "واحدة": 1, "واحده": 1, "اتنين": 2, "أتنين": 2, "تلاتة": 3, "ثلاثة": 3, "أربعة": 4, "اربعة": 4, "خمسة": 5, "زوج": 2 };
   const DUAL_SUFFIX = /(تين|ين)$/; // e.g. حبتين، رغيفين → 2
 
   function normalizeDigits(text) {
@@ -303,62 +359,159 @@ let ownerView = false;
     return text.replace(/[٠-٩]/g, (d) => map[d]);
   }
 
+  // One-for-one Arabic letter folding so people can type the way they talk:
+  // ة/ه, ى/ي, أ/إ/آ/ا. Every replacement keeps the same length, so match indexes
+  // still line up with the text the user typed.
+  const AR_LETTER_MAP = { "ة": "ه", "ى": "ي", "أ": "ا", "إ": "ا", "آ": "ا", "ؤ": "و", "ئ": "ي" };
+  function normArabic(text) {
+    return String(text ?? "").replace(/[ةىأإآؤئ]/g, (c) => AR_LETTER_MAP[c] || c);
+  }
+
+  // The input is folded before matching, so every lookup goes through a folded copy
+  // of the table: the user's "معلقة" reaches the parser as "معلقه".
+  function foldTable(table) {
+    const out = {};
+    for (const [k, v] of Object.entries(table)) out[normArabic(k).toLowerCase()] = v;
+    return out;
+  }
+  const UNIT_GRAMS_F = foldTable(UNIT_GRAMS);
+  const FRACTION_WORDS_F = foldTable(FRACTION_WORDS);
+  const SIZE_WORDS_F = foldTable(SIZE_WORDS);
+  const AR_NUMBER_WORDS_F = foldTable(AR_NUMBER_WORDS);
+
+  // Arabic names plus the English name (lowercase, and without any bracketed part) so English input works.
+  function foodAliases(food) {
+    const out = [...food.names];
+    if (typeof food.en === "string" && food.en) {
+      const e = food.en.toLowerCase();
+      const bare = e.replace(/\s*\(.*?\)\s*/g, " ").trim();
+      for (const a of [e, bare]) if (a.length >= 3 && !out.includes(a)) out.push(a);
+    }
+    return out;
+  }
+
   function parseFoodText(rawText) {
     const items = [];
     const usedRanges = [];
-    const lower = normalizeDigits(rawText);
-    for (const food of [...activeRemoteFoods(), ...FOOD_DB]) {
-      for (const alias of food.names) {
-        let idx = lower.indexOf(alias);
-        if (idx === -1) continue;
-        // avoid double-matching overlapping ranges
-        const overlaps = usedRanges.some((r) => idx < r.end && idx + alias.length > r.start);
-        if (overlaps) continue;
+    // "نص كيلو" / "ربع كيلو" are how people say 500 g / 250 g; write them as grams
+    // before the number reader runs so any food picks them up.
+    const lower = normArabic(normalizeDigits(rawText))
+      .replace(/نص\s*كيلو|نصف\s*كيلو/g, "500 جم")
+      .replace(/ربع\s*كيلو/g, "250 جم")
+      .toLowerCase();
+    // Whole-word match only ("بيض" must not match inside "ابيض" or "بيضاء", "بط" not inside "بطاطا").
+    const wordAt = (rawAlias) => {
+      const alias = normArabic(rawAlias).toLowerCase();
+      let from = 0;
+      for (;;) {
+        const at = lower.indexOf(alias, from);
+        if (at === -1) return -1;
+        const tokStartAt = Math.max(lower.lastIndexOf(" ", at - 1), lower.lastIndexOf("،", at - 1), lower.lastIndexOf(",", at - 1)) + 1;
+        const pre = lower.slice(tokStartAt, at);
+        const preOk = pre === "" || (pre.length <= 3 && /^[وبلكف]*(ال)?$|^[وبلكف]+$/.test(pre) && pre !== "ا" && pre !== "أ");
+        const post = lower.slice(at + alias.length);
+        const postOk = /^(?:ة|ه|ات|تين|ين|تان|ان)?(?:\s|$|[،,.:;!؟?\d])/.test(post);
+        if (preOk && postOk) return at;
+        from = at + 1;
+      }
+    };
+    // Longest alias first so "فراخ مقلية" wins over the shorter "فراخ"; one item per food; text order kept.
+    const foodsAll = [...activeRemoteFoods(), ...FOOD_DB];
+    const cands = [];
+    foodsAll.forEach((food, order) => { for (const alias of foodAliases(food)) { const at = wordAt(alias); if (at !== -1) cands.push({ food, alias, idx: at, order }); } });
+    cands.sort((a, b) => b.alias.length - a.alias.length || a.order - b.order);
+    const chosen = []; const seenFood = new Set();
+    for (const c of cands) {
+      if (seenFood.has(c.food)) continue;
+      if (chosen.some((r) => c.idx < r.idx + r.alias.length && c.idx + c.alias.length > r.idx)) continue;
+      seenFood.add(c.food); chosen.push(c);
+    }
+    // "2 رغيف عيش بلدي": "عيش بلدي" already describes the bread, so the generic
+    // "رغيف"/"عيش"/"خبز" entry sitting right before it is the same bread counted
+    // twice (180g بلدي + 180g رغيف). Drop the generic head when a more specific
+    // match starts immediately after it; the specific one keeps the quantity.
+    const GENERIC_BREAD_HEADS = new Set(["رغيف", "عيش", "خبز"]);
+    const finalCands = chosen.filter((c) => {
+      if (!GENERIC_BREAD_HEADS.has(c.alias)) return true;
+      const end = c.idx + c.alias.length;
+      // Only a head that is glued to the next word (just a space between them) is
+      // part of that phrase. "رغيف وجبنة" is bread and cheese, so the و keeps both.
+      return !chosen.some((o) => o !== c && o.idx >= end && o.idx - end <= 2 && /^\s*$/.test(lower.slice(end, o.idx)));
+    });
+    finalCands.sort((a, b) => a.order - b.order);
+    for (const { food, alias, idx } of finalCands) {
+      {
         usedRanges.push({ start: idx, end: idx + alias.length });
 
         // look at a small window before the match for a quantity/unit
         // the alias may carry a one-letter Arabic prefix (أرز, بالرز, وبيض): read the quantity before the whole word
         const tokStart = Math.max(lower.lastIndexOf(" ", idx - 1), lower.lastIndexOf("،", idx - 1), lower.lastIndexOf(",", idx - 1)) + 1;
         const prefix = lower.slice(tokStart, idx);
-        const wordStart = prefix.length <= 3 && /^[وبلكفاأ]*$/.test(prefix) ? tokStart : idx;
+        // "و" starts a new item: the quantity before it belongs to the previous
+        // food, so the look-back window starts after the و. "200 جم مكرونة وصدر
+        // فراخ 150 جم" used to give the chicken the pasta's 250 جم.
+        const startsWithWaw = /^و/.test(prefix);
+        const wordStart = startsWithWaw ? tokStart + 1 : prefix.length <= 3 && /^[وبلكفاأ]*$/.test(prefix) ? tokStart : idx;
         const windowStart = Math.max(0, wordStart - 18);
         const before = lower.slice(windowStart, wordStart);
         let grams = null;
 
-        const numMatch = before.match(/(\d+(\.\d+)?)\s*(جم|جرام|غرام|g|كيلو|كجم|كوب|كوباية|معلقة كبيرة|ملعقة كبيرة|معلقة صغيرة|ملعقة صغيرة|حبة|حبات|رغيف|رغفان|قطعة)?\s*$/);
+        const numMatch = before.match(new RegExp("(\\d+(\\.\\d+)?)\\s*" + UNIT_WORDS_RE + "?\\s*$"));
         // quantity written after the food: "رز 200 جم", "بيض 3"
-        const afterMatch = numMatch ? null : lower.slice(idx + alias.length, idx + alias.length + 16).match(/^\s*(\d+(\.\d+)?)\s*(جم|جرام|غرام|g|كيلو|كجم|كوب|كوباية|معلقة كبيرة|ملعقة كبيرة|معلقة صغيرة|ملعقة صغيرة|حبة|حبات|رغيف|رغفان|قطعة)?(?=\s|$|[،,و])/);
+        const afterMatch = numMatch ? null : lower.slice(idx + alias.length, idx + alias.length + 16).match(new RegExp("^\\s*(\\d+(\\.\\d+)?)\\s*" + UNIT_WORDS_RE + "?(?=\\s|$|[،,و])"));
         const qty = numMatch || afterMatch;
         if (qty) {
           const n = parseFloat(qty[1]);
           const unit = qty[3];
-          if (unit && UNIT_GRAMS[unit] !== undefined) grams = n * UNIT_GRAMS[unit];
+          if (unit && UNIT_GRAMS_F[unit] !== undefined) grams = n * UNIT_GRAMS_F[unit];
           else if (food.pieceWeight) grams = n * food.pieceWeight;
-          else grams = n * 100; // fallback: treat bare number as "×100g servings"
+          else grams = n >= 20 ? n : n * 100; // bare number: 20 or more is grams, small numbers are 100g servings
         } else {
+          // "نص فرخة"، "تلات أرباع طبق"، "ربع كيلو"
+          const fracMatch = before.match(new RegExp(FRACTION_RE + "\\s*" + UNIT_WORDS_RE + "?\\s*$"));
+          if (fracMatch) {
+            const frac = FRACTION_WORDS_F[fracMatch[1]];
+            const unit = fracMatch[2];
+            if (unit && UNIT_GRAMS_F[unit] !== undefined) grams = frac * UNIT_GRAMS_F[unit];
+            else if (food.pieceWeight) grams = frac * food.pieceWeight;
+            else grams = frac * 100;
+          }
           // check for dual/plural word forms like "حبتين" or Arabic number words
-          const wordMatch = before.match(/(واحد[ة]?|اتنين|أتنين|تلاتة|ثلاثة|أربعة|اربعة|خمسة|زوج|\S*تين|\S*ين)\s*$/);
+          const wordMatch = grams === null ? before.match(/(واحد[ةه]?|اتنين|أتنين|تلاتة|ثلاثة|أربعة|اربعة|خمسة|زوج|\S*تين|\S*ين)\s*$/) : null;
           if (wordMatch) {
             const w = wordMatch[1];
-            let n = AR_NUMBER_WORDS[w];
+            let n = AR_NUMBER_WORDS_F[w];
             if (n === undefined && DUAL_SUFFIX.test(w)) n = 2;
             if (n && food.pieceWeight) grams = n * food.pieceWeight;
           }
         }
         if (grams === null) {
+          // A unit word with no number is one of that unit: "علبة تونة" is one can,
+          // "شريحة جبنة" is one slice, "كوب لبن" is one cup.
+          const bareUnit = before.match(new RegExp(UNIT_WORDS_RE + "\\s*(?:" + SIZE_RE + "\\s*)?$"));
+          if (bareUnit && UNIT_GRAMS_F[bareUnit[1]] !== undefined) grams = UNIT_GRAMS_F[bareUnit[1]];
+        }
+        if (grams === null) {
           grams = food.pieceWeight || 100; // default: 1 piece or 100g serving
         }
 
+        // "طبق كبير"، "كوباية صغيرة"، "شيبسي صغير": the size word scales the portion,
+        // whether it comes before the food or right after it.
+        const sizeRe = new RegExp(SIZE_RE + "\\s*" + UNIT_WORDS_RE + "?\\s*$");
+        const sizeBefore = before.match(sizeRe);
+        const sizeAfter = lower.slice(idx + alias.length, idx + alias.length + 12).match(new RegExp("^\\s*" + SIZE_RE));
+        if (sizeBefore) grams *= SIZE_WORDS_F[sizeBefore[1]] || 1;
+        else if (sizeAfter) grams *= SIZE_WORDS_F[sizeAfter[1]] || 1;
+
         const factor = grams / 100;
         items.push({
-          name: alias,
+          name: food.names.includes(alias) ? alias : food.names[0],
           grams: Math.round(grams),
           kcal: Math.round(food.per100.kcal * factor),
           protein: Math.round(food.per100.protein * factor * 10) / 10,
           carbs: Math.round(food.per100.carbs * factor * 10) / 10,
           fat: Math.round(food.per100.fat * factor * 10) / 10,
         });
-        break; // move to next food after first alias match
       }
     }
     return items;
@@ -368,7 +521,7 @@ let ownerView = false;
   function foodDisplayName(name) {
     if (!isEn() || !name) return name;
     for (const food of [...activeRemoteFoods(), ...FOOD_DB]) {
-      if (food.en && food.names.includes(name)) return food.en;
+      if (food.en && foodAliases(food).includes(name)) return food.en;
     }
     return name;
   }
@@ -498,9 +651,9 @@ let ownerView = false;
     edit_gender_male: { ar: "راجل", en: "Male" },
     edit_gender_female: { ar: "ست", en: "Female" },
 
-    ai_title: { ar: "المدرّب الذكي", en: "AI Coach" },
+    ai_title: { ar: "مقترحات", en: "Suggestions" },
     ai_status: { ar: "متصل الآن", en: "Online now" },
-    ai_input_ph: { ar: "اسأل مدربك الذكي...", en: "Ask your AI coach..." },
+    ai_input_ph: { ar: "اكتب سؤالك أو مكوّنات وجبتك...", en: "Type your question or your meal..." },
 
     home_day_streak: { ar: "يوم متتالي", en: "day streak" },
     home_best: { ar: "أعلى رقم", en: "Best" },
@@ -609,6 +762,8 @@ let ownerView = false;
         return s;
       }
       const parsed = JSON.parse(raw);
+      if(!validSavedState(parsed))throw Error('invalid_saved_state');
+      parsed.weightLogs??=[];parsed.workoutDays??=[];parsed.exerciseLogs??={};
       if (!parsed.exercises) parsed.exercises = SEED_EXERCISES.slice();
       if (!parsed.profile) parsed.profile = defaultState().profile;
       if (parsed.profile.heightCm === undefined) parsed.profile.heightCm = null;
@@ -621,9 +776,10 @@ let ownerView = false;
       if (parsed.profile.gender === undefined) parsed.profile.gender = null;
       if (!parsed.prHistory) parsed.prHistory = [];
       if (parsed.activeProgramId === undefined) parsed.activeProgramId = null;
-      if (!parsed.settings) parsed.settings = { unit: "kg", notifEnabled: false, notifTime: "19:00", lang: "ar" };
+      if (!parsed.settings) parsed.settings = { unit: "kg", notifEnabled: true, notifTime: "19:00", lang: "ar" };
       if (parsed.settings.unit === undefined) parsed.settings.unit = "kg";
-      if (parsed.settings.notifEnabled === undefined) parsed.settings.notifEnabled = false;
+      if (parsed.settings.notifEnabled === undefined) parsed.settings.notifEnabled = true;
+      if(parsed.settings.notificationsMaster===undefined)parsed.settings.notificationsMaster=true;
       if (parsed.settings.notifTime === undefined) parsed.settings.notifTime = "19:00";
       if (parsed.settings.lang === undefined) parsed.settings.lang = "ar";
       if (!parsed.foodLog) parsed.foodLog = [];
@@ -655,9 +811,10 @@ let ownerView = false;
       }
       return (cachedState = parsed);
     } catch (e) {
-      const s = defaultState();
-      save(s);
-      return s;
+      // Never overwrite the only saved history with defaults after a parse or
+      // migration failure. Leave the original bytes intact for recovery.
+      cachedState=null;
+      throw Error('Saved data could not be opened. Your original copy has not been changed.',{cause:e});
     }
   }
 
@@ -674,6 +831,7 @@ let ownerView = false;
       return true;
     } catch (e) {
       console.error("gymak store save failed", e);
+      try { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("gymak-save-failed")); } catch (_) {}
       // The write to localStorage did not happen, so the in-memory cache
       // must not be trusted as "the current state" either — invalidate it
       // so the next load() re-derives from whatever is actually persisted
@@ -701,8 +859,12 @@ let ownerView = false;
       // Gender-tagged built-ins (only: "female") are hidden from everyone else,
       // History remains stored independently of discovery visibility.
       return mergeExercises(st.exercises || SEED_EXERCISES.slice())
-        .filter((e) => !e.only || ownerView || e.only === gender)
+        .filter((e) => e.custom || ownerView || (gender === "female" ? this.isWomenExercise(e) : e.only !== "female"))
         .map(normalizeExercise);
+    },
+
+    isWomenExercise(e) {
+      return e.only === "female" || Object.entries(PROGRAM_TEMPLATES).filter(([id])=>id==="glutes-tone"||WOMEN_PROGRAMS.some(p=>p.id===id)).some(([,days])=>days.some(d=>d.exerciseIds.includes(e.id)));
     },
 
     getExerciseById(id) {
@@ -711,6 +873,7 @@ let ownerView = false;
     },
 
     addExercise({ name, muscle, secondary, sets, reps, mediaUrl, equipment, difficulty, unit, localMedia }) {
+      if (typeof name !== "string" || !name.trim()) return null;
       const s = load();
       if (!s.exercises) s.exercises = SEED_EXERCISES.slice();
       const meta = MUSCLE_META[muscle] || MUSCLE_META.chest;
@@ -784,6 +947,70 @@ let ownerView = false;
       s.todayPlan = { date: today, ids: cur.concat((ids || []).filter((x) => !cur.includes(x))) };
       save(s);
     },
+    // ===== Split rotation (device-local) =====
+    // Which day of the active program is "today's" workout. The user moves it
+    // forward himself ("done"), or marks a rest day. Rest does not skip the
+    // planned day: it waits until he trains. Switching programs restarts at day 1.
+    // Per-day volume guide for the built-in programs (checked by tests).
+    getProgramDayLimits() { return { ...PROGRAM_DAY_LIMITS }; },
+    getProgramRotation() {
+      const prog = this.getActiveProgram();
+      if (!prog) return null;
+      const days = this.getProgramDays(prog.id);
+      const n = days.length;
+      if (!n) return null;
+      const r = load().programRotation;
+      const same = r && r.programId === prog.id;
+      const raw = same && Number.isInteger(r.index) ? r.index : 0;
+      const index = ((raw % n) + n) % n;
+      const today = todayISO();
+      return {
+        programId: prog.id,
+        index,
+        count: n,
+        day: days[index],
+        restToday: !!(same && r.restDate === today),
+        canUndo: !!(same && r.undo && r.undo.date === today),
+        doneToday: !!(same && r.doneDate === today),
+      };
+    },
+    setProgramDay(index) {
+      const cur = this.getProgramRotation();
+      if (!cur || !Number.isInteger(index) || index < 0 || index >= cur.count) return null;
+      const s = load();
+      const old = s.programRotation && s.programRotation.programId === cur.programId ? s.programRotation : {};
+      s.programRotation = { ...old, programId: cur.programId, index, undo: null };
+      save(s);
+      return this.getProgramRotation();
+    },
+    finishProgramDay() {
+      const cur = this.getProgramRotation();
+      if (!cur) return null;
+      const s = load();
+      const today = todayISO();
+      s.programRotation = { programId: cur.programId, index: (cur.index + 1) % cur.count, doneDate: today, restDate: null, undo: { date: today, index: cur.index, restDate: cur.restToday ? today : null, doneDate: cur.doneToday ? today : null } };
+      save(s);
+      return this.getProgramRotation();
+    },
+    restProgramDay() {
+      const cur = this.getProgramRotation();
+      if (!cur) return null;
+      const s = load();
+      const today = todayISO();
+      const old = s.programRotation && s.programRotation.programId === cur.programId ? s.programRotation : {};
+      s.programRotation = { programId: cur.programId, index: cur.index, doneDate: old.doneDate || null, restDate: today, undo: { date: today, index: cur.index, restDate: cur.restToday ? today : null, doneDate: old.doneDate || null } };
+      save(s);
+      return this.getProgramRotation();
+    },
+    undoProgramDay() {
+      const cur = this.getProgramRotation();
+      if (!cur || !cur.canUndo) return null;
+      const s = load();
+      const u = s.programRotation.undo;
+      s.programRotation = { programId: cur.programId, index: Number.isInteger(u.index) ? u.index : cur.index, doneDate: u.doneDate || null, restDate: u.restDate || null, undo: null };
+      save(s);
+      return this.getProgramRotation();
+    },
     getExerciseLogs(exerciseId) {
       return (load().exerciseLogs[exerciseId] || []).slice();
     },
@@ -831,21 +1058,22 @@ let ownerView = false;
       return s.settings.unit;
     },
 
+    setNotificationsMaster(enabled){const s=load();s.settings.notificationsMaster=!!enabled;if(!save(s))throw Error("notification_save_failed");return s.settings;},
     getReminderPrefs() { return normalizeReminders(load().settings.reminders); },
     setReminderPrefs(patch) {
       const s = load();
       const cur = normalizeReminders(s.settings.reminders);
       for (const k of Object.keys(cur)) if (patch && patch[k]) cur[k] = { ...cur[k], ...patch[k] };
       s.settings.reminders = normalizeReminders(cur);
-      save(s);
+      if(!save(s))throw Error("notification_save_failed");
       return s.settings.reminders;
     },
     trainedOn(date = todayISO()) { return load().workoutDays.includes(date); },
     setNotifSettings({ enabled, time }) {
       const s = load();
       if (enabled !== undefined) s.settings.notifEnabled = !!enabled;
-      if (time) s.settings.notifTime = time;
-      save(s);
+      if (time!==undefined) {if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time)))throw Error("invalid_reminder_time");s.settings.notifTime=time;}
+      if(!save(s))throw Error("notification_save_failed");
       return s.settings;
     },
 
@@ -876,7 +1104,7 @@ let ownerView = false;
       if (typeof Notification === "undefined") return;
       if (this._reminderTimerId) { clearTimeout(this._reminderTimerId); this._reminderTimerId = null; }
       const s = load().settings;
-      if (!s.notifEnabled || Notification.permission !== "granted") return;
+      if (s.notificationsMaster===false || !s.notifEnabled || Notification.permission !== "granted") return;
       const [h, m] = (s.notifTime || "19:00").split(":").map(Number);
       const now = new Date();
       let next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
@@ -884,12 +1112,19 @@ let ownerView = false;
       const delay = next - now;
       const lang = this.getLang();
       this._reminderTimerId = setTimeout(() => {
-        try {
-          new Notification(lang === "en" ? "GYMAK — workout time 💪" : "GYMAK — وقت التمرين 💪", {
-            body: lang === "en" ? "Don't forget to log today's workout." : "متنساش تسجل تمرينك النهاردة.",
-            icon: "icon-192.png",
-          });
-        } catch (e) {}
+        const title = lang === "en" ? "GYMAK — workout time 💪" : "GYMAK — وقت التمرين 💪";
+        const opts = {
+          body: lang === "en" ? "Don't forget to log today's workout." : "متنساش تسجل تمرينك النهاردة.",
+          icon: "/icon-192.png",
+        };
+        // Android Chrome / installed PWA: the Notification constructor throws, so go through the service worker first.
+        (async () => {
+          try {
+            const reg = await navigator.serviceWorker?.getRegistration?.();
+            if (reg?.showNotification) { await reg.showNotification(title, opts); return; }
+          } catch (e) {}
+          try { new Notification(title, opts); } catch (e) {}
+        })();
         this.scheduleReminder();
       }, delay);
     },
@@ -987,9 +1222,20 @@ let ownerView = false;
     },
 
     // ===== Exercises =====
-    logSet(exerciseId, weight, sets, reps, effort = null) {
+    logSet(exerciseId, weight, sets, reps, effort = null, sessionUpdate = null) {
+      {
+        const w0 = Number(weight), s0 = Number(sets), r0 = Number(reps);
+        if (!Number.isFinite(w0) || w0 < 0 || w0 > 2000 || !Number.isInteger(s0) || s0 < 1 || s0 > 100 || !Number.isInteger(r0) || r0 < 1 || r0 > 10000) throw Error("بيانات المجموعة مش صحيحة: الوزن من 0 لـ 2000، المجموعات من 1 لـ 100، التكرارات من 1 لـ 10000.");
+      }
       if(effort !== null && (!Number.isInteger(effort) || effort<0 || effort>5 || Number(sets)!==1))throw Error("تقييم المجهود لمجموعة واحدة، من0 لحد5.");
       const s = load();
+      let sessionNext=null;
+      if(sessionUpdate){
+        if(Number(sets)!==1 || !s.workoutSession || s.workoutSession.id!==sessionUpdate.sessionId || s.workoutSession.owner!==localStorage.getItem('gymak_local_data_owner_v1'))throw Error('workout_session_changed');
+        const result=nextWorkoutSet(s.workoutSession,{...sessionUpdate,exerciseId,weight:Number(weight),reps:Number(reps),rir:effort});
+        if(result.duplicate)return s;
+        sessionNext=result.session;
+      }
       const today = todayISO();
       const levelBefore = s.profile.level;
       const streakBefore = this.getStreak();
@@ -999,7 +1245,7 @@ let ownerView = false;
       const prevMax = prevLogs.reduce((m, l) => Math.max(m, l.weight), 0);
       if (!s.exerciseLogs[exerciseId]) s.exerciseLogs[exerciseId] = [];
       const awarded = this._awardDailyXP(s, today);
-      s.exerciseLogs[exerciseId].push({ date: today, weight: w, sets: Number(sets), reps: Number(reps), at: nextLogStamp(), ...(effort !== null ? {rir:effort} : {}), ...(awarded ? { xp: true } : {}) });
+      s.exerciseLogs[exerciseId].push({ id:crypto.randomUUID(), date: today, weight: w, sets: Number(sets), reps: Number(reps), at: nextLogStamp(), ...(effort !== null ? {rir:effort} : {}), ...(awarded ? { xp: true } : {}) });
       if (w > prevMax && prevLogs.length > 0) {
         const ex = (s.exercises || []).find((e) => e.id === exerciseId);
         s.prHistory.unshift({
@@ -1010,7 +1256,8 @@ let ownerView = false;
         s.prHistory = s.prHistory.slice(0, 30);
       }
       this._markWorkoutDay(s, today);
-      save(s);
+      if(sessionNext)s.workoutSession=sessionNext;
+      if(!save(s))throw Error('workout_save_failed');
       const streakAfter = this.getStreak();
       const moments = momentsFor({
         levelUp: s.profile.level > levelBefore, level: s.profile.level,
@@ -1019,6 +1266,58 @@ let ownerView = false;
       });
       moments.forEach((m) => celebrate(m));
       return s;
+    },
+
+    getWorkoutSession(){
+      const session=load().workoutSession;
+      return session && session.owner===localStorage.getItem('gymak_local_data_owner_v1') ? JSON.parse(JSON.stringify(session)) : null;
+    },
+    startWorkoutSession(title,exercises){
+      const owner=localStorage.getItem('gymak_local_data_owner_v1');
+      if(!owner)throw Error('sign_in_required');
+      const s=load();
+      if(s.workoutSession?.status==='active')throw Error('workout_already_active');
+      const allowed=new Map(this.getExercises().map(e=>[e.id,e]));
+      const selected=exercises.map(e=>allowed.get(e.id)).filter(Boolean);
+      s.workoutSession=createWorkoutSession({id:crypto.randomUUID(),owner,title,exercises:selected});
+      if(!save(s))throw Error('workout_save_failed');
+      return this.getWorkoutSession();
+    },
+    selectWorkoutExercise(sessionId,index){
+      const current=this.getWorkoutSession();if(!current||current.id!==sessionId||current.status!=='active')throw Error('workout_session_changed');
+      const next=selectWorkoutExerciseModel(current,index);
+      if(next===current)return current;
+      const s=load();s.workoutSession=next;
+      if(!save(s))throw Error('workout_save_failed');return this.getWorkoutSession();
+    },
+    logWorkoutSet(sessionId,exerciseId,requestId,weight,reps,rir=null){
+      this.logSet(exerciseId,weight,1,reps,rir,{sessionId,requestId});
+      return this.getWorkoutSession();
+    },
+    finishWorkoutSession(id){
+      const current=this.getWorkoutSession();if(!current||current.id!==id)throw Error('workout_session_changed');
+      const s=load();s.workoutSession=finishWorkoutSession(current);
+      if(!save(s))throw Error('workout_save_failed');return this.getWorkoutSession();
+    },
+
+    restoreWorkoutRevision(owner,payload){
+      if(localStorage.getItem('gymak_local_data_owner_v1')!==owner)throw Error('session_changed');
+      const session=payload?.session;
+      if(!session||session.owner!==owner||session.schema!==1||!['active','completed'].includes(session.status)||!Array.isArray(session.exercises)||!session.exercises.length||session.exercises.length>40||!Number.isInteger(session.cursor)||session.cursor<0||session.cursor>=session.exercises.length||session.exercises.some(e=>!e||typeof e.id!=='string'||!Number.isInteger(e.sets)||e.sets<1||e.sets>20||!Array.isArray(e.completed)||e.completed.length>e.sets))throw Error('invalid_workout_revision');
+      if(typeof session.id!=='string'||typeof session.title!=='string'||!Number.isFinite(session.startedAt)||!Number.isFinite(session.updatedAt)||!Number.isFinite(session.restUntil??0)||new Set(session.exercises.map(e=>e.id)).size!==session.exercises.length||session.exercises.some(e=>typeof e.name!=='string'||!Number.isInteger(e.reps)||e.reps<1||e.reps>500||e.completed.some(c=>!c||typeof c.requestId!=='string'||c.exerciseId!==e.id||!Number.isFinite(c.at)||!Number.isFinite(c.weight)||c.weight<0||c.weight>1500||!Number.isInteger(c.reps)||c.reps<1||c.reps>500||(c.rir!==null&&(!Number.isInteger(c.rir)||c.rir<0||c.rir>5)))))throw Error('invalid_workout_revision');
+      const current=this.getWorkoutSession();if(current?.status==='active'&&JSON.stringify(current)!==JSON.stringify(session))throw Error('active_workout_preserved');
+      const s=JSON.parse(JSON.stringify(load()));if(!payload.logs||typeof payload.logs!=='object'||Array.isArray(payload.logs))throw Error('invalid_workout_revision');
+      for(const [id,logs] of Object.entries(payload.logs)){
+       if(!Array.isArray(logs)||logs.some(l=>!l||!validLogId(l.id)||typeof l.date!=='string'||!Number.isFinite(l.weight)||!Number.isInteger(l.reps)||l.reps<1||!Number.isInteger(l.sets)||l.sets<1))throw Error('invalid_workout_revision');
+       const have=new Set((s.exerciseLogs[id]||[]).map(l=>l.id));s.exerciseLogs[id]??=[];for(const log of logs)if(!have.has(log.id)){s.exerciseLogs[id].push({...log});have.add(log.id);this._markWorkoutDay(s,log.date);}
+      }
+      s.workoutSession=JSON.parse(JSON.stringify(session));if(!save(s))throw Error('workout_save_failed');
+    },
+
+    cancelEmptyWorkoutSession(id){
+      const current=this.getWorkoutSession();if(!current||current.id!==id||current.status!=='active')throw Error('workout_session_changed');
+      if(current.exercises.some(e=>e.completed.length))throw Error('workout_has_sets');
+      const s=load();s.workoutSession=null;if(!save(s))throw Error('workout_save_failed');
     },
 
     // XP: +25 per logged exercise, at most XP_DAILY_CAP awards a day.
@@ -1163,11 +1462,15 @@ let ownerView = false;
       return s.profile;
     },
 
-    // ===== Recommended program based on gender (personalization hint, not a rule) =====
+    // ===== Recommended program from the goal, then gender (personalization hint, not a rule) =====
     getRecommendedProgramId() {
       const s = load();
+      const mode = this.getGoalMode();
+      // The goal comes first for everyone: cutting points at the cut program, and
+      // a man cutting at home was being sent to Push Pull Legs because of gender.
+      if (mode === "cut") return "fat-loss";
+      if (mode === "recomp") return "full-body";
       if (s.profile.gender === "female") {
-        const mode = this.getGoalMode();
         if (mode === "glutes") return "w-gym-glutes";
         if (mode === "tone") return "w-tone-body";
         return "glutes-tone";
@@ -1511,7 +1814,7 @@ let ownerView = false;
     // ===== Programs =====
     getPrograms() {
       const g = load().profile.gender;
-      return PROGRAMS.filter((p) => !p.only || ownerView || p.only === g);
+      return PROGRAMS.filter((p) => ownerView || (g === "female" ? p.only === "female" : p.only !== "female"));
     },
 
     setOwnerView(on) {
@@ -1749,7 +2052,7 @@ let ownerView = false;
       const s = load();
       const day = s.foodLog.find((f) => f.date === date);
       const g = Number(grams);
-      if (!day || !day.items[index] || !(g > 0)) return null;
+      if (!day || !day.items[index] || !(g > 0) || g > 5000) return null;
       const item = day.items[index];
       const before = { ...item };
       const ratio = item.grams > 0 ? g / item.grams : 1;
@@ -1793,7 +2096,7 @@ let ownerView = false;
       return out.slice(0, limit);
     },
     _logKey(exerciseId, l) {
-      return `${exerciseId}|${l.date}|${l.weight}|${l.sets}|${l.reps}`;
+      return exerciseLogKey(exerciseId,l);
     },
     deleteExerciseLog(exerciseId, index) {
       const s = load();
@@ -1828,7 +2131,7 @@ let ownerView = false;
       const old = { ...logs[index] };
       // delete the old row (tombstoned for sync), then write the new values in place
       const oldKey = this._logKey(exerciseId, old);
-      logs[index] = { ...old, date: old.date, weight: w, sets: st, reps: r, ...(st!==1 ? {rir:undefined} : {}) };
+      logs[index] = { ...old, ...(validLogId(old.id)?{id:crypto.randomUUID()}:{}), date: old.date, weight: w, sets: st, reps: r, ...(st!==1 ? {rir:undefined} : {}) };
       const stillThere = logs.some((l) => this._logKey(exerciseId, l) === oldKey);
       if (!stillThere) this._tomb(s, "exerciseLogs", oldKey);
       this._untomb(s, "exerciseLogs", this._logKey(exerciseId, logs[index]));
@@ -2009,6 +2312,24 @@ let ownerView = false;
       save(s);
     },
 
+    applySyncedMutableRow(table,key,row){
+      const s=load();
+      if(table==='profiles'){
+       if(!row)throw Error('profile_missing');
+       const profileMap={name:'name',username:'username',bio:'bio',avatar:'avatar',cover:'cover',cover_gradient:'coverGradient',gender:'gender',height_cm:'heightCm',level:'level',xp:'xp',xp_next:'xpNext',member_since:'memberSince'};
+       for(const [remote,local] of Object.entries(profileMap))if(Object.hasOwn(row,remote))s.profile[local]=row[remote];
+       for(const [remote,local] of [['goal_weight','goalWeight'],['active_program_id','activeProgramId'],['best_streak','bestStreak']])if(Object.hasOwn(row,remote))s[local]=row[remote];
+       for(const [remote,local] of [['unit','unit'],['lang','lang'],['notif_enabled','notifEnabled'],['notif_time','notifTime']])if(Object.hasOwn(row,remote))s.settings[local]=row[remote];
+      }else if(table==='weight_logs'){
+       s.weightLogs=s.weightLogs.filter(r=>r.date!==key);if(row)s.weightLogs.push({date:row.date,weight:Number(row.weight),bodyFat:row.body_fat==null?null:Number(row.body_fat)});s.weightLogs.sort((a,b)=>a.date.localeCompare(b.date));s.pendingDeletes.weight=s.pendingDeletes.weight.filter(k=>k!==key);
+      }else if(table==='food_log'){
+       s.foodLog=s.foodLog.filter(r=>r.date!==key);if(row)s.foodLog.push({date:row.date,items:row.items,totalKcal:row.total_kcal,totalProtein:row.total_protein,totalCarbs:row.total_carbs,totalFat:row.total_fat});s.foodLog.sort((a,b)=>a.date.localeCompare(b.date));s.pendingDeletes.food=s.pendingDeletes.food.filter(k=>k!==key);
+      }else if(table==='exercises'){
+       s.exercises=s.exercises.filter(r=>r.id!==key);if(row)s.exercises.push({id:row.id,name:row.name,muscle:row.muscle,muscleLabel:this.getMuscleMeta(row.muscle).label,secondary:row.secondary||'',sets:row.sets,reps:row.reps,custom:true});s.deletedExerciseIds=s.deletedExerciseIds.filter(k=>k!==key);
+      }else throw Error('invalid_sync_table');
+      if(!save(s))throw Error('mutable_merge_save_failed');
+    },
+
     mergeWeightLogsFromRemote(remoteRows) {
       const s = load();
       const byDate = new Map(s.weightLogs.map((w) => [w.date, w]));
@@ -2062,25 +2383,22 @@ let ownerView = false;
       save(s);
     },
 
-    /** Union-merge by content match (exerciseId+date+weight+sets+reps) — local
-        entries never carried an id (see the original shape in defaultState()),
-        so dedup compares content, not a stored key. The id<->row mapping only
-        exists in the sync layer (deterministic, derived from this same content),
-        never in local storage — see src/lib/sync/domains.js. */
+    /** Union-merge by stable per-set id, with deterministic legacy compatibility. */
     mergeExerciseLogsFromRemote(remoteRows) {
       const s = load();
       const seen = new Set();
       Object.entries(s.exerciseLogs).forEach(([exId, arr]) => {
-        arr.forEach((l) => seen.add(`${exId}|${l.date}|${l.weight}|${l.sets}|${l.reps}`));
+        arr.forEach((l) => {seen.add(exerciseLogKey(exId,l));const owner=localStorage.getItem("gymak_local_data_owner_v1");if(owner)seen.add("id:"+exerciseLogId(owner,exId,l));});
       });
       const gone = new Set(s.pendingDeletes.exerciseLogs);
       remoteRows.forEach((r) => {
-        const key = `${r.exercise_id}|${r.date}|${r.weight}|${r.sets}|${r.reps}`;
-        if (gone.has(key)) return;
-        if (seen.has(key)) return;
+        const legacyKey = `${r.exercise_id}|${r.date}|${r.weight}|${r.sets}|${r.reps}`;
+        const key=exerciseLogKey(r.exercise_id,r);
+        if (gone.has(key)||gone.has(legacyKey)) return;
+        if (seen.has(key)||(!validLogId(r.id)&&seen.has(legacyKey))) return;
         seen.add(key);
         if (!s.exerciseLogs[r.exercise_id]) s.exerciseLogs[r.exercise_id] = [];
-        s.exerciseLogs[r.exercise_id].push({ date: r.date, weight: Number(r.weight), sets: r.sets, reps: r.reps });
+        s.exerciseLogs[r.exercise_id].push({ ...(validLogId(r.id)?{id:r.id}:{}), date: r.date, weight: Number(r.weight), sets: r.sets, reps: r.reps, ...(Number.isInteger(r.rir)&&r.rir>=0&&r.rir<=5?{rir:r.rir}:{}), ...(r.client_logged_at&&Number.isFinite(Date.parse(r.client_logged_at))?{at:Date.parse(r.client_logged_at)}:{}) });
         s.exerciseLogs[r.exercise_id].sort((a, b) => (a.date > b.date ? 1 : -1));
         this._markWorkoutDay(s, r.date);
       });

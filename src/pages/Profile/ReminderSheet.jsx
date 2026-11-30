@@ -14,19 +14,27 @@ export default function ReminderSheet({ initialEnabled, initialTime, onClose, on
     getPushPermission().then(setPerm);
   }, []);
   async function enablePush() {
-    await initBroadcastPush();
-    setPerm(await getPushPermission());
+    // initBroadcastPush rejects on offline / Firebase errors: show feedback
+    // instead of a silent dead button.
+    try { await initBroadcastPush(); } catch { toast(tx("معرفناش نفعّل الإشعارات دلوقتي. جرّب تاني.")); }
+    try { setPerm(await getPushPermission()); } catch { /* keep the previous state */ }
   }
 
   async function handleSave() {
+    try { await saveChoice(); } catch { toast(tx("الحفظ متعملش. راجع مساحة الجهاز وجرب تاني.")); }
+  }
+
+  async function saveChoice() {
     if (isNative()) {
+      const previous=Store.getSettings();
+      Store.setNotifSettings({enabled,time});
       // Android app: the web Notification API does not exist here, use native notifications.
-      if (enabled) {
+      if (enabled && Store.getSettings().notificationsMaster!==false) {
         let ok = false;
         try { ok = await enableNativeReminder(time, Store.getLang ? Store.getLang() : "ar"); } catch (e) { ok = false; }
         if (!ok) {
           toast(tx("محتاجين إذنك للإشعارات. فعّلها من إعدادات الموبايل ثم جرب تاني."));
-          Store.setNotifSettings({ enabled: false });
+          Store.setNotifSettings({ enabled:previous.notifEnabled,time:previous.notifTime });
           onClose();
           return;
         }

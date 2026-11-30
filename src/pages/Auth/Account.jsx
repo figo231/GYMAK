@@ -1,3 +1,5 @@
+import PrivateDraftReview from './PrivateDraftReview';
+import SyncConflictReview from './SyncConflictReview';
 import { useRef, useState } from "react";
 import UpdateService from "../../lib/update/UpdateService";
 import { useNavigate } from "react-router-dom";
@@ -6,10 +8,13 @@ import { useSyncStatus } from "../../hooks/useSyncStatus";
 import { supabase } from "../../lib/supabaseClient";
 import { useConfirm } from "../../hooks/useDialog";
 import { useToast } from "../../hooks/useToast";
-import { buildCsv, exportPayload, clearLocalData, parseBackup, applyBackup, timeAgoAr } from "../../lib/profileLogic";
+import { buildCsv, exportPayload, clearLocalData, parseBackup, applyBackup, timeAgoAr, shouldShowMigrationRow } from "../../lib/profileLogic";
 import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
-import { tx } from "../../lib/i18n/tx";
+import { tx, txf } from "../../lib/i18n/tx";
+import { passwordResetCooldownLeft } from "../../lib/authLogic";
+import { finishAccountDeletion } from "../../lib/accountDeletion";
+import { localISO } from "../../lib/dateKey";
 
 /* Enabled 2026-11-22: edge function deployed and verified end to end with a disposable account (function, session invalidation, row cascade). */
 const DELETE_ACCOUNT_ENABLED = true;
@@ -30,6 +35,7 @@ export default function Account() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const importRef = useRef(null);
+  const pwResetSentAt = useRef(0);
   const confirmAsync = useConfirm();
   const toast = useToast();
 
@@ -43,9 +49,16 @@ export default function Account() {
     try {
       const { error } = await supabase.functions.invoke("delete-account", { body: {} });
       if (error) throw error;
-      await signOut();
-      toast(tx("اتمسح حسابك"));
-      navigate("/profile", { replace: true });
+      // Server copy is gone now: erase this device's copy too, then leave the
+      // user on the login screen.
+      const r = await finishAccountDeletion({
+        wipe: clearLocalData,
+        resetStore: () => Store.resetAllData(),
+        signOut,
+        signOutLocal: () => signOut({ scope: "local" }),
+        navigate: (to) => navigate(to, { replace: true }),
+      });
+      toast(r.ok ? tx("اتمسح حسابك") : tx("اتمسح حسابك، بس معرفناش نمسح بيانات الجهاز. امسح بيانات التطبيق من إعدادات الموبايل."));
     } catch {
       toast(tx("معرفناش نحذف الحساب دلوقتي، جرب تاني أو ابعتلنا على الإيميل."));
     } finally { setBusy(false); }
@@ -54,18 +67,18 @@ export default function Account() {
   function handleExportCsv() {
     try {
       const st = JSON.parse(localStorage.getItem("gymak_state_v1") || "null");
-      const url = URL.createObjectURL(new Blob([buildCsv(st)], { type: "text/csv;charset=utf-8" }));
+      const url = URL.createObjectURL(new Blob([buildCsv(st, (id) => (Store.getExerciseById(id)?.name) || id)], { type: "text/csv;charset=utf-8" }));
       const a = document.createElement("a");
-      a.href = url; a.download = "gymak-data.csv";
+      a.href = url; a.download = `gymak-data-${localISO()}.csv`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch { /* ignore */ }
+    } catch { toast(tx("معرفناش نجهّز ملف الـCSV. جرّب تاني.")); }
   }
   function handleExport() {
     const blob = new Blob([JSON.stringify(exportPayload(), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = `gymak-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.href = url; a.download = `gymak-data-${localISO()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     toast(tx("اتحمّلت نسخة من بياناتك."));
@@ -80,15 +93,26 @@ export default function Account() {
       danger: true, confirmLabel: tx("استرجاع"), cancelLabel: tx("إلغاء"),
     });
     if (!ok) return;
-    applyBackup(parsed.payload);
+    try {applyBackup(parsed.payload);} catch {toast(tx("الاسترجاع متحفظش. بياناتك الأصلية محفوظة، راجع مساحة الجهاز."));return;}
     toast(tx("اتسترجعت البيانات."));
     setTimeout(() => window.location.assign("/profile"), 600);
   }
 
   async function handleChangePassword() {
-    if (!user?.email) return;
-    const { error } = await resetPasswordForEmail(user.email);
-    toast(error ? tx("معرفناش نبعت الرسالة دلوقتي، جرب تاني.") : tx("بعتنالك رسالة على الإيميل لتغيير كلمة السر."));
+    if (!user?.email || busy) return;
+    const left = passwordResetCooldownLeft(pwResetSentAt.current);
+    if (left > 0) { toast(txf(`استنى {0} ثانية قبل ما تطلب رسالة تانية.`, [left])); return; }
+    setBusy(true);
+    try {
+      const { error } = await resetPasswordForEmail(user.email);
+      if (error) { toast(tx("معرفناش نبعت الرسالة دلوقتي، جرب تاني.")); return; }
+      pwResetSentAt.current = Date.now();
+      toast(tx("بعتنالك رسالة على الإيميل لتغيير كلمة السر."));
+    } catch {
+      // resetPasswordForEmail rejects on the 15s client timeout and on network
+      // failures — without this catch the tap failed silently with no feedback.
+      toast(tx("معرفناش نبعت الرسالة دلوقتي، جرب تاني."));
+    } finally { setBusy(false); }
   }
 
   async function handleSignOut() {
@@ -97,10 +121,13 @@ export default function Account() {
       confirmLabel: tx("امسح واخرج"), cancelLabel: tx("اخرج وسيبها"),
     });
     setBusy(true);
-    await signOut();
-    if (wipe) { await clearLocalData(); Store.resetAllData(); }
-    setBusy(false);
-    navigate("/profile", { replace: true });
+    try {
+      const result=await signOut();
+      if(result?.error){toast(tx("تسجيل الخروج متعملش. بيانات الجهاز زي ما هي، جرّب تاني."));return;}
+      if (wipe) { await clearLocalData(); Store.resetAllData(); }
+      navigate("/profile", { replace: true });
+    } catch { toast(tx("تسجيل الخروج متعملش بالكامل. جرّب تاني.")); }
+    finally { setBusy(false); }
   }
 
   const statusInfo = STATUS_LABEL[status] || STATUS_LABEL.idle;
@@ -109,6 +136,8 @@ export default function Account() {
   return (
     <>
       <DetailTopBar title={tx("حسابي")} backTo="/profile" />
+      <SyncConflictReview />
+      <PrivateDraftReview />
 
       <div className="glass" style={{ padding: 16, marginBottom: 16 }}>
         <div style={{ fontSize: 11, color: "var(--text-dim)", fontWeight: 700, marginBottom: 4 }}>{tx("مسجّل دخول بـ")}</div>
@@ -138,14 +167,16 @@ export default function Account() {
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--info-text)", color: "var(--info-text)" }} />{tx("آخر مزامنة")}</div>
           <div><span className="ib-val" style={{ fontSize: 12 }}>{timeAgoAr(lastSyncAt)}</span></div>
         </div>
-        <div className="inbody-row" style={{ padding: "8px 0" }}>
-          <div className="ib-label"><span className="ib-dot" style={{ background: "var(--accent-text-soft)", color: "var(--accent-text-soft)" }} />{tx("نقل البيانات القديمة")}</div>
-          <div>
-            <span className="ib-val" style={{ fontSize: 12, color: lastMigration?.status === "failed" ? "var(--danger)" : undefined }}>
-              {isMigrated ? tx("تم ✓") : lastMigration?.status === "failed" ? tx("فشل، هنعيد المحاولة") : tx("لسه")}
-            </span>
+        {shouldShowMigrationRow({ lastMigration, isMigrating, hasLocalData: !Store.isLocalDataEmpty() }) && (
+          <div className="inbody-row" style={{ padding: "8px 0" }}>
+            <div className="ib-label"><span className="ib-dot" style={{ background: "var(--accent-text-soft)", color: "var(--accent-text-soft)" }} />{tx("نقل البيانات القديمة")}</div>
+            <div>
+              <span className="ib-val" style={{ fontSize: 12, color: lastMigration?.status === "failed" ? "var(--danger)" : undefined }}>
+                {isMigrated ? tx("تم ✓") : lastMigration?.status === "failed" ? tx("فشل، هنعيد المحاولة") : tx("لسه")}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
         <div className="inbody-row" style={{ padding: "8px 0" }}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--purple-text)", color: "var(--purple-text)" }} />{tx("تغييرات لسه ماتزامنتش")}</div>
           <div><span className="ib-val" style={{ fontSize: 12 }}>{pendingChangeCount}</span></div>
@@ -184,7 +215,7 @@ export default function Account() {
 
       <div className="glass" style={{ padding: 16, marginBottom: 16 }}>
         <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10 }}>{tx("الحساب والبيانات")}</div>
-        <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleChangePassword}>{tx("تغيير كلمة السر (بالإيميل)")}</button>
+        <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleChangePassword} disabled={busy}>{tx("تغيير كلمة السر (بالإيميل)")}</button>
         <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleExport}>{tx("تحميل نسخة من بياناتي")}</button>
         <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleExportCsv}>{tx("تصدير Excel (CSV)")}</button>
         <button type="button" className="btn" style={{ width: "100%" }} onClick={() => importRef.current?.click()}>{tx("استرجاع من نسخة")}</button>

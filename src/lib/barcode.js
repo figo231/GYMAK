@@ -1,3 +1,4 @@
+import { parseNumberInput } from "./numInput";
 // Barcode lookup through Open Food Facts (free, no key). Values are per 100 g.
 export function validBarcode(code) {
   const c = String(code || "").replace(/\s+/g, "");
@@ -28,7 +29,7 @@ export function parseProduct(json) {
   };
 }
 export function itemFor(prod, grams) {
-  const g = Number(grams);
+  const g = parseNumberInput(grams);
   if (!prod || !(g > 0) || g > 5000) return null;
   const k = g / 100;
   return { name: prod.brand ? `${prod.name} (${prod.brand})` : prod.name, grams: Math.round(g), kcal: Math.round(prod.per100.kcal * k), protein: r1(prod.per100.protein * k), carbs: r1(prod.per100.carbs * k), fat: r1(prod.per100.fat * k) };
