@@ -170,11 +170,11 @@ let ownerView = false;
     ...EGYPT_FOODS,
     { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
     { names: ["فراخ مقلية", "فراخ بانيه"], per100: { kcal: 260, protein: 22, carbs: 12, fat: 15 }, en: "Fried chicken" },
-    { names: ["لحمة مفرومة", "كفتة", "لحمة"], per100: { kcal: 250, protein: 26, carbs: 0, fat: 17 }, en: "Ground beef" },
+    { names: ["لحمة مفرومة", "كفتة", "لحمة"], pieceWeight: 100, per100: { kcal: 250, protein: 26, carbs: 0, fat: 17 }, en: "Ground beef" },
     { names: ["كباب", "كباب حلة"], per100: { kcal: 230, protein: 25, carbs: 1, fat: 14 }, en: "Kebab" },
     { names: ["سمك بلطي", "سمك مشوي", "سمك", "بوري"], per100: { kcal: 128, protein: 26, carbs: 0, fat: 3 }, en: "Tilapia" },
     { names: ["تونة", "تونة معلبة"], per100: { kcal: 130, protein: 26, carbs: 0, fat: 3 }, en: "Tuna" },
-    { names: ["كبدة"], per100: { kcal: 175, protein: 26, carbs: 4, fat: 6 }, en: "Liver" },
+    { names: ["كبدة"], pieceWeight: 100, per100: { kcal: 175, protein: 26, carbs: 4, fat: 6 }, en: "Liver" },
     { names: ["سجق"], per100: { kcal: 300, protein: 15, carbs: 3, fat: 25 }, en: "Sausage" },
     // Iron/calcium-rich foods. Per 100 g, USDA FoodData Central (SR Legacy) values.
     { names: ["سبانخ", "سبانخ مطبوخة", "سبانخ مسلوقة"], per100: { kcal: 23, protein: 3, carbs: 3.8, fat: 0.3 }, en: "Spinach, cooked" },
@@ -303,11 +303,25 @@ let ownerView = false;
     { names: ["بسبوسة"], per100: { kcal: 350, protein: 4, carbs: 55, fat: 13 }, en: "Basbousa" },
     { names: ["كيك", "كيكة"], per100: { kcal: 371, protein: 5, carbs: 55, fat: 15 }, en: "Cake" },
     { names: ["بوظة", "جيلاتي"], per100: { kcal: 207, protein: 3.5, carbs: 24, fat: 11 }, en: "Ice cream (boza)" },
-    { names: ["لحم", "لحم بقري"], per100: { kcal: 250, protein: 26, carbs: 0, fat: 15 }, en: "Beef (cooked)" },
+    { names: ["لحم", "لحم بقري"], pieceWeight: 120, per100: { kcal: 250, protein: 26, carbs: 0, fat: 15 }, en: "Beef (cooked)" },
     { names: ["سمنة", "سمن", "سمنه"], per100: { kcal: 876, protein: 0.3, carbs: 0, fat: 99.5 }, en: "Ghee" },
     { names: ["سكر"], per100: { kcal: 387, protein: 0, carbs: 100, fat: 0 }, pieceWeight: 5, en: "Sugar" },
     { names: ["كورن دوج"], per100: { kcal: 300, protein: 9, carbs: 25, fat: 18 }, en: "Corn dog" },
     { names: ["بوشار", "فشار"], per100: { kcal: 387, protein: 12, carbs: 78, fat: 4.5 }, en: "Popcorn" },
+
+    // ===== أكلات شائعة كانت ناقصة (نوفمبر 2026) =====
+    // Generic words people actually type. Longest-match keeps "جبنة بيضاء" and
+    // "لحمة مفرومة" winning over these; they only fill in when nothing more
+    // specific was written.
+    { names: ["جبنة", "جبن"], pieceWeight: 30, per100: { kcal: 264, protein: 14, carbs: 4, fat: 21 }, en: "Cheese" },
+    { names: ["فرخة كاملة", "دجاجة", "فرخة"], pieceWeight: 1000, per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Whole chicken" },
+    { names: ["رنجة"], pieceWeight: 200, per100: { kcal: 190, protein: 22, carbs: 0, fat: 11 }, en: "Smoked herring" },
+    { names: ["شوربة", "شوربة خضار"], pieceWeight: 250, per100: { kcal: 40, protein: 1.5, carbs: 6, fat: 1 }, en: "Soup" },
+    { names: ["تين"], pieceWeight: 50, per100: { kcal: 74, protein: 0.8, carbs: 19, fat: 0.3 }, en: "Figs" },
+    { names: ["بسلة"], per100: { kcal: 81, protein: 5, carbs: 14, fat: 0.4 }, en: "Peas" },
+    { names: ["لوبيا"], per100: { kcal: 116, protein: 7.7, carbs: 21, fat: 0.5 }, en: "Black-eyed peas" },
+    { names: ["قرنبيط"], per100: { kcal: 25, protein: 1.9, carbs: 5, fat: 0.3 }, en: "Cauliflower" },
+    { names: ["كاليماري", "سيبيا"], per100: { kcal: 92, protein: 15.6, carbs: 3, fat: 1.4 }, en: "Squid" },
   ];
 
   const UNIT_GRAMS = {
@@ -380,7 +394,9 @@ let ownerView = false;
     const finalCands = chosen.filter((c) => {
       if (!GENERIC_BREAD_HEADS.has(c.alias)) return true;
       const end = c.idx + c.alias.length;
-      return !chosen.some((o) => o !== c && o.idx >= end && o.idx - end <= 2);
+      // Only a head that is glued to the next word (just a space between them) is
+      // part of that phrase. "رغيف وجبنة" is bread and cheese, so the و keeps both.
+      return !chosen.some((o) => o !== c && o.idx >= end && o.idx - end <= 2 && /^\s*$/.test(lower.slice(end, o.idx)));
     });
     finalCands.sort((a, b) => a.order - b.order);
     for (const { food, alias, idx } of finalCands) {
@@ -411,8 +427,11 @@ let ownerView = false;
           else if (food.pieceWeight) grams = n * food.pieceWeight;
           else grams = n >= 20 ? n : n * 100; // bare number: 20 or more is grams, small numbers are 100g servings
         } else {
+          // "نص فرخة" / "ربع فرخة": a fraction of one piece of this food
+          const fracMatch = before.match(/(نصف|نص|ربع)\s*$/);
+          if (fracMatch && food.pieceWeight) grams = (fracMatch[1] === "ربع" ? 0.25 : 0.5) * food.pieceWeight;
           // check for dual/plural word forms like "حبتين" or Arabic number words
-          const wordMatch = before.match(/(واحد[ة]?|اتنين|أتنين|تلاتة|ثلاثة|أربعة|اربعة|خمسة|زوج|\S*تين|\S*ين)\s*$/);
+          const wordMatch = grams === null ? before.match(/(واحد[ة]?|اتنين|أتنين|تلاتة|ثلاثة|أربعة|اربعة|خمسة|زوج|\S*تين|\S*ين)\s*$/) : null;
           if (wordMatch) {
             const w = wordMatch[1];
             let n = AR_NUMBER_WORDS[w];
