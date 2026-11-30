@@ -358,4 +358,6 @@ export const EN_EXTRA = {
   "اقرأ الشروط والتفاصيل الكاملة": "Read the full terms and details",
   "التفاصيل الكاملة قبل ما توافق": "Full details before you agree",
   "وموافق عليها، وفاهم إن الرسائل مش E2EE وبتتحفظ على السيرفر وتظهر للطرف اللي هختاره.": "and I agree to them, and I understand messages are not E2EE, are stored on the server and are shown to the person I choose.",
+  "اكتب في المقترحات اللي أكلته وهو يحسب السعرات.": "Write what you ate in Suggestions and it will count the calories.",
+  "افتح المقترحات": "Open Suggestions",
 };

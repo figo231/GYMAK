@@ -148,7 +148,7 @@ export default function History() {
       ))}
 
       {tab === "food" && (foodDays.length === 0 ? (
-        <EmptyState type="chat" title={tx("لسه مسجلتش أي أكل")} subtitle={tx("اكتب للمدرب الذكي اللي أكلته وهو يحسب السعرات.")} ctaLabel={tx("افتح المدرب")} onCta={() => { navigate("/ai-coach"); }} />
+        <EmptyState type="chat" title={tx("لسه مسجلتش أي أكل")} subtitle={tx("اكتب في المقترحات اللي أكلته وهو يحسب السعرات.")} ctaLabel={tx("افتح المقترحات")} onCta={() => { navigate("/ai-coach"); }} />
       ) : foodDays.map((day) => (
         <section key={day.date} className="hist-day" aria-label={dayLabel(day.date, today)}>
           <div className="hist-day-head">

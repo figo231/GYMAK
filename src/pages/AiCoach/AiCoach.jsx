@@ -116,7 +116,7 @@ export default function AiCoach() {
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a4 4 0 0 0-4 4v1a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4Z" /><path d="M6 21v-1a6 6 0 0 1 12 0v1" /><path d="M9 10.5s1 1 3 1 3-1 3-1" /></svg>
         </div>
         <div className="coach-meta">
-          <p className="coach-title">{tx("المدرّب الذكي")}</p>
+          <p className="coach-title">{tx("مقترحات")}</p>
           <div className="coach-status"><span className="status-dot" />{tx("ردود جاهزة من بياناتك")}</div>
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function AiCoach() {
             <div className="coach-empty-avatar">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a4 4 0 0 0-4 4v1a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4Z" /><path d="M6 21v-1a6 6 0 0 1 12 0v1" /><path d="M9 10.5s1 1 3 1 3-1 3-1" /></svg>
             </div>
-            <p className="coach-empty-title">{tx("أهلاً، أنا مدرّبك الذكي 💪")}</p>
+            <p className="coach-empty-title">{tx("أهلاً! دي مقترحات جاهزة ليك 💪")}</p>
             <p className="coach-empty-sub">{welcomeMessage()}</p>
             <p style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 4, textAlign: "center" }}>{tx("ردودي قواعد جاهزة مبنية على بياناتك، مش ذكاء اصطناعي.")}</p>
 
@@ -170,7 +170,7 @@ export default function AiCoach() {
       <div className="input-bar">
         <div className="glass input-field">
           <input
-            type="text" placeholder={tx("اسأل مدربك الذكي...")} value={input}
+            type="text" placeholder={tx("اكتب سؤالك أو مكوّنات وجبتك...")} value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
           />

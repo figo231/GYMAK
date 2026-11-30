@@ -47,7 +47,7 @@ const HOME_WORDS = ["في البيت", "بالبيت", "البيت", "بيتي",
 const GYM_WORDS = ["الجيم", "جيم", "النادي", "نادي", "gym"];
 const NO_EQUIP_WORDS = ["بدون أدوات", "من غير أدوات", "مفيش أدوات", "مش عندي أدوات", "بدون معدات", "من غير معدات", "بدون أجهزة", "من غير أجهزة", "بدون اجهزة", "من غير اجهزه", "no equipment", "bodyweight", "وزن الجسم"];
 const CUT_WORDS = ["تنشيف", "أخس", "اخس", "خسارة وزن", "خسارة", "نزّل وزن", "نزل وزن", "أنزل وزن", "انزل وزن", "فقدان وزن", "حرق دهون", "دايت", "عجز سعرات", "cut"];
-const BULK_WORDS = ["تضخيم", "ضخامة", "أزيد وزن", "ازيد وزن", "زيادة وزن", "بلك", "bulk"];
+const BULK_WORDS = ["تضخيم", "ضخامة", "أضخم", "اضخم", "ضخم", "أزيد وزن", "ازيد وزن", "زيادة وزن", "بلك", "bulk"];
 
 export function readTrainingContext(raw) {
   const text = plainDigits(raw).toLowerCase().trim();
@@ -113,9 +113,12 @@ export function planAnswer(ctx, store = Store) {
     }
     parts.push(tx("التمارين اللي مش في مكتبة التطبيق (زي سكوات وزن الجسم وجسر المؤخرة) تقدر تضيفها كتمرين مخصص من صفحة التمارين وتتابعها."));
   } else {
-    const recId = typeof store.getRecommendedProgramId === "function" ? store.getRecommendedProgramId() : null;
     const programs = typeof store.getPrograms === "function" ? store.getPrograms() : [];
-    const prog = (recId ? programs.find((p) => p.id === recId) : null) || (ctx.goal ? programs.find((p) => p.goal === ctx.goal) : null);
+    const recId = typeof store.getRecommendedProgramId === "function" ? store.getRecommendedProgramId() : null;
+    // The goal in the question wins over the goal stored in the profile: someone
+    // who says "تنشيف" today should not get the bulk split their profile still holds.
+    const byGoal = ctx.goal ? programs.filter((p) => p.goal === ctx.goal) : [];
+    const prog = byGoal.find((p) => p.id === recId) || byGoal[0] || (recId ? programs.find((p) => p.id === recId) : null);
     if (prog) {
       parts.push(txf("أنسب برنامج جاهز في التطبيق لحالتك: {0} ({1}). {2}", [prog.name, prog.daysPerWeek, prog.desc]));
       parts.push(tx("تقدر تطبقه من \"برامج التدريب الجاهزة\" في صفحة حسابي."));

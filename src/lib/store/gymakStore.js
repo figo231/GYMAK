@@ -340,7 +340,12 @@ let ownerView = false;
   function parseFoodText(rawText) {
     const items = [];
     const usedRanges = [];
-    const lower = normalizeDigits(rawText).toLowerCase();
+    // "نص كيلو" / "ربع كيلو" are how people say 500 g / 250 g; write them as grams
+    // before the number reader runs so any food picks them up.
+    const lower = normalizeDigits(rawText)
+      .replace(/نص\s*كيلو|نصف\s*كيلو/g, "500 جم")
+      .replace(/ربع\s*كيلو/g, "250 جم")
+      .toLowerCase();
     // Whole-word match only ("بيض" must not match inside "ابيض" or "بيضاء", "بط" not inside "بطاطا").
     const wordAt = (alias) => {
       let from = 0;
@@ -386,7 +391,11 @@ let ownerView = false;
         // the alias may carry a one-letter Arabic prefix (أرز, بالرز, وبيض): read the quantity before the whole word
         const tokStart = Math.max(lower.lastIndexOf(" ", idx - 1), lower.lastIndexOf("،", idx - 1), lower.lastIndexOf(",", idx - 1)) + 1;
         const prefix = lower.slice(tokStart, idx);
-        const wordStart = prefix.length <= 3 && /^[وبلكفاأ]*$/.test(prefix) ? tokStart : idx;
+        // "و" starts a new item: the quantity before it belongs to the previous
+        // food, so the look-back window starts after the و. "200 جم مكرونة وصدر
+        // فراخ 150 جم" used to give the chicken the pasta's 250 جم.
+        const startsWithWaw = /^و/.test(prefix);
+        const wordStart = startsWithWaw ? tokStart + 1 : prefix.length <= 3 && /^[وبلكفاأ]*$/.test(prefix) ? tokStart : idx;
         const windowStart = Math.max(0, wordStart - 18);
         const before = lower.slice(windowStart, wordStart);
         let grams = null;
@@ -563,9 +572,9 @@ let ownerView = false;
     edit_gender_male: { ar: "راجل", en: "Male" },
     edit_gender_female: { ar: "ست", en: "Female" },
 
-    ai_title: { ar: "المدرّب الذكي", en: "AI Coach" },
+    ai_title: { ar: "مقترحات", en: "Suggestions" },
     ai_status: { ar: "متصل الآن", en: "Online now" },
-    ai_input_ph: { ar: "اسأل مدربك الذكي...", en: "Ask your AI coach..." },
+    ai_input_ph: { ar: "اكتب سؤالك أو مكوّنات وجبتك...", en: "Type your question or your meal..." },
 
     home_day_streak: { ar: "يوم متتالي", en: "day streak" },
     home_best: { ar: "أعلى رقم", en: "Best" },
@@ -1374,23 +1383,20 @@ let ownerView = false;
       return s.profile;
     },
 
-    // ===== Recommended program based on gender (personalization hint, not a rule) =====
+    // ===== Recommended program from the goal, then gender (personalization hint, not a rule) =====
     getRecommendedProgramId() {
       const s = load();
+      const mode = this.getGoalMode();
+      // The goal comes first for everyone: cutting points at the cut program, and
+      // a man cutting at home was being sent to Push Pull Legs because of gender.
+      if (mode === "cut") return "fat-loss";
+      if (mode === "recomp") return "full-body";
       if (s.profile.gender === "female") {
-        const mode = this.getGoalMode();
         if (mode === "glutes") return "w-gym-glutes";
         if (mode === "tone") return "w-tone-body";
         return "glutes-tone";
       }
-      if (s.profile.gender === "male") {
-        // The goal decides the split: a man cutting at home was being pointed at
-        // Push Pull Legs (a 5-6 day gym bulk split) purely because of gender.
-        const mode = this.getGoalMode();
-        if (mode === "cut") return "fat-loss";
-        if (mode === "recomp") return "full-body";
-        return "push-pull-legs";
-      }
+      if (s.profile.gender === "male") return "push-pull-legs";
       return null;
     },
 

@@ -444,7 +444,7 @@ export default function Profile({ panel = null }) {
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a4 4 0 0 0-4 4v1a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4Z" /><path d="M6 21v-1a6 6 0 0 1 12 0v1" /><path d="M9 10.5s1 1 3 1 3-1 3-1" /></svg>
         </div>
         <div className="coach-info">
-          <p className="coach-title">{tx("مدرّبك الذكي")}</p>
+          <p className="coach-title">{tx("مقترحات")}</p>
           <p className="coach-sub">{coachLine(Store.getWorkoutDays ? Store.getWorkoutDays() : [])}</p>
         </div>
         <svg className="coach-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>

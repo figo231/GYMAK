@@ -88,3 +88,117 @@ describe("chat consent: three lines before the first message", () => {
     expect((details.match(/CHAT_PRIVACY|CHAT_HEALTH_NOTE/g) || []).length).toBe(2);
   });
 });
+
+describe("the coach screen is called مقترحات everywhere it shows", () => {
+  const read = (p) => readFileSync(p, "utf8");
+  it("header, empty state and input placeholder", () => {
+    const src = read("src/pages/AiCoach/AiCoach.jsx");
+    expect(src).toContain('{tx("مقترحات")}');
+    expect(src).not.toContain("المدرّب الذكي");
+    expect(src).not.toContain("مدرّبك الذكي");
+    expect(src).not.toContain("مدربك الذكي");
+  });
+  it("profile entry card and history empty state", () => {
+    expect(read("src/pages/Profile/Profile.jsx")).toContain('{tx("مقترحات")}');
+    const hist = read("src/pages/History/History.jsx");
+    expect(hist).toContain("اكتب في المقترحات");
+    expect(hist).toContain("افتح المقترحات");
+    expect(hist).not.toContain("المدرب الذكي");
+  });
+  it("onboarding slide and stored defaults", () => {
+    expect(read("src/components/onboardingSlides.js")).toContain('title:"المقترحات"');
+    expect(read("src/components/onboardingSlidesEn.js")).toContain('title:"Suggestions"');
+    const store = read("src/lib/store/gymakStore.js");
+    expect(store).toContain('ai_title: { ar: "مقترحات", en: "Suggestions" }');
+  });
+  it("english string is Suggestions", async () => {
+    const { EN } = await import("../src/lib/i18n/en.js");
+    expect(EN["مقترحات"]).toBe("Suggestions");
+  });
+});
+
+describe("food parser: the whole list, not just bread", () => {
+  it("every food alias parses to itself once and a leading 2 counts as two", () => {
+    const foods = S.getSwapFoods();
+    expect(foods.length).toBeGreaterThan(150);
+    const bad = [];
+    for (const f of foods) {
+      for (const alias of f.aliases) {
+        const one = S.parseFood(alias);
+        if (one.length !== 1) { bad.push(`${alias} -> ${JSON.stringify(one.map((i) => i.name))}`); continue; }
+        const two = S.parseFood("2 " + alias);
+        if (two.length !== 1) bad.push(`2 ${alias} -> ${JSON.stringify(two.map((i) => [i.name, i.grams]))}`);
+        else if (two[0].grams < one[0].grams) bad.push(`qty ${alias}: ${one[0].grams} -> ${two[0].grams}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+  it("a two-word dish is one item, never the dish plus its own word", () => {
+    const bad = [];
+    for (const f of S.getSwapFoods()) for (const alias of f.aliases) {
+      if (!alias.includes(" ")) continue;
+      const items = S.parseFood("2 " + alias);
+      if (items.length !== 1) bad.push(`${alias} -> ${JSON.stringify(items.map((i) => [i.name, i.grams]))}`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it("و starts a new item: the previous quantity does not leak forward", () => {
+    const g = (t) => Object.fromEntries(S.parseFood(t).map((i) => [i.name, i.grams]));
+    expect(g("طبق مكرونة 250 جم وصدر فراخ 150 جم").مكرونة).toBe(250);
+    expect(g("طبق مكرونة 250 جم وصدر فراخ 150 جم")["صدر فراخ"]).toBe(150);
+    expect(g("200 جم رز و3 بيض")).toEqual({ رز: 200, بيض: 150 });
+    expect(g("2 بيضة ورغيف عيش بلدي")).toEqual({ بيضة: 100, "عيش بلدي": 90 });
+    expect(g("100 جم حمص و2 خيار")).toEqual({ "حمص": 100, خيار: 200 });
+  });
+  it("mixed meals of three to five items keep every item once with its own amount", () => {
+    const meals = [
+      { t: "فطار 2 بيضة ورغيف عيش بلدي وكوب لبن", want: { بيضة: 100, "عيش بلدي": 90, لبن: 100 } },
+      { t: "200 جم فراخ مشوية و150 جم رز وكوب سلطة", want: { "فراخ مشوية": 200, رز: 150, سلطة: 100 } },
+      { t: "طبق مكرونة 250 جم وصدر فراخ 150 جم وكوب لبن وموزة", want: { مكرونة: 250, "صدر فراخ": 150, لبن: 100, موزة: 120 } },
+      { t: "١٠٠ جرام حمص بالطحينة و٢ خيار", want: { "حمص بالطحينة": 100, خيار: 200 } },
+      { t: "2 ساندوتش جبنة وكوب عصير برتقال", want: { "ساندوتش جبنة": 200, "عصير برتقال": 100 } },
+      { t: "طبق كشري كبير و2 رغيف عيش بلدي", want: { "طبق كشري كبير": 350, "عيش بلدي": 180 } },
+    ];
+    for (const m of meals) {
+      const items = S.parseFood(m.t);
+      expect(items, m.t).toHaveLength(Object.keys(m.want).length);
+      expect(Object.fromEntries(items.map((i) => [i.name, i.grams])), m.t).toEqual(m.want);
+    }
+  });
+  it("units and Arabic-Indic digits work across foods", () => {
+    const g = (t) => S.parseFood(t).map((i) => [i.name, i.grams]);
+    expect(g("٢ كوباية شاي")).toEqual([["كوباية شاي", 400]]);
+    expect(g("٣ بسكويت")).toEqual([["بسكويت", 300]]);
+    expect(g("نص كيلو فراخ مشوية")).toEqual([["فراخ مشوية", 500]]);
+    expect(g("250 جرام رز")).toEqual([["رز", 250]]);
+  });
+});
+
+describe("coach reading is general, not tuned to one question", () => {
+  it("works for a woman cutting at home", () => {
+    S.setGender("female");
+    S.setGoalMode("cut");
+    expect(S.getRecommendedProgramId()).toBe("fat-loss");
+    const out = A.answerFor("وزني ٧٥ كجم وطولي ١٦٥ سم وعايزة أخس في البيت من غير أدوات");
+    expect(out).toContain("75 كجم");
+    expect(out).toContain("سكوات وزن الجسم");
+    expect(out).toContain("150"); // 2 g/kg
+  });
+  it("bulk at home gets a surplus, not a deficit", () => {
+    S.setGender("male");
+    const out = A.answerFor("عايز أضخم في البيت من غير أدوات، وزني 70 كجم وطولي 170 سم");
+    expect(out).toContain("هدفك تضخيم");
+    expect(out).toContain("126"); // 1.8 g/kg
+    expect(out).toContain("250-400");
+    expect(out).not.toContain("عجز السعرات");
+  });
+  it("gym questions get the gym answer in both languages", () => {
+    S.setGender("male");
+    expect(A.answerFor("عايز برنامج تنشيف في الجيم")).toContain("تنشيف وحرق دهون");
+    expect(A.answerFor("I'm 90kg, 180cm and I want to bulk at the gym")).toContain("Push Pull Legs");
+  });
+  it("does not hijack a how-to or a plain weight question", () => {
+    expect(A.answerFor("ازاي أعمل سكوات بار")).not.toContain("خطة 3 أيام");
+    expect(A.answerFor("وزني زاد إيه آخر أسبوع؟")).not.toContain("خطة 3 أيام");
+  });
+});
