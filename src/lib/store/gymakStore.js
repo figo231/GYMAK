@@ -168,7 +168,7 @@ let ownerView = false;
   // kcal/protein/carbs/fat per 100g. pieceWeight (grams) used when someone counts by حبة/رغيف/etc.
   const FOOD_DB = [
     ...EGYPT_FOODS,
-    { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
+    { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "chicken", "دجاج مشوي", "دجاج", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
     { names: ["فراخ مقلية", "فراخ بانيه"], per100: { kcal: 260, protein: 22, carbs: 12, fat: 15 }, en: "Fried chicken" },
     { names: ["لحمة مفرومة", "كفتة", "لحمة"], pieceWeight: 100, per100: { kcal: 250, protein: 26, carbs: 0, fat: 17 }, en: "Ground beef" },
     { names: ["كباب", "كباب حلة"], per100: { kcal: 230, protein: 25, carbs: 1, fat: 14 }, en: "Kebab" },
@@ -182,10 +182,10 @@ let ownerView = false;
     { names: ["جرجير"], per100: { kcal: 25, protein: 2.6, carbs: 3.7, fat: 0.7 }, en: "Arugula (rocket), raw" },
     { names: ["سمسم"], per100: { kcal: 573, protein: 17.7, carbs: 23.5, fat: 49.7 }, en: "Sesame seeds" },
     { names: ["كينوا", "كينوا مطبوخة"], per100: { kcal: 120, protein: 4.4, carbs: 21.3, fat: 1.9 }, en: "Quinoa, cooked" },
-    { names: ["بسطرمة"], per100: { kcal: 190, protein: 30, carbs: 2, fat: 7 }, en: "Pastrami" },
+    { names: ["بسطرمة"], pieceWeight: 20, per100: { kcal: 190, protein: 30, carbs: 2, fat: 7 }, en: "Pastrami" },
     { names: ["بيضة مسلوقة", "بيضة", "بيض", "بيضة مقلية"], pieceWeight: 50, per100: { kcal: 155, protein: 13, carbs: 1.1, fat: 11 }, en: "Boiled egg" },
     { names: ["زبادي", "زبادي كامل الدسم"], per100: { kcal: 61, protein: 3.5, carbs: 4.7, fat: 3.3 }, en: "Yogurt" },
-    { names: ["لبن", "لبن كامل الدسم"], per100: { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 }, en: "Milk" },
+    { names: ["لبن", "لبن كامل الدسم", "حليب"], per100: { kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3 }, en: "Milk" },
     { names: ["جبنة قريش"], per100: { kcal: 98, protein: 11, carbs: 3.4, fat: 4.3 }, en: "Qareesh cheese" },
     { names: ["جبنة بيضاء", "جبنة فيتا"], per100: { kcal: 264, protein: 14, carbs: 4, fat: 21 }, en: "White cheese" },
     { names: ["جبنة رومي"], per100: { kcal: 380, protein: 25, carbs: 2, fat: 30 }, en: "Roumy cheese" },
@@ -215,7 +215,7 @@ let ownerView = false;
     { names: ["لوز"], per100: { kcal: 579, protein: 21, carbs: 22, fat: 50 }, en: "Almonds" },
     { names: ["فول سوداني", "سوداني"], per100: { kcal: 567, protein: 26, carbs: 16, fat: 49 }, en: "Peanuts" },
     { names: ["زيت زيتون", "زيت"], per100: { kcal: 884, protein: 0, carbs: 0, fat: 100 }, en: "Olive oil" },
-    { names: ["عسل"], per100: { kcal: 304, protein: 0.3, carbs: 82, fat: 0 }, en: "Honey" },
+    { names: ["عسل"], pieceWeight: 20, per100: { kcal: 304, protein: 0.3, carbs: 82, fat: 0 }, en: "Honey" },
     { names: ["حلاوة طحينية", "طحينة"], per100: { kcal: 545, protein: 15, carbs: 47, fat: 34 }, en: "Halawa" },
     { names: ["فطير مشلتت", "فطير"], per100: { kcal: 330, protein: 6, carbs: 40, fat: 16 }, en: "Feteer meshaltet" },
     { names: ["كنافة"], per100: { kcal: 350, protein: 5, carbs: 45, fat: 17 }, en: "Kunafa" },
@@ -231,7 +231,7 @@ let ownerView = false;
     { names: ["لحمة ضاني", "ضاني"], per100: { kcal: 294, protein: 25, carbs: 0, fat: 21 }, en: "Lamb" },
     { names: ["لحمة بقري مشوية", "استيك"], per100: { kcal: 271, protein: 26, carbs: 0, fat: 18 }, en: "Grilled beef" },
     { names: ["فراخ بانيه", "بانيه"], per100: { kcal: 290, protein: 20, carbs: 18, fat: 16 }, en: "Chicken pane" },
-    { names: ["شاورما فراخ", "شاورما"], per100: { kcal: 220, protein: 18, carbs: 8, fat: 13 }, en: "Chicken shawarma" },
+    { names: ["شاورما فراخ", "شاورما", "ساندوتش شاورما", "ساندوتش شاورما فراخ"], pieceWeight: 200, per100: { kcal: 220, protein: 18, carbs: 8, fat: 13 }, en: "Chicken shawarma" },
     { names: ["برجر لحمة", "برجر"], per100: { kcal: 250, protein: 17, carbs: 20, fat: 12 }, en: "Beef burger" },
     { names: ["هوت دوج"], per100: { kcal: 290, protein: 10, carbs: 22, fat: 18 }, en: "Hot dog" },
     { names: ["جمبري", "روبيان"], per100: { kcal: 99, protein: 24, carbs: 0.2, fat: 0.3 }, en: "Shrimp" },
@@ -322,6 +322,15 @@ let ownerView = false;
     { names: ["لوبيا"], per100: { kcal: 116, protein: 7.7, carbs: 21, fat: 0.5 }, en: "Black-eyed peas" },
     { names: ["قرنبيط"], per100: { kcal: 25, protein: 1.9, carbs: 5, fat: 0.3 }, en: "Cauliflower" },
     { names: ["كاليماري", "سيبيا"], per100: { kcal: 92, protein: 15.6, carbs: 3, fat: 1.4 }, en: "Squid" },
+    { names: ["شكشوكة"], pieceWeight: 250, per100: { kcal: 120, protein: 6, carbs: 8, fat: 7 }, en: "Shakshuka" },
+    { names: ["شيش طاووق"], per100: { kcal: 170, protein: 28, carbs: 3, fat: 5 }, en: "Shish tawook" },
+    { names: ["فسيخ"], pieceWeight: 150, per100: { kcal: 250, protein: 30, carbs: 0, fat: 14 }, en: "Fesikh (salted fish)" },
+    { names: ["ناجتس"], pieceWeight: 20, per100: { kcal: 296, protein: 15, carbs: 16, fat: 19 }, en: "Nuggets" },
+    { names: ["ليمون"], pieceWeight: 60, per100: { kcal: 29, protein: 1.1, carbs: 9, fat: 0.3 }, en: "Lemon" },
+    { names: ["خشاف"], pieceWeight: 250, per100: { kcal: 80, protein: 0.5, carbs: 20, fat: 0.1 }, en: "Khoshaf (dried fruit compote)" },
+    { names: ["كريب", "كريب فراخ"], pieceWeight: 150, per100: { kcal: 250, protein: 8, carbs: 30, fat: 11 }, en: "Crepe" },
+    { names: ["مقلوبة", "مقلوبة فراخ"], pieceWeight: 300, per100: { kcal: 180, protein: 7, carbs: 25, fat: 6 }, en: "Maqluba" },
+    { names: ["بليلة"], pieceWeight: 250, per100: { kcal: 150, protein: 4, carbs: 27, fat: 3 }, en: "Belila (wheat pudding)" },
   ];
 
   const UNIT_GRAMS = {
@@ -331,14 +340,44 @@ let ownerView = false;
     "معلقة كبيرة": 15, "ملعقة كبيرة": 15,
     "معلقة صغيرة": 5, "ملعقة صغيرة": 5,
     "معلقة": 10, "ملعقة": 10,
+    "طبق": 300, "صحن": 300, "علبة": 150, "كيس": 30, "شريحة": 30, "برطمان": 30,
   };
-  const AR_NUMBER_WORDS = { "واحد": 1, "واحدة": 1, "اتنين": 2, "أتنين": 2, "تلاتة": 3, "ثلاثة": 3, "أربعة": 4, "اربعة": 4, "خمسة": 5, "زوج": 2 };
+  // "نص فرخة"، "تلات أرباع طبق"، "ربع كيلو": fractions people write instead of numbers.
+  const FRACTION_WORDS = { "نص": 0.5, "نصف": 0.5, "ربع": 0.25, "تلت": 0.33, "ثلث": 0.33, "تلات أرباع": 0.75, "ثلاثة أرباع": 0.75 };
+  // "طبق كبير"، "كوباية صغيرة": the size word changes the portion, not the food.
+  const SIZE_WORDS = { "كبير": 1.5, "كبيرة": 1.5, "كبيره": 1.5, "وسط": 1, "صغير": 0.75, "صغيرة": 0.75, "صغيره": 0.75 };
+  // Written against the letter-folded text (ة→ه), so every word carries both endings.
+  const UNIT_WORDS_RE = "(جم|جرام|غرام|g|كيلو|كجم|كوب|كوباي[ةه]|معلق[ةه] كبير[ةه]|ملعق[ةه] كبير[ةه]|معلق[ةه] صغير[ةه]|ملعق[ةه] صغير[ةه]|معلق[ةه]|ملعق[ةه]|حب[ةه]|حبات|رغيف|رغفان|قطع[ةه]|شريح[ةه]|كيس|علب[ةه]|طبق|صحن|برطمان)";
+  // "تلات أرباع" arrives folded as "تلات ارباع".
+  const FRACTION_RE = "(تلات ارباع|تلاته ارباع|ثلاث ارباع|ثلاثه ارباع|نصف|نص|ربع|تلت|ثلث)";
+  const SIZE_RE = "(كبير|كبير[ةه]|وسط|صغير|صغير[ةه])";
+  const AR_NUMBER_WORDS = { "واحد": 1, "واحدة": 1, "واحده": 1, "اتنين": 2, "أتنين": 2, "تلاتة": 3, "ثلاثة": 3, "أربعة": 4, "اربعة": 4, "خمسة": 5, "زوج": 2 };
   const DUAL_SUFFIX = /(تين|ين)$/; // e.g. حبتين، رغيفين → 2
 
   function normalizeDigits(text) {
     const map = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
     return text.replace(/[٠-٩]/g, (d) => map[d]);
   }
+
+  // One-for-one Arabic letter folding so people can type the way they talk:
+  // ة/ه, ى/ي, أ/إ/آ/ا. Every replacement keeps the same length, so match indexes
+  // still line up with the text the user typed.
+  const AR_LETTER_MAP = { "ة": "ه", "ى": "ي", "أ": "ا", "إ": "ا", "آ": "ا", "ؤ": "و", "ئ": "ي" };
+  function normArabic(text) {
+    return String(text ?? "").replace(/[ةىأإآؤئ]/g, (c) => AR_LETTER_MAP[c] || c);
+  }
+
+  // The input is folded before matching, so every lookup goes through a folded copy
+  // of the table: the user's "معلقة" reaches the parser as "معلقه".
+  function foldTable(table) {
+    const out = {};
+    for (const [k, v] of Object.entries(table)) out[normArabic(k).toLowerCase()] = v;
+    return out;
+  }
+  const UNIT_GRAMS_F = foldTable(UNIT_GRAMS);
+  const FRACTION_WORDS_F = foldTable(FRACTION_WORDS);
+  const SIZE_WORDS_F = foldTable(SIZE_WORDS);
+  const AR_NUMBER_WORDS_F = foldTable(AR_NUMBER_WORDS);
 
   // Arabic names plus the English name (lowercase, and without any bracketed part) so English input works.
   function foodAliases(food) {
@@ -356,12 +395,13 @@ let ownerView = false;
     const usedRanges = [];
     // "نص كيلو" / "ربع كيلو" are how people say 500 g / 250 g; write them as grams
     // before the number reader runs so any food picks them up.
-    const lower = normalizeDigits(rawText)
+    const lower = normArabic(normalizeDigits(rawText))
       .replace(/نص\s*كيلو|نصف\s*كيلو/g, "500 جم")
       .replace(/ربع\s*كيلو/g, "250 جم")
       .toLowerCase();
     // Whole-word match only ("بيض" must not match inside "ابيض" or "بيضاء", "بط" not inside "بطاطا").
-    const wordAt = (alias) => {
+    const wordAt = (rawAlias) => {
+      const alias = normArabic(rawAlias).toLowerCase();
       let from = 0;
       for (;;) {
         const at = lower.indexOf(alias, from);
@@ -416,32 +456,52 @@ let ownerView = false;
         const before = lower.slice(windowStart, wordStart);
         let grams = null;
 
-        const numMatch = before.match(/(\d+(\.\d+)?)\s*(جم|جرام|غرام|g|كيلو|كجم|كوب|كوباية|معلقة كبيرة|ملعقة كبيرة|معلقة صغيرة|ملعقة صغيرة|معلقة|ملعقة|حبة|حبات|رغيف|رغفان|قطعة)?\s*$/);
+        const numMatch = before.match(new RegExp("(\\d+(\\.\\d+)?)\\s*" + UNIT_WORDS_RE + "?\\s*$"));
         // quantity written after the food: "رز 200 جم", "بيض 3"
-        const afterMatch = numMatch ? null : lower.slice(idx + alias.length, idx + alias.length + 16).match(/^\s*(\d+(\.\d+)?)\s*(جم|جرام|غرام|g|كيلو|كجم|كوب|كوباية|معلقة كبيرة|ملعقة كبيرة|معلقة صغيرة|ملعقة صغيرة|معلقة|ملعقة|حبة|حبات|رغيف|رغفان|قطعة)?(?=\s|$|[،,و])/);
+        const afterMatch = numMatch ? null : lower.slice(idx + alias.length, idx + alias.length + 16).match(new RegExp("^\\s*(\\d+(\\.\\d+)?)\\s*" + UNIT_WORDS_RE + "?(?=\\s|$|[،,و])"));
         const qty = numMatch || afterMatch;
         if (qty) {
           const n = parseFloat(qty[1]);
           const unit = qty[3];
-          if (unit && UNIT_GRAMS[unit] !== undefined) grams = n * UNIT_GRAMS[unit];
+          if (unit && UNIT_GRAMS_F[unit] !== undefined) grams = n * UNIT_GRAMS_F[unit];
           else if (food.pieceWeight) grams = n * food.pieceWeight;
           else grams = n >= 20 ? n : n * 100; // bare number: 20 or more is grams, small numbers are 100g servings
         } else {
-          // "نص فرخة" / "ربع فرخة": a fraction of one piece of this food
-          const fracMatch = before.match(/(نصف|نص|ربع)\s*$/);
-          if (fracMatch && food.pieceWeight) grams = (fracMatch[1] === "ربع" ? 0.25 : 0.5) * food.pieceWeight;
+          // "نص فرخة"، "تلات أرباع طبق"، "ربع كيلو"
+          const fracMatch = before.match(new RegExp(FRACTION_RE + "\\s*" + UNIT_WORDS_RE + "?\\s*$"));
+          if (fracMatch) {
+            const frac = FRACTION_WORDS_F[fracMatch[1]];
+            const unit = fracMatch[2];
+            if (unit && UNIT_GRAMS_F[unit] !== undefined) grams = frac * UNIT_GRAMS_F[unit];
+            else if (food.pieceWeight) grams = frac * food.pieceWeight;
+            else grams = frac * 100;
+          }
           // check for dual/plural word forms like "حبتين" or Arabic number words
-          const wordMatch = grams === null ? before.match(/(واحد[ة]?|اتنين|أتنين|تلاتة|ثلاثة|أربعة|اربعة|خمسة|زوج|\S*تين|\S*ين)\s*$/) : null;
+          const wordMatch = grams === null ? before.match(/(واحد[ةه]?|اتنين|أتنين|تلاتة|ثلاثة|أربعة|اربعة|خمسة|زوج|\S*تين|\S*ين)\s*$/) : null;
           if (wordMatch) {
             const w = wordMatch[1];
-            let n = AR_NUMBER_WORDS[w];
+            let n = AR_NUMBER_WORDS_F[w];
             if (n === undefined && DUAL_SUFFIX.test(w)) n = 2;
             if (n && food.pieceWeight) grams = n * food.pieceWeight;
           }
         }
         if (grams === null) {
+          // A unit word with no number is one of that unit: "علبة تونة" is one can,
+          // "شريحة جبنة" is one slice, "كوب لبن" is one cup.
+          const bareUnit = before.match(new RegExp(UNIT_WORDS_RE + "\\s*(?:" + SIZE_RE + "\\s*)?$"));
+          if (bareUnit && UNIT_GRAMS_F[bareUnit[1]] !== undefined) grams = UNIT_GRAMS_F[bareUnit[1]];
+        }
+        if (grams === null) {
           grams = food.pieceWeight || 100; // default: 1 piece or 100g serving
         }
+
+        // "طبق كبير"، "كوباية صغيرة"، "شيبسي صغير": the size word scales the portion,
+        // whether it comes before the food or right after it.
+        const sizeRe = new RegExp(SIZE_RE + "\\s*" + UNIT_WORDS_RE + "?\\s*$");
+        const sizeBefore = before.match(sizeRe);
+        const sizeAfter = lower.slice(idx + alias.length, idx + alias.length + 12).match(new RegExp("^\\s*" + SIZE_RE));
+        if (sizeBefore) grams *= SIZE_WORDS_F[sizeBefore[1]] || 1;
+        else if (sizeAfter) grams *= SIZE_WORDS_F[sizeAfter[1]] || 1;
 
         const factor = grams / 100;
         items.push({

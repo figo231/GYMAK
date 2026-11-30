@@ -7,7 +7,7 @@ it('a bare number of 20 or more is grams, not x100 servings',()=>{
  expect(Store.parseFood('زبادي 150')[0].grams).toBe(150);
 });
 it('matches whole words only',()=>{
- expect(p('رز ابيض 200 جم').map(x=>x[0])).toEqual(['رز']);
+ expect(p('رز ابيض 200 جم').map(x=>x[0])).toEqual(['رز أبيض']); // the specific dish now wins over generic رز
  expect(p('خبز ابيض 2').map(x=>x[0])).not.toContain('بيض');
  expect(p('جبنة بيضاء').map(x=>x[0])).not.toContain('بيض');
  expect(p('بطاطا').map(x=>x[0])).not.toContain('بط');
