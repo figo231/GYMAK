@@ -8,7 +8,7 @@ import { useSyncStatus } from "../../hooks/useSyncStatus";
 import { supabase } from "../../lib/supabaseClient";
 import { useConfirm } from "../../hooks/useDialog";
 import { useToast } from "../../hooks/useToast";
-import { buildCsv, exportPayload, clearLocalData, parseBackup, applyBackup, timeAgoAr } from "../../lib/profileLogic";
+import { buildCsv, exportPayload, clearLocalData, parseBackup, applyBackup, timeAgoAr, shouldShowMigrationRow } from "../../lib/profileLogic";
 import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { tx, txf } from "../../lib/i18n/tx";
@@ -167,14 +167,16 @@ export default function Account() {
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--info-text)", color: "var(--info-text)" }} />{tx("آخر مزامنة")}</div>
           <div><span className="ib-val" style={{ fontSize: 12 }}>{timeAgoAr(lastSyncAt)}</span></div>
         </div>
-        <div className="inbody-row" style={{ padding: "8px 0" }}>
-          <div className="ib-label"><span className="ib-dot" style={{ background: "var(--accent-text-soft)", color: "var(--accent-text-soft)" }} />{tx("نقل البيانات القديمة")}</div>
-          <div>
-            <span className="ib-val" style={{ fontSize: 12, color: lastMigration?.status === "failed" ? "var(--danger)" : undefined }}>
-              {isMigrated ? tx("تم ✓") : lastMigration?.status === "failed" ? tx("فشل، هنعيد المحاولة") : tx("لسه")}
-            </span>
+        {shouldShowMigrationRow({ lastMigration, isMigrating, hasLocalData: !Store.isLocalDataEmpty() }) && (
+          <div className="inbody-row" style={{ padding: "8px 0" }}>
+            <div className="ib-label"><span className="ib-dot" style={{ background: "var(--accent-text-soft)", color: "var(--accent-text-soft)" }} />{tx("نقل البيانات القديمة")}</div>
+            <div>
+              <span className="ib-val" style={{ fontSize: 12, color: lastMigration?.status === "failed" ? "var(--danger)" : undefined }}>
+                {isMigrated ? tx("تم ✓") : lastMigration?.status === "failed" ? tx("فشل، هنعيد المحاولة") : tx("لسه")}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
         <div className="inbody-row" style={{ padding: "8px 0" }}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--purple-text)", color: "var(--purple-text)" }} />{tx("تغييرات لسه ماتزامنتش")}</div>
           <div><span className="ib-val" style={{ fontSize: 12 }}>{pendingChangeCount}</span></div>

@@ -367,8 +367,18 @@ let ownerView = false;
       if (chosen.some((r) => c.idx < r.idx + r.alias.length && c.idx + c.alias.length > r.idx)) continue;
       seenFood.add(c.food); chosen.push(c);
     }
-    chosen.sort((a, b) => a.order - b.order);
-    for (const { food, alias, idx } of chosen) {
+    // "2 رغيف عيش بلدي": "عيش بلدي" already describes the bread, so the generic
+    // "رغيف"/"عيش"/"خبز" entry sitting right before it is the same bread counted
+    // twice (180g بلدي + 180g رغيف). Drop the generic head when a more specific
+    // match starts immediately after it; the specific one keeps the quantity.
+    const GENERIC_BREAD_HEADS = new Set(["رغيف", "عيش", "خبز"]);
+    const finalCands = chosen.filter((c) => {
+      if (!GENERIC_BREAD_HEADS.has(c.alias)) return true;
+      const end = c.idx + c.alias.length;
+      return !chosen.some((o) => o !== c && o.idx >= end && o.idx - end <= 2);
+    });
+    finalCands.sort((a, b) => a.order - b.order);
+    for (const { food, alias, idx } of finalCands) {
       {
         usedRanges.push({ start: idx, end: idx + alias.length });
 
@@ -1373,7 +1383,14 @@ let ownerView = false;
         if (mode === "tone") return "w-tone-body";
         return "glutes-tone";
       }
-      if (s.profile.gender === "male") return "push-pull-legs";
+      if (s.profile.gender === "male") {
+        // The goal decides the split: a man cutting at home was being pointed at
+        // Push Pull Legs (a 5-6 day gym bulk split) purely because of gender.
+        const mode = this.getGoalMode();
+        if (mode === "cut") return "fat-loss";
+        if (mode === "recomp") return "full-body";
+        return "push-pull-legs";
+      }
       return null;
     },
 

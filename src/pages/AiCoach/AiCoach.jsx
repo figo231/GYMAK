@@ -117,7 +117,7 @@ export default function AiCoach() {
         </div>
         <div className="coach-meta">
           <p className="coach-title">{tx("المدرّب الذكي")}</p>
-          <div className="coach-status"><span className="status-dot" />{tx("متصل الآن")}</div>
+          <div className="coach-status"><span className="status-dot" />{tx("ردود جاهزة من بياناتك")}</div>
         </div>
       </div>
 
@@ -129,6 +129,7 @@ export default function AiCoach() {
             </div>
             <p className="coach-empty-title">{tx("أهلاً، أنا مدرّبك الذكي 💪")}</p>
             <p className="coach-empty-sub">{welcomeMessage()}</p>
+            <p style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 4, textAlign: "center" }}>{tx("ردودي قواعد جاهزة مبنية على بياناتك، مش ذكاء اصطناعي.")}</p>
 
             <div className="coach-suggest-grid">
               {SUGGESTION_CARDS.map((c) => (

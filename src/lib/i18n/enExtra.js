@@ -350,4 +350,12 @@ export const EN_EXTRA = {
   "اتلغت المتابعة": "Following stopped",
   "فشل الإرسال. اتأكد من الاتصال وحاول تاني.": "Sending failed. Check your connection and try again.",
   "بيبعت...": "Sending...",
+  "ردود جاهزة من بياناتك": "Answers from your data",
+  "ردودي قواعد جاهزة مبنية على بياناتك، مش ذكاء اصطناعي.": "My answers are fixed rules based on your data, not an AI model.",
+  "ممنوع التحرش أو الإساءة أو الاحتيال أو انتحال الشخصية أو نشر بيانات الغير. الرسائل إرشادات عامة ومش للطوارئ.": "No harassment, abuse, fraud, impersonation or sharing other people's data. Messages are general guidance, not emergency care.",
+  "الرسائل بتتحفظ على السيرفر ومش مشفّرة من الطرف للطرف، وصاحب التطبيق بيراجع المحتوى المُبلَّغ عنه بس.": "Messages are stored on the server and are not end-to-end encrypted. The app owner only reviews content that was reported.",
+  "تقدر تبلّغ أو تحظر أي طرف، وحذف حسابك بيمسح محادثاتك من الخدمة.": "You can report or block anyone, and deleting your account removes your chats from the service.",
+  "اقرأ الشروط والتفاصيل الكاملة": "Read the full terms and details",
+  "التفاصيل الكاملة قبل ما توافق": "Full details before you agree",
+  "وموافق عليها، وفاهم إن الرسائل مش E2EE وبتتحفظ على السيرفر وتظهر للطرف اللي هختاره.": "and I agree to them, and I understand messages are not E2EE, are stored on the server and are shown to the person I choose.",
 };

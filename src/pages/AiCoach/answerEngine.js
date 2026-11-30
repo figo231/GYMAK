@@ -28,6 +28,123 @@ function findExerciseByName(text) {
   return all.find((ex) => norm(text).includes(norm(ex.name))) || null;
 }
 
+// ===== Reading what the person actually said =====
+// The engine is a rule-based advisor, not a model: it can only respect the
+// question if it reads the constraints in it. Before this, "85kg, 175cm, cut at
+// home with no equipment" matched none of the keyword branches and fell through
+// to the generic "برنامج" answer, which recommended Push Pull Legs (a 5-6 day
+// gym bulk split) because the recommendation only looked at gender.
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+function plainDigits(value) {
+  return String(value ?? "")
+    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)));
+}
+
+const PLAN_WORDS = ["برنامج", "برنامجي", "خطة", "خطتي", "اقترح", "اقتراح", "تمرين", "تمارين", "روتين", "جدول", "workout", "plan", "split", "routine"];
+const HOME_WORDS = ["في البيت", "بالبيت", "البيت", "بيتي", "المنزل", "منزلي", "هوم", "home"];
+const GYM_WORDS = ["الجيم", "جيم", "النادي", "نادي", "gym"];
+const NO_EQUIP_WORDS = ["بدون أدوات", "من غير أدوات", "مفيش أدوات", "مش عندي أدوات", "بدون معدات", "من غير معدات", "بدون أجهزة", "من غير أجهزة", "بدون اجهزة", "من غير اجهزه", "no equipment", "bodyweight", "وزن الجسم"];
+const CUT_WORDS = ["تنشيف", "أخس", "اخس", "خسارة وزن", "خسارة", "نزّل وزن", "نزل وزن", "أنزل وزن", "انزل وزن", "فقدان وزن", "حرق دهون", "دايت", "عجز سعرات", "cut"];
+const BULK_WORDS = ["تضخيم", "ضخامة", "أزيد وزن", "ازيد وزن", "زيادة وزن", "بلك", "bulk"];
+
+export function readTrainingContext(raw) {
+  const text = plainDigits(raw).toLowerCase().trim();
+  const has = (list) => list.some((w) => text.includes(w));
+  const w = text.match(/(\d{2,3}(?:[.,]\d+)?)\s*(?:كجم|كج|كيلو|كيلوجرام|kg)/);
+  const h = text.match(/(\d{3})\s*(?:سم|سنتي|سنتيمتر|cm)/);
+  const weightKg = w ? parseNumberInput(w[1]) : null;
+  const heightCm = h ? parseNumberInput(h[1]) : null;
+  const goal = has(CUT_WORDS) ? "cut" : has(BULK_WORDS) ? "bulk" : null;
+  const noEquipment = has(NO_EQUIP_WORDS);
+  const venue = has(HOME_WORDS) ? "home" : has(GYM_WORDS) ? "gym" : null;
+  return {
+    text,
+    weightKg: weightKg && weightKg >= 30 && weightKg <= 300 ? weightKg : null,
+    heightCm: heightCm && heightCm >= 120 && heightCm <= 230 ? heightCm : null,
+    goal,
+    venue: venue || (noEquipment ? "home" : null),
+    noEquipment,
+    wantsPlan: has(PLAN_WORDS),
+  };
+}
+
+/** True only when the question actually carries a constraint worth building a plan around. */
+export function hasPlanConstraint(ctx) {
+  const constraint = !!(ctx.weightKg || ctx.heightCm || ctx.goal || ctx.venue || ctx.noEquipment);
+  if ((ctx.weightKg && ctx.heightCm) || (ctx.goal && (ctx.venue || ctx.noEquipment))) return true;
+  return !!(ctx.wantsPlan && constraint);
+}
+
+// Bodyweight days. Names match the exercise library where it has the movement;
+// the rest are plain bodyweight moves the person can add as a custom exercise.
+const HOME_PLAN_DAYS = [
+  { day: "A — دفع وكور", moves: [["ضغط (Push-up)", "3×10-15"], ["ديبس على كرسي", "3×8-12"], ["بلانك (Plank)", "3×30-45 ثانية"]] },
+  { day: "B — أرجل", moves: [["سكوات وزن الجسم", "4×15"], ["جسر المؤخرة", "3×15"], ["تقدم في المكان (Lunge)", "3×10 لكل رجل"], ["سمانة واقف", "3×20"]] },
+  { day: "C — سحب وكور", moves: [["عقلة (Pull-up) أو سحب بمنشفة", "3×5-8"], ["سوبرمان", "3×12"], ["رفع أرجل مستلقي", "3×12"], ["بلانك جانبي", "2×20-30 ثانية"]] },
+];
+
+function goalLabel(goal) {
+  if (goal === "cut") return tx("تنشيف");
+  if (goal === "bulk") return tx("تضخيم");
+  return null;
+}
+
+/** The answer to a plan question, built from the constraints in it and the user's own data. */
+export function planAnswer(ctx, store = Store) {
+  const latest = typeof store.getLatestWeight === "function" ? store.getLatestWeight() : null;
+  const weight = ctx.weightKg || (latest ? latest.weight : null);
+  const known = [];
+  if (weight) known.push(txf("{0} كجم", [fmt(weight)]));
+  if (ctx.heightCm) known.push(txf("{0} سم", [ctx.heightCm]));
+  const label = goalLabel(ctx.goal);
+  if (label) known.push(txf("هدفك {0}", [label]));
+  if (ctx.venue === "home") known.push(tx("في البيت"));
+  if (ctx.noEquipment) known.push(tx("من غير أدوات"));
+
+  const parts = [];
+  parts.push(known.length ? txf("فهمت من كلامك: {0}.", [known.join("، ")]) : tx("فهمت إنك عايز خطة."));
+
+  if (ctx.venue === "home" || ctx.noEquipment) {
+    parts.push(tx("خطة 3 أيام في الأسبوع بالوزن الجسمي، كل جلسة 30-40 دقيقة:"));
+    for (const d of HOME_PLAN_DAYS) {
+      parts.push(txf("• اليوم {0}: {1}", [d.day, d.moves.map(([name, sets]) => txf("{0} {1}", [name, sets])).join("، ")]));
+    }
+    parts.push(tx("التمارين اللي مش في مكتبة التطبيق (زي سكوات وزن الجسم وجسر المؤخرة) تقدر تضيفها كتمرين مخصص من صفحة التمارين وتتابعها."));
+  } else {
+    const recId = typeof store.getRecommendedProgramId === "function" ? store.getRecommendedProgramId() : null;
+    const programs = typeof store.getPrograms === "function" ? store.getPrograms() : [];
+    const prog = (recId ? programs.find((p) => p.id === recId) : null) || (ctx.goal ? programs.find((p) => p.goal === ctx.goal) : null);
+    if (prog) {
+      parts.push(txf("أنسب برنامج جاهز في التطبيق لحالتك: {0} ({1}). {2}", [prog.name, prog.daysPerWeek, prog.desc]));
+      parts.push(tx("تقدر تطبقه من \"برامج التدريب الجاهزة\" في صفحة حسابي."));
+    } else {
+      parts.push(tx("اختار برنامج من \"برامج التدريب الجاهزة\" في صفحة حسابي حسب عدد أيامك المتاحة."));
+    }
+  }
+
+  if (weight) {
+    const protein = Math.round(weight * (ctx.goal === "cut" ? 2 : 1.8));
+    parts.push(txf("التغذية: بروتينك اليومي حوالي {0} جم.", [protein]));
+    if (ctx.goal === "cut") {
+      parts.push(tx("خلي عجز السعرات 400-500 سعرة تحت احتياجك، وامشي 30-45 دقيقة يوميًا. المعدل الواقعي للخسارة 0.5-1% من وزنك في الأسبوع."));
+    } else if (ctx.goal === "bulk") {
+      parts.push(tx("زوّد 250-400 سعرة فوق احتياجك، والزيادة الواقعية 0.25-0.5% من وزنك في الأسبوع."));
+    } else {
+      parts.push(tx("خلي سعراتك قريبة من احتياجك، والبروتين موزّع على 3-4 وجبات."));
+    }
+  }
+
+  if (ctx.weightKg && ctx.heightCm) {
+    const bmi = +(ctx.weightKg / Math.pow(ctx.heightCm / 100, 2)).toFixed(1);
+    parts.push(txf("مؤشر كتلة الجسم بالأرقام اللي كتبتها: {0}.", [bmi]));
+  }
+
+  parts.push(tx("الخطة دي اقتراح مبني على قواعد جاهزة وبياناتك، مش برنامج مخصص من مدرب حقيقي ولا تشخيص طبي."));
+  return parts.join("\n\n");
+}
+
 /**
  * Pure-ish answer engine. The one original branch that needed window.prompt()
  * (goal weight) is handled by the caller: if this function returns the special
@@ -69,6 +186,11 @@ export function answerFor(q) {
     }
     return msg;
   }
+
+  // Plan questions answer the actual constraints (goal, place, equipment, body
+  // numbers) instead of falling through to the generic gender-based suggestion.
+  const trainingCtx = readTrainingContext(q);
+  if (hasPlanConstraint(trainingCtx)) return planAnswer(trainingCtx);
 
   const foundEx = findExerciseByName(text);
   if (foundEx && (text.includes("ازاي") || text.includes("طريقة") || text.includes("إزاي") || text.includes("اداء") || text.includes("أداء"))) {

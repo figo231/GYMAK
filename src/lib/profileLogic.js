@@ -116,3 +116,14 @@ export function buildCsv(state, nameOf = (id) => id) {
   for (const [id, logs] of Object.entries(s.exerciseLogs || {})) for (const l of logs || []) rows.push([tx("تمرين"), l.date, nameOf(id), l.weight, l.sets, l.reps, ""]);
   return "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 }
+
+/**
+ * The "old data transfer" row only means something when this device actually has
+ * data to transfer (or a transfer already failed). A brand-new account with an
+ * empty device was being shown a pending transfer that would never happen.
+ */
+export function shouldShowMigrationRow({ lastMigration, isMigrating, hasLocalData } = {}) {
+  if (isMigrating) return true;
+  if (lastMigration && lastMigration.status === "failed") return true;
+  return !!hasLocalData;
+}
