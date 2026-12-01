@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/use-verified27.mjs",
+    "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "prebuild": "node scripts/prepare-web-apk.mjs"
