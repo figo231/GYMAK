@@ -1,5 +1,15 @@
 apply plugin: 'com.android.application'
 
+// Fail the build instead of silently making an APK with versionCode 1,
+// which Android would refuse to install over a newer app.
+def gymakVersionCode() {
+    def raw = System.getenv("GYMAK_VERSION_CODE")
+    if (raw == null || !raw.trim().isInteger() || raw.trim().toInteger() < 1) {
+        throw new GradleException("GYMAK_VERSION_CODE must be set to a positive integer (got: '" + raw + "')")
+    }
+    return raw.trim().toInteger()
+}
+
 android {
     namespace = "com.gymak.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,7 +17,7 @@ android {
         applicationId "com.gymak.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode Integer.parseInt(System.getenv("GYMAK_VERSION_CODE") ?: "1")
+        versionCode gymakVersionCode()
         versionName (System.getenv("GYMAK_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

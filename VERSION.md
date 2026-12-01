@@ -1,5 +1,10 @@
 # GYMAK — Version Information
 
+> Note: this file describes the original beta (v1.0.0-beta.1). The app has since
+> moved on (Android APK 29, OTA web releases); see `CHANGELOG.md` and
+> `RELEASE_NOTES.md` for the current state. `package.json` still says 0.1.0 and
+> is sent as `app_version` with push tokens, so it was left unchanged.
+
 **Version:** v1.0.0-beta.1
 **Release date:** July 28, 2026
 **Build type:** Public Beta (Android APK, sideload/limited distribution)
@@ -33,8 +38,9 @@ hardening pass across seven sprints:
 
 ## Known limitations (beta)
 
-- No automated test suite yet — all testing for this beta is manual (see
-  `TESTING_CHECKLIST.md`).
+- Automated tests exist now: about 211 test files run with `npm test`
+  (vitest), and CI runs them with the build on pull requests and on `main`.
+  Real-phone testing is still manual (see `TESTING_CHECKLIST.md`).
 - Crash reporting is not yet connected to a live service — unexpected
   errors are only visible to the person experiencing them, not to us. Bug
   reports from testers (see `BUG_REPORT_TEMPLATE.md`) are how we'll find
@@ -51,7 +57,6 @@ hardening pass across seven sprints:
 
 - Connect a real crash-reporting service.
 - Enable Android build optimization (smaller APK).
-- Add automated tests for the core data layer.
 - Expand feature set (see prior engineering reports for candidates:
   body measurements, workout templates/calendar, push notification
   reminders, barcode scanning for food logging).

@@ -36,10 +36,14 @@ same local data; it never replaces it.
 ## Supabase setup
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Run the SQL files in `supabase/migrations/` in order (`0001` → `0003`) via
-   the SQL editor or the Supabase CLI. They create the data tables with Row
-   Level Security (every user can only read/write their own rows), plus the
-   `avatars` Storage bucket and its policies.
+2. Run every SQL file in `supabase/migrations/` in numeric order (`0001` up to
+   the highest number there, currently `0067`; some numbers are skipped on
+   purpose) via the SQL editor or the Supabase CLI. They create the data
+   tables with Row Level Security (every user can only read/write their own
+   rows), the `avatars` Storage bucket and its policies, and the server
+   functions. Files in `supabase/pending-approval/` and `supabase/proposed/`
+   are NOT part of this sequence: apply them only after review, on a test
+   project first.
 3. Copy `.env.example` to `.env` and fill in your project's URL and anon key
    (Project Settings → API in the Supabase dashboard).
 
