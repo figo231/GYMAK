@@ -610,3 +610,7 @@ html.ath.pro-ui .sr-bar{min-width:0;display:flex;flex-direction:column;gap:6px;f
 html.ath.pro-ui .sr-bar div{display:flex;gap:8px}
 html.ath.pro-ui .sr-bar button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(var(--ink),.18);background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
 html.ath.pro-ui .sr-bar button.on{background:#FF6A1A;border-color:var(--accent-text);color:var(--on-acc)}
+html.ath.pro-ui .sr-plates{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+html.ath.pro-ui .sr-plate{display:inline-flex;align-items:baseline;gap:4px;padding:6px 12px;border-radius:999px;border:1px solid var(--accent-text)}
+html.ath.pro-ui .sr-plate b{font-size:18px;color:var(--accent-text)}
+html.ath.pro-ui .sr-plate small{font-size:12px;font-weight:800}

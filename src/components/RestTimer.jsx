@@ -88,8 +88,8 @@ export default function RestTimer() {
       </div>
       {!finished && (
         <>
-          <button type="button" aria-label={tx("قلّل 15 ثانية")} onClick={() => { const n = adjustEnd(endAt, -15); setTotal((t) => Math.max(5, t - Math.round((endAt - n) / 1000))); setEndAt(n); }} style={chip}>−15</button>
-          <button type="button" aria-label={tx("زوّد 15 ثانية")} onClick={() => { const n = endAt + 15000; setEndAt(n); setTotal((t) => t + 15); }} style={chip}>+15</button>
+          <button type="button" aria-label={tx("قلّل 15 ثانية")} onClick={() => { const n = adjustEnd(endAt, -15); setTotal((t) => Math.max(5, t - Math.round((endAt - n) / 1000))); setEndAt(n); }} style={chip}><bdi dir="ltr">−15</bdi></button>
+          <button type="button" aria-label={tx("زوّد 15 ثانية")} onClick={() => { const n = endAt + 15000; setEndAt(n); setTotal((t) => t + 15); }} style={chip}><bdi dir="ltr">+15</bdi></button>
         </>
       )}
       <button type="button" aria-label={sound ? tx("اكتم صوت المنبه") : tx("شغّل صوت المنبه")} aria-pressed={sound} onClick={() => { const n = !sound; setRestSound(n); setSound(n); }} style={{ ...chip, opacity: sound ? 1 : 0.55 }}>{sound ? "🔊" : "🔇"}</button>

@@ -94,7 +94,7 @@ export default function Strength() {
         </div>
         {plates && plates.tooLight && <p className="mp-note">{tx("الوزن أقل من البار نفسه.")}</p>}
         {plates && !plates.tooLight && (<>
-          <div className="glass sr-result"><span>{tx("على كل جنب")}</span><b>{plates.perSide.length ? plates.perSide.map((x) => `${x.count}×${x.plate}`).join(" + ") : tx("البار فاضي")}</b></div>
+          <div className="glass sr-result"><span>{tx("على كل جنب")}</span>{plates.perSide.length ? <span className="sr-plates">{plates.perSide.map((x) => <span key={x.plate} className="sr-plate"><b><bdi>{x.plate}</bdi></b><small><bdi dir="ltr">x{x.count}</bdi></small></span>)}</span> : <b>{tx("البار فاضي")}</b>}</div>
           <div className="glass sr-result"><span>{tx("الوزن الفعلي")}</span><b><bdi>{plates.achieved}</bdi> {unit}</b></div>
           {plates.short > 0 && <p className="mp-note">{tx("الأقراص المتاحة مش بتكمّل الوزن بالظبط. الأقرب أقل منه بـ")} <bdi>{plates.short}</bdi> {unit}.</p>}
         </>)}
