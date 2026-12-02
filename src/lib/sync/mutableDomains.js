@@ -8,7 +8,8 @@ export function localMutableRows(owner){
  const s=Store.getRawStateForSync(),p=sanitizeProfileForPush(s.profile);
  const profile={id:owner,name:p.name??'',username:p.username??'',bio:p.bio??'',avatar:p.avatar??null,cover:p.cover??null,cover_gradient:p.coverGradient??'g1',gender:p.gender??null,height_cm:p.heightCm??null,level:p.level,xp:p.xp,xp_next:p.xpNext,member_since:p.memberSince,goal_weight:s.goalWeight,active_program_id:s.activeProgramId,best_streak:s.bestStreak,unit:s.settings.unit,lang:s.settings.lang,notif_enabled:s.settings.notifEnabled,notif_time:s.settings.notifTime};
  const validWeight=s.weightLogs.filter(validateWeightLog),validFood=s.foodLog.filter(validateFoodLog),custom=s.exercises.filter(e=>e.custom),validExercise=custom.filter(validateExercise);
- return {rows:{profiles:[profile],weight_logs:validWeight.map(r=>({id:deterministicId('weight_log',owner,r.date),user_id:owner,date:r.date,weight:r.weight,body_fat:r.bodyFat??null})),food_log:validFood.map(r=>({id:deterministicId('food_log',owner,r.date),user_id:owner,date:r.date,items:r.items,total_kcal:r.totalKcal,total_protein:r.totalProtein,total_carbs:r.totalCarbs,total_fat:r.totalFat})),exercises:validExercise.map(r=>({id:r.id,user_id:owner,name:r.name,muscle:r.muscle,secondary:r.secondary||null,sets:r.sets,reps:r.reps}))},dropped:s.weightLogs.length-validWeight.length+s.foodLog.length-validFood.length+custom.length-validExercise.length};
+ const invalidKeys={profiles:new Set(),weight_logs:new Set(s.weightLogs.filter(r=>!validateWeightLog(r)).map(r=>String(r?.date))),food_log:new Set(s.foodLog.filter(r=>!validateFoodLog(r)).map(r=>String(r?.date))),exercises:new Set(custom.filter(e=>!validateExercise(e)).map(e=>String(e?.id)))};
+ return {rows:{profiles:[profile],weight_logs:validWeight.map(r=>({id:deterministicId('weight_log',owner,r.date),user_id:owner,date:r.date,weight:r.weight,body_fat:r.bodyFat??null})),food_log:validFood.map(r=>({id:deterministicId('food_log',owner,r.date),user_id:owner,date:r.date,items:r.items,total_kcal:r.totalKcal,total_protein:r.totalProtein,total_carbs:r.totalCarbs,total_fat:r.totalFat})),exercises:validExercise.map(r=>({id:r.id,user_id:owner,name:r.name,muscle:r.muscle,secondary:r.secondary||null,sets:r.sets,reps:r.reps}))},dropped:s.weightLogs.length-validWeight.length+s.foodLog.length-validFood.length+custom.length-validExercise.length,invalidKeys};
 }
 const rowKey=(table,r)=>['weight_logs','food_log'].includes(table)?r.date:r.id;
 const pendingFor=(table,s)=>table==='weight_logs'?s.pendingDeletes.weight:table==='food_log'?s.pendingDeletes.food:table==='exercises'?(s.deletedExerciseIds||[]):[];
@@ -18,7 +19,7 @@ export async function syncMutableDomains(owner,client,{canApply=()=>true,applyRe
  if(!canApply())throw Error('session_changed');
  if(!snapshot||!Array.isArray(snapshot.weights)||!Array.isArray(snapshot.food)||!Array.isArray(snapshot.exercises))throw Error('invalid_mutable_snapshot');
  const captured=localMutableRows(owner),journal=readMutableJournal(owner);let conflicts=0,dropped=captured.dropped;
- if(dropped)throw Error('invalid_local_sync_rows_preserved');
+ // A malformed local row is isolated, never uploaded and never overwritten by remote; everything else still syncs. It is reported through `dropped`.
  for(const table of Object.keys(fields)){
   const locals=new Map(captured.rows[table].map(r=>[rowKey(table,r),r]));
   const raw=table==='profiles'?(snapshot.profile?[snapshot.profile]:[]):snapshot[remoteProperty[table]];
@@ -29,6 +30,7 @@ export async function syncMutableDomains(owner,client,{canApply=()=>true,applyRe
   const keys=new Set([...locals.keys(),...remotes.keys(),...pending,...Object.keys(journal.rows).filter(k=>k.startsWith(table+':')).map(k=>k.slice(table.length+1))]);
   for(const key of keys){
    if(!canApply())throw Error('session_changed');
+   if(captured.invalidKeys[table].has(String(key)))continue;
    const local=locals.get(key)||null,remote=remotes.get(key)||null,deleted=pending.has(key);
    const result=await reconcileMutableRow({owner,table,key,local,remote,deleted,semantic:r=>mutableSemantic(table,r),client,canApply,applyRemote:(accepted)=>{
     const current=localMutableRows(owner).rows[table].find(r=>rowKey(table,r)===key)||null;

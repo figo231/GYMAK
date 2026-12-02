@@ -1,5 +1,6 @@
 import {validSavedState} from "../savedStateShape";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
+import {LIMITS} from "../sync/validate";
 import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel} from "../workoutSession";
 import { GYM_EXPANSION_MORE } from "../content/gymExpansionMore";
 import {GYM_EXPANSION} from "../content/gymExpansion";
@@ -883,8 +884,8 @@ let ownerView = false;
         muscle,
         muscleLabel: meta.label,
         secondary: secondary || "",
-        sets: Math.min(20, Math.max(1, Math.round(Number(sets)) || 3)),
-        reps: Math.min(unit === "sec" ? 600 : 100, Math.max(1, Math.round(Number(reps)) || 10)),
+        sets: Math.min(LIMITS.exerciseSets, Math.max(1, Math.round(Number(sets)) || 3)),
+        reps: Math.min(unit === "sec" ? LIMITS.exerciseReps : 100, Math.max(1, Math.round(Number(reps)) || 10)),
         custom: true,
         mediaUrl: (mediaUrl || "").trim() || null,
         equipment: equipment || "",
@@ -1225,7 +1226,7 @@ let ownerView = false;
     logSet(exerciseId, weight, sets, reps, effort = null, sessionUpdate = null) {
       {
         const w0 = Number(weight), s0 = Number(sets), r0 = Number(reps);
-        if (!Number.isFinite(w0) || w0 < 0 || w0 > 2000 || !Number.isInteger(s0) || s0 < 1 || s0 > 100 || !Number.isInteger(r0) || r0 < 1 || r0 > 10000) throw Error("بيانات المجموعة مش صحيحة: الوزن من 0 لـ 2000، المجموعات من 1 لـ 100، التكرارات من 1 لـ 10000.");
+        if (!Number.isFinite(w0) || w0 < 0 || w0 > LIMITS.logWeight || !Number.isInteger(s0) || s0 < 1 || s0 > LIMITS.logSets || !Number.isInteger(r0) || r0 < 1 || r0 > LIMITS.logReps) throw Error("بيانات المجموعة مش صحيحة: الوزن من 0 لـ 2000، المجموعات من 1 لـ 100، التكرارات من 1 لـ 10000.");
       }
       if(effort !== null && (!Number.isInteger(effort) || effort<0 || effort>5 || Number(sets)!==1))throw Error("تقييم المجهود لمجموعة واحدة، من0 لحد5.");
       const s = load();
@@ -2127,7 +2128,7 @@ let ownerView = false;
       const logs = s.exerciseLogs[exerciseId];
       if (!logs || !logs[index]) return null;
       const w = Number(weight), st = Number(sets), r = Number(reps);
-      if (!(w >= 0) || !(st > 0) || !(r > 0)) return null;
+      if (!Number.isFinite(w) || w < 0 || w > LIMITS.logWeight || !Number.isInteger(st) || st < 1 || st > LIMITS.logSets || !Number.isInteger(r) || r < 1 || r > LIMITS.logReps) return null;
       const old = { ...logs[index] };
       // delete the old row (tombstoned for sync), then write the new values in place
       const oldKey = this._logKey(exerciseId, old);

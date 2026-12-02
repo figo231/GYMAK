@@ -48,23 +48,23 @@ export function validateExercise(row) {
     isShortText(row?.name, 100) && row.name.trim().length > 0 &&
     MUSCLES.has(row?.muscle) &&
     (row.secondary == null || isShortText(row.secondary, 100)) &&
-    isPositiveInt(row?.sets) && row.sets <= 50 &&
-    isPositiveInt(row?.reps) && row.reps <= 500;
+    isPositiveInt(row?.sets) && row.sets <= LIMITS.exerciseSets &&
+    isPositiveInt(row?.reps) && row.reps <= LIMITS.exerciseReps;
 }
 
 export function validateExerciseLog(row) {
   return isShortText(row?.exerciseId ?? row?.exercise_id, 200) &&
     isValidDate(row?.date) &&
-    isFiniteNumber(row?.weight) && row.weight >= 0 && row.weight < 2000 &&
-    isPositiveInt(row?.sets) && row.sets <= 50 &&
-    isPositiveInt(row?.reps) && row.reps <= 500;
+    isFiniteNumber(row?.weight) && row.weight >= 0 && row.weight <= LIMITS.logWeight &&
+    isPositiveInt(row?.sets) && row.sets <= LIMITS.logSets &&
+    isPositiveInt(row?.reps) && row.reps <= LIMITS.logReps;
 }
 
 export function validatePR(row) {
   return isShortText(row?.exerciseId ?? row?.exercise_id, 200) &&
     isShortText(row?.exerciseName ?? row?.exercise_name, 100) &&
     isValidDate(row?.date) &&
-    isPositiveNumber(row?.weight) && row.weight < 2000 &&
+    isPositiveNumber(row?.weight) && row.weight <= LIMITS.logWeight &&
     isFiniteNumber(row?.prevWeight ?? row?.prev_weight) && (row.prevWeight ?? row.prev_weight) >= 0;
 }
 
@@ -95,3 +95,13 @@ export function validateProfileFromRemote(row) {
   // corrupt/truncated response rather than adversarial input.
   return typeof row.id === "string" && row.id.length > 0;
 }
+
+/**
+ * Single source of truth for set/rep/weight bounds. The UI, the Store
+ * (logSet / updateExerciseLog / addExercise) and the sync validators all read
+ * these so a value the app accepts is never silently rejected by sync.
+ */
+export const LIMITS = Object.freeze({
+  logWeight: 2000, logSets: 100, logReps: 10000,
+  exerciseSets: 20, exerciseReps: 600,
+});
