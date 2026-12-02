@@ -598,3 +598,15 @@ html.ath.pro-ui .onboarding-desc{line-height:1.85;font-size:15px;}
 /* Cardio has no single highlighted muscle and needs a readable compact header. */
 .xd-hero.cardio-hero { min-height: 170px; background: var(--bg-deep-2); }
 .cardio-hero .xd-meta { margin-top: 24px; }
+
+html.ath.pro-ui .sr-h{margin:16px 0 8px;font-size:14px;font-weight:800}
+html.ath.pro-ui .sr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+html.ath.pro-ui .sr-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px}
+html.ath.pro-ui .sr-cell small{opacity:.65;font-size:11px}
+html.ath.pro-ui .sr-cell b{font-size:16px;color:var(--accent-text)}
+html.ath.pro-ui .sr-new{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:999px;background:#FF6A1A;color:var(--on-acc);font-size:10px;font-weight:800;vertical-align:middle}
+html.ath.pro-ui .sr-share{display:block;width:100%;min-height:44px;margin:12px 0;border-radius:12px;border:1px solid rgba(var(--ink),.18);background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+html.ath.pro-ui .sr-bar{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700}
+html.ath.pro-ui .sr-bar div{display:flex;gap:8px}
+html.ath.pro-ui .sr-bar button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(var(--ink),.18);background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
+html.ath.pro-ui .sr-bar button.on{background:#FF6A1A;border-color:var(--accent-text);color:var(--on-acc)}
