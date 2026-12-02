@@ -28,6 +28,19 @@ export function readMutableJournal(owner,storage=localStorage){
  if(x?.schema!==1||!x.rows||Array.isArray(x.rows)||typeof x.rows!=='object'||!x.conflicts||typeof x.conflicts!=='object'||Array.isArray(x.conflicts))throw Error('sync_journal_corrupt');return x;
 }
 export function saveMutableJournal(owner,journal,storage=localStorage){storage.setItem(key(owner),JSON.stringify(journal));}
+// Per-sync-run cache of the parsed journal. Valid only while the raw stored string is unchanged
+// (anything else that writes the journal, e.g. conflict review, changes it and forces a re-parse).
+// Callers must treat a cached journal as theirs only until they save it.
+function readJournalCached(owner,storage,cache){
+ if(!cache)return readMutableJournal(owner,storage);
+ const raw=storage.getItem(key(owner));
+ if(cache.value&&cache.raw===raw)return cache.value;
+ const value=readMutableJournal(owner,storage);cache.raw=raw;cache.value=value;return value;
+}
+function saveJournalCached(owner,journal,storage,cache){
+ saveMutableJournal(owner,journal,storage);
+ if(cache){cache.raw=storage.getItem(key(owner));cache.value=journal;}
+}
 export function preserveMutableConflict(owner,id,{baseline,local,remote,reason},storage=localStorage){
  const journal=readMutableJournal(owner,storage),fingerprint=rowFingerprint({baseline,local,remote});
  if(journal.conflicts[id]?.fingerprint===fingerprint)return;
@@ -39,8 +52,8 @@ export function preserveMutableConflict(owner,id,{baseline,local,remote,reason},
 }
 // One row at a time so both the captured local edit and server version are
 // explicit. Network failures never advance the acknowledged baseline.
-export async function reconcileMutableRow({owner,table,key:rowKey,local,remote,semantic,deleted=false,client,storage=localStorage,canApply=()=>true,applyRemote}){
- const id=table+':'+rowKey,journal=readMutableJournal(owner,storage),record=journal.rows[id];
+export async function reconcileMutableRow({journalCache,owner,table,key:rowKey,local,remote,semantic,deleted=false,client,storage=localStorage,canApply=()=>true,applyRemote}){
+ const id=table+':'+rowKey,journal=readJournalCached(owner,storage,journalCache),record=journal.rows[id];
  const localValue=deleted?null:semantic(local),remoteValue=remote===null?null:semantic(remote);
  const review=journal.conflicts[id];
  const reviewed=review&&!review.resolvedAt&&rowFingerprint(review.local)===rowFingerprint(localValue)&&rowFingerprint(review.remote)===rowFingerprint(remoteValue);
@@ -60,8 +73,8 @@ export async function reconcileMutableRow({owner,table,key:rowKey,local,remote,s
  // the remote row synchronously, or return false if the user edited meanwhile.
  const applied=applyRemote(accepted,local);
  if(applied===false)return {action:'local_changed',id};
- const latest=readMutableJournal(owner,storage);
+ const latest=readJournalCached(owner,storage,journalCache);
  latest.rows[id]={value:accepted===null?null:semantic(accepted),remote:accepted};
- if(latest.conflicts[id])latest.conflicts[id]={...latest.conflicts[id],resolvedAt:Date.now()};saveMutableJournal(owner,latest,storage);
+ if(latest.conflicts[id])latest.conflicts[id]={...latest.conflicts[id],resolvedAt:Date.now()};saveJournalCached(owner,latest,storage,journalCache);
  return {action:plan.action,id,remote:accepted};
 }
