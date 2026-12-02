@@ -12,6 +12,7 @@ import { useToast } from "../../hooks/useToast";
 import { useConfirm, usePrompt } from "../../hooks/useDialog";
 import WorkoutCalendar from "./WorkoutCalendar";
 import SectionNav from "../../components/layout/SectionNav";
+import { arNorm, matchesQuery } from "../../lib/exerciseMeta";
 import { tx, txf } from "../../lib/i18n/tx";
 
 const TABS = [
@@ -31,7 +32,9 @@ export default function History() {
   const [limit, setLimit] = useState(200);
   const today = localISO();
 
-  const workouts = useMemo(() => Store.getExerciseLogEntries(limit), [version, limit]);
+  const workoutsAll = useMemo(() => Store.getExerciseLogEntries(limit), [version, limit]);
+  const [hq, setHq] = useState("");
+  const workouts = useMemo(() => (hq.trim() ? workoutsAll.filter((w) => matchesQuery(arNorm(w.name || ""), hq)) : workoutsAll), [workoutsAll, hq]);
   const foodDays = useMemo(() => Store.getFoodDays(), [version]);
   const weights = useMemo(() => weightRowsWithDelta(Store.getWeightEntries()), [version]);
   const allDays = useMemo(() => groupWorkoutsByDay(workouts), [workouts]);
@@ -103,7 +106,13 @@ export default function History() {
         ))}
       </div>
 
-      {tab === "workouts" && (days.length === 0 ? (
+      {tab === "workouts" && workoutsAll.length > 5 && (
+        <div className="glass search-bar" style={{ marginTop: 8 }}>
+          <input type="search" enterKeyHint="search" aria-label={tx("دور في تمارينك")} placeholder={tx("دور في تمارينك بالاسم")} value={hq} onChange={(e) => { setHq(e.target.value); setSelDay(null); }} />
+        </div>
+      )}
+      {tab === "workouts" && hq.trim() && days.length === 0 && <p className="mp-note" role="status">{tx("مفيش تمرين بالاسم ده في سجلك.")}</p>}
+      {tab === "workouts" && !(hq.trim() && days.length === 0) && (days.length === 0 ? (
         <EmptyState type="dumbbell" title={tx("لسه مسجلتش أي تمرين")} subtitle={tx("أول مجموعة تسجلها هتظهر هنا.")} ctaLabel={tx("ابدأ من التمارين")} onCta={() => { navigate("/exercises"); }} />
       ) : (
         <>

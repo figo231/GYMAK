@@ -1,5 +1,6 @@
 import { Outlet, useNavigate } from "react-router-dom";
 import { tx } from "../../lib/i18n/tx";
+import RouteEffects from "../RouteEffects";
 
 /* Chat pages (AI Coach) need a full-height flex layout without the .app
    max-width/padding box the other detail pages use, since their content
@@ -7,6 +8,7 @@ import { tx } from "../../lib/i18n/tx";
 export function ChatShell() {
   return (
     <>
+      <RouteEffects />
       <div className="bg-ambient" />
       <Outlet />
     </>
@@ -35,6 +37,7 @@ export function DetailTopBar({ title, backTo, right }) {
 export default function DetailShell() {
   return (
     <>
+      <RouteEffects />
       <div className="bg-ambient" />
       <div className="app" style={{ paddingBottom: 24 }}>
         <Outlet />
