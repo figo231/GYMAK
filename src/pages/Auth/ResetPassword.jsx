@@ -83,7 +83,7 @@ export default function ResetPassword() {
 
       <form onSubmit={handleSubmit} noValidate>
         <AuthField label={tx("الباسورد الجديد")} icon="lock" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={txf(`{0} حروف على الأقل`, [MIN_PASSWORD])} hint={<PasswordMeter value={password} />} />
-        <AuthField label={tx("تأكيد الباسورد")} icon="lock" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••" />
+        <AuthField label={tx("تأكيد الباسورد")} icon="lock" type="password" autoComplete="new-password" enterKeyHint="go" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••" />
         <AuthError message={error} />
         <button type="submit" className="btn btn-primary auth-submit" disabled={busy}>
           {busy ? <><Spinner />{tx("جاري الحفظ...")}</> : tx("حفظ الباسورد الجديد")}

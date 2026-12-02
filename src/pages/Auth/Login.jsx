@@ -66,7 +66,7 @@ export default function Login() {
 
       <form onSubmit={handleSubmit} noValidate>
         <AuthField label={tx("الإيميل")} icon="mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-        <AuthField label={tx("الباسورد")} icon="lock" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+        <AuthField label={tx("الباسورد")} icon="lock" type="password" autoComplete="current-password" enterKeyHint="go" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
         <div className="auth-row-end">
           <Link to="/auth/forgot-password" className="auth-link-sm">{tx("نسيت الباسورد؟")}</Link>
         </div>

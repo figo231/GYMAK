@@ -58,7 +58,7 @@ export default function ForgotPassword() {
 
       {!isConfigured && <AuthError message={tx("الربط مع الخادم لسه متظبطش. التطبيق شغال أوفلاين عادي.")} />}
       <form onSubmit={handleSubmit} noValidate>
-        <AuthField label={tx("الإيميل")} icon="mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+        <AuthField label={tx("الإيميل")} icon="mail" type="email" autoComplete="email" enterKeyHint="send" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
         <AuthError message={error} />
         <button type="submit" className="btn btn-primary auth-submit" disabled={busy || !isConfigured}>
           {busy ? <><Spinner />{tx("جاري الإرسال...")}</> : tx("ابعت رابط إعادة التعيين")}

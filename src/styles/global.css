@@ -1094,3 +1094,9 @@ button:focus-visible, [role="button"]:focus-visible, .seg-option:focus-visible, 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Polish: brand selection color, anchors clear the sticky bars, balanced headings, tabular numbers where digits line up. */
+::selection { background: rgba(255, 106, 26, .28); color: inherit; }
+html { scroll-padding-top: 72px; scroll-padding-bottom: 96px; }
+h1, h2, h3 { text-wrap: balance; }
+.pr-num, .sr-result b, .sr-pct, .th-summary b { font-variant-numeric: tabular-nums; }

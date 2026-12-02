@@ -58,7 +58,7 @@ export function AuthField({ label, type, icon, hint, id: idProp, ...props }) {
     <div className="edit-field auth-field">
       <label htmlFor={id}>{icon && <AuthIcon name={icon} size={14} />}<span>{label}</span></label>
       <div className="auth-input-wrap">
-        <input id={id} type={effectiveType} dir={latin ? "ltr" : undefined} className={latin ? "is-latin" : undefined} {...extra} {...props} />
+        <input id={id} type={effectiveType} dir={latin ? "ltr" : undefined} className={latin ? "is-latin" : undefined} enterKeyHint="next" {...extra} {...props} />
         {isPassword && (
           <button type="button" className="auth-reveal-btn" aria-label={reveal ? tx("إخفاء الباسورد") : tx("إظهار الباسورد")} aria-pressed={reveal} onClick={() => setReveal((r) => !r)}>
             {reveal ? (
