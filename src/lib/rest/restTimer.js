@@ -27,3 +27,15 @@ export function startRest(sec) {
   if (!s.enabled) return;
   window.dispatchEvent(new CustomEvent("gymak-rest-start", { detail: { sec: sec || s.sec } }));
 }
+
+// Quick lengths offered on the running timer. Subtracting never drops below 5 s.
+export const QUICK_REST = [60, 90, 120, 180];
+export function adjustEnd(endAt, deltaSec, now = Date.now()) {
+  const next = endAt + deltaSec * 1000;
+  return Math.max(now + 5000, next);
+}
+
+// Alarm sound on/off, kept in its own key so the main settings object stays unchanged.
+const SOUND_KEY = "gymak_rest_sound_v1";
+export function getRestSound() { try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; } }
+export function setRestSound(on) { try { localStorage.setItem(SOUND_KEY, on ? "on" : "off"); } catch { /* optional */ } return !!on; }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { fmtClock, remaining, getRestSettings } from "../lib/rest/restTimer";
+import { fmtClock, remaining, getRestSettings, getRestSound, setRestSound, adjustEnd, QUICK_REST } from "../lib/rest/restTimer";
 import { tx } from "../lib/i18n/tx";
 import { useWakeLock } from "../hooks/useWakeLock";
 
 function beep() {
+  if (!getRestSound()) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) {
@@ -34,6 +35,7 @@ export default function RestTimer() {
   const [left, setLeft] = useState(0);
   const [total, setTotal] = useState(90);
   const done = useRef(false);
+  const [sound, setSound] = useState(() => getRestSound());
 
   useEffect(() => {
     function onStart(e) {
@@ -68,13 +70,14 @@ export default function RestTimer() {
   }, [endAt]);
 
   if (!endAt) return null;
+  const chip = { background: "none", border: "1px solid rgba(217,184,99,.5)", color: "#f6efdc", borderRadius: 10, padding: "6px 10px", minHeight: 44, minWidth: 44, fontWeight: 700, cursor: "pointer" };
   const finished = left <= 0;
   const pct = Math.min(100, Math.max(0, ((total - left) / total) * 100));
   return (
     <div role="status" aria-live="polite" style={{
       position: "fixed", insetInline: 12, bottom: "calc(84px + env(safe-area-inset-bottom, 0px))", zIndex: 60,
       background: "rgba(20,18,12,.96)", color: "#f6efdc", border: "1px solid rgba(217,184,99,.35)", borderRadius: 16, padding: "10px 14px",
-      display: "flex", alignItems: "center", gap: 12, backdropFilter: "blur(12px)", boxShadow: "0 8px 30px rgba(0,0,0,.45)",
+      display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, backdropFilter: "blur(12px)", boxShadow: "0 8px 30px rgba(0,0,0,.45)",
     }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12, opacity: 0.75 }}>{finished ? tx("الراحة خلصت، كمّل المجموعة الجاية 💪") : tx("وقت الراحة")}</div>
@@ -84,11 +87,20 @@ export default function RestTimer() {
         </div>
       </div>
       {!finished && (
-        <button type="button" onClick={() => { const n = endAt + 15000; setEndAt(n); setTotal((t) => t + 15); }}
-          style={{ background: "none", border: "1px solid rgba(217,184,99,.5)", color: "#f6efdc", borderRadius: 10, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>+15</button>
+        <>
+          <button type="button" aria-label={tx("قلّل 15 ثانية")} onClick={() => { const n = adjustEnd(endAt, -15); setTotal((t) => Math.max(5, t - Math.round((endAt - n) / 1000))); setEndAt(n); }} style={chip}>−15</button>
+          <button type="button" aria-label={tx("زوّد 15 ثانية")} onClick={() => { const n = endAt + 15000; setEndAt(n); setTotal((t) => t + 15); }} style={chip}>+15</button>
+        </>
       )}
-      <button type="button" onClick={() => setEndAt(0)}
-        style={{ background: "none", border: "1px solid rgba(217,184,99,.5)", color: "#f6efdc", borderRadius: 10, padding: "6px 10px", fontWeight: 700, cursor: "pointer" }}>{finished ? tx("تمام") : tx("تخطي")}</button>
+      <button type="button" aria-label={sound ? tx("اكتم صوت المنبه") : tx("شغّل صوت المنبه")} aria-pressed={sound} onClick={() => { const n = !sound; setRestSound(n); setSound(n); }} style={{ ...chip, opacity: sound ? 1 : 0.55 }}>{sound ? "🔊" : "🔇"}</button>
+      <button type="button" onClick={() => setEndAt(0)} style={chip}>{finished ? tx("تمام") : tx("تخطي")}</button>
+      {!finished && (
+        <div role="group" aria-label={tx("مدة الراحة")} style={{ flexBasis: "100%", display: "flex", gap: 6, marginTop: 2 }}>
+          {QUICK_REST.map((q) => (
+            <button type="button" key={q} aria-pressed={total === q} onClick={() => { done.current = false; setTotal(q); setEndAt(Date.now() + q * 1000); setLeft(q); }} style={{ ...chip, flex: 1, padding: "4px 0", fontSize: 12, background: total === q ? "rgba(227,192,106,.2)" : "none" }}>{fmtClock(q)}</button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

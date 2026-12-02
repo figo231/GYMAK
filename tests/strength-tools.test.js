@@ -25,3 +25,8 @@ describe('fresh record',()=>{
  const now=new Date('2026-12-02T10:00:00');
  it('this week yes, older no, junk no',()=>{expect(isFreshRecord('2026-12-02',now)).toBe(true);expect(isFreshRecord('2026-11-27',now)).toBe(true);expect(isFreshRecord('2026-11-20',now)).toBe(false);expect(isFreshRecord('nope',now)).toBe(false);});
 });
+import {adjustEnd,getRestSound,setRestSound,QUICK_REST} from '../src/lib/rest/restTimer';
+describe('rest timer helpers',()=>{
+ it('adjustEnd adds and subtracts but keeps at least 5 s',()=>{expect(adjustEnd(100000,15,0)).toBe(115000);expect(adjustEnd(100000,-15,0)).toBe(85000);expect(adjustEnd(3000,-15,0)).toBe(5000);});
+ it('sound setting defaults on and persists',()=>{localStorage.clear();expect(getRestSound()).toBe(true);setRestSound(false);expect(getRestSound()).toBe(false);setRestSound(true);expect(getRestSound()).toBe(true);expect(QUICK_REST).toEqual([60,90,120,180]);});
+});

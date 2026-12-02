@@ -380,4 +380,9 @@ export const EN_EXTRA = {
   "الوزن الفعلي": "Actual weight",
   "الأقراص المتاحة مش بتكمّل الوزن بالظبط. الأقرب أقل منه بـ": "The available plates cannot make this weight exactly. The closest is lower by",
   "دخّل وزن أكبر من صفر.": "Enter a weight above zero.",
+  "قلّل 15 ثانية": "Subtract 15 seconds",
+  "زوّد 15 ثانية": "Add 15 seconds",
+  "اكتم صوت المنبه": "Mute the alarm sound",
+  "شغّل صوت المنبه": "Turn the alarm sound on",
+  "مدة الراحة": "Rest length",
 };
