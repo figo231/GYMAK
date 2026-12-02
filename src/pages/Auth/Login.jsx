@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { translateAuthError, loginFailureMessage, isUnconfirmed } from "../../lib/authErrors";
@@ -16,6 +16,7 @@ export default function Login() {
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [wait, startWait] = useCooldown();
 
   const from = location.state?.from;
@@ -25,13 +26,16 @@ export default function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (inFlight.current) return;
     setError(""); setInfo(""); setUnconfirmed(false);
     const mail = normalizeEmail(email);
     if (!mail || !password) { setError(tx("املا الإيميل والباسورد.")); return; }
     if (!validEmail(mail)) { setError(tx("صيغة الإيميل مش صحيحة.")); return; }
+    inFlight.current = true;
     setBusy(true);
     let res;
     try { res = await signIn(mail, password); } catch (err) { res = { error: err }; }
+    inFlight.current = false;
     setBusy(false);
     if (res.error) {
       setError(loginFailureMessage(res.error));

@@ -1,4 +1,5 @@
-import { tx } from "./i18n/tx";
+import { tx, txf } from "./i18n/tx";
+import { MIN_PASSWORD } from "./authLogic";
 // Order matters: first match wins. Never show raw English to the user.
 const KNOWN = [
   [/invalid login credentials|invalid_credentials/i, tx("الإيميل أو الباسورد غلط.")],
@@ -6,7 +7,7 @@ const KNOWN = [
   [/user_banned|user is banned/i, tx("الحساب ده موقوف. تواصل مع الدعم.")],
   [/email not confirmed|email_not_confirmed/i, tx("لازم تأكد إيميلك الأول. شوف صندوق الوارد (وسبام).")],
   [/different from the old password|same as the old/i, tx("الباسورد الجديد لازم يختلف عن القديم.")],
-  [/password should be at least|weak.password|at least \d+ characters/i, tx("الباسورد ضعيف. استعمل 8 حروف على الأقل.")],
+  [/password should be at least|weak.password|at least \d+ characters/i, txf("الباسورد ضعيف. استعمل {0} حروف على الأقل.",[MIN_PASSWORD])],
   [/after \d+ seconds|only request this/i, tx("استنى شوية قبل ما تجرب تاني.")],
   [/over_email_send_rate_limit|email rate limit exceeded/i, tx("خدمة رسائل التأكيد وصلت لحد الإرسال مؤقتًا. المشكلة مش من عدد محاولاتك. جرب بعدين، أو سجّل دخول لو حسابك متأكد بالفعل.")],
   [/rate limit|too many requests|over_request/i, tx("محاولات كتير قوي. استنى شوية وجرب تاني.")],
@@ -14,7 +15,7 @@ const KNOWN = [
   [/signups? not allowed|signup is disabled/i, tx("التسجيل مقفول حاليًا.")],
   [/session missing|invalid.*(refresh|jwt)|jwt expired/i, tx("الجلسة خلصت. سجّل دخول تاني.")],
   [/invalid or has expired|otp.expired|link.*expired|token.*expired/i, tx("الرابط انتهى أو اتفتح قبل كده. اطلب رابط جديد.")],
-  [/user not found/i, tx("الإيميل ده مش مسجل.")],
+  [/user not found/i, tx("الإيميل أو الباسورد غلط.")],
   [/timeout/i, tx("الاتصال بطيء قوي. جرب تاني.")],
   [/failed to fetch|load failed|networkerror|network request/i, tx("مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني.")],
   [/network/i, tx("مفيش اتصال بالإنترنت. اتأكد من النت وجرب تاني.")],

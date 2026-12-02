@@ -1,6 +1,8 @@
 import DefaultChatAvatarSync from '../components/DefaultChatAvatarSync';
 import { tx } from "../lib/i18n/tx";
 import {savePrivateAge,syncPrivateAge,validAge} from '../lib/privateAge';
+import {termsPendingFor,clearTermsPending} from '../lib/termsPending';
+import {acceptTerms} from '../lib/moderation';
 import {markGuestData,hasGuestImport,inspectGuestImport,finishGuestImport,dataOwner,bindDataOwner} from "../lib/guestImport";
 import {clearSignupFailure,takeSignupFailure} from "../lib/authFailureProbe";
 import {findAccountStash,restoreAccountData,startFreshForAccount} from "../lib/accountSwitch";
@@ -149,6 +151,7 @@ export function AuthProvider({ children }) {
     return()=>{window.removeEventListener('online',tick);document.removeEventListener('visibilitychange',tick);};
   },[session?.user?.id,isPasswordRecovery]);
 
+  useEffect(()=>{const email=session?.user?.email;if(!session?.user?.id||isPasswordRecovery||!supabase||!termsPendingFor(email))return;let live=true;acceptTerms(supabase).then(()=>{if(live)clearTermsPending();}).catch(()=>{});return()=>{live=false;};},[session?.user?.id,session?.user?.email,isPasswordRecovery]);
   useEffect(()=>{const id=session?.user?.id;if(!id||isPasswordRecovery)return;const tick=()=>syncPrivateAge(id,supabase).catch(()=>{});tick();window.addEventListener('online',tick);window.addEventListener('gymak-private-age',tick);return()=>{window.removeEventListener('online',tick);window.removeEventListener('gymak-private-age',tick);};},[session?.user?.id,isPasswordRecovery]);
 
   async function signUp(email, password, identity) {
@@ -167,7 +170,11 @@ export function AuthProvider({ children }) {
   async function signIn(email, password) {
     if (!supabase) return { error: NO_CLIENT_ERROR };
     const { error } = await withTimeout(supabase.auth.signInWithPassword({ email, password }));
-    if (!error) setIsPasswordRecovery(false);
+    if (!error) {
+      setIsPasswordRecovery(false);
+      // A new password should end sessions on other devices; this one stays signed in. Best effort.
+      try { await withTimeout(supabase.auth.signOut({ scope: "others" })); } catch { /* password already changed */ }
+    }
     return { error };
   }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { supabase } from "../../lib/supabaseClient";
 import { translateAuthError } from "../../lib/authErrors";
 import { MIN_PASSWORD } from "../../lib/authLogic";
 import { AuthField, AuthError, AuthStatus, PasswordMeter, Spinner } from "./AuthShell";
@@ -16,7 +17,14 @@ export default function ResetPassword() {
   const [done, setDone] = useState(false);
   // Give supabase-js a moment to turn the link into a session before calling it invalid.
   const [settled, setSettled] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setSettled(true), 1200); return () => clearTimeout(t); }, []);
+  useEffect(() => {
+    // Settle as soon as supabase-js has processed the link (getSession resolves after that); 4 s is only a fallback.
+    let live = true;
+    const done = () => { if (live) setSettled(true); };
+    const t = setTimeout(done, 4000);
+    if (supabase) supabase.auth.getSession().then(done, done); else done();
+    return () => { live = false; clearTimeout(t); };
+  }, []);
 
   useEffect(() => {
     if (!done) return undefined;

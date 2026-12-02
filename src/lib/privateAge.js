@@ -1,4 +1,6 @@
 // Account-scoped private age, never merged into public/member profiles.
+export const MIN_SIGNUP_AGE=13;
+export function validSignupAge(v){return validAge(v)&&Number(v)>=MIN_SIGNUP_AGE;}
 export function validAge(v){return /^\d{1,3}$/.test(String(v))&&Number(v)>=1&&Number(v)<=120;}
 const key=id=>{if(!id)throw Error('sign_in_required');return 'gymak_private_age_v1:'+id;};
 export function readPrivateAge(id,storage=localStorage){if(!id)return null;const raw=storage.getItem(key(id));if(!raw)return null;const x=JSON.parse(raw);if(!validAge(x.age)||!Number.isFinite(x.recordedAt))throw Error('private_age_corrupt');return x;}

@@ -1,10 +1,11 @@
-import {validAge} from '../../lib/privateAge';
+import {validAge,validSignupAge,MIN_SIGNUP_AGE} from '../../lib/privateAge';
 import {REVIEW_BACKEND_GATED,reviewBackendMessage} from "../../lib/reviewBuild";
 import IdentityFields from "../../components/IdentityFields";
 import {useI18n} from "../../hooks/useI18n";
 import { tx, txf } from "../../lib/i18n/tx";
 import {identityText,validateIdentity} from "../../lib/accountIdentity";
 import { useRef, useState } from "react";
+import { markTermsPending } from "../../lib/termsPending";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { translateAuthError, signupFailureMessage } from "../../lib/authErrors";
@@ -25,14 +26,16 @@ export default function Register() {
   const inFlight = useRef(false);
   const [sent, setSent] = useState(false);
   const [duplicate, setDuplicate] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [wait, startWait] = useCooldown();
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (inFlight.current || sent) return;
     setError(""); setDuplicate(false);
-    if(!validAge(identity.age)){setError(lang==='en'?'Enter your age in whole years (1–120).':'اكتب سنك بالسنين من1لـ120.');return;}const invalid=validateIdentity(identity);if(invalid){setError(it[invalid]);return;}
+    if(!validAge(identity.age)){setError(lang==='en'?'Enter your age in whole years (1–120).':'اكتب سنك بالسنين من1لـ120.');return;}if(!validSignupAge(identity.age)){setError(lang==='en'?`You must be at least ${MIN_SIGNUP_AGE} to create an account.`:`لازم يكون سنك ${MIN_SIGNUP_AGE} سنة على الأقل عشان تعمل حساب.`);return;}const invalid=validateIdentity(identity);if(invalid){setError(it[invalid]);return;}
     const mail = normalizeEmail(email);
+    if (!agreed) { setError(tx("لازم توافق على شروط الاستخدام وسياسة الخصوصية عشان تكمل.")); return; }
     if (!mail || !password) { setError(tx("املا الإيميل والباسورد.")); return; }
     if (!validEmail(mail)) { setError(tx("صيغة الإيميل مش صحيحة.")); return; }
     if (password.length < MIN_PASSWORD) { setError(txf("الباسورد لازم يكون {0} حروف على الأقل.",[MIN_PASSWORD])); return; }
@@ -45,6 +48,7 @@ export default function Register() {
     setBusy(false);
     if (res.error) { setError(signupFailureMessage(res.error,res.detail)); return; }
     if (res.duplicate) { setDuplicate(true); setError(tx("الإيميل ده مسجل قبل كده.")); return; }
+    try { markTermsPending(mail); } catch { /* storage unavailable: acceptance is still asked later where required */ }
     setEmail(mail);
     setSent(true);
     startWait(60);
@@ -99,6 +103,7 @@ export default function Register() {
         <AuthError message={error}>
           {duplicate && <span className="auth-inline-links"><Link to="/auth/login">{tx("سجّل دخول")}</Link><Link to="/auth/forgot-password">{tx("نسيت الباسورد؟")}</Link></span>}
         </AuthError>
+        <label className="auth-legal auth-terms-check" style={{display:"flex",gap:8,alignItems:"flex-start"}}><input type="checkbox" checked={agreed} onChange={(e)=>setAgreed(e.target.checked)} aria-required="true" style={{marginTop:3}} /><span>{tx("أوافق على")} <a href="/terms.html" target="_blank" rel="noopener noreferrer">{tx("شروط الاستخدام")}</a> {tx("و")}<a href="/privacy.html" target="_blank" rel="noopener noreferrer">{tx("سياسة الخصوصية")}</a></span></label>
         <button type="submit" className="btn btn-primary auth-submit" disabled={busy || !isConfigured}>
           {busy ? <><Spinner />{tx("جاري الإنشاء...")}</> : tx("إنشاء حساب")}
         </button>
