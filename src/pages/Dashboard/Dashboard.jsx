@@ -24,6 +24,7 @@ import TipCard from "./TipCard";
 import WeeklyReportCard from "./WeeklyReportCard";
 import { pickExerciseOfTheDay, unitLabel } from "../../lib/exerciseMeta";
 import { pickQuickWorkout, quickWorkoutMinutes } from "../../lib/quickWorkout";
+import { daysSinceLastWorkout } from "../../lib/push/inactivity";
 import { tx, txf } from "../../lib/i18n/tx";
 import { dayTitleEn } from "../../lib/i18n/programsEn";
 
@@ -118,6 +119,14 @@ export default function Dashboard() {
   const water = getWater();
   const waterPct = Math.min(100, Math.round((water.ml / water.goal) * 100));
   const doneCount = todayList.filter((x) => x.done).length;
+  const awayDays = daysSinceLastWorkout(Store.getRawStateForSync().workoutDays);
+  const startQuick10 = () => {
+    const picked = pickQuickWorkout(Store.getExercises(), Store.getTodayKey(), 3);
+    if (!picked.length) { toast(tx("ضيف تمارين الأول من صفحة التمارين.")); return; }
+    Store.addManyToTodayPlan(picked.map((e) => e.id));
+    refresh();
+    navigate(`/exercise/${encodeURIComponent(picked[0].id)}`);
+  };
   const startSuggested = () => {
     Store.addManyToTodayPlan(hero.exercises.map((e) => e.id));
     refresh();
@@ -173,7 +182,15 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {hero.kind !== "done" && (
+      {awayDays != null && awayDays >= 3 && !trainedToday && (
+        <div className="glass comeback-card" data-testid="comeback-card">
+          <b>{txf("وحشتنا! عدّى {0} أيام من غير تمرين.", [awayDays])}</b>
+          <span>{tx("10 دقايق بس تكفي ترجّع الإيقاع. تمرين سريع من غير تفكير.")}</span>
+          <button type="button" className="btn btn-primary" onClick={startQuick10}>{tx("تمرين سريع · 10 دقايق")}</button>
+        </div>
+      )}
+
+      {hero.kind !== "done" && !(awayDays != null && awayDays >= 3) && (
         <button type="button" className="glass quick-workout-btn gx-quick" data-testid="quick-workout"
           onClick={() => {
             const picked = pickQuickWorkout(Store.getExercises(), Store.getTodayKey());

@@ -2776,4 +2776,7 @@ export const EN = {
 "جم/كجم": "g/kg",
 "دهون 25% من السعرات والباقي كارب. تقدير عام على وزنك وهدفك، مش قياس حرق فعلي، ومش بديل لخطة مختص.": "Fat is 25% of the calories and carbs take the rest. A general estimate from your weight and goal, not a measured burn rate, and not a substitute for a specialist's plan.",
 "الأرقام دي على الوزن اللي كتبته. هدف اليوم في صفحة الأكل بيتحسب من آخر وزن سجلته.": "These numbers use the weight you typed. Today's target on the food page is calculated from your last logged weight.",
+"وحشتنا! عدّى {0} أيام من غير تمرين.": "We missed you. It has been {0} days without a workout.",
+"10 دقايق بس تكفي ترجّع الإيقاع. تمرين سريع من غير تفكير.": "Ten minutes is enough to get the rhythm back. A quick workout, no thinking.",
+"تمرين سريع · 10 دقايق": "Quick workout · 10 min",
 };

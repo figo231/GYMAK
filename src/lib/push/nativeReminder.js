@@ -70,6 +70,7 @@ export async function disableNativeReminder() {
 }
 
 import { ALL_IDS, buildNotifications, missedNotification } from "./reminders";
+import { INACTIVITY_ID, inactivityNotification } from "./inactivity";
 
 export async function applyExtraReminders(prefs,{requestPermission=true}={}) {
   const { LN } = await plugin();
@@ -97,8 +98,24 @@ export async function syncMissedReminder(prefs, trainedToday, appVisible) {
   } catch { /* plugin unavailable */ }
 }
 
+// One-off "three days off" notification, re-armed on every open and cancelled the
+// moment a workout lands (the lifecycle reruns on every store change).
+export async function syncInactivityReminder(trainedDates, { time = "19:00", lang = "ar", appVisible = false } = {}) {
+  try {
+    const { LN } = await plugin();
+    await LN.cancel({ notifications: [{ id: INACTIVITY_ID }] });
+    if (appVisible) return false;
+    const n = inactivityNotification({ trainedDates, time, lang });
+    if (!n) return false;
+    const perm = await LN.checkPermissions();
+    if (perm.display !== "granted") return false;
+    await LN.schedule({ notifications: [{ id: n.id, isExactNotification: false, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true } }] });
+    return true;
+  } catch { return false; }
+}
+
 export async function cancelAllAppReminders() {
   if (!isNative()) return;
   const {LN}=await plugin();
-  await LN.cancel({notifications:[4101,...ALL_IDS,...Array.from({length:7},(_,i)=>4200+i)].map(id=>({id}))});
+  await LN.cancel({notifications:[4101,INACTIVITY_ID,...ALL_IDS,...Array.from({length:7},(_,i)=>4200+i)].map(id=>({id}))});
 }
