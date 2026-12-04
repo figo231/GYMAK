@@ -1,0 +1,98 @@
+name: Design branch Android UI check (artifact only, no publish)
+on:
+  push:
+    branches: [design/gymak-identity-v1]
+    paths: [.github/workflows/design-android-ui.yml]
+concurrency:
+  group: design-android-ui
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: github.ref == 'refs/heads/design/gymak-identity-v1'
+    # K acceptance on a FIXTURE-config build. Never produces a deliverable APK.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_SUPABASE_URL: https://fixture.invalid
+      VITE_SUPABASE_ANON_KEY: fixture-key
+      VITE_PUSH_ENABLED: "false" # candidate builds keep VITE_PUSH_ENABLED=false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Stage acceptance support files
+        run: |
+          cp scripts/android28-acceptance/*.sh scripts/android28-acceptance/read-activation-wal.py scripts/android28-acceptance/native-avatar-fixture.jsx "$RUNNER_TEMP/"
+          chmod +x "$RUNNER_TEMP/"*.sh
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Set test version (no signing key is loaded, Gradle uses its own throwaway debug key)
+        run: |
+          echo "GYMAK_VERSION_CODE=29" >> "$GITHUB_ENV"
+          echo "GYMAK_VERSION_NAME=1.29" >> "$GITHUB_ENV"
+      - run: npm install --no-audit --no-fund > "$RUNNER_TEMP/install.log" 2>&1
+      - name: Apply OTA public trust anchor
+        env:
+          GYMAK_OTA_PUBLIC_KEY: ${{ vars.GYMAK_OTA_PUBLIC_KEY }}
+        run: node scripts/ota/write-native-trust.mjs > "$RUNNER_TEMP/trust.log" 2>&1
+      - name: Test and build bundled app
+        run: |
+          VITE_REVIEW_BACKEND_GATED=false npx vitest run --maxWorkers=2 --minWorkers=2 > "$RUNNER_TEMP/tests.log" 2>&1
+          npm run build > "$RUNNER_TEMP/build.log" 2>&1
+          npx cap sync android > "$RUNNER_TEMP/cap.log" 2>&1
+          mkdir -p "$RUNNER_TEMP/exact29"
+          cp -r dist "$RUNNER_TEMP/exact29/"
+          # Test-only diagnostics and entry, never included in a deliverable APK.
+          cp "$RUNNER_TEMP/native-avatar-fixture.jsx" native-avatar-fixture.jsx
+          printf '\nimport "../native-avatar-fixture.jsx";\n' >> src/main.jsx
+          npm run build > "$RUNNER_TEMP/fixture-build.log" 2>&1
+          npx cap sync android >> "$RUNNER_TEMP/cap.log" 2>&1
+      - name: Build APK and upgrade tests
+        working-directory: android
+        run: bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest > "$RUNNER_TEMP/gradle-build.log" 2>&1
+      - name: Release build-daemon memory before emulator
+        working-directory: android
+        run: bash ./gradlew --stop
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install on emulator and run main-screens theme test
+        uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -memory 2048 -cores 2 -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -dns-server 8.8.8.8,8.8.4.4
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/native-ui-only.sh"
+      - name: Collect evidence (whitelist of text and image files only)
+        if: always()
+        run: |
+          mkdir -p verification evidence
+          cp "$RUNNER_TEMP/"*.log verification/ 2>/dev/null || true
+          find verification -type f \( -name '*.txt' -o -name '*.log' -o -name '*.json' -o -name '*.png' -o -name '*.sha256' -o -name '*.html' \) -exec cp --parents {} evidence/ \;
+          # Fail closed: anything that looks like an APK or zip (PK header) is removed and stops the upload.
+          if grep -rlaP '^PK\x03\x04' evidence; then rm -rf evidence; echo "archive-like file found, evidence discarded" >&2; exit 1; fi
+          find evidence -type f \( -iname '*.apk' -o -iname '*.jks' -o -iname '*.keystore' \) -print -delete
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: design-android-ui-evidence
+          path: evidence/
+          if-no-files-found: ignore
+          retention-days: 1
