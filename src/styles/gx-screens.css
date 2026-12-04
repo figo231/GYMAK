@@ -271,3 +271,23 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-v { color: var(--gx-t1); }
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-bar i { background: var(--gx-o) !important; }
 }
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home > .gx-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card { min-width: 0; overflow: hidden; }
+  html.ath.pro-ui .home.gx-home .gx-card-v { font-size: 34px; }
+  html.ath.pro-ui .home.gx-home .gx-c-weight { display: grid !important; grid-template-columns: 1fr auto; grid-template-areas: "top ic" "diff ic" "spark spark" "meta meta"; align-items: center; row-gap: 6px; padding: 22px 20px; }
+  html.ath.pro-ui .home.gx-home .gx-c-weight > div:not(.weight-meta) { display: contents; }
+  html.ath.pro-ui .gx-c-weight .gx-card-ic { grid-area: ic; margin: 0; align-self: start; width: 36px; height: 36px; }
+  html.ath.pro-ui .gx-c-weight .weight-top { grid-area: top; align-items: baseline; }
+  html.ath.pro-ui .gx-c-weight .weight-diff { grid-area: diff; justify-self: start; }
+  html.ath.pro-ui .gx-c-weight .empty-mini { grid-area: top; }
+  html.ath.pro-ui .gx-c-weight .spark { grid-area: spark; width: 100%; height: auto; max-height: 96px; margin: 10px 0 4px; }
+  html.ath.pro-ui .gx-c-weight .weight-meta { grid-area: meta; flex-direction: row; justify-content: space-between; gap: 16px; padding-top: 14px; margin: 0; border-top: 1px solid rgba(255,255,255,.07); }
+  html.ath.pro-ui .gx-c-weight .weight-meta-row { gap: 8px; font-size: 13px; }
+  html.ath.pro-ui .gx-c-weight .weight-unit { font-size: 16px; color: var(--gx-t2); }
+}
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home .gx-hero .btn, html.ath.pro-ui .home.gx-home .gx-hero button { box-shadow: none !important; background: var(--gx-o) !important; border-radius: 14px; }
+  html.ath.pro-ui .home.gx-home .gx-hero .hero-sub { color: var(--gx-t2); font-size: 14px; max-width: 220px; }
+  html.ath.pro-ui .home.gx-home > .gx-quick { background: #121417; border: 1px solid rgba(255,255,255,.07); box-shadow: none; border-radius: var(--gx-card-r); }
+}
