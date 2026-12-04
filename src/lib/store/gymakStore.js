@@ -106,6 +106,12 @@ let ownerView = false;
       { title: "علوي 2", exerciseIds: ["incline-dumbbell-press", "lat-pulldown", "cable-crossover", "seated-cable-row", "lateral-raise", "hammer-curl"] },
       { title: "سفلي 2", exerciseIds: ["leg-press", "romanian-deadlift", "hip-thrust", "lying-leg-curl", "calf-raise", "plank"] },
     ],
+    "anterior-posterior": [
+      { title: "أمامي 1 (قوة)", exerciseIds: ["squat-barbell", "bench-press-barbell", "shoulder-press-barbell", "leg-extension", "barbell-curl", "cable-crunch"] },
+      { title: "خلفي 1 (قوة)", exerciseIds: ["deadlift", "romanian-deadlift", "barbell-row", "lat-pulldown", "rear-delt-fly", "tricep-pushdown"] },
+      { title: "أمامي 2 (تضخيم)", exerciseIds: ["leg-press", "incline-barbell-press", "dumbbell-shoulder-press", "cable-crossover", "incline-db-curl", "hanging-leg-raise"] },
+      { title: "خلفي 2 (تضخيم)", exerciseIds: ["hip-thrust", "lying-leg-curl", "seated-calf-raise", "t-bar-row", "pullup", "face-pull"] },
+    ],
     "glutes-tone": [
       { title: "أرداف وأرجل", exerciseIds: ["hip-thrust", "goblet-squat", "romanian-deadlift", "dumbbell-lunges", "glute-bridge"] },
       { title: "علوي وكور", exerciseIds: ["lat-pulldown", "dumbbell-shoulder-press", "seated-cable-row", "lateral-raise", "machine-chest-press"] },
@@ -142,6 +148,11 @@ let ownerView = false;
       id: "upper-lower", goal: "strength", name: "Upper Lower", level: "متوسط", daysPerWeek: "4 أيام / أسبوع",
       dayChips: ["علوي 1", "سفلي 1", "علوي 2", "سفلي 2"],
       desc: "تقسيم بسيط يناسب اللي وقته محدود — 4 أيام بس في الأسبوع، وبيدي توازن كويس بين الجزء العلوي والسفلي مع راحة كافية. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
+    },
+    {
+      id: "anterior-posterior", goal: "bulk", name: "Anterior Posterior", level: "متوسط", daysPerWeek: "4 أيام / أسبوع",
+      dayChips: ["أمامي 1 (قوة)", "خلفي 1 (قوة)", "أمامي 2 (تضخيم)", "خلفي 2 (تضخيم)"],
+      desc: "تقسيم أمامي/خلفي: يوم للجسم من قدام (كواد، صدر، أكتاف أمامية، بايسبس، بطن) ويوم للجسم من ورا (هامسترينج، أرداف، ظهر، أكتاف خلفية، ترايسبس، سمانة). كل عضلة بتتدرب مرتين في الأسبوع: مرة بأوزان تقيلة ومرة بتكرارات أعلى.",
     },
     {
       id: "glutes-tone", only: "female", goal: "fitness", name: "أرداف وتشكيل", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع",
