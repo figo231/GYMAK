@@ -41,6 +41,7 @@ html.setAttribute("data-theme", q.get("theme") === "light" ? "light" : "dark");
 html.setAttribute("data-accent", "ember");
 if (q.get("fig")) window.__gxFigure = q.get("fig");
 if (q.get("theme")) html.setAttribute("data-theme", q.get("theme"));
+if (q.get("open")) { localStorage.setItem("gymak_home_section_daily","open"); localStorage.setItem("gymak_home_section_insights","open"); }
 if (q.get("lang") === "en") localStorage.setItem("gymak_lang", "en");
 if (q.get("theme")) localStorage.setItem("gymak_theme_pref", q.get("theme"));
 setAthleteDefaults({ ...(q.get("pose") ? { pose: q.get("pose") } : {}), ...(q.get("view") ? { view: q.get("view") } : {}), ...(q.get("focus") ? { focus: q.get("focus") } : {}) });

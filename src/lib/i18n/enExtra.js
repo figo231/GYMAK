@@ -1,5 +1,6 @@
 // Extra English strings found by the overnight audit. Merged by tx().
 export const EN_EXTRA = {
+  "اليوم في لمحة": "Today at a glance",
   "معرفناش نفتح البيانات المحفوظة. النسخة الأصلية متغيرتش. نزّل نسخة للاسترجاع قبل أي محاولة تانية، ومتعملش حذف لبيانات التطبيق.": "We couldn't open the saved data. The original copy is unchanged. Download a recovery copy before trying again, and don't delete any app data.",
   "حصل خطأ في عرض الصفحة. جرب ترجع للصفحة الرئيسية من غير حذف بيانات التطبيق.": "Something went wrong showing this page. Try going back to the home page without deleting any app data.",
   "تنزيل النسخة الأصلية للاسترجاع": "Download the original recovery copy",

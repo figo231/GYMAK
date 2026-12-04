@@ -174,9 +174,15 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
 
 /* ---------- phase 4: phone Home rebuilt as a dashboard rail (below desktop) ---------- */
 @media (max-width: 1099px) {
-  html.ath.pro-ui .home.gx-home > .gx-cards { display: flex; grid-template-columns: none !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  html.ath.pro-ui .home.gx-home > .gx-cards::-webkit-scrollbar { display: none; }
-  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card { flex: 0 0 148px; min-height: 176px; scroll-snap-align: start; border-radius: 26px; padding: 16px 15px 15px; border: 1px solid var(--gx-line); background: linear-gradient(170deg, #20242B 0%, #14171B 100%); box-shadow: 0 14px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07); }
+  html.ath.pro-ui .home.gx-home > .gx-cards { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "train train" "food weight" "meas weight" "prog prog"; gap: 12px; margin: 0 0 8px; padding: 0; }
+  html.ath.pro-ui .home.gx-home > .gx-glance { margin-top: 18px; margin-bottom: 12px; order: 24; }
+  html.ath.pro-ui .gx-c-train { grid-area: train; } html.ath.pro-ui .gx-c-food { grid-area: food; } html.ath.pro-ui .gx-c-weight { grid-area: weight; } html.ath.pro-ui .gx-c-meas { grid-area: meas; } html.ath.pro-ui .gx-c-prog { grid-area: prog; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic k v" "ic s v" "bar bar bar"; column-gap: 14px; align-items: center; min-height: 0; padding: 18px; }
+  html.ath.pro-ui .gx-c-train .gx-card-ic { grid-area: ic; margin: 0; width: 52px; height: 52px; }
+  html.ath.pro-ui .gx-c-train .gx-card-k { grid-area: k; align-self: end; } html.ath.pro-ui .gx-c-train .gx-card-s { grid-area: s; align-self: start; }
+  html.ath.pro-ui .gx-c-train .gx-card-v { grid-area: v; font-size: 44px !important; }
+  html.ath.pro-ui .gx-c-train .gx-card-bar { grid-area: bar; margin-top: 14px; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card { min-height: 0; border-radius: 26px; padding: 16px 15px 15px; border: 1px solid var(--gx-line); background: linear-gradient(170deg, #20242B 0%, #14171B 100%); box-shadow: 0 14px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07); }
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card::before { content: ""; position: absolute; inset-inline: 18px; top: 0; height: 2px; border-radius: 0 0 4px 4px; background: var(--gx-grad); opacity: .85; }
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train { background: linear-gradient(160deg, #FF8A3D 0%, #FF6A1A 55%, #D9480F 100%); border-color: transparent; color: #1A0A00; box-shadow: 0 16px 34px rgba(255,106,26,.34), inset 0 1px 0 rgba(255,255,255,.35); }
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train::before { display: none; }
@@ -185,7 +191,6 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-ic { background: rgba(26,10,0,.14); border-color: rgba(26,10,0,.18); color: #1A0A00; }
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-bar { background: rgba(26,10,0,.2); }
   html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-bar i { background: #1A0A00; box-shadow: none; }
-  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-prog { flex-basis: 270px; display: grid; }
   html.ath.pro-ui .home.gx-home .gx-card-v { font-size: 34px; font-weight: 700; }
   html.ath.pro-ui .home.gx-home .gx-card-ic { border-radius: 14px; width: 40px; height: 40px; }
 

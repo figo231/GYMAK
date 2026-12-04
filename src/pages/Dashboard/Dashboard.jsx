@@ -207,6 +207,7 @@ export default function Dashboard() {
         </div>
       )}
 
+      <div className="section-title gx-glance"><h2>{tx("اليوم في لمحة")}</h2></div>
       <div className="gx-cards">
         <Link to="/exercises" className="glass gx-card gx-c-train">
           <span className="gx-card-ic"><GxIcon name="dumbbell" size={20} /></span>
