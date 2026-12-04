@@ -1771,6 +1771,13 @@ let ownerView = false;
       return count;
     },
 
+    // Calories logged inside the window (today included).
+    getKcalInRange(days) {
+      const s = load();
+      const cutoff = windowStart(todayISO(), days);
+      return s.foodLog.reduce((sum, d) => (d.date >= cutoff ? sum + (Number(d.totalKcal) || 0) : sum), 0);
+    },
+
     getWorkoutDaysInRange(days) {
       const s = load();
       const cutoff = windowStart(todayISO(), days);

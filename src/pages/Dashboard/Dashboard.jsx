@@ -22,6 +22,8 @@ import WaterCard from "./WaterCard";
 import ChallengeCard from "./ChallengeCard";
 import TipCard from "./TipCard";
 import WeeklyReportCard from "./WeeklyReportCard";
+import ShareCardSheet from "../Profile/ShareCardSheet";
+import { todayWorkoutCardData } from "../../lib/share/shareCard";
 import { pickExerciseOfTheDay, unitLabel } from "../../lib/exerciseMeta";
 import { pickQuickWorkout, quickWorkoutMinutes } from "../../lib/quickWorkout";
 import { daysSinceLastWorkout } from "../../lib/push/inactivity";
@@ -38,6 +40,7 @@ export default function Dashboard() {
   const toast = useToast();
   const navigate = useNavigate();
   const [showWeightSheet, setShowWeightSheet] = useState(false);
+  const [shareToday, setShareToday] = useState(null);
   const kcalToday = useMemo(() => Store.getTodayFoodLog().totalKcal, [version]);
 
   const data = useMemo(() => {
@@ -161,6 +164,7 @@ export default function Dashboard() {
         {hero.kind === "done" && (<>
           <div className="hero-title"><GxIcon name="check" size={24} strokeWidth={2.6} />{tx("خلصت النهارده")}</div>
           <div className="hero-sub">{streak > 0 ? txf(`سلسلتك {0} {1}. ارتاح وارجع بكرة.`, [streak, streak === 1 ? tx("يوم") : streak === 2 ? tx("يومين") : streak <= 10 ? tx("أيام") : tx("يوم")]) : tx("ارتاح وارجع بكرة.")}</div>
+          <button type="button" className="btn btn-primary hero-cta" data-testid="share-today" onClick={() => setShareToday(todayWorkoutCardData({ done: doneCount, sets: Store.getSetsInRange(1), tonnage: Store.getTonnage(1) }, Store.unitLabel(), (x) => Store.toDisplayWeight(x)))}>{tx("شارك تمرينك")}</button>
           <Link to="/exercises" className="btn btn-secondary hero-cta">{tx("سجّل تمرين تاني")}</Link>
         </>)}
         {hero.kind === "plan" && (<>
@@ -465,6 +469,7 @@ export default function Dashboard() {
       </div>
       </div>
 
+      {shareToday && <ShareCardSheet data={shareToday} name={profile.name} onClose={() => setShareToday(null)} />}
       {showWeightSheet && (
         <WeightLogSheet
           initialWeight={latest ? Store.toDisplayWeight(latest.weight) : ""}

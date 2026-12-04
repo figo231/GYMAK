@@ -1,9 +1,10 @@
 import {useEffect} from 'react';
 import {useAuth} from '../hooks/useAuth';
 import Store from '../lib/store/gymakStore';
-import {isNative,cancelAllAppReminders,applyExtraReminders,enableNativeReminder,disableNativeReminder,syncMissedReminder,syncInactivityReminder} from '../lib/push/nativeReminder';
+import {isNative,cancelAllAppReminders,applyExtraReminders,enableNativeReminder,disableNativeReminder,syncMissedReminder,syncInactivityReminder,syncWeeklyReportReminder} from '../lib/push/nativeReminder';
 import {getSmartReminder,syncSmartReminder} from '../lib/push/smartReminder';
 import {mayScheduleReminders} from '../lib/push/reminderAccount';
+import {buildWeekly} from '../lib/stats/weekly';
 // One serialized writer prevents logout/cancellation racing an older schedule.
 let tail=Promise.resolve();
 const enqueue=fn=>{tail=tail.catch(()=>{}).then(fn).catch(()=>{});};
@@ -24,6 +25,8 @@ export default function NativeReminderLifecycle(){
    if(!live)return;
    await syncMissedReminder(Store.getReminderPrefs(),Store.trainedOn(),!document.hidden);
    await syncInactivityReminder(Store.getRawStateForSync().workoutDays,{time:settings.notifTime||'19:00',lang:Store.getLang(),appVisible:!document.hidden});
+   if(!live)return;
+   await syncWeeklyReportReminder({time:'20:00',lang:Store.getLang(),week:buildWeekly(Store,[])});
   }),200);};
   refresh();const stop=Store.onChange(refresh);document.addEventListener('visibilitychange',refresh);
   return()=>{live=false;clearTimeout(timer);stop();document.removeEventListener('visibilitychange',refresh);enqueue(cancelAllAppReminders);};

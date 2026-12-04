@@ -6,6 +6,13 @@ import { compressImageToBlob } from "../../lib/imageCompress";
 import { drawBeforeAfter, canvasToBlob } from "../../lib/share/shareCard";
 import { POSES, addPhoto, compareSet, deletePhoto, listPhotos } from "../../lib/photos/photos";
 import { tx, txf } from "../../lib/i18n/tx";
+import { localISO } from "../../lib/dateKey";
+import Store from "../../lib/store/gymakStore";
+import { photoReminderDue } from "../../lib/photos/photoReminder";
+import { isNative, syncPhotoReminder } from "../../lib/push/nativeReminder";
+import "./photoNudge.css";
+
+const NUDGE_KEY = "gymak_photo_nudge_v1";
 
 function useUrls(photos) {
   const [urls, setUrls] = useState({});
@@ -27,11 +34,23 @@ export default function Photos() {
   const [filter, setFilter] = useState("front");
   const [view, setView] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [nudgeOff, setNudgeOff] = useState(() => { try { return localStorage.getItem(NUDGE_KEY) || ""; } catch { return ""; } });
   const camRef = useRef(null), galRef = useRef(null);
   const urls = useUrls(photos);
 
   const refresh = useCallback(async () => { try { setPhotos(await listPhotos()); } catch { toast(tx("مقدرناش نفتح الصور على الجهاز ده.")); } }, [toast]);
   useEffect(() => { refresh(); }, [refresh]);
+  // Re-arm the one-shot photo nudge whenever the photos change (Android app only).
+  useEffect(() => {
+    if (!isNative() || !photos.length) return;
+    syncPhotoReminder(photos, { time: "10:00", lang: Store.getLang() });
+  }, [photos]);
+  const nudgeDue = photos.length > 0 && photoReminderDue(photos) && !(nudgeOff && dayDiff(nudgeOff, localISO()) < 7);
+  function dismissNudge() {
+    const today = localISO();
+    try { localStorage.setItem(NUDGE_KEY, today); } catch { /* private mode */ }
+    setNudgeOff(today);
+  }
 
   async function onPick(e) {
     const files = [...(e.target.files || [])]; e.target.value = "";
@@ -74,6 +93,17 @@ export default function Photos() {
         <div><h1>{tx("صور التقدم")}</h1><p>{photos.length ? txf(`{0} صورة على جهازك`, [photos.length]) : tx("صوّر أول صورة النهاردة")}</p></div>
         <span className="ph-lock">{tx("على جهازك بس")}</span>
       </div>
+
+      {nudgeDue && (
+        <div className="glass ph-nudge" data-testid="photo-nudge">
+          <b>{tx("بقالك أسبوع من غير صورة")}</b>
+          <span>{tx("نفس الوقفة ونفس النور، وشوف الفرق في المقارنة.")}</span>
+          <div className="ph-nudge-actions">
+            <button type="button" className="btn btn-primary" onClick={() => camRef.current?.click()}>{tx("صوّر النهاردة")}</button>
+            <button type="button" className="btn btn-secondary" onClick={dismissNudge}>{tx("بعدين")}</button>
+          </div>
+        </div>
+      )}
 
       {cmp && (
         <div className="ph-cmp">

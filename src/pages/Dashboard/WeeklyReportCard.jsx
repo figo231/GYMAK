@@ -7,6 +7,7 @@ import { localISO } from "../../lib/dateKey";
 import { tx } from "../../lib/i18n/tx";
 
 const KEY = "gymak_weekly_report_v1";
+const signed = (n) => (Number(n) > 0 ? `+${n}` : String(Number(n) || 0));
 
 // Friday weekly report: one compact card on the Dashboard every Friday
 // (Egypt's week wraps up) with workouts, food adherence and weight change.
@@ -30,6 +31,17 @@ export default function WeeklyReportCard() {
         {tx("🏋️ تمرنت")} <b>{w.days}</b> {w.days === 1 ? tx("يوم") : tx("أيام")}
         {w.foodDays != null && <> {tx("· 🍎 التزام بالأكل")} <b>{w.foodDays}/7</b></>}
         {w.weightDiff != null && <> {tx("· ⚖️ الوزن")} {w.weightDiff > 0 ? tx("زاد") : tx("نزل")} <bdi dir="ltr"><b>{Math.abs(conv(w.weightDiff)).toFixed(1)}</b></bdi> {unit}</>}
+      </div>
+      {w.kcal > 0 && (
+        <div style={{ fontSize: 13, lineHeight: 2 }}>
+          {tx("🔥 سعرات مسجلة")} <b>{w.kcal}</b> {tx("سعرة")}
+          {w.kcalAvg ? <> {tx("· متوسط")} <b>{w.kcalAvg}</b> {tx("في اليوم")}</> : null}
+        </div>
+      )}
+      <div className="sub" style={{ fontSize: 11.5, color: "var(--text-dim)", fontWeight: 700, marginTop: 4 }}>
+        {tx("عن الأسبوع اللي فات:")} {tx("تمرين")} <bdi dir="ltr">{signed(w.daysDelta)}</bdi>
+        {w.kcalDelta != null && <> · {tx("سعرات")} <bdi dir="ltr">{signed(w.kcalDelta)}%</bdi></>}
+        {w.tonnageDelta != null && <> · {tx("أوزان")} <bdi dir="ltr">{signed(w.tonnageDelta)}%</bdi></>}
       </div>
       <Link to="/stats" className="btn btn-secondary" style={{ display: "block", textAlign: "center", marginTop: 8 }}>{tx("التفاصيل والمشاركة")}</Link>
     </div>

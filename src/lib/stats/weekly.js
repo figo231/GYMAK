@@ -18,11 +18,15 @@ export function buildWeekly(store, waterDays = []) {
   const wd = store.getWeightDiffOverDays(6);
   const weightDiff = wd ? Math.round((wd.to - wd.from) * 10) / 10 : null; // kg
   const foodDays = typeof store.getNutritionAdherentDays === "function" ? store.getNutritionAdherentDays(7) : null;
+  const kcal = typeof store.getKcalInRange === "function" ? store.getKcalInRange(7) : null;
+  const kcalAll = typeof store.getKcalInRange === "function" ? store.getKcalInRange(14) : null;
   const logged = waterDays.filter((d) => d.ml > 0);
   const waterAvg = logged.length ? Math.round(logged.reduce((a, d) => a + d.ml, 0) / logged.length) : 0;
   const waterGoalDays = waterDays.filter((d) => d.ml >= d.goal && d.goal > 0).length;
   return {
-    days, sets, tonnage: ton, peakWeight: typeof store.getPeakWeight === "function" ? store.getPeakWeight(7) : null, prs, weightDiff, waterAvg, waterGoalDays, foodDays,
+    days, sets, tonnage: ton, kcal, kcalAvg: kcal == null ? null : Math.round(kcal / 7),
+    kcalDelta: kcalAll == null ? null : pctChange(kcal, kcalAll - kcal),
+    peakWeight: typeof store.getPeakWeight === "function" ? store.getPeakWeight(7) : null, prs, weightDiff, waterAvg, waterGoalDays, foodDays,
     streak: store.getStreak(), prev,
     daysDelta: days - prev.days, tonnageDelta: pctChange(ton, prev.tonnage),
     empty: days === 0 && sets === 0,

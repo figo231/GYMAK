@@ -29,6 +29,29 @@ export function prCardData(pr, unit = tx("كجم"), conv = (x) => x) {
   };
 }
 
+/** Today's finished workout, for the share button on the dashboard hero. */
+export function todayWorkoutCardData({ done = 0, sets = 0, tonnage = 0 } = {}, unit = tx("كجم"), conv = (x) => x) {
+  if (!(sets > 0)) return null;
+  const volume = Math.round(conv(tonnage));
+  const exercises = Math.round(done) || 0;
+  if (volume > 0) {
+    return {
+      kind: "today",
+      title: tx("خلصت تمرينة النهاردة"),
+      big: volume.toLocaleString("en-US"),
+      unit,
+      sub: txf(`{0} {1} · {2} مجموعة النهاردة`, [exercises || 1, exercises === 1 ? tx("تمرين") : tx("تمارين"), sets]),
+    };
+  }
+  return {
+    kind: "today",
+    title: tx("خلصت تمرينة النهاردة"),
+    big: `${sets}`,
+    unit: tx("مجموعة"),
+    sub: txf(`{0} {1} النهاردة`, [exercises || 1, exercises === 1 ? tx("تمرين") : tx("تمارين")]),
+  };
+}
+
 export function achievementCardData(a) {
   if (!a || !a.unlocked) return null;
   return {

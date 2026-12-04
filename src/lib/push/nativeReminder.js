@@ -71,6 +71,8 @@ export async function disableNativeReminder() {
 
 import { ALL_IDS, buildNotifications, missedNotification } from "./reminders";
 import { INACTIVITY_ID, inactivityNotification } from "./inactivity";
+import { WEEKLY_REPORT_ID, weeklyReportNotification } from "./weeklyReport";
+import { WEEKLY_PHOTO_ID, weeklyPhotoNotification } from "../photos/photoReminder";
 
 export async function applyExtraReminders(prefs,{requestPermission=true}={}) {
   const { LN } = await plugin();
@@ -114,8 +116,44 @@ export async function syncInactivityReminder(trainedDates, { time = "19:00", lan
   } catch { return false; }
 }
 
+// Friday evening report, repeating every week. The body is built from this
+// week's numbers when it is armed, so it is worth opening.
+export async function syncWeeklyReportReminder({ time = "20:00", lang = "ar", week = null } = {}) {
+  try {
+    const { LN } = await plugin();
+    await LN.cancel({ notifications: [{ id: WEEKLY_REPORT_ID }] });
+    const n = weeklyReportNotification({ week, lang, time });
+    const perm = await LN.checkPermissions();
+    if (perm.display !== "granted") return false;
+    await LN.schedule({
+      notifications: [{
+        id: n.id,
+        isExactNotification: false,
+        title: n.title,
+        body: n.body,
+        schedule: { on: { weekday: n.weekday, hour: n.hour, minute: n.minute }, allowWhileIdle: true },
+      }],
+    });
+    return true;
+  } catch { return false; }
+}
+
+// One-shot "a week since your last photo" nudge, re-armed from the Photos page.
+export async function syncPhotoReminder(photos, { time = "10:00", lang = "ar" } = {}) {
+  try {
+    const { LN } = await plugin();
+    await LN.cancel({ notifications: [{ id: WEEKLY_PHOTO_ID }] });
+    const n = weeklyPhotoNotification({ photos, time, lang });
+    if (!n) return false;
+    const perm = await LN.checkPermissions();
+    if (perm.display !== "granted") return false;
+    await LN.schedule({ notifications: [{ id: n.id, isExactNotification: false, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true } }] });
+    return true;
+  } catch { return false; }
+}
+
 export async function cancelAllAppReminders() {
   if (!isNative()) return;
   const {LN}=await plugin();
-  await LN.cancel({notifications:[4101,INACTIVITY_ID,...ALL_IDS,...Array.from({length:7},(_,i)=>4200+i)].map(id=>({id}))});
+  await LN.cancel({notifications:[4101,INACTIVITY_ID,WEEKLY_REPORT_ID,WEEKLY_PHOTO_ID,...ALL_IDS,...Array.from({length:7},(_,i)=>4200+i)].map(id=>({id}))});
 }
