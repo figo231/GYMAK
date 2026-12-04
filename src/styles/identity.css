@@ -152,7 +152,7 @@ html.ath.pro-ui .gx-hero { min-height: 262px; }
 html.ath.pro-ui .gx-hero .hero-title { font-size: 25px; }
 @media (min-width: 720px) { .gx-hero-bg .gx-athlete { height: 250px; left: 40px; } .gx-hero-body { max-width: 50%; } }
 @media (max-width: 359px) { .gx-hero-bg .gx-athlete { height: 170px; } .gx-hero-body { max-width: 60%; } html.ath.pro-ui .gx-hero .hero-title { font-size: 21px; } }
-.gx-hero-bg .gx-athlete { height: 182px; left: 0; top: 20px; }
+.gx-hero-bg .gx-athlete { height: 206px; left: -4px; top: 14px; }
 .gx-hero-body { max-width: 56%; }
 html.ath.pro-ui .gx-hero > .gx-hero-body { align-self: flex-start; margin-inline-start: 0; width: 56%; }
 @media (min-width: 720px) {
@@ -168,4 +168,29 @@ html.ath.pro-ui .gx-hero > .gx-hero-body { align-self: flex-start; margin-inline
   .gx-hero-bg .gx-athlete { height: 280px; left: 60px; }
 }
 /* the app shell is a centered phone-width column on web, so cards stay 2-up */
-@media (min-width: 720px) { .gx-cards { grid-template-columns: 1fr 1fr !important; } html.ath.pro-ui .gx-hero > .gx-hero-body { width: 56% !important; } html.ath.pro-ui .gx-hero { min-height: 262px !important; } .gx-hero-bg .gx-athlete { height: 182px !important; left: 0 !important; } }
+@media (min-width: 720px) { .gx-cards { grid-template-columns: 1fr 1fr !important; } html.ath.pro-ui .gx-hero > .gx-hero-body { width: 56% !important; } html.ath.pro-ui .gx-hero { min-height: 262px !important; } .gx-hero-bg .gx-athlete { height: 206px !important; left: -4px !important; } }
+
+/* "3 steps" card in the same language */
+html.ath.pro-ui .gx-home .start-card { position: relative; overflow: hidden; padding: 16px 16px 8px; border-radius: 22px; border: 1px solid rgba(255,138,61,.28); background: linear-gradient(160deg, rgba(255,106,26,.12), rgba(var(--ink), .03) 60%); }
+html.ath.pro-ui .gx-home .start-card::before { content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--gx-o-hi), var(--gx-o-lo)); }
+html.ath.pro-ui .gx-home .start-title { font-size: 15px; font-weight: 800; margin: 0 6px 8px; color: var(--text-primary); }
+html.ath.pro-ui .gx-home .start-step { display: flex; align-items: center; gap: 12px; padding: 11px 6px; min-height: 48px; text-decoration: none; color: var(--text-primary); border-top: 1px solid rgba(var(--ink), .08); }
+html.ath.pro-ui .gx-home .start-step:first-of-type { border-top: none; }
+html.ath.pro-ui .gx-home .start-n { width: 28px; height: 28px; border-radius: 10px; flex: none; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--gx-o); background: rgba(255,106,26,.12); border: 1px solid rgba(255,138,61,.35); }
+html.ath.pro-ui .gx-home .start-n.done { color: #1A0E05; background: linear-gradient(135deg, var(--gx-o-hi), var(--gx-o)); border-color: transparent; }
+html.ath.pro-ui .gx-home .start-t { font-size: 14px; font-weight: 700; }
+
+/* light theme: calmer haze, softer glows */
+html.ath.pro-ui[data-theme="light"] .gx-home::before { opacity: .35; }
+html.ath.pro-ui[data-theme="light"] .gx-card::after { opacity: .35; }
+html.ath.pro-ui[data-theme="light"] .gx-hero { box-shadow: 0 12px 26px rgba(17,24,39,.16); }
+html.ath.pro-ui[data-theme="light"] .gx-card, html.ath.pro-ui[data-theme="light"] .gx-home .glass:not(.gx-hero) { background: #fff; border-color: rgba(17,24,39,.09); box-shadow: 0 4px 14px rgba(17,24,39,.06); }
+html.ath.pro-ui[data-theme="light"] .gx-home .start-card { background: linear-gradient(160deg, rgba(255,106,26,.09), #fff 65%); }
+html.ath.pro-ui[data-theme="light"] .gx-top .avatar-ring { box-shadow: 0 0 0 3px rgba(255,106,26,.14); }
+html.ath.pro-ui[data-theme="light"] .gx-top .xp-fill { box-shadow: none; }
+@media (prefers-color-scheme: light) {
+  html.ath.pro-ui:not([data-theme="dark"]) .gx-home::before { opacity: .35; }
+  html.ath.pro-ui:not([data-theme="dark"]) .gx-card::after { opacity: .35; }
+  html.ath.pro-ui:not([data-theme="dark"]) .gx-card, html.ath.pro-ui:not([data-theme="dark"]) .gx-home .glass:not(.gx-hero) { background: #fff; border-color: rgba(17,24,39,.09); box-shadow: 0 4px 14px rgba(17,24,39,.06); }
+}
+.gx-hero-bg .gx-athlete, html.ath.pro-ui .gx-hero .gx-hero-bg .gx-athlete { top: auto !important; bottom: -34px !important; left: -6px !important; height: 262px !important; }

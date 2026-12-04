@@ -15,6 +15,7 @@ import { DialogProvider } from "../../src/hooks/useDialog";
 import Store from "../../src/lib/store/gymakStore";
 import Dashboard from "../../src/pages/Dashboard/Dashboard";
 import SplashScreen from "../../src/components/SplashScreen";
+import { setAthleteDefaults } from "../../src/components/brand/Athlete";
 import BottomNav from "../../src/components/layout/BottomNav";
 
 const q = new URLSearchParams(location.search);
@@ -24,6 +25,7 @@ html.setAttribute("data-accent", "ember");
 if (q.get("theme")) html.setAttribute("data-theme", q.get("theme"));
 if (q.get("lang") === "en") localStorage.setItem("gymak_lang", "en");
 if (q.get("theme")) localStorage.setItem("gymak_theme_pref", q.get("theme"));
+setAthleteDefaults({ ...(q.get("pose") ? { pose: q.get("pose") } : {}), ...(q.get("view") ? { view: q.get("view") } : {}), ...(q.get("focus") ? { focus: q.get("focus") } : {}) });
 const screen = q.get("screen") || "home";
 const data = q.get("data") || "full";
 try {
