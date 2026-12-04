@@ -74,15 +74,15 @@ let ownerView = false;
   // generate a real, ready-to-train schedule instead of just category labels.
   const PROGRAM_TEMPLATES = {
     "strength-5x5": [
-      { title: "قوة A", exerciseIds: ["squat-barbell", "bench-press-barbell", "barbell-row"] },
-      { title: "قوة B", exerciseIds: ["squat-barbell", "shoulder-press-barbell", "deadlift"] },
-      { title: "قوة C", exerciseIds: ["squat-barbell", "bench-press-barbell", "barbell-row"] },
+      { title: "قوة A", exerciseIds: ["squat-barbell", "bench-press-barbell", "barbell-row"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "bench-press-barbell": { sets: 5, reps: 5 }, "barbell-row": { sets: 5, reps: 5 } } },
+      { title: "قوة B", exerciseIds: ["squat-barbell", "shoulder-press-barbell", "deadlift"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "shoulder-press-barbell": { sets: 5, reps: 5 }, "deadlift": { sets: 1, reps: 5 } } },
+      { title: "قوة C", exerciseIds: ["squat-barbell", "bench-press-barbell", "barbell-row"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "bench-press-barbell": { sets: 5, reps: 5 }, "barbell-row": { sets: 5, reps: 5 } } },
     ],
     "fat-loss": [
       { title: "جسم كامل 1", exerciseIds: ["goblet-squat", "pushup", "one-arm-dumbbell-row", "plank"] },
       { title: "جسم كامل 2", exerciseIds: ["leg-press", "dumbbell-bench-press", "lat-pulldown", "hanging-leg-raise"] },
       { title: "جسم كامل 3", exerciseIds: ["romanian-deadlift", "shoulder-press-barbell", "seated-cable-row", "cable-crunch"] },
-      { title: "كور وتحمل", exerciseIds: ["dumbbell-lunges", "pushup", "plank", "hanging-leg-raise", "crunch"] },
+      { title: "جسم كامل 4", exerciseIds: ["dumbbell-lunges", "pushup", "seated-cable-row", "lying-leg-curl", "plank"] },
     ],
     "arnold-split": [
       { title: "صدر وظهر", exerciseIds: ["bench-press-barbell", "lat-pulldown", "incline-dumbbell-press", "barbell-row", "cable-crossover", "seated-cable-row"] },
@@ -90,21 +90,21 @@ let ownerView = false;
       { title: "أرجل", exerciseIds: ["squat-barbell", "leg-press", "leg-extension", "lying-leg-curl", "calf-raise"] },
       { title: "صدر وظهر 2", exerciseIds: ["deadlift", "incline-barbell-press", "pullup", "decline-bench-press", "t-bar-row", "machine-chest-fly"] },
       { title: "أكتاف وذراعين 2", exerciseIds: ["arnold-press", "cable-lateral-raise", "face-pull", "incline-db-curl", "hammer-curl", "dips"] },
-      { title: "أرجل 2", exerciseIds: ["hack-squat", "romanian-deadlift", "dumbbell-lunges", "hip-thrust", "seated-calf-raise"] },
+      { title: "أرجل 2", exerciseIds: ["hack-squat", "romanian-deadlift", "seated-leg-curl", "hip-thrust", "seated-calf-raise"] },
     ],
     "push-pull-legs": [
       { title: "دفع (صدر/أكتاف/ترايسبس)", exerciseIds: ["bench-press-barbell", "incline-dumbbell-press", "shoulder-press-barbell", "lateral-raise", "tricep-pushdown", "dumbbell-triceps-extension"] },
       { title: "سحب (ظهر/بايسبس)", exerciseIds: ["deadlift", "lat-pulldown", "barbell-row", "face-pull", "barbell-curl", "hammer-curl"] },
-      { title: "أرجل", exerciseIds: ["squat-barbell", "leg-press", "romanian-deadlift", "leg-extension", "calf-raise"] },
+      { title: "أرجل", exerciseIds: ["squat-barbell", "leg-press", "romanian-deadlift", "seated-leg-curl", "calf-raise"] },
       { title: "دفع 2 (صدر/أكتاف/ترايسبس)", exerciseIds: ["incline-barbell-press", "dumbbell-shoulder-press", "dips", "cable-crossover", "cable-lateral-raise", "overhead-rope-extension"] },
       { title: "سحب 2 (ظهر/بايسبس)", exerciseIds: ["chin-up", "t-bar-row", "seated-cable-row", "rear-delt-fly", "incline-db-curl", "preacher-curl"] },
       { title: "أرجل 2", exerciseIds: ["hack-squat", "walking-lunge", "hip-thrust", "lying-leg-curl", "seated-calf-raise"] },
     ],
     "upper-lower": [
-      { title: "علوي 1", exerciseIds: ["bench-press-barbell", "barbell-row", "shoulder-press-barbell", "barbell-curl", "tricep-pushdown"] },
-      { title: "سفلي 1", exerciseIds: ["squat-barbell", "romanian-deadlift", "leg-press", "calf-raise"] },
-      { title: "علوي 2", exerciseIds: ["incline-dumbbell-press", "lat-pulldown", "lateral-raise", "hammer-curl", "dips"] },
-      { title: "سفلي 2", exerciseIds: ["leg-press", "romanian-deadlift", "hip-thrust", "calf-raise", "plank", "crunch"] },
+      { title: "علوي 1", exerciseIds: ["bench-press-barbell", "barbell-row", "shoulder-press-barbell", "face-pull", "barbell-curl", "tricep-pushdown"] },
+      { title: "سفلي 1", exerciseIds: ["squat-barbell", "romanian-deadlift", "leg-press", "hip-thrust", "calf-raise"] },
+      { title: "علوي 2", exerciseIds: ["incline-dumbbell-press", "lat-pulldown", "cable-crossover", "seated-cable-row", "lateral-raise", "hammer-curl"] },
+      { title: "سفلي 2", exerciseIds: ["leg-press", "romanian-deadlift", "hip-thrust", "lying-leg-curl", "calf-raise", "plank"] },
     ],
     "glutes-tone": [
       { title: "أرداف وأرجل", exerciseIds: ["hip-thrust", "goblet-squat", "romanian-deadlift", "dumbbell-lunges", "glute-bridge"] },
@@ -113,8 +113,8 @@ let ownerView = false;
     ],
     ...WOMEN_TEMPLATES,
     "full-body": [
-      { title: "جسم كامل A", exerciseIds: ["goblet-squat", "dumbbell-bench-press", "lat-pulldown", "plank"] },
-      { title: "جسم كامل B", exerciseIds: ["leg-press", "shoulder-press-barbell", "barbell-row", "hanging-leg-raise"] },
+      { title: "جسم كامل A", exerciseIds: ["goblet-squat", "dumbbell-bench-press", "lat-pulldown", "calf-raise", "plank"] },
+      { title: "جسم كامل B", exerciseIds: ["leg-press", "shoulder-press-barbell", "barbell-row", "lying-leg-curl", "hanging-leg-raise"] },
       { title: "جسم كامل C", exerciseIds: ["romanian-deadlift", "pushup", "pullup", "one-arm-dumbbell-row", "cable-crunch"] },
     ],
   };
@@ -131,17 +131,17 @@ let ownerView = false;
     {
       id: "arnold-split", goal: "bulk", name: "Arnold Split", level: "متقدم", daysPerWeek: "6 أيام / أسبوع",
       dayChips: ["صدر وظهر", "أكتاف وذراعين", "أرجل", "×2 تكرار"],
-      desc: "برنامج آرنولد شوارزنيغر الكلاسيكي، يركّز على تدريب كل عضلة مرتين أسبوعيًا بحجم تدريبي عالي. مناسب لمن عنده خبرة سابقة وقادر على التمرين 6 أيام.",
+      desc: "برنامج آرنولد شوارزنيغر الكلاسيكي، يركّز على تدريب كل عضلة مرتين أسبوعيًا بحجم تدريبي عالي. مناسب لمن عنده خبرة سابقة وقادر على التمرين 6 أيام. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
     },
     {
       id: "push-pull-legs", goal: "bulk", name: "Push Pull Legs", level: "متوسط", daysPerWeek: "5-6 أيام / أسبوع",
       dayChips: ["دفع (صدر/أكتاف/ترايسبس)", "سحب (ظهر/بايسبس)", "أرجل"],
-      desc: "تقسيم شائع وفعّال بيقسم التمارين حسب حركة العضلة (دفع/سحب/أرجل) بدل العضلة نفسها، وده بيدي راحة أفضل وتكرار مناسب.",
+      desc: "تقسيم شائع وفعّال بيقسم التمارين حسب حركة العضلة (دفع/سحب/أرجل) بدل العضلة نفسها، وده بيدي راحة أفضل وتكرار مناسب. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
     },
     {
-      id: "upper-lower", goal: "strength", name: "Upper Lower", level: "مبتدئ", daysPerWeek: "4 أيام / أسبوع",
+      id: "upper-lower", goal: "strength", name: "Upper Lower", level: "متوسط", daysPerWeek: "4 أيام / أسبوع",
       dayChips: ["علوي 1", "سفلي 1", "علوي 2", "سفلي 2"],
-      desc: "تقسيم بسيط يناسب اللي وقته محدود — 4 أيام بس في الأسبوع، وبيدي توازن كويس بين الجزء العلوي والسفلي مع راحة كافية.",
+      desc: "تقسيم بسيط يناسب اللي وقته محدود — 4 أيام بس في الأسبوع، وبيدي توازن كويس بين الجزء العلوي والسفلي مع راحة كافية. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
     },
     {
       id: "glutes-tone", only: "female", goal: "fitness", name: "أرداف وتشكيل", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع",
@@ -151,7 +151,7 @@ let ownerView = false;
     {
       id: "full-body", goal: "fitness", name: "Full Body", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع",
       dayChips: ["جسم كامل A", "جسم كامل B", "جسم كامل C"],
-      desc: "أفضل اختيار لو بتبدأ لأول مرة أو وقتك محدود جدًا. كل جلسة بتشغّل الجسم كله بحركات أساسية مركّبة.",
+      desc: "أفضل اختيار لو بتبدأ لأول مرة أو وقتك محدود جدًا. كل جلسة بتشغّل الجسم كله بحركات أساسية مركّبة. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
     },
     {
       id: "strength-5x5", goal: "strength", name: "Strength 5x5", level: "متوسط", daysPerWeek: "3 أيام / أسبوع",
@@ -160,8 +160,8 @@ let ownerView = false;
     },
     {
       id: "fat-loss", goal: "cut", name: "تنشيف وحرق دهون", level: "مبتدئ", daysPerWeek: "4 أيام / أسبوع",
-      dayChips: ["جسم كامل 1", "جسم كامل 2", "جسم كامل 3", "كور وتحمل"],
-      desc: "تمارين مركبة براحة قليلة تحرق سعرات أكتر، مع يوم كور. اتبعه مع عجز بسيط في السعرات ومشي يومي عشان النتيجة تبان.",
+      dayChips: ["جسم كامل 1", "جسم كامل 2", "جسم كامل 3", "جسم كامل 4"],
+      desc: "تمارين مركبة للجسم كله 4 أيام بتحافظ على عضلاتك وإنت في عجز سعرات. تمارين البطن مش بتحرق دهون البطن بالذات، فالكور هنا تمرين واحد في اليوم. اتبعه مع عجز بسيط في السعرات ومشي يومي عشان النتيجة تبان. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
     },
   ];
 
@@ -1858,7 +1858,8 @@ let ownerView = false;
           .filter((eid) => !tombstoned.has(eid))
           .map((eid) => byId.get(eid) || SEED_EXERCISES.find((e) => e.id === eid))
           .filter(Boolean)
-          .map(normalizeExercise),
+          .map(normalizeExercise)
+          .map((e) => (day.plan && day.plan[e.id] ? { ...e, ...day.plan[e.id] } : e)),
       }));
     },
 
