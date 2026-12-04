@@ -297,3 +297,19 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
   html.ath.pro-ui .home.gx-home .inbody-grid { width: 100%; margin: 0; box-sizing: border-box; }
   html.ath.pro-ui .home.gx-home .home-body, html.ath.pro-ui .home.gx-home .home-last { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
 }
+@media (max-width: 1099px) {
+  html.ath.pro-ui .gx-c-weight .spark { height: 56px; max-height: none; margin: 12px 0 2px; border-radius: 8px; }
+  html.ath.pro-ui .home.gx-home .home-fold .streak-card, html.ath.pro-ui .home.gx-home .home-fold .chal-card, html.ath.pro-ui .home.gx-home .home-fold [data-testid="water-card"] { background: #16191D !important; }
+  html.ath.pro-ui .home.gx-home .home-fold .streak-flame { background: none; border: 1px solid rgba(255,255,255,.08); box-shadow: none; width: 48px; height: 48px; border-radius: 14px; }
+  html.ath.pro-ui .home.gx-home .home-fold .streak-num { font-size: 44px; font-weight: 600; letter-spacing: -1px; }
+  html.ath.pro-ui .home.gx-home .home-fold .btn-primary, html.ath.pro-ui .home.gx-home .home-fold .chal-card button { background: var(--gx-o) !important; box-shadow: none !important; border-radius: 14px; min-height: 46px; font-size: 14px; font-weight: 600; }
+  html.ath.pro-ui .home.gx-home .home-fold .chal-count { font-size: 44px; font-weight: 600; letter-spacing: -1px; color: var(--gx-t1); }
+  html.ath.pro-ui .home.gx-home .home-fold svg[fill="#0ea5e9"] { fill: var(--gx-o); }
+  html.ath.pro-ui .home.gx-home .home-fold .home-fold-toggle svg { box-shadow: none; }
+  html.ath.pro-ui .home.gx-home .home-fold [data-testid="water-card"] > div:nth-child(2) > div { box-shadow: none; }
+}
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home .gx-act { box-shadow: none !important; border-radius: 18px; }
+  html.ath.pro-ui .home.gx-home .gx-act.primary, html.ath.pro-ui .home.gx-home .gx-actions > :first-child { background: var(--gx-o) !important; color: #1A0A00; }
+  html.ath.pro-ui .home.gx-home .gx-act .gx-act-ic { background: rgba(0,0,0,.14) !important; box-shadow: none !important; }
+}

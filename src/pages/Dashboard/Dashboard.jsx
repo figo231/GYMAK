@@ -239,9 +239,9 @@ export default function Dashboard() {
                 </span>
               )}
               {sparkG && (
-                <svg className="spark" viewBox="0 0 84 26" width="84" height="26" role="img" aria-label={tx("آخر أوزانك")} dir="ltr">
-                  <path d={sparkG.d} fill="none" stroke="var(--glow-blue)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx={sparkG.last[0]} cy={sparkG.last[1]} r="2.6" fill="var(--glow-blue)" />
+                <svg className="spark" viewBox="0 0 84 26" width="84" height="26" preserveAspectRatio="none" role="img" aria-label={tx("آخر أوزانك")} dir="ltr">
+                  <path d={sparkG.d + ` L${sparkG.last[0]} 26 L0 26 Z`} fill="var(--gx-o-a16, rgba(255,106,26,.16))" stroke="none" />
+                  <path d={sparkG.d} fill="none" stroke="var(--glow-blue)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                 </svg>
               )}
             </>) : (
