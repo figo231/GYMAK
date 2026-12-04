@@ -12,7 +12,9 @@ import { buildCsv, exportPayload, clearLocalData, parseBackup, applyBackup, time
 import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { tx, txf } from "../../lib/i18n/tx";
-import { passwordResetCooldownLeft } from "../../lib/authLogic";
+import { passwordResetCooldownLeft, MIN_PASSWORD } from "../../lib/authLogic";
+import { translateAuthError } from "../../lib/authErrors";
+import { AuthField, AuthError, PasswordMeter } from "./AuthShell";
 import { finishAccountDeletion } from "../../lib/accountDeletion";
 import { localISO } from "../../lib/dateKey";
 
@@ -30,12 +32,17 @@ const STATUS_LABEL = {
 };
 
 export default function Account() {
-  const { user, signOut, resetPasswordForEmail } = useAuth();
+  const { user, signOut, resetPasswordForEmail, changePassword } = useAuth();
   const { status, lastSyncAt, lastError, lastErrorKind, lastDroppedCount, pendingChangeCount, isMigrated, lastMigration, syncNow } = useSyncStatus();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const importRef = useRef(null);
   const pwResetSentAt = useRef(0);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pwCurrent, setPwCurrent] = useState("");
+  const [pwNext, setPwNext] = useState("");
+  const [pwConfirm, setPwConfirm] = useState("");
+  const [pwError, setPwError] = useState("");
   const confirmAsync = useConfirm();
   const toast = useToast();
 
@@ -96,6 +103,27 @@ export default function Account() {
     try {applyBackup(parsed.payload);} catch {toast(tx("الاسترجاع متحفظش. بياناتك الأصلية محفوظة، راجع مساحة الجهاز."));return;}
     toast(tx("اتسترجعت البيانات."));
     setTimeout(() => window.location.assign("/profile"), 600);
+  }
+
+  const PW_ERRORS = {
+    need_current: tx("اكتب كلمة السر الحالية."),
+    too_short: txf("كلمة السر الجديدة لازم تكون {0} حروف على الأقل.", [MIN_PASSWORD]),
+    mismatch: tx("كلمتين السر الجديدتين مش متطابقتين."),
+    same: tx("كلمة السر الجديدة لازم تختلف عن الحالية."),
+    wrong_current: tx("كلمة السر الحالية غلط."),
+  };
+
+  async function handleChangePasswordForm(e) {
+    e.preventDefault();
+    if (busy) return;
+    setPwError("");
+    setBusy(true);
+    let res;
+    try { res = await changePassword({ current: pwCurrent, next: pwNext, confirm: pwConfirm }); } catch (err) { res = { ok: false, code: "other", error: err }; }
+    setBusy(false);
+    if (!res.ok) { setPwError(PW_ERRORS[res.code] || translateAuthError(res.error)); return; }
+    setPwCurrent(""); setPwNext(""); setPwConfirm(""); setPwOpen(false);
+    toast(tx("اتغيّرت كلمة السر بنجاح."));
   }
 
   async function handleChangePassword() {
@@ -215,7 +243,17 @@ export default function Account() {
 
       <div className="glass" style={{ padding: 16, marginBottom: 16 }}>
         <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10 }}>{tx("الحساب والبيانات")}</div>
-        <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleChangePassword} disabled={busy}>{tx("تغيير كلمة السر (بالإيميل)")}</button>
+        <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={() => { setPwOpen((o) => !o); setPwError(""); }} disabled={busy} aria-expanded={pwOpen}>{tx("تغيير كلمة السر")}</button>
+        {pwOpen && (
+          <form onSubmit={handleChangePasswordForm} style={{ marginBottom: 8 }} noValidate>
+            <AuthField label={tx("كلمة السر الحالية")} icon="lock" type="password" autoComplete="current-password" value={pwCurrent} onChange={(e) => setPwCurrent(e.target.value)} />
+            <AuthField label={tx("كلمة السر الجديدة")} icon="lock" type="password" autoComplete="new-password" value={pwNext} onChange={(e) => setPwNext(e.target.value)} placeholder={`${MIN_PASSWORD} حروف على الأقل`} hint={<PasswordMeter value={pwNext} />} />
+            <AuthField label={tx("تأكيد كلمة السر الجديدة")} icon="lock" type="password" autoComplete="new-password" value={pwConfirm} onChange={(e) => setPwConfirm(e.target.value)} />
+            <AuthError message={pwError} />
+            <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 6 }} disabled={busy}>{busy ? tx("ثواني...") : tx("احفظ كلمة السر الجديدة")}</button>
+            <button type="button" className="btn" style={{ width: "100%", marginTop: 8 }} onClick={handleChangePassword} disabled={busy}>{tx("نسيت كلمة السر الحالية؟ ابعتلي رابط على الإيميل")}</button>
+          </form>
+        )}
         <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleExport}>{tx("تحميل نسخة من بياناتي")}</button>
         <button type="button" className="btn" style={{ width: "100%", marginBottom: 8 }} onClick={handleExportCsv}>{tx("تصدير Excel (CSV)")}</button>
         <button type="button" className="btn" style={{ width: "100%" }} onClick={() => importRef.current?.click()}>{tx("استرجاع من نسخة")}</button>

@@ -10,13 +10,14 @@ import {flushPushPreferences} from "../lib/push/serverPreferences";
 import { flushEncouragementStop } from "../lib/encouragement";
 import { recordAppActivity,resetActivitySession } from '../lib/appActivity';
 import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { supabase, supabaseConfig } from "../lib/supabaseClient";
+import { createClient } from "@supabase/supabase-js";
 import { syncManager } from "../lib/sync/syncManager";
 import { registerForPush, removePushToken } from "../lib/push/pushService";
 import { isOwnerAdmin } from "../lib/push/ownerBroadcast";
 import { isDeveloperContentUser } from "../lib/developerContent";
 import Store from "../lib/store/gymakStore";
-import { parseAuthUrl, isDuplicateSignup, recoveryActive, setRecovery, withTimeout } from "../lib/authLogic";
+import { parseAuthUrl, isDuplicateSignup, recoveryActive, setRecovery, withTimeout, runChangePassword } from "../lib/authLogic";
 
 // Captured at load, before supabase-js strips the fragment, so a reload or late mount still knows.
 const BOOT = typeof window !== "undefined" ? parseAuthUrl(window.location.hash, window.location.search) : {};
@@ -213,6 +214,20 @@ export function AuthProvider({ children }) {
     return { error };
   }
 
+  // Verify the current password on a throwaway client (no storage, no session events), then set the new
+  // one on the real session. Same user, so nothing else in the app reacts.
+  async function changePassword({ current, next, confirm }) {
+    const email = session?.user?.email;
+    if (!supabase || !email) return { ok: false, code: "other", error: NO_CLIENT_ERROR };
+    return runChangePassword({
+      verify: (pw) => {
+        const probe = createClient(supabaseConfig.url, supabaseConfig.anonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "gymak-pw-verify-probe" } });
+        return withTimeout(probe.auth.signInWithPassword({ email, password: pw }));
+      },
+      update: (pw) => withTimeout(supabase.auth.updateUser({ password: pw })),
+    }, { current, next, confirm });
+  }
+
   const value = {
     session,
     guestImport,completeGuestImport,
@@ -228,6 +243,7 @@ export function AuthProvider({ children }) {
     continueFreshOnDevice,
     resetPasswordForEmail,
     updatePassword,
+    changePassword,
   };
 
   return <AuthContext.Provider value={value}><DefaultChatAvatarSync userId={!isPasswordRecovery&&guestImport.status==='ready'?session?.user?.id:null}/>{children}</AuthContext.Provider>;

@@ -9,6 +9,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
    instead of wiring this up from scratch. Not called anywhere yet —
    the app runs entirely on the local GymakStore until Phase 3 adds
    the login/register/forgot-password screens and the sync layer. */
+export const supabaseConfig = url && anonKey ? { url, anonKey } : null;
 export const supabase = url && anonKey ? createClient(url, anonKey,{global:{fetch:withAuthFailureCapture(trainingFetch)}}) : null;
 
 if (!supabase && import.meta.env.DEV) {

@@ -59,3 +59,25 @@ export function recoveryActive(storage, now = Date.now()) {
 export function setRecovery(storage, on, now = Date.now()) {
   try { if (on) storage.setItem(RECOVERY_KEY, String(now)); else storage.removeItem(RECOVERY_KEY); } catch { /* ignore */ }
 }
+
+// In-app "change password" (signed-in user). Pure checks first, then the caller verifies the current
+// password and sets the new one. Returns { code } where code is "" when the form can be submitted.
+export function changePasswordFormError({ current, next, confirm }) {
+  if (!current) return "need_current";
+  if (String(next || "").length < MIN_PASSWORD) return "too_short";
+  if (next !== confirm) return "mismatch";
+  if (next === current) return "same";
+  return "";
+}
+
+// verify(current) and update(next) are injected so this runs the same in the app and in tests.
+// Order matters: the current password is checked BEFORE anything is changed.
+export async function runChangePassword({ verify, update }, { current, next, confirm }) {
+  const bad = changePasswordFormError({ current, next, confirm });
+  if (bad) return { ok: false, code: bad };
+  const v = await verify(current);
+  if (v?.error) return { ok: false, code: /invalid login credentials|invalid_credentials/i.test(`${v.error.code || ""} ${v.error.message || ""}`) ? "wrong_current" : "other", error: v.error };
+  const u = await update(next);
+  if (u?.error) return { ok: false, code: "other", error: u.error };
+  return { ok: true, code: "" };
+}
