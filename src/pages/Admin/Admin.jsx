@@ -7,7 +7,9 @@ import { useToast } from "../../hooks/useToast";
 import { isOwnerAdmin } from "../../lib/push/ownerBroadcast";
 import { fetchFeedback, setFeedbackStatus, replyFeedback, countByStatus, filterFeedback, STATUS_LABEL } from "../../lib/admin";
 import { fetchOwnerStats } from "../../lib/privateChat";
+import { fetchOwnerDashboard, toCsv, csvFileName, CSV_HEADERS } from "../../lib/ownerDashboard";
 import OwnerChatRoles from "../Owner/OwnerChatRoles";
+import OwnerNumbers from "./OwnerNumbers";
 import { dayLabel } from "../../lib/historyLogic";
 import { tx } from "../../lib/i18n/tx";
 
@@ -19,6 +21,7 @@ function AdminSession() {
   const [allowed, setAllowed] = useState(null);
   const [stats, setStats] = useState(null);
   const [activity,setActivity]=useState(null);
+  const [dash,setDash]=useState(null);
   const [rows, setRows] = useState([]);
   const [filter, setFilter] = useState("new");
   const [replying, setReplying] = useState(null);
@@ -27,6 +30,7 @@ function AdminSession() {
 
   async function load() {
     try{setActivity(await fetchAppActivity());}catch{setActivity(null);}
+    try{setDash(await fetchOwnerDashboard());}catch{setDash(null);}
     try { setRows(await fetchFeedback()); setErr(""); } catch { setErr(tx("معرفناش نحمّل الرسايل.")); }
     try { setStats(await fetchOwnerStats()); } catch { setErr(tx("معرفناش نحمّل الإحصائيات. جرّب تحديث الصفحة.")); }
   }
@@ -46,6 +50,18 @@ function AdminSession() {
     toast(tx("الرد اتبعت")); setReplying(null); setDraft(""); load();
   }
 
+  function exportUsers() {
+    if (!dash) return;
+    try {
+      const csv = toCsv(dash.rows, CSV_HEADERS);
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = csvFileName(); a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast(tx("اتصدّر ملف المستخدمين."));
+    } catch { toast(tx("مقدرناش نصدّر الملف.")); }
+  }
+
   if (allowed === null) return <div className="help-page"><DetailTopBar title={tx("الإدارة")} backTo="/profile" /></div>;
   if (!allowed) return <div className="help-page"><DetailTopBar title={tx("الإدارة")} backTo="/profile" /><p className="notif-note">{tx("الصفحة دي للمالك بس.")}</p></div>;
   const n = (v) => (v == null ? "–" : v);
@@ -60,6 +76,7 @@ function AdminSession() {
       <p className="notif-note">{tx("راجل")} {n(stats?.male)} {tx("· ست")} {n(stats?.female)}</p>
       <h2>{tx("حسابات فعّلت المشاركة وفتحت التطبيق (اختياري)")}</h2><p className="notif-note">{tx("ده مش عدد المسجلين. بيعدّ بس الحسابات اللي فعّلت زر المشاركة من البروفايل وفتحت التطبيق في اليوم (حسب UTC). طبيعي يكون أقل بكتير من عدد المسجلين. يبدأ من تفعيل الميزة، مفيش أرقام تاريخية.")}</p>
       {activity ? <div className="th-stats ad-stats"><div><b>{activity.today}</b><span>{tx("اليوم")}</span></div><div><b>{activity.week}</b><span>{tx("آخر 7 أيام")}</span></div><div><b>{activity.month}</b><span>{tx("آخر 30 يوم")}</span></div></div> : <p className="notif-note">{tx("القياس غير متاح الآن.")}</p>}
+      <OwnerNumbers dash={dash} onExport={exportUsers} />
       <OwnerChatRoles />
       <h2 style={{ fontSize: 18, marginTop: 28 }}>{tx("رسائل الدعم")}</h2>
       <p className="notif-note">{tx("آخر 100 رسالة دعم، مش قائمة كل المستخدمين.")}</p>
