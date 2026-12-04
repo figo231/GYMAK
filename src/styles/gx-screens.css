@@ -213,3 +213,61 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
   html.ath.pro-ui .home.gx-home .home-body .inbody-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 18px 8px; }
   html.ath.pro-ui .home.gx-home .home-body .inbody-card + .inbody-card { border-inline-start: 1px solid var(--gx-line); }
 }
+
+/* ---------- phase 4: calm pass. One surface language, hairlines, no glow, big numbers ---------- */
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home { --gx-gap: 16px; --gx-pad: 20px; --gx-card-r: 24px; }
+  html.ath.pro-ui .home.gx-home > .gx-card, html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card, html.ath.pro-ui .home.gx-home > .start-card, html.ath.pro-ui .home.gx-home > .home-fold, html.ath.pro-ui .home.gx-home > .gx-strip .ts-item, html.ath.pro-ui .home.gx-home [data-testid="water-card"], html.ath.pro-ui .home.gx-home .home-fold .glass, html.ath.pro-ui .home.gx-home .inbody-grid, html.ath.pro-ui .home.gx-home .home-last {
+    background: #121417 !important; background-image: none !important; box-shadow: none !important; border: 1px solid rgba(255,255,255,.07) !important; border-radius: var(--gx-card-r) !important; }
+  html.ath.pro-ui .home.gx-home .gx-card::before, html.ath.pro-ui .home.gx-home .gx-card::after { display: none !important; }
+  html.ath.pro-ui .home.gx-home > * { margin-bottom: var(--gx-gap); }
+  html.ath.pro-ui .home.gx-home > .gx-top { margin-bottom: 20px; }
+  html.ath.pro-ui .home.gx-home > .gx-cards { margin-bottom: var(--gx-gap); gap: 12px; grid-template-columns: repeat(3, 1fr); grid-template-areas: "weight weight weight" "train food meas" "prog prog prog"; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card { padding: var(--gx-pad) 14px; min-height: 0; color: var(--gx-t1); }
+
+  /* the three small cards: label small, number huge, icon quiet */
+  html.ath.pro-ui .gx-c-train, html.ath.pro-ui .gx-c-food, html.ath.pro-ui .gx-c-meas { display: flex !important; flex-direction: column; gap: 4px; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train { display: flex !important; }
+  html.ath.pro-ui .gx-c-train .gx-card-ic, html.ath.pro-ui .gx-c-food .gx-card-ic, html.ath.pro-ui .gx-c-meas .gx-card-ic { width: 28px; height: 28px; border-radius: 9px; background: none; border: 0; padding: 0; margin: 0 0 14px; color: var(--gx-t3, #8A8F98); }
+  html.ath.pro-ui .home.gx-home .gx-c-train .gx-card-ic { color: var(--gx-o); background: none; border: 0; width: 28px; height: 28px; }
+  html.ath.pro-ui .home.gx-home .gx-c-train .gx-card-k, html.ath.pro-ui .home.gx-home .gx-c-train .gx-card-s { color: var(--gx-t2); }
+  html.ath.pro-ui .home.gx-home .gx-c-train .gx-card-v { font-size: 38px !important; }
+  html.ath.pro-ui .home.gx-home .gx-card-v { font-size: 38px; font-weight: 600; letter-spacing: -1px; line-height: 1; margin: 2px 0; }
+  html.ath.pro-ui .home.gx-home .gx-card-k { order: 3; font-size: 12px; font-weight: 600; color: var(--gx-t2); }
+  html.ath.pro-ui .home.gx-home .gx-card-s { order: 4; font-size: 11px; color: var(--gx-t3, #8A8F98); }
+  html.ath.pro-ui .home.gx-home .gx-card-v { order: 2; }
+  html.ath.pro-ui .home.gx-home .gx-card-ic { order: 1; }
+  html.ath.pro-ui .home.gx-home .gx-c-train .gx-card-bar { grid-area: auto; margin-top: 12px; background: rgba(255,255,255,.08); height: 3px; }
+  html.ath.pro-ui .home.gx-home .gx-card-bar { order: 5; height: 3px; background: rgba(255,255,255,.08); }
+  html.ath.pro-ui .home.gx-home .gx-card-bar i { box-shadow: none; background: var(--gx-o); }
+
+  /* weight: one wide surface, giant number */
+  html.ath.pro-ui .home.gx-home .gx-c-weight .weight-num { font-size: 64px; font-weight: 600; letter-spacing: -2px; line-height: 1; }
+  html.ath.pro-ui .home.gx-home .gx-c-weight .gx-card-ic { margin-bottom: 8px; }
+  html.ath.pro-ui .home.gx-home .gx-c-weight { padding: 22px 20px; }
+
+  /* progress */
+  html.ath.pro-ui .home.gx-home .gx-c-prog .gx-card-v { font-size: 40px; }
+
+  /* remove glow everywhere else on Home */
+  html.ath.pro-ui .home.gx-home .home-fold-toggle > svg { background: none; box-shadow: none; }
+  html.ath.pro-ui .home.gx-home .start-card { padding: var(--gx-pad); }
+  html.ath.pro-ui .home.gx-home > .gx-strip .ts-item { min-height: 64px; padding: 16px var(--gx-pad); }
+  html.ath.pro-ui .home.gx-home .home-fold-toggle { padding: 20px 0; }
+  html.ath.pro-ui .home.gx-home > .home-fold { padding: 0 var(--gx-pad); }
+  html.ath.pro-ui .home.gx-home .home-fold .glass { margin: 0; padding: var(--gx-pad); }
+  html.ath.pro-ui .home.gx-home .section-title { margin: 12px 2px 0; }
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card { padding: 22px 8px; }
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card b, html.ath.pro-ui .home.gx-home .inbody-card .inbody-val { font-size: 34px; font-weight: 600; letter-spacing: -1px; }
+  /* hero: let the photo carry it, quieter button */
+  html.ath.pro-ui .home.gx-home > .gx-hero { border-radius: var(--gx-card-r); border-color: rgba(255,255,255,.07); box-shadow: none; }
+  html.ath.pro-ui .home.gx-home .gx-hero .hero-title { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+  /* nav: floating glass pill */
+  html.ath.pro-ui .bottom-nav-inner { background: rgba(18,20,23,.72); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+}
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-k, html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-s { color: var(--gx-t2) !important; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-ic { color: var(--gx-o) !important; background: none !important; border: 0 !important; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-v { color: var(--gx-t1); }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-bar i { background: var(--gx-o) !important; }
+}
