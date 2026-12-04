@@ -1,7 +1,7 @@
 name: Design branch Android UI check (artifact only, no publish)
 on:
   push:
-    branches: [design/gymak-identity-v1]
+    branches: [design/gymak-identity-v1, design/gymak-redesign-v2]
     paths: [.github/workflows/design-android-ui.yml, scripts/android28-acceptance/native-ui-only.sh]
 concurrency:
   group: design-android-ui
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   acceptance:
-    if: github.ref == 'refs/heads/design/gymak-identity-v1'
+    if: startsWith(github.ref, 'refs/heads/design/gymak-')
     # K acceptance on a FIXTURE-config build. Never produces a deliverable APK.
     runs-on: ubuntu-latest
     timeout-minutes: 25
