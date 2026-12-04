@@ -108,7 +108,7 @@ let ownerView = false;
     ],
     "glutes-tone": [
       { title: "أرداف وأرجل", exerciseIds: ["hip-thrust", "goblet-squat", "romanian-deadlift", "dumbbell-lunges", "glute-bridge"] },
-      { title: "علوي وكور", exerciseIds: ["lat-pulldown", "dumbbell-shoulder-press", "seated-cable-row", "lateral-raise", "plank"] },
+      { title: "علوي وكور", exerciseIds: ["lat-pulldown", "dumbbell-shoulder-press", "seated-cable-row", "lateral-raise", "machine-chest-press"] },
       { title: "أرداف وسمانة", exerciseIds: ["leg-press", "hip-thrust", "lying-leg-curl", "calf-raise", "crunch"] },
     ],
     ...WOMEN_TEMPLATES,
