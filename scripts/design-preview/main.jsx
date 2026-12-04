@@ -25,6 +25,13 @@ import Dashboard from "../../src/pages/Dashboard/Dashboard";
 import SplashScreen from "../../src/components/SplashScreen";
 import { setAthleteDefaults } from "../../src/components/brand/Athlete";
 import Programs from "../../src/pages/Programs/Programs";
+import Exercises from "../../src/pages/Exercises/Exercises";
+import Food from "../../src/pages/Food/Food";
+import Stats from "../../src/pages/Stats/Stats";
+import Profile from "../../src/pages/Profile/Profile";
+import Measurements from "../../src/pages/Measurements/Measurements";
+import History from "../../src/pages/History/History";
+const PAGES = { programs: [Programs, "/programs"], exercises: [Exercises, "/exercises"], food: [Food, "/food"], stats: [Stats, "/stats"], profile: [Profile, "/profile"], measurements: [Measurements, "/measurements"], history: [History, "/history"] };
 import BottomNav from "../../src/components/layout/BottomNav";
 
 const q = new URLSearchParams(location.search);
@@ -52,8 +59,8 @@ try {
 function Frame() {
   return (
     <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
-      <MemoryRouter initialEntries={[screen === "programs" ? "/programs" : "/"]}>
-        <div className="app">{screen === "programs" ? <Programs /> : <Dashboard />}</div>
+      <MemoryRouter initialEntries={[PAGES[screen] ? PAGES[screen][1] : "/"]}>
+        <div className="app">{PAGES[screen] ? React.createElement(PAGES[screen][0]) : <Dashboard />}</div>
         <BottomNav />
       </MemoryRouter>
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>

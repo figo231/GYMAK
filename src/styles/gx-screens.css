@@ -130,3 +130,23 @@ html.ath.pro-ui .auth-field .gx-hint { display: block; }
   html.ath.pro-ui .home.gx-home .home-body, html.ath.pro-ui .home.gx-home .home-last { margin-top: 6px; }
   html.ath.pro-ui .gx-home .gx-cards .gx-c-prog, html.ath.pro-ui .gx-home .gx-actions { grid-column: 1 / -1; }
 }
+
+/* ---------- phase 4: shared hero blocks (food, progress) follow Forge: charcoal card, orange as accent ---------- */
+html.ath.pro-ui .food-hero, html.ath.pro-ui .sx-hero { position: relative; overflow: hidden; border-radius: var(--gx-r-xl); padding: 22px 20px; color: var(--gx-t1); border: 1px solid var(--gx-o-a30); background: radial-gradient(90% 120% at 100% 0%, rgba(255,106,26,.22), transparent 60%), linear-gradient(160deg, #1D2026, #111317 70%); box-shadow: var(--gx-sh-2); }
+html.ath.pro-ui .food-hero::before, html.ath.pro-ui .sx-hero::before { content: ""; position: absolute; inset: 0; background-image: var(--gx-hex); background-size: 56px 97px; opacity: .7; pointer-events: none; -webkit-mask-image: linear-gradient(to left, #000, transparent 70%); mask-image: linear-gradient(to left, #000, transparent 70%); }
+html.ath.pro-ui .food-hero > *, html.ath.pro-ui .sx-hero > * { position: relative; }
+html.ath.pro-ui .sx-hero-num { background: var(--gx-grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 700; }
+html.ath.pro-ui .sx-hero-cap { color: var(--gx-t2); opacity: 1; font-weight: 600; }
+html.ath.pro-ui .sx-hero-row div { background: rgba(255,255,255,.06); border: 1px solid var(--gx-line); }
+html.ath.pro-ui .sx-hero-row b { font-weight: 700; }
+html.ath.pro-ui .sx-hero-row span { color: var(--gx-t2); opacity: 1; }
+html.ath.pro-ui[data-theme="light"] .food-hero, html.ath.pro-ui[data-theme="light"] .sx-hero { color: #fff; }
+html.ath.pro-ui[data-theme="light"] .sx-hero-cap, html.ath.pro-ui[data-theme="light"] .sx-hero-row span { color: rgba(255,255,255,.75); }
+html.ath.pro-ui .food-big { font-weight: 700; background: var(--gx-grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+html.ath.pro-ui .food-cap, html.ath.pro-ui .food-left span, html.ath.pro-ui .food-macros span { color: var(--gx-t2); opacity: 1; font-weight: 600; }
+html.ath.pro-ui .food-left b { color: var(--gx-t1); font-weight: 700; }
+html.ath.pro-ui .food-bar { background: var(--gx-s4); }
+html.ath.pro-ui .food-bar i { background: var(--gx-grad); box-shadow: 0 0 10px var(--gx-o-a30); }
+html.ath.pro-ui .food-macros div { background: rgba(255,255,255,.06); border: 1px solid var(--gx-line); }
+html.ath.pro-ui .food-macros b { font-weight: 700; color: var(--gx-t1); }
+html.ath.pro-ui .food-note { color: var(--gx-t2); }
