@@ -2,7 +2,6 @@ import { useTheme } from "../../hooks/useTheme";
 import { tx } from "../../lib/i18n/tx";
 
 const OPTIONS = [
-  { id: "system", label: tx("تلقائي"), sub: tx("يتبع إعدادات جهازك") },
   { id: "light", label: tx("فاتح"), sub: tx("خلفية بيضاء ناصعة") },
   { id: "dark", label: tx("داكن"), sub: tx("مريح للعين ليلًا") },
 ];
@@ -64,7 +63,7 @@ export default function AppearanceSheet({ onClose }) {
 
         <div className="appearance-current">
           <span className="status-dot" />
-          {tx("الوضع الحالي:")} {theme === "dark" ? tx("داكن") : tx("فاتح")}{pref === "system" ? tx(" (تلقائي)") : ""}
+          {tx("الوضع الحالي:")} {theme === "dark" ? tx("داكن") : tx("فاتح")}
         </div>
 
         <div className="edit-sheet-actions">

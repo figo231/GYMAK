@@ -11,16 +11,14 @@ import "./styles/reorganization.css";
 import "./styles/identity.css";
 
 document.documentElement.classList.add("pro-ui");
-// Volt (athletic) look. Opt in/out with ?ui=ath or ?ui=classic; the choice is remembered on this device.
+// One identity: the new look, orange only. Old look files stay in the repo as a rollback copy,
+// but nothing in the app lets a user switch to them (no ?ui= or ?accent= switches).
+document.documentElement.classList.add("ath");
+document.documentElement.setAttribute("data-accent", "ember");
 try {
-  const q = new URLSearchParams(window.location.search).get("ui");
-  if (q === "ath" || q === "classic") localStorage.setItem("gymak_ui", q);
-  const a = new URLSearchParams(window.location.search).get("accent");
-  if (["volt","ember","blue","red","purple","gold","teal"].includes(a)) localStorage.setItem("gymak_accent", a);
-  if (localStorage.getItem("gymak_ui") !== "classic") document.documentElement.classList.add("ath");
-  const acc = localStorage.getItem("gymak_accent") || "ember";
-  if (["ember","blue","red","purple","gold","teal"].includes(acc)) document.documentElement.setAttribute("data-accent", acc);
-} catch { /* storage unavailable: keep the classic look */ }
+  // Dark by default; only an explicit saved light choice gives light. Never follows the device.
+  document.documentElement.setAttribute("data-theme", localStorage.getItem("gymak_theme_pref") === "light" ? "light" : "dark");
+} catch { document.documentElement.setAttribute("data-theme", "dark"); }
 
 import("./lib/push/pushService").then((m) => m.initBroadcastPush()).catch(() => {});
 
