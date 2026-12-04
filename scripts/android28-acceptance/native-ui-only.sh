@@ -24,3 +24,4 @@ adb shell am instrument -w -e class com.gymak.app.MainScreensThemeTest com.gymak
 cat verification/main-themes.txt
 grep -q 'OK (1 test)' verification/main-themes.txt
 # rerun on final code
+# final
