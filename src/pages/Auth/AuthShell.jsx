@@ -88,8 +88,8 @@ export function PasswordMeter({ value }) {
   if (!value) return null;
   return (
     <div className="pw-meter" aria-live="polite">
-      <div className="pw-bars" aria-hidden="true">{[1, 2, 3, 4].map((i) => <span key={i} className={i <= s.score ? "on s" + s.score : ""} />)}</div>
       <span className={"pw-label s" + s.score}>{s.label}</span>
+      <div className="pw-bars" aria-hidden="true">{[1, 2, 3, 4].map((i) => <span key={i} className={i <= s.score ? "on s" + s.score : ""} />)}</div>
     </div>
   );
 }
