@@ -150,3 +150,61 @@ html.ath.pro-ui .food-bar i { background: var(--gx-grad); box-shadow: 0 0 10px v
 html.ath.pro-ui .food-macros div { background: rgba(255,255,255,.06); border: 1px solid var(--gx-line); }
 html.ath.pro-ui .food-macros b { font-weight: 700; color: var(--gx-t1); }
 html.ath.pro-ui .food-note { color: var(--gx-t2); }
+
+/* ---------- phase 4: Home lower cards (all widths) ---------- */
+html.ath.pro-ui .home.gx-home > .home-fold { margin: 0 0 14px; padding: 0 16px; border: 1px solid var(--gx-line); border-radius: var(--gx-r-xl); background: radial-gradient(80% 140% at 100% 0%, rgba(255,106,26,.10), transparent 60%), var(--gx-grad-surface); box-shadow: var(--gx-sh-2), inset 0 1px 0 rgba(255,255,255,.05); overflow: hidden; }
+html.ath.pro-ui .home-fold-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; background: none; border: 0; color: var(--gx-t1); text-align: start; cursor: pointer; }
+html.ath.pro-ui .home-fold-toggle > span { display: flex; flex-direction: column; gap: 3px; position: relative; padding-inline-start: 14px; }
+html.ath.pro-ui .home-fold-toggle > span::before { content: ""; position: absolute; inset-inline-start: 0; top: 3px; bottom: 3px; width: 4px; border-radius: 3px; background: var(--gx-grad); }
+html.ath.pro-ui .home-fold-toggle strong { font-size: 17px; font-weight: 700; }
+html.ath.pro-ui .home-fold-toggle small { font-size: 12.5px; color: var(--gx-t2); }
+html.ath.pro-ui .home-fold-toggle > svg { flex: none; box-sizing: content-box; padding: 9px; border-radius: 50%; background: var(--gx-o-a16); color: var(--gx-o); border: 1px solid var(--gx-o-a30); transition: transform .25s ease; }
+html.ath.pro-ui .home-fold-toggle:active > svg { transform: scale(.92); }
+html.ath.pro-ui .home-fold > div:not([hidden]) { padding-bottom: 14px; display: grid; gap: 12px; }
+
+html.ath.pro-ui [data-testid="water-card"] { padding: 18px !important; border-radius: var(--gx-r-lg); border: 1px solid var(--gx-line); background: radial-gradient(90% 120% at 0% 0%, rgba(255,106,26,.12), transparent 60%), var(--gx-grad-surface); box-shadow: var(--gx-sh-1); }
+html.ath.pro-ui [data-testid="water-card"] svg[fill="#0ea5e9"] { fill: var(--gx-o); }
+html.ath.pro-ui [data-testid="water-card"] > div:nth-child(2) { height: 12px !important; background: var(--gx-s4) !important; }
+html.ath.pro-ui [data-testid="water-card"] > div:nth-child(2) > div { background: var(--gx-grad) !important; box-shadow: 0 0 12px var(--gx-o-a30); }
+html.ath.pro-ui [data-testid="water-card"] button { border-color: var(--gx-line-2, var(--gx-line)) !important; background: rgba(255,255,255,.04) !important; min-height: 40px; }
+html.ath.pro-ui [data-testid="water-card"] button:active { transform: scale(.96); }
+
+html.ath.pro-ui .gx-strip .ts-item { background: radial-gradient(90% 160% at 100% 0%, rgba(255,106,26,.12), transparent 60%), var(--gx-grad-surface); border: 1px solid var(--gx-line); border-radius: var(--gx-r-lg); box-shadow: var(--gx-sh-1); min-height: 64px; }
+html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- phase 4: phone Home rebuilt as a dashboard rail (below desktop) ---------- */
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home > .gx-cards { display: flex; grid-template-columns: none !important; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  html.ath.pro-ui .home.gx-home > .gx-cards::-webkit-scrollbar { display: none; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card { flex: 0 0 148px; min-height: 176px; scroll-snap-align: start; border-radius: 26px; padding: 16px 15px 15px; border: 1px solid var(--gx-line); background: linear-gradient(170deg, #20242B 0%, #14171B 100%); box-shadow: 0 14px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07); }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card::before { content: ""; position: absolute; inset-inline: 18px; top: 0; height: 2px; border-radius: 0 0 4px 4px; background: var(--gx-grad); opacity: .85; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train { background: linear-gradient(160deg, #FF8A3D 0%, #FF6A1A 55%, #D9480F 100%); border-color: transparent; color: #1A0A00; box-shadow: 0 16px 34px rgba(255,106,26,.34), inset 0 1px 0 rgba(255,255,255,.35); }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train::before { display: none; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train::after { background: radial-gradient(circle, rgba(255,255,255,.35), transparent 70%); }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-k, html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-s { color: rgba(26,10,0,.72); }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-ic { background: rgba(26,10,0,.14); border-color: rgba(26,10,0,.18); color: #1A0A00; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-bar { background: rgba(26,10,0,.2); }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-train .gx-card-bar i { background: #1A0A00; box-shadow: none; }
+  html.ath.pro-ui .home.gx-home > .gx-cards > .gx-c-prog { flex-basis: 270px; display: grid; }
+  html.ath.pro-ui .home.gx-home .gx-card-v { font-size: 34px; font-weight: 700; }
+  html.ath.pro-ui .home.gx-home .gx-card-ic { border-radius: 14px; width: 40px; height: 40px; }
+
+  /* quick-start steps: one designed unit with a vertical connector */
+  html.ath.pro-ui .home.gx-home .start-card { position: relative; border-radius: var(--gx-r-xl); padding: 18px 18px 8px; background: radial-gradient(70% 90% at 0% 0%, rgba(255,106,26,.16), transparent 60%), var(--gx-grad-surface); box-shadow: var(--gx-sh-2), inset 0 1px 0 rgba(255,255,255,.06); }
+  html.ath.pro-ui .home.gx-home .start-title { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+
+  /* water strip: tall single-purpose card with a thick glowing bar */
+  html.ath.pro-ui .home.gx-home > .gx-strip .ts-item { min-height: 76px; border-radius: 24px; padding: 14px 18px; }
+
+  /* section headers: caption with a trailing hairline */
+  html.ath.pro-ui .home.gx-home .section-title { margin: 30px 2px 14px; display: flex; align-items: center; gap: 12px; }
+  html.ath.pro-ui .home.gx-home .section-title h2 { font-size: 13px; font-weight: 700; letter-spacing: .6px; color: var(--gx-t2); flex: none; }
+  html.ath.pro-ui .home.gx-home .section-title h2::before { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 10px var(--gx-o); }
+  html.ath.pro-ui .home.gx-home .section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, transparent, var(--gx-line)); order: 1; }
+  html.ath.pro-ui .home.gx-home .section-title a { order: 2; font-size: 12.5px; font-weight: 600; }
+
+  /* body indicators: horizontal ring-style strip, one surface */
+  html.ath.pro-ui .home.gx-home .inbody-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-radius: 26px; border: 1px solid var(--gx-line); background: var(--gx-grad-surface); box-shadow: var(--gx-sh-2); overflow: hidden; }
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 18px 8px; }
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card + .inbody-card { border-inline-start: 1px solid var(--gx-line); }
+}
