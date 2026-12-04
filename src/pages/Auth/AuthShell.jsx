@@ -3,6 +3,7 @@ import { hasGuestImport } from "../../lib/guestImport";
 import { Outlet } from "react-router-dom";
 import { passwordStrength } from "../../lib/authLogic";
 import { tx } from "../../lib/i18n/tx";
+import GymakMark from "../../components/brand/GymakMark";
 
 export default function AuthShell() {
   return (
@@ -11,11 +12,12 @@ export default function AuthShell() {
       <div className="app auth-app">
         <div className="auth-hero">
           <div className="auth-hero-glow" />
+          <div className="gx-auth-lattice" aria-hidden="true" />
           <div className="auth-logo">
             <div className="auth-logo-ring">
-              <img src="/icon-512.png" alt="GYMAK" className="auth-logo-mark" />
+              <GymakMark size={84} animate />
             </div>
-            <p className="auth-wordmark">GYMAK</p>
+            <p className="auth-wordmark" dir="ltr">GYMAK</p>
             <p className="auth-tagline">{tx("جسمك اللي هتفتخر بيه يبدأ من هنا")}</p>
           </div>
         </div>
@@ -69,7 +71,7 @@ export function AuthField({ label, type, icon, hint, id: idProp, ...props }) {
           </button>
         )}
       </div>
-      {hint}
+      {typeof hint === "string" ? <small className="gx-hint">{hint}</small> : hint}
     </div>
   );
 }

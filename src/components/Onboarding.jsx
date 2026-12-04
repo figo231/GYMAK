@@ -3,10 +3,11 @@ import { SLIDES } from "./onboardingSlides";
 import { SLIDES_EN } from "./onboardingSlidesEn";
 import { isEn } from "../lib/i18n/lang";
 import { tx } from "../lib/i18n/tx";
+import GymakMark from "./brand/GymakMark";
 
 const P = { fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
 const ICONS = {
-  logo: <img src="/icon-192.png" alt="" width="72" height="72" style={{ borderRadius: 18 }} />,
+  logo: <GymakMark size={64} />,
   home: <svg viewBox="0 0 24 24" width="56" height="56" {...P}><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>,
   train: <svg viewBox="0 0 24 24" width="56" height="56" {...P}><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" /></svg>,
   log: <svg viewBox="0 0 24 24" width="56" height="56" {...P}><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>,
@@ -35,6 +36,7 @@ export default function Onboarding({ onFinish }) {
 
   return (
     <div className="onboarding-screen" role="dialog" aria-modal="true" aria-label={tx("جولة التطبيق")} dir={en ? "ltr" : "rtl"}>
+      <div className="gx-ob-bg" aria-hidden="true" />
       <button type="button" className="onboarding-skip" onClick={onFinish}>{tx("تخطي")}</button>
       <div className="onboarding-slide" key={step} tabIndex={-1} ref={ref}>
         <div className="onboarding-illo">{ICONS[slide.icon]}</div>

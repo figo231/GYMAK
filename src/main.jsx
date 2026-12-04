@@ -9,6 +9,8 @@ import "./styles/pro.css";
 import "./styles/athletic.css";
 import "./styles/reorganization.css";
 import "./styles/identity.css";
+import "./styles/gx-system.css";
+import "./styles/gx-screens.css";
 
 document.documentElement.classList.add("pro-ui");
 // One identity: the new look, orange only. Old look files stay in the repo as a rollback copy,

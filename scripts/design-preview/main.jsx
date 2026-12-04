@@ -2,12 +2,20 @@
 // with sample local data, so the design can be screenshotted. Not part of the app build.
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "../../src/hooks/useAuth";
+import AuthShell from "../../src/pages/Auth/AuthShell";
+import Login from "../../src/pages/Auth/Login";
+import Register from "../../src/pages/Auth/Register";
+import ForgotPassword from "../../src/pages/Auth/ForgotPassword";
+import Onboarding from "../../src/components/Onboarding";
 import "../../src/styles/global.css";
 import "../../src/styles/pro.css";
 import "../../src/styles/athletic.css";
 import "../../src/styles/reorganization.css";
 import "../../src/styles/identity.css";
+import "../../src/styles/gx-system.css";
+import "../../src/styles/gx-screens.css";
 import { ThemeProvider } from "../../src/hooks/useTheme";
 import { I18nProvider } from "../../src/hooks/useI18n";
 import { ToastProvider } from "../../src/hooks/useToast";
@@ -22,6 +30,7 @@ import BottomNav from "../../src/components/layout/BottomNav";
 const q = new URLSearchParams(location.search);
 const html = document.documentElement;
 html.classList.add("pro-ui", "ath");
+html.setAttribute("data-theme", q.get("theme") === "light" ? "light" : "dark");
 html.setAttribute("data-accent", "ember");
 if (q.get("fig")) window.__gxFigure = q.get("fig");
 if (q.get("theme")) html.setAttribute("data-theme", q.get("theme"));
@@ -50,7 +59,14 @@ function Frame() {
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
   );
 }
-ReactDOM.createRoot(document.getElementById("root")).render(screen === "splash" ? <ThemeProvider><SplashScreen /></ThemeProvider> : <Frame />);
+const AUTH = { login: "/auth/login", register: "/auth/register", forgot: "/auth/forgot-password" }[screen];
+function AuthFrame() {
+  return (<ThemeProvider><I18nProvider><ToastProvider><DialogProvider><AuthProvider>
+    <MemoryRouter initialEntries={[AUTH]}><Routes><Route element={<AuthShell />}>
+      <Route path="/auth/login" element={<Login />} /><Route path="/auth/register" element={<Register />} /><Route path="/auth/forgot-password" element={<ForgotPassword />} />
+    </Route></Routes></MemoryRouter></AuthProvider></DialogProvider></ToastProvider></I18nProvider></ThemeProvider>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(AUTH ? <AuthFrame /> : screen === "onboarding" ? <ThemeProvider><I18nProvider><Onboarding onFinish={() => {}} /></I18nProvider></ThemeProvider> : screen === "splash" ? <ThemeProvider><SplashScreen /></ThemeProvider> : <Frame />);
 
 // preview only: make the sample hero text match the muscle shown
 const T = { legs: ["تمرين رجل", "سكوات بالبار"], shoulders: ["تمرين أكتاف", "رفرفة جانبي"], arms: ["تمرين ذراع", "بايسبس بالدمبل"], core: ["تمرين بطن", "بلانك"], chest: ["تمرين صدر", "بنش برس"], back: ["تمرين ظهر", "سحب أمامي"] }[q.get("fig")];
