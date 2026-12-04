@@ -1358,6 +1358,16 @@ let ownerView = false;
       this._addXP(s, 25);
       return true;
     },
+    // Referral rewards and other one-off bonuses land here, through the same
+    // level maths as exercise XP. Returns the new profile.
+    addBonusXP(delta) {
+      const n = Math.floor(Number(delta));
+      if (!Number.isFinite(n) || n <= 0 || n > 5000) return this.getProfile();
+      const s = load();
+      this._addXP(s, n);
+      if (!save(s)) throw Error('workout_save_failed');
+      return this.getProfile();
+    },
     _addXP(s, delta) {
       const p = s.profile;
       p.xp += delta;

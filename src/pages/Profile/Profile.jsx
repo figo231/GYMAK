@@ -25,6 +25,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import AchievementsGrid from "./AchievementsGrid";
 import ShareCardSheet from "./ShareCardSheet";
+import ReferralCard from "./ReferralCard";
 import { weightCardData, prCardData } from "../../lib/share/shareCard";
 import EditProfileSheet from "./EditProfileSheet";
 import LangUnitsSheet from "./LangUnitsSheet";
@@ -435,7 +436,7 @@ export default function Profile({ panel = null }) {
           <button type="button" onClick={() => openCard("pr")} style={{ flex: 1, padding: 10, borderRadius: 12, border: "1px solid var(--border-soft)", background: "none", color: "inherit", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}>{tx("كارت رقم قياسي (صورة)")}</button>
         </div>
         {card && <ShareCardSheet data={card} name={profile.name} onClose={() => setCard(null)} />}
-      </div><Link to="/history" className="settings-row" style={{ textDecoration: "none", color: "inherit" }}>
+      </div><ReferralCard /><Link to="/history" className="settings-row" style={{ textDecoration: "none", color: "inherit" }}>
           <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="2" strokeLinecap="round"><path d="M12 8v4l3 2" /><circle cx="12" cy="12" r="9" /></svg></div>
           <span className="settings-name">{tx("سجل التمارين والأكل والوزن")}</span>
           <svg className="settings-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>

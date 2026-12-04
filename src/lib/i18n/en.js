@@ -2790,4 +2790,17 @@ export const EN = {
 "أرقام المستخدمين مش متاحة دلوقتي.": "User numbers are not available right now.",
 "اتصدّر ملف المستخدمين.": "The users file was exported.",
 "مقدرناش نصدّر الملف.": "We could not export the file.",
+
+  "اعزم صحابك، خدوا XP": "Invite friends, both get XP",
+  "+{0} XP": "+{0} XP",
+  "كل صاحب يسجل بكودك، انت وهو بتاخدوا XP.": "Every friend who joins with your code gets XP, and so do you.",
+  "اتنسخ ✓": "Copied ✓",
+  "نسخ": "Copy",
+  "عندك كود دعوة؟": "Have a referral code?",
+  "كود الدعوة": "Referral code",
+  "بيتحقق…": "Checking…",
+  "تفعيل": "Redeem",
+  "اتضاف لك {0} XP من الدعوات": "You earned {0} XP from referrals",
+  "تم! اتضاف لك {0} XP": "Done. {0} XP added to your account",
+  "تم تفعيل الكود": "Code redeemed",
 };
