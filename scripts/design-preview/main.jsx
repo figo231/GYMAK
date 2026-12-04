@@ -1,0 +1,49 @@
+// Dev-only harness: renders the real Splash and the real Dashboard (no login wall)
+// with sample local data, so the design can be screenshotted. Not part of the app build.
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import "../../src/styles/global.css";
+import "../../src/styles/pro.css";
+import "../../src/styles/athletic.css";
+import "../../src/styles/reorganization.css";
+import "../../src/styles/identity.css";
+import { ThemeProvider } from "../../src/hooks/useTheme";
+import { I18nProvider } from "../../src/hooks/useI18n";
+import { ToastProvider } from "../../src/hooks/useToast";
+import { DialogProvider } from "../../src/hooks/useDialog";
+import Store from "../../src/lib/store/gymakStore";
+import Dashboard from "../../src/pages/Dashboard/Dashboard";
+import SplashScreen from "../../src/components/SplashScreen";
+import BottomNav from "../../src/components/layout/BottomNav";
+
+const q = new URLSearchParams(location.search);
+const html = document.documentElement;
+html.classList.add("pro-ui", "ath");
+html.setAttribute("data-accent", "ember");
+if (q.get("theme")) html.setAttribute("data-theme", q.get("theme"));
+if (q.get("lang") === "en") localStorage.setItem("gymak_lang", "en");
+if (q.get("theme")) localStorage.setItem("gymak_theme_pref", q.get("theme"));
+const screen = q.get("screen") || "home";
+const data = q.get("data") || "full";
+try {
+  if (data === "full") {
+    Store.setProfileName("كريم");
+    Store.setHeight(178);
+    Store.setGoalWeight(76);
+    const d = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
+    [82.4, 81.9, 81.6, 81.1, 80.8, 80.5, 80.1].forEach((w, i) => Store.saveWeight(w, i === 6 ? 17.5 : null, d(6 - i)));
+  }
+} catch (e) { console.warn(e); }
+
+function Frame() {
+  return (
+    <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
+      <MemoryRouter initialEntries={["/"]}>
+        <div className="app"><Dashboard /></div>
+        <BottomNav />
+      </MemoryRouter>
+    </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(screen === "splash" ? <ThemeProvider><SplashScreen /></ThemeProvider> : <Frame />);

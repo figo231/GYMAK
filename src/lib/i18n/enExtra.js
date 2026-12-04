@@ -407,4 +407,5 @@ export const EN_EXTRA = {
   "تأكيد كلمة السر الجديدة": "Confirm new password",
   "احفظ كلمة السر الجديدة": "Save new password",
   "نسيت كلمة السر الحالية؟ ابعتلي رابط على الإيميل": "Forgot your current password? Email me a link",
+  "التقدم": "Progress",
 };

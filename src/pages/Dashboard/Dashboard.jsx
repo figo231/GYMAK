@@ -2,6 +2,8 @@ import AvatarImage from "../../components/AvatarImage";
 import { parseNumberInput } from "../../lib/numInput";
 import HomeSection from "../../components/HomeSection";
 import LineIcon from "../../components/LineIcon";
+import GxIcon from "../../components/brand/GxIcon";
+import Athlete from "../../components/brand/Athlete";
 import "./dashboard25.css";
 import { useMemo, useState } from "react";
 import { localISO } from "../../lib/dateKey";
@@ -122,14 +124,14 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="home">
-      <div className="header">
+    <div className="home gx-home">
+      <div className="header gx-top">
         <div className="avatar-wrap">
           <div className="avatar-ring"><AvatarImage src={profile.avatar || "/avatar-default.svg"} alt={tx("صورتي")} /></div>
           <div className="level-badge">Lv. {profile.level}</div>
         </div>
         <div className="header-info">
-          <p className="header-name">{tx("أهلاً،")} {profile.name || tx("بطل الجيم")}</p>
+          <p className="header-name gx-greet"><small>{tx("أهلاً،")}</small><b>{profile.name || tx("بطل الجيم")}</b></p>
           <p className="header-sub">
             <span>{fmt(profile.xp)} / {fmt(profile.xpNext)} XP</span>
             <span style={{ color: "var(--text-dim)" }}>·</span>
@@ -137,15 +139,17 @@ export default function Dashboard() {
           </p>
           <div className="xp-track"><div className="xp-fill" style={{ width: `${Math.min(100, (profile.xp / profile.xpNext) * 100)}%` }} /></div>
         </div>
-        <Link to="/profile?notif=1" className="header-icon-btn" aria-label={tx("الإشعارات وإعداداتها")} style={{ textDecoration: "none", position: "relative" }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" strokeWidth="2" strokeLinecap="round"><path d="M12 2a7 7 0 0 0-7 7v3.6c0 .5-.2 1-.6 1.4L3 16.5h18l-1.4-2.5c-.4-.4-.6-.9-.6-1.4V9a7 7 0 0 0-7-7Z" /><path d="M9 19a3 3 0 0 0 6 0" /></svg>
+        <Link to="/profile?notif=1" className="header-icon-btn gx-bell" aria-label={tx("الإشعارات وإعداداتها")} style={{ textDecoration: "none", position: "relative" }}>
+          <GxIcon name="bell" size={19} />
         </Link>
       </div>
 
-      <div className={"glass hero" + (hero.kind === "done" ? " is-done" : "")} data-testid="hero">
+      <div className={"glass hero gx-hero" + (hero.kind === "done" ? " is-done" : "")} data-testid="hero">
+        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /><Athlete /></div>
+        <div className="gx-hero-body">
         <div className="hero-eyebrow">{hero.kind === "done" ? tx("تمرين النهارده") : hero.kind === "plan" ? tx("خطة النهارده") : hero.kind === "suggest" ? tx("مقترح النهارده") : tx("ابدأ")}</div>
         {hero.kind === "done" && (<>
-          <div className="hero-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>{tx("خلصت النهارده")}</div>
+          <div className="hero-title"><GxIcon name="check" size={24} strokeWidth={2.6} />{tx("خلصت النهارده")}</div>
           <div className="hero-sub">{streak > 0 ? txf(`سلسلتك {0} {1}. ارتاح وارجع بكرة.`, [streak, streak === 1 ? tx("يوم") : streak === 2 ? tx("يومين") : streak <= 10 ? tx("أيام") : tx("يوم")]) : tx("ارتاح وارجع بكرة.")}</div>
           <Link to="/exercises" className="btn btn-secondary hero-cta">{tx("سجّل تمرين تاني")}</Link>
         </>)}
@@ -165,10 +169,11 @@ export default function Dashboard() {
           <div className="hero-sub">{tx("ابدأ بتمرين واحد النهارده، وسلسلتك تبدأ.")}</div>
           <Link to="/exercises" className="btn btn-primary hero-cta">{tx("تسجيل تمرين")}</Link>
         </>)}
+        </div>
       </div>
 
       {hero.kind !== "done" && (
-        <button type="button" className="glass quick-workout-btn" data-testid="quick-workout" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 14px", fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer", color: "inherit", margin: "0 0 10px" }}
+        <button type="button" className="glass quick-workout-btn gx-quick" data-testid="quick-workout"
           onClick={() => {
             const picked = pickQuickWorkout(Store.getExercises(), Store.getTodayKey());
             if (!picked.length) { toast(tx("ضيف تمارين الأول من صفحة التمارين.")); return; }
@@ -177,17 +182,13 @@ export default function Dashboard() {
             toast(txf(`جهزت لك تمرين سريع: {0} تمارين، حوالي {1} دقيقة ⚡`, [picked.length, quickWorkoutMinutes(picked)]));
             refresh();
           }}>
-          <LineIcon name="bolt" size={17}/>{tx("تمرين سريع · 15–20 دقيقة")}
+          <GxIcon name="bolt" size={18} />{tx("تمرين سريع · 15–20 دقيقة")}
         </button>
       )}
 
-      <div className="today-strip" data-testid="today-strip">
-        <Link to="/exercises" className="ts-item"><b>{todayList.length ? `${doneCount}/${todayList.length}` : "—"}</b><span>{tx("تمارين")}</span></Link>
-        <button type="button" className="ts-item" onClick={() => {const b=document.querySelector('[aria-controls="home-section-daily"]');if(b?.getAttribute('aria-expanded')==='false')b.click();setTimeout(()=>document.querySelector('[data-testid="water-card"]')?.scrollIntoView({behavior:'smooth',block:'center'}),50);}}><b dir="ltr">{waterPct}%</b><span>{tx("مياه")}</span></button>
-        <Link to="/food" className="ts-item"><b dir="ltr">{kcalToday}</b><span>{tx("سعرات")}</span></Link>
+      <div className="today-strip gx-strip" data-testid="today-strip">
+        <button type="button" className="ts-item" onClick={() => {const b=document.querySelector('[aria-controls="home-section-daily"]');if(b?.getAttribute('aria-expanded')==='false')b.click();setTimeout(()=>document.querySelector('[data-testid="water-card"]')?.scrollIntoView({behavior:'smooth',block:'center'}),50);}}><GxIcon name="drop" size={16} /><b dir="ltr">{waterPct}%</b><span>{tx("مياه")}</span><i className="gx-strip-bar"><u style={{ width: `${waterPct}%` }} /></i></button>
       </div>
-
-
 
       {recent.length === 0 && (
         <div className="glass start-card" data-testid="start-card">
@@ -205,8 +206,24 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="top-row">
-        <div className="glass weight-card">
+      <div className="gx-cards">
+        <Link to="/exercises" className="glass gx-card gx-c-train">
+          <span className="gx-card-ic"><GxIcon name="dumbbell" size={20} /></span>
+          <span className="gx-card-k">{tx("تمارين")}</span>
+          <b className="gx-card-v" dir="ltr">{todayList.length ? `${doneCount}/${todayList.length}` : "—"}</b>
+          <span className="gx-card-s">{tx("تمارين النهارده")}</span>
+          <span className="gx-card-bar"><i style={{ width: `${todayList.length ? (doneCount / todayList.length) * 100 : 0}%` }} /></span>
+        </Link>
+        <Link to="/food" className="glass gx-card gx-c-food">
+          <span className="gx-card-ic"><GxIcon name="fork" size={20} /></span>
+          <span className="gx-card-k">{tx("أكل")}</span>
+          <b className="gx-card-v" dir="ltr">{kcalToday}</b>
+          <span className="gx-card-s">{tx("سعرات")}</span>
+          <span className="gx-card-bar"><i style={{ width: `${Math.min(100, (kcalToday / 2500) * 100)}%` }} /></span>
+        </Link>
+
+        <div className="glass weight-card gx-card gx-c-weight">
+          <span className="gx-card-ic"><GxIcon name="scale" size={20} /></span>
           <div>
             {latest ? (<>
               <div className="weight-top">
@@ -227,7 +244,6 @@ export default function Dashboard() {
               )}
             </>) : (
               <div className="empty-mini">
-                <div className="empty-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20h14M7 20V9l5-5 5 5v11M10 20v-5h4v5" /></svg></div>
                 <div className="empty-t">{tx("لسه مسجلتش وزنك")}</div>
                 <button type="button" className="btn btn-secondary empty-btn" onClick={() => setShowWeightSheet(true)}>{tx("سجّل أول وزن")}</button>
               </div>
@@ -241,17 +257,31 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="side-actions">
-          <Link to="/exercises" className="glass qa-tile" style={{ textDecoration: "none" }}>
-            <div className="qa-tile-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12" /></svg>
-            </div>
+        <Link to="/measurements" className="glass gx-card gx-c-meas">
+          <span className="gx-card-ic"><GxIcon name="ruler" size={20} /></span>
+          <span className="gx-card-k">{tx("المقاسات")}</span>
+          <b className="gx-card-v" dir="ltr">{bmi != null ? bmi : "—"}</b>
+          <span className="gx-card-s">{bmi != null ? `BMI · ${bmiCat}` : tx("حدد طولك")}</span>
+          <span className="gx-card-bar"><i style={{ width: `${bmi != null ? Math.max(4, Math.min(100, ((bmi - 15) / 20) * 100)) : 0}%` }} /></span>
+        </Link>
+
+        <Link to="/stats" className="glass gx-card gx-c-prog">
+          <span className="gx-card-ic"><GxIcon name="trend" size={20} /></span>
+          <span className="gx-card-k">{tx("التقدم")}</span>
+          <b className="gx-card-v" dir="ltr">{streak}</b>
+          <span className="gx-card-s">{streak === 0 ? tx("ابدأ سلسلتك النهارده") : tx("يوم متتالي")}</span>
+          <span className="gx-week" aria-hidden="true">
+            {week.map((d) => <i key={d.date} className={d.done ? "on" : ""} />)}
+          </span>
+        </Link>
+
+        <div className="gx-actions">
+          <Link to="/exercises" className="glass qa-tile gx-act" style={{ textDecoration: "none" }}>
+            <span className="gx-act-ic"><GxIcon name="plus" size={18} /></span>
             <span>{tx("تسجيل تمرين")}</span>
           </Link>
-          <div className="glass qa-tile" style={{ cursor: "pointer" }} {...press(() => setShowWeightSheet(true))}>
-            <div className="qa-tile-icon" style={{ background: "rgba(255, 148, 87, 0.14)" }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text-soft)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" /><path d="M12 8v4l3 2" /></svg>
-            </div>
+          <div className="glass qa-tile gx-act" style={{ cursor: "pointer" }} {...press(() => setShowWeightSheet(true))}>
+            <span className="gx-act-ic"><GxIcon name="scale" size={18} /></span>
             <span>{tx("تسجيل وزن")}</span>
           </div>
         </div>
