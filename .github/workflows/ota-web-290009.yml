@@ -25,8 +25,8 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Build from exactly the approved source commit
         run: |
-          git checkout --detach f7dbb9831131a6d5e0a25e273ac471ba3998b6b3
-          test "$(git rev-parse HEAD^{tree})" = "622096389a09f624af5b2b2ea7b7b76c8f12ca59"
+          git checkout --detach 7fb1779d0220ad92bc57232f70e117e913e2921f
+          test "$(git rev-parse HEAD^{tree})" = "23dc187ebaa6189c5a7fa9e92456a69d42a5d0c9"
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
@@ -47,7 +47,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release create web-290009 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290009 (native 29)"
-          git fetch origin web-production && git checkout -B ota-publish origin/web-production && git merge --ff-only f7dbb9831131a6d5e0a25e273ac471ba3998b6b3
+          git fetch origin web-production && git checkout -B ota-publish origin/web-production && git merge --ff-only 7fb1779d0220ad92bc57232f70e117e913e2921f
           cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable.json
           git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
           git add public/ota/stable.json && git commit -m "Publish signed OTA web-290009 for native build 29"
