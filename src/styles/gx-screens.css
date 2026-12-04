@@ -217,7 +217,7 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
 /* ---------- phase 4: calm pass. One surface language, hairlines, no glow, big numbers ---------- */
 @media (max-width: 1099px) {
   html.ath.pro-ui .home.gx-home { --gx-gap: 16px; --gx-pad: 20px; --gx-card-r: 24px; }
-  html.ath.pro-ui .home.gx-home > .gx-card, html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card, html.ath.pro-ui .home.gx-home > .start-card, html.ath.pro-ui .home.gx-home > .home-fold, html.ath.pro-ui .home.gx-home > .gx-strip .ts-item, html.ath.pro-ui .home.gx-home [data-testid="water-card"], html.ath.pro-ui .home.gx-home .home-fold .glass, html.ath.pro-ui .home.gx-home .inbody-grid, html.ath.pro-ui .home.gx-home .home-last {
+  html.ath.pro-ui .home.gx-home > .gx-card, html.ath.pro-ui .home.gx-home > .gx-cards > .gx-card, html.ath.pro-ui .home.gx-home > .start-card, html.ath.pro-ui .home.gx-home > .home-fold, html.ath.pro-ui .home.gx-home > .gx-strip .ts-item, html.ath.pro-ui .home.gx-home [data-testid="water-card"], html.ath.pro-ui .home.gx-home .home-fold .glass, html.ath.pro-ui .home.gx-home .inbody-grid {
     background: #121417 !important; background-image: none !important; box-shadow: none !important; border: 1px solid rgba(255,255,255,.07) !important; border-radius: var(--gx-card-r) !important; }
   html.ath.pro-ui .home.gx-home .gx-card::before, html.ath.pro-ui .home.gx-home .gx-card::after { display: none !important; }
   html.ath.pro-ui .home.gx-home > * { margin-bottom: var(--gx-gap); }
@@ -290,4 +290,10 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
   html.ath.pro-ui .home.gx-home .gx-hero .btn, html.ath.pro-ui .home.gx-home .gx-hero button { box-shadow: none !important; background: var(--gx-o) !important; border-radius: 14px; }
   html.ath.pro-ui .home.gx-home .gx-hero .hero-sub { color: var(--gx-t2); font-size: 14px; max-width: 220px; }
   html.ath.pro-ui .home.gx-home > .gx-quick { background: #121417; border: 1px solid rgba(255,255,255,.07); box-shadow: none; border-radius: var(--gx-card-r); }
+}
+@media (max-width: 1099px) {
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; min-width: 0; }
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card + .inbody-card { border-inline-start: 1px solid rgba(255,255,255,.07) !important; }
+  html.ath.pro-ui .home.gx-home .inbody-grid { width: 100%; margin: 0; box-sizing: border-box; }
+  html.ath.pro-ui .home.gx-home .home-body, html.ath.pro-ui .home.gx-home .home-last { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
 }
