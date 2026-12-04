@@ -112,6 +112,14 @@ let ownerView = false;
       { title: "أمامي 2 (تضخيم)", exerciseIds: ["leg-press", "incline-barbell-press", "dumbbell-shoulder-press", "cable-crossover", "incline-db-curl", "hanging-leg-raise"] },
       { title: "خلفي 2 (تضخيم)", exerciseIds: ["hip-thrust", "lying-leg-curl", "seated-calf-raise", "t-bar-row", "pullup", "face-pull"] },
     ],
+    "anterior-posterior-6": [
+      { title: "أمامي 1 (قوة)", exerciseIds: ["squat-barbell", "bench-press-barbell", "shoulder-press-barbell", "leg-extension", "barbell-curl", "cable-crunch"] },
+      { title: "خلفي 1 (قوة)", exerciseIds: ["deadlift", "romanian-deadlift", "barbell-row", "lat-pulldown", "rear-delt-fly", "tricep-pushdown"] },
+      { title: "أمامي 2 (تضخيم)", exerciseIds: ["leg-press", "incline-barbell-press", "dumbbell-shoulder-press", "cable-crossover", "incline-db-curl", "hanging-leg-raise"] },
+      { title: "خلفي 2 (تضخيم)", exerciseIds: ["hip-thrust", "lying-leg-curl", "seated-calf-raise", "t-bar-row", "pullup", "face-pull"] },
+      { title: "أمامي 3 (أجهزة وكابل)", exerciseIds: ["hack-squat", "machine-chest-press", "machine-shoulder-press", "incline-cable-fly", "preacher-curl", "ab-roller"] },
+      { title: "خلفي 3 (أجهزة وكابل)", exerciseIds: ["seated-leg-curl", "calf-raise", "seated-cable-row", "close-grip-pulldown", "reverse-machine-fly", "overhead-rope-extension"] },
+    ],
     "glutes-tone": [
       { title: "أرداف وأرجل", exerciseIds: ["hip-thrust", "goblet-squat", "romanian-deadlift", "dumbbell-lunges", "glute-bridge"] },
       { title: "علوي وكور", exerciseIds: ["lat-pulldown", "dumbbell-shoulder-press", "seated-cable-row", "lateral-raise", "machine-chest-press"] },
@@ -153,6 +161,11 @@ let ownerView = false;
       id: "anterior-posterior", goal: "bulk", name: "Anterior Posterior", level: "متوسط", daysPerWeek: "4 أيام / أسبوع",
       dayChips: ["أمامي 1 (قوة)", "خلفي 1 (قوة)", "أمامي 2 (تضخيم)", "خلفي 2 (تضخيم)"],
       desc: "تقسيم أمامي/خلفي: يوم للجسم من قدام (كواد، صدر، أكتاف أمامية، بايسبس، بطن) ويوم للجسم من ورا (هامسترينج، أرداف، ظهر، أكتاف خلفية، ترايسبس، سمانة). كل عضلة بتتدرب مرتين في الأسبوع: مرة بأوزان تقيلة ومرة بتكرارات أعلى.",
+    },
+    {
+      id: "anterior-posterior-6", goal: "bulk", name: "Anterior Posterior 6", level: "متقدم", daysPerWeek: "6 أيام / أسبوع",
+      dayChips: ["أمامي 1 (قوة)", "خلفي 1 (قوة)", "أمامي 2 (تضخيم)", "خلفي 2 (تضخيم)", "أمامي 3 (أجهزة وكابل)", "خلفي 3 (أجهزة وكابل)"],
+      desc: "نفس تقسيم أمامي/خلفي بس 6 أيام: كل عضلة بتتدرب 3 مرات في الأسبوع، مرة قوة ومرة تضخيم ومرة بأجهزة وكابل بحجم أخف على المفاصل. مناسب لمتدرب خبرة بيقدر يلتزم 6 أيام.",
     },
     {
       id: "glutes-tone", only: "female", goal: "fitness", name: "أرداف وتشكيل", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع",
