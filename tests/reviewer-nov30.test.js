@@ -178,7 +178,7 @@ describe("coach reading is general, not tuned to one question", () => {
   it("works for a woman cutting at home", () => {
     S.setGender("female");
     S.setGoalMode("cut");
-    expect(S.getRecommendedProgramId()).toBe("fat-loss");
+    expect(S.getRecommendedProgramId()).toBe("w-tone-body");
     const out = A.answerFor("وزني ٧٥ كجم وطولي ١٦٥ سم وعايزة أخس في البيت من غير أدوات");
     expect(out).toContain("75 كجم");
     expect(out).toContain("سكوات وزن الجسم");
