@@ -1,8 +1,14 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.figo231.twa",
-        "sha256_cert_fingerprints": ["E9:38:6C:52:21:E3:22:92:6F:72:45:F1:2C:7C:72:4D:93:D6:25:0B:CE:4D:09:16:12:AE:0F:D3:0F:41:B7:56"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gymak.app",
+      "sha256_cert_fingerprints": [
+        "B4:9A:06:50:28:16:2A:6D:41:B5:17:20:FD:1C:99:84:94:4D:CC:8B:0E:DA:DC:F0:44:7F:F6:31:A5:9B:29:67"
+      ]
+    }
+  }
+]
