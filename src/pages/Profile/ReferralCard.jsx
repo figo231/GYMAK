@@ -67,6 +67,11 @@ export default function ReferralCard({ api }) {
     }
   }
 
+  // Until the server returns a code (offline, or the referral service is not live
+  // yet) there is nothing to offer, so the card stays out of the way instead of
+  // promising XP it cannot pay.
+  if (!code) return null;
+
   return (
     <div className="glass ref-card">
       <div className="ref-head">
@@ -75,13 +80,13 @@ export default function ReferralCard({ api }) {
       </div>
       <p className="ref-sub">{tx("كل صاحب يسجل بكودك، انت وهو بتاخدوا XP.")}</p>
 
-      {code ? (
+      {(
         <div className="ref-code-row">
           <code className="ref-code">{code.toUpperCase()}</code>
           <button type="button" className="ref-btn" onClick={copy}>{copied ? tx("اتنسخ ✓") : tx("نسخ")}</button>
           <button type="button" className="ref-btn ref-btn-solid" onClick={share}>{tx("مشاركة")}</button>
         </div>
-      ) : null}
+      )}
 
       <form className="ref-redeem" onSubmit={submit}>
         <input

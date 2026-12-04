@@ -106,6 +106,7 @@ export const router = createBrowserRouter([
       { path: "/ai-coach", element: <AiCoach /> },
     ],
   },
+  { path: "*", element: <Navigate to="/" replace /> },
   {
     element: <AuthShell />,
     errorElement: <RouteError />,

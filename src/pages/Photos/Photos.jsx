@@ -43,6 +43,8 @@ export default function Photos() {
   // Re-arm the one-shot photo nudge whenever the photos change (Android app only).
   useEffect(() => {
     if (!isNative() || !photos.length) return;
+    // The master notifications switch in Notifications settings turns this one off too.
+    if (Store.getSettings().notificationsMaster === false) return;
     syncPhotoReminder(photos, { time: "10:00", lang: Store.getLang() });
   }, [photos]);
   const nudgeDue = photos.length > 0 && photoReminderDue(photos) && !(nudgeOff && dayDiff(nudgeOff, localISO()) < 7);

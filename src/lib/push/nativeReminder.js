@@ -116,8 +116,10 @@ export async function syncInactivityReminder(trainedDates, { time = "19:00", lan
   } catch { return false; }
 }
 
-// Friday evening report, repeating every week. The body is built from this
-// week's numbers when it is armed, so it is worth opening.
+// Friday evening report, one shot for the next Friday. The body carries this
+// week's numbers, so it must never repeat on its own: a repeating copy would
+// show last week's numbers a week later if the app was not opened. Every open
+// and every change in the data re-arms it with fresh numbers.
 export async function syncWeeklyReportReminder({ time = "20:00", lang = "ar", week = null } = {}) {
   try {
     const { LN } = await plugin();
@@ -131,7 +133,7 @@ export async function syncWeeklyReportReminder({ time = "20:00", lang = "ar", we
         isExactNotification: false,
         title: n.title,
         body: n.body,
-        schedule: { on: { weekday: n.weekday, hour: n.hour, minute: n.minute }, allowWhileIdle: true },
+        schedule: { at: n.at, allowWhileIdle: true },
       }],
     });
     return true;

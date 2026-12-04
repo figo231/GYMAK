@@ -67,3 +67,22 @@ describe("referral card", () => {
     el.remove();
   });
 });
+
+describe("referral card without the referral service", () => {
+  it("renders nothing when the server returns no code", async () => {
+    const { myReferralCode } = await import("../src/lib/referrals");
+    myReferralCode.mockImplementationOnce(async () => { throw new Error("rpc missing"); });
+    const { createElement } = await import("react");
+    const { createRoot } = await import("react-dom/client");
+    const { act } = await import("react-dom/test-utils");
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    await act(async () => { root.render(createElement(I18nProvider, null, createElement(ReferralCard))); });
+    await act(async () => { await Promise.resolve(); });
+    expect(el.querySelector(".ref-card")).toBeNull();
+    expect(el.textContent).toBe("");
+    await act(async () => { root.unmount(); });
+    el.remove();
+  });
+});
