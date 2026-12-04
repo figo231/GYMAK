@@ -3,7 +3,7 @@ import { parseNumberInput } from "../../lib/numInput";
 import HomeSection from "../../components/HomeSection";
 import LineIcon from "../../components/LineIcon";
 import GxIcon from "../../components/brand/GxIcon";
-import Athlete from "../../components/brand/Athlete";
+import HeroFigure from "../../components/brand/HeroFigure";
 import "./dashboard25.css";
 import { useMemo, useState } from "react";
 import { localISO } from "../../lib/dateKey";
@@ -29,6 +29,7 @@ import { dayTitleEn } from "../../lib/i18n/programsEn";
 
 const press = (fn) => ({ role: "button", tabIndex: 0, onClick: fn, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } } });
 const DAY_LETTERS = [tx("ح"), tx("ن"), tx("ث"), tx("ر"), tx("خ"), tx("ج"), tx("س")]; // Sun..Sat
+
 
 export default function Dashboard() {
   const [version, refresh] = useStoreVersion();
@@ -145,7 +146,7 @@ export default function Dashboard() {
       </div>
 
       <div className={"glass hero gx-hero" + (hero.kind === "done" ? " is-done" : "")} data-testid="hero">
-        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /><Athlete /></div>
+        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /><HeroFigure muscle={(typeof window !== "undefined" && window.__gxFigure) || hero.next?.muscle || hero.exercises?.[0]?.muscle || todayList[0]?.ex?.muscle} /></div>
         <div className="gx-hero-body">
         <div className="hero-eyebrow">{hero.kind === "done" ? tx("تمرين النهارده") : hero.kind === "plan" ? tx("خطة النهارده") : hero.kind === "suggest" ? tx("مقترح النهارده") : tx("ابدأ")}</div>
         {hero.kind === "done" && (<>

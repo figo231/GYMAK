@@ -194,3 +194,7 @@ html.ath.pro-ui[data-theme="light"] .gx-top .xp-fill { box-shadow: none; }
   html.ath.pro-ui:not([data-theme="dark"]) .gx-card, html.ath.pro-ui:not([data-theme="dark"]) .gx-home .glass:not(.gx-hero) { background: #fff; border-color: rgba(17,24,39,.09); box-shadow: 0 4px 14px rgba(17,24,39,.06); }
 }
 .gx-hero-bg .gx-athlete, html.ath.pro-ui .gx-hero .gx-hero-bg .gx-athlete { top: auto !important; bottom: -34px !important; left: -6px !important; height: 262px !important; }
+
+/* generated photographic figure in the hero */
+.gx-hero-bg .gx-figure { position: absolute; left: 0; bottom: 0; height: 118%; width: auto; max-width: 62%; object-fit: cover; object-position: 50% 12%; -webkit-mask-image: linear-gradient(to right, #000 55%, transparent 100%), linear-gradient(to top, transparent 0, #000 22%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, #000 55%, transparent 100%), linear-gradient(to top, transparent 0, #000 22%); mask-composite: intersect; filter: contrast(1.05) saturate(1.05); }
+html.ath.pro-ui .gx-hero .gx-hero-orb { opacity: .55; }

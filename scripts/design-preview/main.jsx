@@ -22,6 +22,7 @@ const q = new URLSearchParams(location.search);
 const html = document.documentElement;
 html.classList.add("pro-ui", "ath");
 html.setAttribute("data-accent", "ember");
+if (q.get("fig")) window.__gxFigure = q.get("fig");
 if (q.get("theme")) html.setAttribute("data-theme", q.get("theme"));
 if (q.get("lang") === "en") localStorage.setItem("gymak_lang", "en");
 if (q.get("theme")) localStorage.setItem("gymak_theme_pref", q.get("theme"));
