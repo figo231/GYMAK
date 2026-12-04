@@ -313,3 +313,7 @@ html.ath.pro-ui .gx-strip .ts-item b { font-weight: 700; font-variant-numeric: t
   html.ath.pro-ui .home.gx-home .gx-act.primary, html.ath.pro-ui .home.gx-home .gx-actions > :first-child { background: var(--gx-o) !important; color: #1A0A00; }
   html.ath.pro-ui .home.gx-home .gx-act .gx-act-ic { background: rgba(0,0,0,.14) !important; box-shadow: none !important; }
 }
+@media (min-width: 1100px) {
+  html.ath.pro-ui .home.gx-home > .gx-glance { grid-column: 1 / -1; order: 24; margin: 8px 0 12px; }
+  html.ath.pro-ui .gx-c-weight .spark { width: 100%; height: 48px; }
+}
