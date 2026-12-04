@@ -50,3 +50,11 @@ function Frame() {
   );
 }
 ReactDOM.createRoot(document.getElementById("root")).render(screen === "splash" ? <ThemeProvider><SplashScreen /></ThemeProvider> : <Frame />);
+
+// preview only: make the sample hero text match the muscle shown
+const T = { legs: ["تمرين رجل", "سكوات بالبار"], shoulders: ["تمرين أكتاف", "رفرفة جانبي"], arms: ["تمرين ذراع", "بايسبس بالدمبل"], core: ["تمرين بطن", "بلانك"], chest: ["تمرين صدر", "بنش برس"], back: ["تمرين ظهر", "سحب أمامي"] }[q.get("fig")];
+if (T) new MutationObserver(() => {
+  const t = document.querySelector(".gx-hero .hero-title"), s = document.querySelector(".gx-hero .hero-sub");
+  if (t && t.textContent !== T[0]) t.textContent = T[0];
+  if (s && !s.textContent.includes(T[1])) s.textContent = "4 تمارين مقترحة. الأول: " + T[1];
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
