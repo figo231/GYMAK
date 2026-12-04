@@ -1,4 +1,5 @@
 import {validSavedState} from "../savedStateShape";
+import {GOAL_MODES,kcalPerKg} from "../goalModes";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
 import {LIMITS} from "../sync/validate";
 import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel} from "../workoutSession";
@@ -552,13 +553,7 @@ let ownerView = false;
   }
 
   const XP_DAILY_CAP = 10;
-  const GOAL_MODES = {
-    bulk: { label: "ضخامة", kcal: 300, protein: 1.8, tip: "فائض سعرات خفيف وبروتين كفاية. ركّز على زيادة الأوزان تدريجيًا." },
-    cut: { label: "تنشيف", kcal: -400, protein: 2.0, tip: "عجز سعرات معقول وبروتين عالي عشان تحافظ على العضل." },
-    tone: { label: "تشكيل", kcal: -150, protein: 1.8, only: "female", tip: "عجز بسيط وبروتين كفاية، مع تمارين مقاومة عشان الجسم يتشكّل من غير ما تخسّي بشكل زيادة." },
-    glutes: { label: "بناء الأرداف", kcal: 150, protein: 1.8, only: "female", tip: "فائض بسيط وبروتين كفاية. ركّز على هيب ثراست وسكوات وزوّد الأوزان تدريجيًا." },
-    recomp: { label: "نحت", kcal: -100, protein: 2.2, tip: "سعرات قريبة من احتياجك وبروتين عالي. حدّ أدنى من التغيّر في الوزن مع تحسّن الشكل." },
-  };
+  // Goal modes live in lib/goalModes so the macro calculator reads the same numbers.
 
   // Goal counts as reached when within 0.5 kg, or passed in the direction of the goal.
   function goalReached(goal, logs) {
@@ -1637,7 +1632,7 @@ let ownerView = false;
       const s = load();
       const latest = s.weightLogs.at(-1);
       if (!latest) return null;
-      const perKgFactor = s.profile.gender === "female" ? 29 : 32;
+      const perKgFactor = kcalPerKg(s.profile.gender);
       let base = latest.weight * perKgFactor;
       const mode = this.getGoalMode();
       const goal = s.goalWeight;

@@ -2768,4 +2768,12 @@ export const EN = {
 "لو الرسالة مش في الوارد، افتح Spam أو الرسائل غير المرغوب فيها. اختار الرسالة واضغط \"ليست رسالة غير مرغوب فيها\"، وبعدها افتح رابط التأكيد.": "If it is not in your inbox, open Spam or Junk. Choose the message, tap \"Not spam\", then open the confirmation link.",
 "النت شغال بس مش قادر أوصل للخادم. جرب تبدّل بين الواي فاي والداتا، أو اقفل الـ VPN أو الـ DNS الخاص، وجرب تاني.": "Your internet works but the server cannot be reached. Try switching between Wi-Fi and mobile data, or turn off VPN or private DNS, then try again.",
 "مقدرناش نبعت إيميل إعادة التعيين دلوقتي. جرّب تاني بعد شوية.": "We could not send the reset email right now. Try again in a little while.",
+"حاسبة ماكروز سريعة": "Quick macro calculator",
+"اكتب وزنك وهدفك، وهنحسبلك السعرات والبروتين والكارب والدهون. الحاسبة مش بتغيّر بيانات حسابك.": "Enter your weight and goal to get calories, protein, carbs and fat. The calculator does not change your account.",
+"اكتب وزن بين 25 و250 كجم عشان نحسب.": "Enter a weight between 25 and 250 kg to calculate.",
+"اختار هدف من اللي فوق.": "Choose a goal above.",
+"سعرة في اليوم": "kcal per day",
+"جم/كجم": "g/kg",
+"دهون 25% من السعرات والباقي كارب. تقدير عام على وزنك وهدفك، مش قياس حرق فعلي، ومش بديل لخطة مختص.": "Fat is 25% of the calories and carbs take the rest. A general estimate from your weight and goal, not a measured burn rate, and not a substitute for a specialist's plan.",
+"الأرقام دي على الوزن اللي كتبته. هدف اليوم في صفحة الأكل بيتحسب من آخر وزن سجلته.": "These numbers use the weight you typed. Today's target on the food page is calculated from your last logged weight.",
 };

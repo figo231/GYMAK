@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import EditFoodSheet from "./EditFoodSheet";
 import RamadanCard from "../../components/RamadanCard";
 import BarcodeSheet from "./BarcodeSheet";
+import MacroCalculator from "./MacroCalculator";
 import SectionNav from "../../components/layout/SectionNav";
 import Store from "../../lib/store/gymakStore";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
@@ -73,6 +74,7 @@ export default function Food() {
   }
   const [editing, setEditing] = useState(null);
   const [showBarcode, setShowBarcode] = useState(false);
+  const [showMacros, setShowMacros] = useState(false);
   function edit(i, it) { setEditing({ i, it }); }
   function saveEdit(vals) {
     const { i } = editing; setEditing(null);
@@ -92,6 +94,7 @@ export default function Food() {
       </div>
       <button type="button" className={"cheat-toggle" + (cheat ? " on" : "")} aria-pressed={cheat} onClick={toggleCheat}>{cheat ? tx("النهارده يوم حر ✓ (سلسلتك محمية)") : tx("خلّي النهارده يوم حر")}</button>
       {mode && <div className="goal-tip">{isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].tip : modes[mode].tip}{proteinTarget ? txf(` هدف البروتين: {0} جم.`, [proteinTarget]) : ""}</div>}
+      <button type="button" className="mc-open" onClick={() => setShowMacros(true)}>{tx("حاسبة ماكروز سريعة")}</button>
 
       <div className="food-hero" data-testid="food-hero">
         <div className="food-hero-top">
@@ -165,6 +168,7 @@ export default function Food() {
       ))}
       {editing && <EditFoodSheet item={editing.it} onClose={() => setEditing(null)} onSave={saveEdit} />}
       <p className="food-foot">{tx("القيم تقريبية.")} <Link to="/history">{tx("كل أيام الأكل في السجل")}</Link></p>
+      {showMacros && <MacroCalculator onClose={() => setShowMacros(false)} />}
       {showBarcode && <BarcodeSheet onClose={() => setShowBarcode(false)} onAdd={(it) => { Store.logFoodEntries([it]); setShowBarcode(false); toast(tx("اتسجّل")); }} />}
     </>
   );

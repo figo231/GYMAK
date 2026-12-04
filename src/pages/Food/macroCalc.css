@@ -1,0 +1,14 @@
+.mc-open{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:12px;border:1px solid #8884;border-radius:14px;background:transparent;color:var(--accent,#ff741b);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.mc-sheet{max-height:92vh;overflow-y:auto}
+.mc-sheet h2{font-size:20px;margin:6px 0 8px}
+.mc-field{display:block;font-size:12px;color:var(--text-secondary);margin:12px 0}
+.mc-field input{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:13px;border:1px solid #8884;border-radius:14px;background:var(--card-glass,#18191d);color:var(--text-primary);font:inherit;font-size:22px;font-weight:800;text-align:center}
+.mc-goals{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.mc-goals .goal-chip{flex:0 1 auto}
+.mc-kcal{text-align:center;margin:16px 0 8px}
+.mc-kcal b{display:block;font-size:40px;line-height:1.1;color:var(--accent,#ff741b);font-variant-numeric:tabular-nums}
+.mc-kcal span{font-size:12px;color:var(--text-secondary)}
+.mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.mc-grid>div{padding:12px 6px;border:1px solid #8884;border-radius:14px;text-align:center}
+.mc-grid b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.mc-grid span{font-size:11px;color:var(--text-secondary)}
