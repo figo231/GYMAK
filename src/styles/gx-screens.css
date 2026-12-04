@@ -109,13 +109,24 @@ html.ath.pro-ui .auth-field .gx-hint { display: block; }
   html.ath.pro-ui .nav-item { width: 100%; flex: none; padding: 8px 0; }
   /* home: two-column dashboard */
   html.ath.pro-ui .home.gx-home { max-width: none; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 18px; align-items: start; grid-auto-flow: row dense; }
-  html.ath.pro-ui .home.gx-home .gx-hero .gx-hero-bg .gx-figure { max-width: 40%; }
+  html.ath.pro-ui .home.gx-home .gx-hero .gx-hero-bg .gx-figure { max-width: 46%; }
   html.ath.pro-ui .home.gx-home .gx-hero > .gx-hero-body { margin-inline-start: 0; }
-  html.ath.pro-ui .home.gx-home > .gx-top, html.ath.pro-ui .home.gx-home > .gx-hero, html.ath.pro-ui .home.gx-home > .gx-quick, html.ath.pro-ui .home.gx-home > .gx-strip, html.ath.pro-ui .home.gx-home > .gx-cards { grid-column: 1 / -1; }
+  html.ath.pro-ui .home.gx-home > .gx-top, html.ath.pro-ui .home.gx-home > .gx-hero, html.ath.pro-ui .home.gx-home > .gx-quick, html.ath.pro-ui .home.gx-home > .gx-cards, html.ath.pro-ui .home.gx-home > .home-body, html.ath.pro-ui .home.gx-home > .home-last, html.ath.pro-ui .home.gx-home > .home-fold { grid-column: 1 / -1; }
   html.ath.pro-ui .home.gx-home > .gx-hero { min-height: 320px !important; }
-  html.ath.pro-ui .home.gx-home .gx-hero > .gx-hero-body { width: 46% !important; }
+  html.ath.pro-ui .home.gx-home .gx-hero > .gx-hero-body { width: 54% !important; }
+  html.ath.pro-ui .home.gx-home .gx-hero .hero-title { font-size: 40px; }
+  html.ath.pro-ui .home.gx-home .gx-hero .hero-sub { font-size: 15px; }
+  html.ath.pro-ui .home.gx-home > .gx-hero { min-height: 300px !important; }
   html.ath.pro-ui .home.gx-home .gx-hero-bg .gx-figure { max-width: 50%; }
   html.ath.pro-ui .home.gx-home > .gx-cards { grid-template-columns: repeat(4, 1fr) !important; }
-  html.ath.pro-ui .home.gx-home > .gx-strip { grid-template-columns: repeat(3, 1fr); }
+  html.ath.pro-ui .home.gx-home > .gx-strip { grid-template-columns: 1fr; align-self: stretch; }
+  html.ath.pro-ui .home.gx-home > .gx-strip .ts-item { height: 100%; }
+  html.ath.pro-ui .home.gx-home > .gx-strip .ts-item { min-height: 64px; background: var(--gx-grad-surface); border: 1px solid var(--gx-line); border-radius: var(--gx-r-lg); box-shadow: var(--gx-sh-1); }
+  html.ath.pro-ui .home.gx-home > .home-fold { margin: 0 0 14px; padding: 4px 18px; border: 1px solid var(--gx-line); border-radius: var(--gx-r-lg); background: var(--gx-grad-surface); }
+  html.ath.pro-ui .home.gx-home .home-fold-toggle { padding: 14px 0; }
+  html.ath.pro-ui .home.gx-home .inbody-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  html.ath.pro-ui .home.gx-home .home-body .inbody-card { min-height: 112px; padding: 16px; }
+  html.ath.pro-ui .home.gx-home .home-last .empty-mini { padding: 22px 12px; }
+  html.ath.pro-ui .home.gx-home .home-body, html.ath.pro-ui .home.gx-home .home-last { margin-top: 6px; }
   html.ath.pro-ui .gx-home .gx-cards .gx-c-prog, html.ath.pro-ui .gx-home .gx-actions { grid-column: 1 / -1; }
 }
