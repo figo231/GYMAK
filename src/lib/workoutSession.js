@@ -24,7 +24,9 @@ export function selectWorkoutExercise(session,index,now=Date.now()) {
   if (index===session.cursor) return session;
   return {...session,cursor:index,updatedAt:now};
 }
-export function nextWorkoutSet(session,{exerciseId,requestId,weight,reps,rir=null,now=Date.now(),restSeconds=90}) {
+// Heavier sets need longer rest: 3 min at 6 reps or fewer, 2 min up to 10, 90 s above (Schoenfeld 2016: 3 min beat 1 min for strength and hypertrophy).
+export function restSecondsForReps(reps){const r=Number(reps)||0;return r<=6?180:r<=10?120:90;}
+export function nextWorkoutSet(session,{exerciseId,requestId,weight,reps,rir=null,now=Date.now(),restSeconds}) {
   if (!session || session.status!=='active' || !requestId) throw Error('workout_not_active');
   const existing=session.exercises.flatMap(e=>e.completed).find(s=>s.requestId===requestId);
   if(existing) {
@@ -37,7 +39,8 @@ export function nextWorkoutSet(session,{exerciseId,requestId,weight,reps,rir=nul
   const next=JSON.parse(JSON.stringify(session));
   next.exercises[next.cursor].completed.push({requestId,exerciseId,weight,reps,rir,at:now});
   if(next.exercises[next.cursor].completed.length>=row.sets){const n=nextIncompleteIndex(next.exercises,next.cursor);if(n!==-1)next.cursor=n;}
-  next.updatedAt=now;next.restUntil=now+Math.min(600,Math.max(0,Number(restSeconds)||0))*1000;
+  const rest=restSeconds===undefined?restSecondsForReps(row.reps):restSeconds;
+  next.updatedAt=now;next.restUntil=now+Math.min(600,Math.max(0,Number(rest)||0))*1000;
   return {session:next,duplicate:false};
 }
 export function workoutSummary(s,now=Date.now()) {

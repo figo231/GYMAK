@@ -75,14 +75,14 @@ let ownerView = false;
   const PROGRAM_TEMPLATES = {
     "strength-5x5": [
       { title: "قوة A", exerciseIds: ["squat-barbell", "bench-press-barbell", "barbell-row"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "bench-press-barbell": { sets: 5, reps: 5 }, "barbell-row": { sets: 5, reps: 5 } } },
-      { title: "قوة B", exerciseIds: ["squat-barbell", "shoulder-press-barbell", "deadlift"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "shoulder-press-barbell": { sets: 5, reps: 5 }, "deadlift": { sets: 1, reps: 5 } } },
+      { title: "قوة B", exerciseIds: ["squat-barbell", "shoulder-press-barbell", "deadlift", "chin-up"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "shoulder-press-barbell": { sets: 5, reps: 5 }, "deadlift": { sets: 1, reps: 5 }, "chin-up": { sets: 3, reps: 6 } } },
       { title: "قوة C", exerciseIds: ["squat-barbell", "bench-press-barbell", "barbell-row"], plan: { "squat-barbell": { sets: 5, reps: 5 }, "bench-press-barbell": { sets: 5, reps: 5 }, "barbell-row": { sets: 5, reps: 5 } } },
     ],
     "fat-loss": [
-      { title: "جسم كامل 1", exerciseIds: ["goblet-squat", "pushup", "one-arm-dumbbell-row", "plank"] },
+      { title: "جسم كامل 1", exerciseIds: ["goblet-squat", "pushup", "one-arm-dumbbell-row", "dumbbell-shoulder-press"] },
       { title: "جسم كامل 2", exerciseIds: ["leg-press", "dumbbell-bench-press", "lat-pulldown", "hanging-leg-raise"] },
       { title: "جسم كامل 3", exerciseIds: ["romanian-deadlift", "shoulder-press-barbell", "seated-cable-row", "cable-crunch"] },
-      { title: "جسم كامل 4", exerciseIds: ["dumbbell-lunges", "pushup", "seated-cable-row", "lying-leg-curl", "plank"] },
+      { title: "جسم كامل 4", exerciseIds: ["dumbbell-lunges", "pushup", "seated-cable-row", "lying-leg-curl", "face-pull"] },
     ],
     "arnold-split": [
       { title: "صدر وظهر", exerciseIds: ["bench-press-barbell", "lat-pulldown", "incline-dumbbell-press", "barbell-row", "cable-crossover", "seated-cable-row"] },
@@ -101,23 +101,23 @@ let ownerView = false;
       { title: "أرجل 2", exerciseIds: ["hack-squat", "walking-lunge", "hip-thrust", "lying-leg-curl", "seated-calf-raise"] },
     ],
     "upper-lower": [
-      { title: "علوي 1", exerciseIds: ["bench-press-barbell", "barbell-row", "shoulder-press-barbell", "face-pull", "barbell-curl", "tricep-pushdown"] },
+      { title: "علوي 1", exerciseIds: ["bench-press-barbell", "barbell-row", "shoulder-press-barbell", "face-pull", "barbell-curl", "overhead-rope-extension"] },
       { title: "سفلي 1", exerciseIds: ["squat-barbell", "romanian-deadlift", "leg-press", "hip-thrust", "calf-raise"] },
-      { title: "علوي 2", exerciseIds: ["incline-dumbbell-press", "lat-pulldown", "cable-crossover", "seated-cable-row", "lateral-raise", "hammer-curl"] },
-      { title: "سفلي 2", exerciseIds: ["leg-press", "romanian-deadlift", "hip-thrust", "lying-leg-curl", "calf-raise", "plank"] },
+      { title: "علوي 2", exerciseIds: ["incline-dumbbell-press", "lat-pulldown", "cable-crossover", "seated-cable-row", "lateral-raise", "incline-db-curl"] },
+      { title: "سفلي 2", exerciseIds: ["hack-squat", "stiff-leg-deadlift", "walking-lunge", "seated-leg-curl", "standing-barbell-calf", "plank"] },
     ],
     "anterior-posterior": [
-      { title: "أمامي 1 (قوة)", exerciseIds: ["squat-barbell", "bench-press-barbell", "shoulder-press-barbell", "leg-extension", "barbell-curl", "cable-crunch"] },
-      { title: "خلفي 1 (قوة)", exerciseIds: ["deadlift", "romanian-deadlift", "barbell-row", "lat-pulldown", "rear-delt-fly", "tricep-pushdown"] },
+      { title: "أمامي 1 (قوة)", exerciseIds: ["squat-barbell", "bench-press-barbell", "shoulder-press-barbell", "leg-extension", "barbell-curl", "lateral-raise"] },
+      { title: "خلفي 1 (قوة)", exerciseIds: ["deadlift", "romanian-deadlift", "barbell-row", "lat-pulldown", "rear-delt-fly", "overhead-rope-extension"] },
       { title: "أمامي 2 (تضخيم)", exerciseIds: ["leg-press", "incline-barbell-press", "dumbbell-shoulder-press", "cable-crossover", "incline-db-curl", "hanging-leg-raise"] },
-      { title: "خلفي 2 (تضخيم)", exerciseIds: ["hip-thrust", "lying-leg-curl", "seated-calf-raise", "t-bar-row", "pullup", "face-pull"] },
+      { title: "خلفي 2 (تضخيم)", exerciseIds: ["hip-thrust", "seated-leg-curl", "lying-leg-curl", "calf-raise", "pullup", "face-pull"] },
     ],
     "anterior-posterior-6": [
-      { title: "أمامي 1 (قوة)", exerciseIds: ["squat-barbell", "bench-press-barbell", "shoulder-press-barbell", "leg-extension", "barbell-curl", "cable-crunch"] },
+      { title: "أمامي 1 (قوة)", exerciseIds: ["squat-barbell", "bench-press-barbell", "shoulder-press-barbell", "leg-extension", "barbell-curl", "lateral-raise"] },
       { title: "خلفي 1 (قوة)", exerciseIds: ["deadlift", "romanian-deadlift", "barbell-row", "lat-pulldown", "rear-delt-fly", "tricep-pushdown"] },
       { title: "أمامي 2 (تضخيم)", exerciseIds: ["leg-press", "incline-barbell-press", "dumbbell-shoulder-press", "cable-crossover", "incline-db-curl", "hanging-leg-raise"] },
       { title: "خلفي 2 (تضخيم)", exerciseIds: ["hip-thrust", "lying-leg-curl", "seated-calf-raise", "t-bar-row", "pullup", "face-pull"] },
-      { title: "أمامي 3 (أجهزة وكابل)", exerciseIds: ["hack-squat", "machine-chest-press", "machine-shoulder-press", "incline-cable-fly", "preacher-curl", "ab-roller"] },
+      { title: "أمامي 3 (أجهزة وكابل)", exerciseIds: ["hack-squat", "machine-chest-press", "machine-shoulder-press", "incline-cable-fly", "preacher-curl", "cable-lateral-raise"] },
       { title: "خلفي 3 (أجهزة وكابل)", exerciseIds: ["seated-leg-curl", "calf-raise", "seated-cable-row", "close-grip-pulldown", "reverse-machine-fly", "overhead-rope-extension"] },
     ],
     "glutes-tone": [
@@ -128,8 +128,8 @@ let ownerView = false;
     ...WOMEN_TEMPLATES,
     "full-body": [
       { title: "جسم كامل A", exerciseIds: ["goblet-squat", "dumbbell-bench-press", "lat-pulldown", "calf-raise", "plank"] },
-      { title: "جسم كامل B", exerciseIds: ["leg-press", "shoulder-press-barbell", "barbell-row", "lying-leg-curl", "hanging-leg-raise"] },
-      { title: "جسم كامل C", exerciseIds: ["romanian-deadlift", "pushup", "pullup", "one-arm-dumbbell-row", "cable-crunch"] },
+      { title: "جسم كامل B", exerciseIds: ["leg-press", "shoulder-press-barbell", "barbell-row", "lying-leg-curl", "incline-dumbbell-press"] },
+      { title: "جسم كامل C", exerciseIds: ["romanian-deadlift", "pushup", "machine-assisted-pullup", "one-arm-dumbbell-row", "dumbbell-lunges"] },
     ],
   };
 
@@ -180,12 +180,12 @@ let ownerView = false;
     {
       id: "strength-5x5", goal: "strength", name: "Strength 5x5", level: "متوسط", daysPerWeek: "3 أيام / أسبوع",
       dayChips: ["قوة A", "قوة B", "قوة C"],
-      desc: "برنامج قوة بسيط: حركات تقيلة أساسية (سكوات، بنش، ديدلفت) وزيادة الوزن شوية كل جلسة. مناسب لو هدفك تزود قوتك بسرعة.",
+      desc: "برنامج قوة بسيط: حركات تقيلة أساسية (سكوات، بنش، ديدلفت) وزيادة الوزن شوية كل جلسة (لو فشلت تكمل التكرارات 3 جلسات ورا بعض، نزّل الوزن 10% وكمّل). ارتاح 3 دقايق على الأقل بين مجموعات السكوات والبنش والديدلفت. مناسب لو هدفك تزود قوتك بسرعة.",
     },
     {
       id: "fat-loss", goal: "cut", name: "تنشيف وحرق دهون", level: "مبتدئ", daysPerWeek: "4 أيام / أسبوع",
       dayChips: ["جسم كامل 1", "جسم كامل 2", "جسم كامل 3", "جسم كامل 4"],
-      desc: "تمارين مركبة للجسم كله 4 أيام بتحافظ على عضلاتك وإنت في عجز سعرات. تمارين البطن مش بتحرق دهون البطن بالذات، فالكور هنا تمرين واحد في اليوم. اتبعه مع عجز بسيط في السعرات ومشي يومي عشان النتيجة تبان. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
+      desc: "تمارين مركبة للجسم كله 4 أيام بتحافظ على عضلاتك وإنت في عجز سعرات. تمارين البطن مش بتحرق دهون البطن بالذات، فالكور هنا تمرينين بس في الأسبوع. اتبعه مع عجز بسيط في السعرات ومشي يومي عشان النتيجة تبان. قاعدة الزيادة: لما توصل لأعلى عدد تكرارات في المدى وفاضل عندك 1 إلى 3 تكرارات احتياطي، زوّد الوزن من 2 لـ10%.",
     },
   ];
 
