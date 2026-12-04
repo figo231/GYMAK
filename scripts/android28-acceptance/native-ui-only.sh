@@ -23,3 +23,4 @@ cat verification/avatar-storage.txt
 adb shell am instrument -w -e class com.gymak.app.MainScreensThemeTest com.gymak.app.test/androidx.test.runner.AndroidJUnitRunner > verification/main-themes.txt 2>&1
 cat verification/main-themes.txt
 grep -q 'OK (1 test)' verification/main-themes.txt
+# rerun on final code

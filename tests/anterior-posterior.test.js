@@ -6,7 +6,7 @@ describe("anterior/posterior program", () => {
     const p = S.getPrograms().find((x) => x.id === "anterior-posterior");
     expect(p).toBeTruthy();
     const days = S.getProgramDays("anterior-posterior");
-    expect(days.map((d) => d.title)).toEqual(["أمامي 1 (قوة)", "خلفي 1 (قوة)", "أمامي 2 (تضخيم)", "خلفي 2 (تضخيم)"]);
+    expect(days.map((d) => d.title)).toEqual(["Anterior 1 (قوة)", "Posterior 1 (قوة)", "Anterior 2 (تضخيم)", "Posterior 2 (تضخيم)"]);
     expect(p.dayChips).toEqual(days.map((d) => d.title));
     const ids = days.flatMap((d) => d.exercises.map((e) => e.id));
     expect(ids.length).toBe(24);
@@ -27,7 +27,7 @@ describe("anterior/posterior 6-day and images", () => {
       const ids = days.flatMap((d) => d.exercises.map((e) => e.id));
       expect(ids.length).toBe(n * 6);
       expect(new Set(ids).size).toBe(ids.length);
-      days.forEach((d, i) => expect(d.title.startsWith(i % 2 ? "خلفي" : "أمامي")).toBe(true));
+      days.forEach((d, i) => expect(d.title.startsWith(i % 2 ? "Posterior" : "Anterior")).toBe(true));
       for (const x of ids) expect(getExerciseFrames(x), x).toBeTruthy();
     }
   });

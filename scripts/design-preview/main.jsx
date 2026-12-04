@@ -16,6 +16,7 @@ import Store from "../../src/lib/store/gymakStore";
 import Dashboard from "../../src/pages/Dashboard/Dashboard";
 import SplashScreen from "../../src/components/SplashScreen";
 import { setAthleteDefaults } from "../../src/components/brand/Athlete";
+import Programs from "../../src/pages/Programs/Programs";
 import BottomNav from "../../src/components/layout/BottomNav";
 
 const q = new URLSearchParams(location.search);
@@ -42,8 +43,8 @@ try {
 function Frame() {
   return (
     <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
-      <MemoryRouter initialEntries={["/"]}>
-        <div className="app"><Dashboard /></div>
+      <MemoryRouter initialEntries={[screen === "programs" ? "/programs" : "/"]}>
+        <div className="app">{screen === "programs" ? <Programs /> : <Dashboard />}</div>
         <BottomNav />
       </MemoryRouter>
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
