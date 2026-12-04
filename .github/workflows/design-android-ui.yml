@@ -2,7 +2,7 @@ name: Design branch Android UI check (artifact only, no publish)
 on:
   push:
     branches: [design/gymak-identity-v1]
-    paths: [.github/workflows/design-android-ui.yml]
+    paths: [.github/workflows/design-android-ui.yml, scripts/android28-acceptance/native-ui-only.sh]
 concurrency:
   group: design-android-ui
   cancel-in-progress: false
