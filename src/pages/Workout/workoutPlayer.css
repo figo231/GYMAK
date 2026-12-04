@@ -12,3 +12,11 @@
 .wp-all button.cur{border-color:var(--accent,#ff741b)}
 .wp-all button.cur b{background:var(--accent,#ff741b);color:#111}
 .wp-all button.done{opacity:.6}
+
+.wp-swap-open{display:block;margin:-4px 0 14px;border:1px solid #8884;background:transparent;color:var(--accent,#ff741b);font:inherit;font-size:12px;font-weight:700;padding:9px 13px;border-radius:12px;cursor:pointer}
+.wp-swap-note{margin:-4px 0 14px}
+.wp-swap{display:grid;gap:8px;padding:14px;margin:0 0 16px;border:1px solid #ff781b40;border-radius:16px;background:#ff781b0a}
+.wp-swap>button{display:grid;gap:3px;text-align:start;padding:12px;border:1px solid #8884;border-radius:12px;background:var(--card-glass,#18191d);color:inherit;font:inherit;cursor:pointer}
+.wp-swap b{font-size:14px}
+.wp-swap small{color:var(--text-secondary);font-size:12px}
+.wp-swap .wp-swap-close{border:0;background:transparent;color:var(--text-secondary);font-size:12px;text-align:center;padding:6px}

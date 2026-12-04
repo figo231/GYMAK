@@ -24,6 +24,29 @@ export function selectWorkoutExercise(session,index,now=Date.now()) {
   if (index===session.cursor) return session;
   return {...session,cursor:index,updatedAt:now};
 }
+// Swap the exercise at index for another one from the library (machine busy, no rack).
+// Only before a set is logged on that exercise, and never a duplicate of one already in the session.
+// The replacement brings its own sets, reps and unit; the slot and the pointer stay put.
+export function swapWorkoutExercise(session, index, replacement, now = Date.now()) {
+  if (!session || session.status !== 'active') throw Error('workout_not_active');
+  if (!Number.isInteger(index) || index < 0 || index >= session.exercises.length) throw Error('invalid_workout_exercise');
+  if (!replacement || !replacement.id) throw Error('invalid_workout_exercise');
+  const row = session.exercises[index];
+  if (row.completed.length) throw Error('workout_exercise_has_sets');
+  if (row.id === replacement.id) return session;
+  if (session.exercises.some((e, i) => i !== index && e.id === replacement.id)) throw Error('workout_exercise_duplicate');
+  const next = JSON.parse(JSON.stringify(session));
+  next.exercises[index] = {
+    id: replacement.id,
+    name: String(replacement.name || replacement.id),
+    sets: Math.min(20, Math.max(1, Math.floor(Number(replacement.sets) || row.sets))),
+    reps: Math.min(100, Math.max(1, Math.floor(Number(replacement.reps) || row.reps))),
+    unit: replacement.unit || row.unit || 'reps',
+    completed: [],
+  };
+  next.updatedAt = now;
+  return next;
+}
 // Heavier sets need longer rest: 3 min at 6 reps or fewer, 2 min up to 10, 90 s above (Schoenfeld 2016: 3 min beat 1 min for strength and hypertrophy).
 export function restSecondsForReps(reps){const r=Number(reps)||0;return r<=6?180:r<=10?120:90;}
 export function nextWorkoutSet(session,{exerciseId,requestId,weight,reps,rir=null,now=Date.now(),restSeconds}) {

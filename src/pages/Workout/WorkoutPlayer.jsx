@@ -1,4 +1,5 @@
 import {progressionSuggestion} from "../../lib/workoutIntelligence";
+import {findAlternatives} from "../../lib/alternatives";
 import {useState,useEffect,useRef} from 'react';
 import {Link} from 'react-router-dom';
 import Store from '../../lib/store/gymakStore';
@@ -14,7 +15,7 @@ import {useWakeLock} from '../../hooks/useWakeLock';
 const text=(ar,en)=>isEn()?en:ar;
 export default function WorkoutPlayer(){
  useStoreVersion();const writing=useRef(false);const session=Store.getWorkoutSession();
- const [selected,setSelected]=useState([]),[error,setError]=useState(''),[weight,setWeight]=useState(''),[reps,setReps]=useState('10'),[rir,setRir]=useState(''),[saving,setSaving]=useState(false),[confirmFinish,setConfirmFinish]=useState(false),[now,setNow]=useState(Date.now());
+ const [selected,setSelected]=useState([]),[error,setError]=useState(''),[weight,setWeight]=useState(''),[reps,setReps]=useState('10'),[rir,setRir]=useState(''),[saving,setSaving]=useState(false),[confirmFinish,setConfirmFinish]=useState(false),[swapOpen,setSwapOpen]=useState(false),[now,setNow]=useState(Date.now());
  const active=Store.getActiveProgram(),days=active?Store.getProgramDays(active.id):[];
  useWakeLock(!!session);
  const current=session?.exercises[session.cursor],summary=session?workoutSummary(session,now):null;
@@ -25,6 +26,13 @@ export default function WorkoutPlayer(){
  function finish(){try{Store.finishWorkoutSession(session.id);setConfirmFinish(false);}catch{setError(text('التمرين ماتقفلش. جرّب تاني.','Could not finish. Try again.'));}}
  const all=Store.getExercises();
  const guidance=current?progressionSuggestion(Store.getExerciseLogs(current.id),{targetReps:current.reps,unit:current.unit}):null;
+ const currentFull=current?all.find(e=>e.id===current.id):null;
+ const canSwap=!!current&&current.completed.length===0;
+ const swapCandidates=currentFull?findAlternatives(currentFull,all,{limit:12}).filter(a=>!session.exercises.some(e=>e.id===a.id)).slice(0,6):[];
+ function swapTo(id){
+  try{Store.swapWorkoutExercise(session.id,session.cursor,id);setSwapOpen(false);setError('');}
+  catch{setError(text('التبديل ماتحفظش. جرّب تاني.','The swap was not saved. Try again.'));}
+ }
  return <div className="workout-player">
   <DetailTopBar title={text('وضع التمرين','Workout player')} backTo="/exercises" />
   {error&&<p role="alert" className="wp-error">{error}</p>}
@@ -39,6 +47,12 @@ export default function WorkoutPlayer(){
    <ol className="wp-all" aria-label={text('كل تمارين اليوم','All exercises today')}>{session.exercises.map((e,i)=>{const done=e.completed.length>=e.sets;return <li key={e.id}><button type="button" className={(i===session.cursor&&!summary.allDone?'cur ':'')+(done?'done':'')} aria-current={i===session.cursor&&!summary.allDone?'step':undefined} onClick={()=>{try{Store.selectWorkoutExercise(session.id,i);setError('');}catch{setError(text('مقدرناش نفتح التمرين ده. جرّب تاني.','Could not open that exercise. Try again.'));}}}><b>{i+1}</b><span>{e.name}</span><em>{done?'✓':e.completed.length+'/'+e.sets}</em></button></li>;})}</ol>
    {summary.allDone?<section className="wp-summary"><h2>{text('خلصت كل المجموعات','All sets complete')}</h2><p>{text('اقفل التمرين عشان تشوف ملخصك.','Finish your workout to see your summary.')}</p><button type="button" className="wp-primary" onClick={finish}>{text('إنهاء وحفظ الملخص','Finish and save summary')}</button></section>:<>
     <div className="wp-exercise-title"><span>{session.cursor+1} / {session.exercises.length}</span><h3>{current.name}</h3><Link to={'/exercise/'+encodeURIComponent(current.id)}>{text('الشرح','How to')}</Link></div>
+    {canSwap?<button type="button" className="wp-swap-open" aria-expanded={swapOpen} onClick={()=>setSwapOpen(v=>!v)}>{text('الجهاز مشغول؟ بدّل التمرين','Machine busy? Swap this exercise')}</button>:<p className="wp-muted wp-swap-note">{text('سجلت مجموعات في التمرين ده، فمش هينفع نبدله دلوقتي.','You already logged sets here, so it cannot be swapped now.')}</p>}
+    {swapOpen&&canSwap&&<div className="wp-swap" role="group" aria-label={text('بدائل لنفس العضلة','Same-muscle alternatives')}>
+      <p className="wp-muted">{text('بدائل لنفس العضلة، بكل واحد عدد مجموعاته وعدّاته. مش هيتسجل حاجة غير لما تسجل مجموعتك.','Same-muscle alternatives, each with its own sets and reps. Nothing is logged until you log your own set.')}</p>
+      {swapCandidates.length===0?<p className="wp-muted">{text('مفيش بديل متاح لنفس العضلة دلوقتي.','No alternative for this muscle right now.')}</p>:swapCandidates.map(a=><button key={a.id} type="button" onClick={()=>swapTo(a.id)}><b>{a.name}</b><small>{[a.equipment,a.difficulty,a.sets&&a.reps?`${a.sets}×${a.reps}`:null].filter(Boolean).join(' · ')}</small></button>)}
+      <button type="button" className="wp-swap-close" onClick={()=>setSwapOpen(false)}>{text('إلغاء','Cancel')}</button>
+    </div>}
     <div className="wp-demo"><div className="wp-media-fallback"><b>{current.name}</b><span>{text("الصورة مش متاحة هنا. شرح الأداء محفوظ في صفحة التمرين.","Image unavailable here. Open the exercise for saved form instructions.")}</span></div><ExerciseAnim exerciseId={current.id} still alt={current.name}/></div>
     <div className="wp-set-dots">{Array.from({length:current.sets},(_,i)=><span key={i} className={i<current.completed.length?'done':i===current.completed.length?'current':''}>{i<current.completed.length?'✓':i+1}</span>)}</div>
     {remaining(session.restUntil,Math.max(now,Date.now()))>0&&<div className="wp-rest" role="status"><span>{text('راحة. خُد وقتك','REST. TAKE YOUR TIME')}</span><b>{fmtClock(remaining(session.restUntil,Math.max(now,Date.now())))}</b><small>{text('المؤقت مش بيمنعك تسجل لما تكون جاهز','Log your next set when you are ready')}</small></div>}

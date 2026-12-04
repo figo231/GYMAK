@@ -1,7 +1,7 @@
 import {validSavedState} from "../savedStateShape";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
 import {LIMITS} from "../sync/validate";
-import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel} from "../workoutSession";
+import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel} from "../workoutSession";
 import { GYM_EXPANSION_MORE } from "../content/gymExpansionMore";
 import {GYM_EXPANSION} from "../content/gymExpansion";
 /* =========================================================
@@ -1311,6 +1311,16 @@ let ownerView = false;
     selectWorkoutExercise(sessionId,index){
       const current=this.getWorkoutSession();if(!current||current.id!==sessionId||current.status!=='active')throw Error('workout_session_changed');
       const next=selectWorkoutExerciseModel(current,index);
+      if(next===current)return current;
+      const s=load();s.workoutSession=next;
+      if(!save(s))throw Error('workout_save_failed');return this.getWorkoutSession();
+    },
+    swapWorkoutExercise(sessionId,index,exerciseId){
+      const current=this.getWorkoutSession();if(!current||current.id!==sessionId||current.status!=='active')throw Error('workout_session_changed');
+      const allowed=new Map(this.getExercises().map(e=>[e.id,e]));
+      const replacement=allowed.get(exerciseId);
+      if(!replacement)throw Error('workout_exercise_unknown');
+      const next=swapWorkoutExerciseModel(current,index,replacement);
       if(next===current)return current;
       const s=load();s.workoutSession=next;
       if(!save(s))throw Error('workout_save_failed');return this.getWorkoutSession();
