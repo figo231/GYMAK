@@ -59,3 +59,5 @@ if (T) new MutationObserver(() => {
   if (t && t.textContent !== T[0]) t.textContent = T[0];
   if (s && !s.textContent.includes(T[1])) s.textContent = "4 تمارين مقترحة. الأول: " + T[1];
 }).observe(document.body, { childList: true, subtree: true, characterData: true });
+// preview only: load lazy images eagerly so headless screenshots show every thumbnail
+new MutationObserver(() => document.querySelectorAll('img[loading="lazy"]').forEach((i) => i.removeAttribute("loading"))).observe(document.documentElement, { childList: true, subtree: true });
