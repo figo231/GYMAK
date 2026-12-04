@@ -1469,6 +1469,11 @@ let ownerView = false;
       const mode = this.getGoalMode();
       // The goal comes first for everyone: cutting points at the cut program, and
       // a man cutting at home was being sent to Push Pull Legs because of gender.
+      // Women only see women's programs (getPrograms), so the cut/recomp picks must come from that set.
+      if (s.profile.gender === "female") {
+        if (mode === "cut") return "w-tone-body";
+        if (mode === "recomp") return "w-gym-beginner-3";
+      }
       if (mode === "cut") return "fat-loss";
       if (mode === "recomp") return "full-body";
       if (s.profile.gender === "female") {
