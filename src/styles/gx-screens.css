@@ -91,11 +91,6 @@ html.ath.pro-ui .nav-item.active { background: none; color: var(--gx-t1); }
 html.ath.pro-ui .nav-item.active .nav-icon-chip { background: var(--gx-grad); box-shadow: 0 6px 16px var(--gx-o-a30); }
 html.ath.pro-ui .nav-item.active svg { stroke: var(--gx-t-on-o); transform: none; }
 html.ath.pro-ui .nav-item.active span:last-child { font-weight: 700; }
-@media (min-width: 1100px) {
-  html.ath.pro-ui .bottom-nav { position: fixed; inset: 0 0 0 auto; width: 92px; height: 100vh; padding: 16px 10px; background: none; display: flex; align-items: center; pointer-events: none; }
-  html.ath.pro-ui .bottom-nav-inner { pointer-events: auto; flex-direction: column; width: 100%; max-width: none; border-radius: 28px; padding: 10px 6px; gap: 6px; }
-  html.ath.pro-ui .nav-item { width: 100%; flex: none; padding: 8px 0; }
-}
 html.ath.pro-ui .onboarding-screen { justify-content: center !important; padding: 72px 20px 28px !important; min-height: 100dvh; }
 html.ath.pro-ui .auth-card select, html.ath.pro-ui .edit-field select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237C8493' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>"); background-repeat: no-repeat; background-position: left 14px center; text-align: start; }
 html.ath.pro-ui .auth-field > .auth-input-wrap ~ * { font-size: 12.5px; line-height: 1.6; font-weight: 500; color: var(--gx-t3); margin: 6px 2px 0; }
@@ -104,3 +99,23 @@ html.ath.pro-ui .auth-legal a { color: var(--gx-o-hi); font-weight: 600; }
 html.ath.pro-ui .auth-terms-check { align-items: center !important; gap: 10px !important; margin: 4px 0 10px; }
 html.ath.pro-ui .auth-terms-check input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: var(--gx-o); }
 html.ath.pro-ui .auth-field .gx-hint { display: block; }
+
+/* ---------- desktop web (>=1100px): real shell, not a stretched phone ---------- */
+@media (min-width: 1100px) {
+  html.ath.pro-ui { --gx-shell: min(1040px, calc(100vw - 260px)); }
+  html.ath.pro-ui .app:not(.auth-app) { max-width: var(--gx-shell); padding-top: 28px; }
+  html.ath.pro-ui .bottom-nav { position: fixed; top: 0; bottom: 0; left: auto; right: auto; inset-inline-start: calc(50% - var(--gx-shell) / 2 - 112px); width: 92px; padding: 0; background: none; display: flex; align-items: center; pointer-events: none; z-index: 40; }
+  html.ath.pro-ui .bottom-nav-inner { pointer-events: auto; flex-direction: column; width: 100%; max-width: none; border-radius: 28px; padding: 10px 6px; gap: 6px; }
+  html.ath.pro-ui .nav-item { width: 100%; flex: none; padding: 8px 0; }
+  /* home: two-column dashboard */
+  html.ath.pro-ui .home.gx-home { max-width: none; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 18px; align-items: start; grid-auto-flow: row dense; }
+  html.ath.pro-ui .home.gx-home .gx-hero .gx-hero-bg .gx-figure { max-width: 40%; }
+  html.ath.pro-ui .home.gx-home .gx-hero > .gx-hero-body { margin-inline-start: 0; }
+  html.ath.pro-ui .home.gx-home > .gx-top, html.ath.pro-ui .home.gx-home > .gx-hero, html.ath.pro-ui .home.gx-home > .gx-quick, html.ath.pro-ui .home.gx-home > .gx-strip, html.ath.pro-ui .home.gx-home > .gx-cards { grid-column: 1 / -1; }
+  html.ath.pro-ui .home.gx-home > .gx-hero { min-height: 320px !important; }
+  html.ath.pro-ui .home.gx-home .gx-hero > .gx-hero-body { width: 46% !important; }
+  html.ath.pro-ui .home.gx-home .gx-hero-bg .gx-figure { max-width: 50%; }
+  html.ath.pro-ui .home.gx-home > .gx-cards { grid-template-columns: repeat(4, 1fr) !important; }
+  html.ath.pro-ui .home.gx-home > .gx-strip { grid-template-columns: repeat(3, 1fr); }
+  html.ath.pro-ui .gx-home .gx-cards .gx-c-prog, html.ath.pro-ui .gx-home .gx-actions { grid-column: 1 / -1; }
+}
