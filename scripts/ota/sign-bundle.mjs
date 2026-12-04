@@ -7,7 +7,7 @@ const u=new URL(url);if(u.origin!=='https://github.com'||u.pathname!==`/figo231/
 const plain=fs.readFileSync(input),aes=crypto.randomBytes(16),iv=crypto.randomBytes(16);
 const cipher=crypto.createCipheriv('aes-128-cbc',aes,iv);const encrypted=Buffer.concat([cipher.update(plain),cipher.final()]);
 const wrap=b=>crypto.privateEncrypt({key,padding:crypto.constants.RSA_PKCS1_PADDING},b);
-const payload={schema:1,enabled:true,version,nativeBuild:Number(native),channel,url,expiresAt:new Date(Date.now()+7*86400000).toISOString(),checksum:wrap(crypto.createHash('sha256').update(plain).digest()).toString('hex'),sessionKey:iv.toString('base64')+':'+wrap(aes).toString('base64')};
+const payload={schema:1,enabled:true,version,nativeBuild:Number(native),channel,url,expiresAt:new Date(Date.now()+30*86400000).toISOString(),checksum:wrap(crypto.createHash('sha256').update(plain).digest()).toString('hex'),sessionKey:iv.toString('base64')+':'+wrap(aes).toString('base64')};
 const raw=Buffer.from(JSON.stringify(payload));const envelope={payload:raw.toString('base64'),signature:crypto.sign('sha256',raw,key).toString('base64')};
 fs.mkdirSync(out,{recursive:true});fs.writeFileSync(out+'/bundle.zip',encrypted);fs.writeFileSync(out+'/stable.json',JSON.stringify(envelope));
 console.log('Signed bundle and authenticated release manifest written. Nothing published.');
