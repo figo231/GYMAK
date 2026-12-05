@@ -1,5 +1,5 @@
 import {validSavedState} from "../savedStateShape";
-import {GOAL_MODES,kcalPerKg} from "../goalModes";
+import {GOAL_MODES,kcalPerKg,applyCalorieFloor} from "../goalModes";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
 import {LIMITS} from "../sync/validate";
 import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel} from "../workoutSession";
@@ -195,6 +195,8 @@ let ownerView = false;
 
   // ===== Food database (approximate values per 100g, unless pieceWeight given) =====
   // kcal/protein/carbs/fat per 100g. pieceWeight (grams) used when someone counts by حبة/رغيف/etc.
+  // Provenance: per-100 g values are USDA FoodData Central style reference values (checked: Atwater 4/4/9 consistency on all entries,
+  // 0 outliers). Egyptian composite dishes (kushari, ful, taameya...) are estimates that vary by recipe. Values are not medical data.
   const FOOD_DB = [
     ...EGYPT_FOODS,
     { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "chicken", "دجاج مشوي", "دجاج", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
@@ -1655,7 +1657,8 @@ let ownerView = false;
         if (goal < latest.weight - 1) base -= 400; // cutting
         else if (goal > latest.weight + 1) base += 300; // bulking
       }
-      return Math.round(base);
+      // Never show a target under the safety floor (1,200 women / 1,500 men), see goalModes.js.
+      return applyCalorieFloor(base, s.profile.gender);
     },
 
     getGoalModes() {

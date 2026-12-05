@@ -43,6 +43,7 @@ export default function MacroCalculator({ onClose }) {
               <div><b dir="ltr">{r.fat} {tx("جم")}</b><span>{tx("دهون")}</span></div>
             </div>
             <p className="notif-note">{tx("دهون 25% من السعرات والباقي كارب. تقدير عام على وزنك وهدفك، مش قياس حرق فعلي، ومش بديل لخطة مختص.")}</p>
+            <p className="notif-note">{tx("لو عندك مرض في الكلى أو حامل أو بترضّع أو تحت 18 سنة، اسأل دكتور قبل ما تمشي على أرقام البروتين دي. الأرقام دي من حاسبة عامة والحد الأدنى للسعرات فيها 1200 للستات و1500 للرجال.")}</p>
             {latest && Math.abs(Store.fromDisplayWeight(Number(weight)) - latest.weight) > 0.05 && (
               <p className="notif-note">{tx("الأرقام دي على الوزن اللي كتبته. هدف اليوم في صفحة الأكل بيتحسب من آخر وزن سجلته.")}</p>
             )}

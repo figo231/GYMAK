@@ -3,6 +3,8 @@ import { parseNumberInput } from "../../lib/numInput";
 import { fmt } from "../../lib/format";
 import { setsRepsFull } from "../../lib/exerciseMeta";
 import { tx, txf } from "../../lib/i18n/tx";
+import { GOAL_MODES } from "../../lib/goalModes";
+import { goalWeightWarning } from "../../lib/profileLogic";
 
 export function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -128,12 +130,12 @@ export function planAnswer(ctx, store = Store) {
   }
 
   if (weight) {
-    const protein = Math.round(weight * (ctx.goal === "cut" ? 2 : 1.8));
+    const protein = Math.round(weight * (ctx.goal === "cut" ? GOAL_MODES.cut.protein : GOAL_MODES.bulk.protein)); // same table as the Food page
     parts.push(txf("التغذية: بروتينك اليومي حوالي {0} جم.", [protein]));
     if (ctx.goal === "cut") {
-      parts.push(tx("خلي عجز السعرات 400-500 سعرة تحت احتياجك، وامشي 30-45 دقيقة يوميًا. المعدل الواقعي للخسارة 0.5-1% من وزنك في الأسبوع."));
+      parts.push(tx("ابدأ بعجز حوالي 300 إلى 500 سعرة تحت احتياجك، مع مشي يومي. المعدل العملي للخسارة لحد حوالي 1% من وزنك في الأسبوع، والأبطأ أسهل في الحفاظ على العضل. ده إرشاد عملي مش رقم مثبت لكل الناس، وما تنزلش تحت 1200 سعرة (ستات) أو 1500 (رجال) من غير دكتور."));
     } else if (ctx.goal === "bulk") {
-      parts.push(tx("زوّد 250-400 سعرة فوق احتياجك، والزيادة الواقعية 0.25-0.5% من وزنك في الأسبوع."));
+      parts.push(tx("زوّد حوالي 250 إلى 400 سعرة فوق احتياجك، والزيادة العملية حوالي 0.25 إلى 0.5% من وزنك في الأسبوع. ده إرشاد عملي مش رقم مثبت لكل الناس."));
     } else {
       parts.push(tx("خلي سعراتك قريبة من احتياجك، والبروتين موزّع على 3-4 وجبات."));
     }
@@ -141,7 +143,7 @@ export function planAnswer(ctx, store = Store) {
 
   if (ctx.weightKg && ctx.heightCm) {
     const bmi = +(ctx.weightKg / Math.pow(ctx.heightCm / 100, 2)).toFixed(1);
-    parts.push(txf("مؤشر كتلة الجسم بالأرقام اللي كتبتها: {0}.", [bmi]));
+    parts.push(txf("مؤشر كتلة الجسم بالأرقام اللي كتبتها: {0}. ده تقدير عام مبيفرّقش بين العضل والدهون.", [bmi]));
   }
 
   parts.push(tx("الخطة دي اقتراح مبني على قواعد جاهزة وبياناتك، مش برنامج مخصص من مدرب حقيقي ولا تشخيص طبي."));
@@ -216,19 +218,19 @@ export function answerFor(q) {
   if (text.includes("أكل") || text.includes("اكل") || text.includes("غذائ") || text.includes("تغذية") || text.includes("بروتين") || text.includes("دايت")) {
     const latest = Store.getLatestWeight();
     if (latest) {
-      const protein = Math.round(latest.weight * 1.8);
+      const protein = Store.getProteinTarget() || Math.round(latest.weight * 1.8);
       const cutting = text.includes("تنشيف") || text.includes("خس") || text.includes("نزل وزن");
       const bulking = text.includes("تضخيم") || text.includes("زياد") || text.includes("بلك");
       let extra = "";
-      if (cutting) extra = tx(" ولو هدفك تنشيف، خلي عجز السعرات معقول (300-500 سعرة تحت احتياجك) عشان محتفظش بالعضل.");
-      if (bulking) extra = tx(" ولو هدفك تضخيم، زوّد 250-400 سعرة فوق احتياجك مع تدريب مقاومة منتظم.");
-      return txf(`بوزنك الحالي ({0} كجم)، هدف بروتين معقول يوميًا حوالي {1} جم. وزّعه على 3-4 وجبات، وخلي الكارب حوالين وقت التمرين.{2}`, [fmt(latest.weight), protein, extra]);
+      if (cutting) extra = tx(" ولو هدفك تنشيف، خلي عجز السعرات معقول (حوالي 300 إلى 500 سعرة تحت احتياجك، إرشاد عملي) عشان تحافظ على العضل.");
+      if (bulking) extra = tx(" ولو هدفك تضخيم، زوّد حوالي 250 إلى 400 سعرة فوق احتياجك مع تدريب مقاومة منتظم (إرشاد عملي).");
+      return txf(`بوزنك الحالي ({0} كجم)، هدف بروتين معقول يوميًا حوالي {1} جم. وزّعه على 3-4 وجبات لو ده يريحك. المهم إجمالي اليوم، وتوقيت الوجبات تأثيره صغير. لو عندك مرض في الكلى أو حامل أو بترضّع اسأل دكتور الأول.{2}`, [fmt(latest.weight), protein, extra]);
     }
     return tx("سجّل وزنك الأول من الصفحة الرئيسية عشان أقدر أحسبلك احتياجك من البروتين بدقة.");
   }
 
   if (text.includes("وجع") || text.includes("ألم") || text.includes("الم ") || text.includes("إصاب") || text.includes("اصاب")) {
-    return tx("لو حاسس بألم فعلي (مش مجرد تعب عضلي عادي)، وقف التمرين اللي بيوجعك فورًا ولا تكمل عليه. الراحة والثلج بيساعدوا في أول 48 ساعة، ولو الألم استمر أو كان قوي، لازم تشوف دكتور عظام أو مختص علاج طبيعي بدل ما تكمل تمرين. أنا مش بديل عن استشارة طبية.");
+    return tx("لو حاسس بألم فعلي (مش مجرد تعب عضلي عادي)، وقف التمرين اللي بيوجعك فورًا ولا تكمل عليه. في أول أيام الإصابة البسيطة خلّي الراحة نسبية وارجع للحركة الخفيفة بالتدريج على قد ما الألم يسمح (المراجع الحديثة بتتحفظ على الثلج والمسكنات المضادة للالتهاب). ولو الألم استمر أو كان قوي أو معاه ورم أو خدر، لازم تشوف دكتور عظام أو مختص علاج طبيعي بدل ما تكمل تمرين. أنا مش بديل عن استشارة طبية.");
   }
 
   if (text.includes("كسل") || text.includes("مش قادر") || text.includes("تعبان") || text.includes("motivation") || text.includes("مش عايز اكمل")) {
@@ -238,7 +240,7 @@ export function answerFor(q) {
   }
 
   if (text.includes("نوم") || text.includes("راحة") || text.includes("recovery")) {
-    return tx("النوم من أهم عوامل بناء العضل — حاول تاخد 7-8 ساعات، وخلي بين كل تمرين لنفس العضلة يوم أو يومين راحة على الأقل عشان تسترجع صح.");
+    return tx("النوم مهم للاستشفاء — الجهات المتخصصة بتنصح البالغين بـ7 ساعات أو أكتر، وخلي بين كل تمرين لنفس العضلة يوم أو يومين راحة على الأقل عشان تسترجع صح.");
   }
 
   if (text.includes("حلل") || text.includes("تقدم") || text.includes("إحصائ") || text.includes("احصائ")) {
@@ -259,7 +261,7 @@ export function answerFor(q) {
 
   if (text.includes("وزن")) {
     const diff = Store.getWeightDiffOverDays(7);
-    if (diff) return txf(`وزنك اتغيّر {0}{1} كجم آخر أسبوع (من {2} لـ {3}).`, [diff.diff > 0 ? "+" : "", diff.diff, diff.from, diff.to]);
+    if (diff) return txf(`وزنك اتغيّر {0}{1} كجم آخر أسبوع (من {2} لـ {3}). الوزن بيتذبذب من يوم ليوم بسبب المياه والملح والأكل، فبُص على متوسط كذا أسبوع مش على يوم واحد.`, [diff.diff > 0 ? "+" : "", diff.diff, diff.from, diff.to]);
     return tx("سجّل وزنك أكتر من مرة عشان أقدر أتابع تغيّره معاك.");
   }
 
@@ -280,7 +282,8 @@ export function resolveGoalAnswer(val) {
   const n = parseNumberInput(val);
   if (n != null) {
     Store.setGoalWeight(n);
-    return txf(`تمام، هدفك الجديد هو {0} كجم. هتلاقيه محدث في الصفحة الرئيسية.`, [fmt(n)]);
+    const warn = goalWeightWarning(n, Store.getProfile().heightCm);
+    return txf(`تمام، هدفك الجديد هو {0} كجم. هتلاقيه محدث في الصفحة الرئيسية.`, [fmt(n)]) + (warn ? "\n\n" + warn : "");
   }
   return tx("محدّش أي تغيير في الهدف.");
 }

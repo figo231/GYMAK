@@ -39,7 +39,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { useSyncStatus } from "../../hooks/useSyncStatus";
 import AppLockSheet from "./AppLockSheet";
 import { isLockEnabled } from "../../lib/appLock";
-import { HEIGHT_RANGE, GOAL_RANGE_KG, validHeight, validGoalKg, bmiCategory, arDateFull, coachLine, xpToNext, timeAgoAr, exercisesWord } from "../../lib/profileLogic";
+import { HEIGHT_RANGE, GOAL_RANGE_KG, validHeight, validGoalKg, bmiCategory, goalWeightWarning, arDateFull, coachLine, xpToNext, timeAgoAr, exercisesWord } from "../../lib/profileLogic";
 import { tx, txf } from "../../lib/i18n/tx";
 
 // Keyboard + screen-reader support for clickable rows that are not <button>s.
@@ -213,6 +213,7 @@ export default function Profile({ panel = null }) {
     const kg = Store.fromDisplayWeight(parseNumberInput(val));
     if (!validGoalKg(kg)) { toast(txf(`الوزن المستهدف لازم يكون بين {0} و {1} كجم.`, [GOAL_RANGE_KG[0], GOAL_RANGE_KG[1]])); return; }
     Store.setGoalWeight(kg); refresh();
+    { const w = goalWeightWarning(kg, Store.getProfile().heightCm); if (w) toast(w); }
   }
 
   // ===== Share =====

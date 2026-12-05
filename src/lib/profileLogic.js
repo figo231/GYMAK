@@ -10,6 +10,8 @@ export const GOAL_RANGE_KG = [30, 300];
 export const validHeight = (cm) => Number.isFinite(cm) && cm >= HEIGHT_RANGE[0] && cm <= HEIGHT_RANGE[1];
 export const validGoalKg = (kg) => Number.isFinite(kg) && kg >= GOAL_RANGE_KG[0] && kg <= GOAL_RANGE_KG[1];
 
+// BMI categories are the WHO adult cut-offs (18.5, 25, 30), https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight
+// BMI is a screening number: it does not tell muscle from fat, and the same cut-offs are used for every adult here.
 export function bmiCategory(bmi) {
   if (bmi == null || !Number.isFinite(Number(bmi)) || bmi <= 0) return "";
   if (bmi < 18.5) return tx("نحافة");
@@ -22,6 +24,16 @@ const MONTHS = [tx("يناير"), tx("فبراير"), tx("مارس"), tx("أبر
 export function arDateFull(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
   return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : iso || "";
+}
+
+// Warning (never a block) shown after someone saves a goal weight that lands under the WHO "underweight"
+// line (BMI 18.5) for their height. Returns "" when there is nothing to say or the height is unknown.
+export function goalWeightWarning(goalKg, heightCm) {
+  const g = Number(goalKg), h = Number(heightCm);
+  if (!Number.isFinite(g) || !Number.isFinite(h) || h < HEIGHT_RANGE[0] || h > HEIGHT_RANGE[1]) return "";
+  const bmi = g / ((h / 100) ** 2);
+  if (bmi >= 18.5) return "";
+  return tx("ملحوظة: الوزن المستهدف ده يدّي مؤشر كتلة جسم تحت 18.5 (أقل من الوزن الطبيعي حسب منظمة الصحة العالمية). اتكلم مع دكتور أو أخصائي تغذية قبل ما تمشي عليه.");
 }
 
 // One honest line for the AI-coach card, based on real activity.

@@ -12,7 +12,7 @@ import Store from "../../lib/store/gymakStore";
 import { fmt } from "../../lib/format";
 import { usePrompt } from "../../hooks/useDialog";
 import { useToast } from "../../hooks/useToast";
-import { HEIGHT_RANGE, GOAL_RANGE_KG, validHeight, validGoalKg, bmiCategory, xpToNext, exercisesWord } from "../../lib/profileLogic";
+import { HEIGHT_RANGE, GOAL_RANGE_KG, validHeight, validGoalKg, bmiCategory, goalWeightWarning, xpToNext, exercisesWord } from "../../lib/profileLogic";
 import { buzz } from "../../lib/haptics";
 import { getWater } from "../../lib/water/water";
 import { sparkPoints, heroState, parseWeightForm, relDayAr, weightChangeView, streakAtRisk, logUnitText, logLoadText } from "../../lib/homeLogic";
@@ -42,6 +42,7 @@ export default function Dashboard() {
   const [showWeightSheet, setShowWeightSheet] = useState(false);
   const [shareToday, setShareToday] = useState(null);
   const kcalToday = useMemo(() => Store.getTodayFoodLog().totalKcal, [version]);
+  const kcalTarget = useMemo(() => Store.getDailyCalorieTarget(), [version]);
 
   const data = useMemo(() => {
     const profile = Store.getProfile();
@@ -93,6 +94,7 @@ export default function Dashboard() {
     const kg = Store.fromDisplayWeight(parseNumberInput(val));
     if (!validGoalKg(kg)) { toast(txf(`الوزن المستهدف لازم يكون بين {0} و {1} كجم.`, [GOAL_RANGE_KG[0], GOAL_RANGE_KG[1]])); return; }
     Store.setGoalWeight(kg); refresh();
+    { const w = goalWeightWarning(kg, Store.getProfile().heightCm); if (w) toast(w); }
   }
 
   // Returns an error string for the sheet, or null when saved.
@@ -241,7 +243,7 @@ export default function Dashboard() {
           <span className="gx-card-k">{tx("أكل")}</span>
           <b className="gx-card-v" dir="ltr">{kcalToday}</b>
           <span className="gx-card-s">{tx("سعرات")}</span>
-          <span className="gx-card-bar"><i style={{ width: `${Math.min(100, (kcalToday / 2500) * 100)}%` }} /></span>
+          <span className="gx-card-bar"><i style={{ width: `${Math.min(100, kcalTarget ? (kcalToday / kcalTarget) * 100 : 0)}%` }} /></span>
         </Link>
 
         <div className="glass weight-card gx-card gx-c-weight">

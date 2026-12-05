@@ -1,3 +1,16 @@
+# Release 45: evidence audit (food, weight, water)
+
+See docs/evidence-audit-45-sources.md for the findings table and sources.
+
+BEHAVIOUR CHANGES (old -> new):
+- Calorie target floor: none -> 1200 kcal women / 1500 kcal men (store target and macro calculator).
+- Goal progress: rate needs >=7 days between weigh-ins (was 3); new "unrealistic" status above 1%/week loss or 0.5%/week gain; "behind" copy no longer says speed up.
+- Nutrition streak: adherent band 80-115% of target (was 60-115%).
+- Water default: women 2000 ml (was 2500), men 2500 unchanged.
+- Dashboard food bar: scaled to the real daily target (was fixed 2500).
+- Coach protein uses the same goal table as the Food page.
+- Tips, supplements, Ramadan, coach copy reworded; doctor lines added.
+
 ## Release 44, cardio section for men and women
 
 - 7 new shared cardio exercises (visible to both genders): treadmill-brisk-walk, treadmill-run, stair-climber, jump-rope, burpees, shadow-boxing, sprint-intervals. With the existing incline walk, bike, elliptical, rowing and mountain climbers, the library has 12 cardio moves. Guides 201 to 208. Each has Arabic and English copy, a guide with a source link and two images.

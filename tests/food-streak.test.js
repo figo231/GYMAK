@@ -4,9 +4,10 @@ import { isAdherentDay, foodStreak, foodWeek } from "../src/lib/stats/foodStreak
 const log = (...specs) => specs.map(([date, kcal]) => ({ date, totalKcal: kcal }));
 
 describe("nutrition adherence", () => {
-  it("a day is adherent within 60-115% of target, any log without a target", () => {
+  it("a day is adherent within 80-115% of target, any log without a target", () => {
     expect(isAdherentDay({ totalKcal: 2000 }, 2000)).toBe(true);
-    expect(isAdherentDay({ totalKcal: 1150 }, 2000)).toBe(false); // 57% — underlogged
+    expect(isAdherentDay({ totalKcal: 1150 }, 2000)).toBe(false); // 57% underlogged
+    expect(isAdherentDay({ totalKcal: 1400 }, 2000)).toBe(false); // 70%
     expect(isAdherentDay({ totalKcal: 2400 }, 2000)).toBe(false); // 120% — over
     expect(isAdherentDay({ totalKcal: 500 }, null)).toBe(true);
     expect(isAdherentDay({ totalKcal: 0 }, null)).toBe(false);

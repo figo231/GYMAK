@@ -63,6 +63,7 @@ export default function WaterCard() {
           </div>
         ))}
       </div>
+      <p style={{ fontSize: 10.5, lineHeight: 1.6, color: "var(--text-dim)", margin: "8px 0 0" }}>{tx("الهدف نقطة بداية تقريبية: المرجع الأوروبي للمياه من كل المصادر (بما فيها الأكل) 2 لتر للستات و2.5 للرجال. احتياجك بيزيد مع الحر والتمرين، فاشرب حسب عطشك. مفيش قاعدة 8 أكواب مثبتة.")}</p>
       <div style={{ display: "flex", gap: 6, marginTop: 4 }} aria-hidden="true">
         {days.map((d, i) => (
           <span key={d.date} style={{ flex: 1, textAlign: "center", fontSize: 9.5, fontWeight: i === days.length - 1 ? 800 : 600, color: i === days.length - 1 ? "var(--text-primary)" : "var(--text-dim)" }}>{[tx("ح"), tx("ن"), tx("ث"), tx("ر"), tx("خ"), tx("ج"), tx("س")][new Date(d.date + "T00:00:00").getDay()]}</span>
