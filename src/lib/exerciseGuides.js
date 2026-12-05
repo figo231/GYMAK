@@ -42,6 +42,7 @@ import { APK23_LEG_GUIDES } from "./exerciseGuidesApk23Legs";
 import { APK23_PULL_GUIDES } from "./exerciseGuidesApk23Pull";
 import { WOMEN_GYM_GUIDES } from "./exerciseGuidesWomenGym";
 import { WOMEN_EXPANSION_42_GUIDES } from "./content/womenExpansion42";
+import { CARDIO_GUIDES_44 } from "./content/cardioContent44";
 import { WOMEN_GUIDES } from "./exerciseGuidesWomen";
 import { PRESS_GUIDES } from "./exerciseGuidesBatch4";
 import { THIRD_GUIDES } from "./exerciseGuidesBatch3";
@@ -52,6 +53,7 @@ import { BASIC_GUIDES } from "./exerciseGuidesBatch1";
 // Technique reference: https://www.acefitness.org/certifiednewsarticle/3003/what-are-the-top-3-most-effective-chest-exercises/
 export const EXERCISE_GUIDES = {
 ...GYM_EXPANSION_GUIDES,
+  ...CARDIO_GUIDES_44,
   ...GYM_EXPANSION_MORE_GUIDES,
   ...APK23_WOMEN_STEP_WALL_SIDE_GUIDES,
   ...APK23_WOMEN_INNER_PUMP_CURTSY_GUIDES,

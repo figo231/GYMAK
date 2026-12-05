@@ -22,7 +22,7 @@ describe("gender display: every program, every viewer", () => {
   it("female: sees exactly the women's programs, each resolving to days she can also see in the exercise list", () => {
     S.setGender("female");
     const all = S.getAllPrograms();
-    expect(idsOf(S.getPrograms())).toEqual(idsOf(all.filter((p) => p.only === "female")));
+    expect(idsOf(S.getPrograms())).toEqual(idsOf(all.filter((p) => p.only === "female" || p.only === "both")));
     const visible = new Set(idsOf(S.getExercises()));
     for (const p of S.getPrograms()) {
       const days = S.getProgramDays(p.id);

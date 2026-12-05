@@ -1,3 +1,11 @@
+## Release 44, cardio section for men and women
+
+- 7 new shared cardio exercises (visible to both genders): treadmill-brisk-walk, treadmill-run, stair-climber, jump-rope, burpees, shadow-boxing, sprint-intervals. With the existing incline walk, bike, elliptical, rowing and mountain climbers, the library has 12 cardio moves. Guides 201 to 208. Each has Arabic and English copy, a guide with a source link and two images.
+- 3 cardio programs for both genders (new "only: both" and a new Cardio tab in Programs): cardio-base-3 (beginner base), cardio-intervals-3 (interval fat-loss), cardio-conditioning-3 (conditioning). Men see 8 to 11 programs, women 16 to 19.
+- Intensity guidance in the copy: talk test, weekly minutes (WHO 150 to 300 moderate). Evidence stated honestly: intervals save time rather than burn more fat, fasted cardio not shown better (thin, one small trial in young women), no spot fat loss.
+- Machine moves left out: none. Images are AI-generated, not trainer-certified footage. Sources in docs/cardio-44-sources.md.
+- Tests updated legitimately: guide counts 201 to 208, program counts, women's filter now accepts the "both" cardio programs, "Cardio" translation key. New tests/cardio-release44.test.js.
+
 ## Release 43, women's section expansion
 
 - 18 new women-only exercises covering chest, back, shoulders, arms, legs, core: women's library 34 to 52, total guides 183 to 201. Women's gym subset 21 to 29.

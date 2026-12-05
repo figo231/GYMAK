@@ -22,10 +22,10 @@ describe("achievements", () => {
 describe("programs by goal", () => {
   it("every program has a goal and a template with valid exercises", () => {
     const progs = S.getPrograms();
-    expect(progs.length).toBe(8);
+    expect(progs.length).toBe(11);
     expect(progs.some(p=>p.id==="glutes-tone")).toBe(false);
     for (const p of progs) {
-      expect(["bulk", "cut", "strength", "fitness"]).toContain(p.goal);
+      expect(["bulk", "cut", "strength", "fitness", "cardio"]).toContain(p.goal);
       const days = S.getProgramDays(p.id);
       expect(days.length).toBeGreaterThan(0);
       for (const d of days) { expect(d.exercises.length).toBeGreaterThan(0); expect(d.exercises.every(Boolean)).toBe(true); }

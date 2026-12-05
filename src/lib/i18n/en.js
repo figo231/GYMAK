@@ -2081,6 +2081,7 @@ export const EN = {
 "لون": "Color",
 "لون البشرة": "Skin tone",
 "لياقة": "Fitness",
+"كارديو": "Cardio",
 "لياقة بدنية": "Physical fitness",
 "ليل": "Night",
 "ليلة": "Night",

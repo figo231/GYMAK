@@ -139,7 +139,7 @@ const IMAGE_IDS = {
 };
 
 import { remoteExerciseFrames } from "./content/remoteContent";
-const EXPANSION_IMAGE_IDS = new Set([...GYM_EXPANSION_MORE.map(e => e.id),"pallof-press","single-arm-landmine-press","incline-treadmill-walk","upright-stationary-bike","elliptical-cross-trainer","rowing-ergometer"]);
+const EXPANSION_IMAGE_IDS = new Set([...GYM_EXPANSION_MORE.map(e => e.id),"pallof-press","single-arm-landmine-press","incline-treadmill-walk","upright-stationary-bike","elliptical-cross-trainer","rowing-ergometer","treadmill-brisk-walk","treadmill-run","stair-climber","jump-rope","burpees","shadow-boxing","sprint-intervals"]);
 function resolveExerciseFrames(id) {
   // Rejected/incomplete poses must not be shown as form examples.
   if (["single-arm-cable-chest-press", "barbell-front-squat"].includes(id)) return null;
@@ -166,6 +166,7 @@ const EXTRA_ENGLISH = {
   "pallof-press": "pallof press cable", "single-arm-landmine-press": "single arm landmine press",
   "incline-treadmill-walk": "incline treadmill walk", "upright-stationary-bike": "upright stationary bike",
   "elliptical-cross-trainer": "elliptical cross trainer", "rowing-ergometer": "rowing machine ergometer",
+  "treadmill-brisk-walk": "treadmill brisk walk", "treadmill-run": "treadmill running", "stair-climber": "stair climber machine", "jump-rope": "jump rope", "burpees": "burpee", "shadow-boxing": "shadow boxing", "sprint-intervals": "sprint intervals",
   "dumbbell-floor-press": "dumbbell floor press", "single-arm-cable-chest-press": "single arm cable chest press",
   "chest-supported-db-row": "chest supported dumbbell row", "machine-assisted-pullup": "assisted pull up machine",
   "dumbbell-scaption": "dumbbell scaption", "scapular-wall-slide": "scapular wall slide",
