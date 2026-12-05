@@ -1,5 +1,7 @@
 import { WOMEN_GYM_EXPANSION_MORE, WOMEN_GYM_EXPANSION_MORE_EN } from "./gymExpansionMore";
 import {WOMEN_GYM_EXPANSION,WOMEN_GYM_EXPANSION_EN} from "./gymExpansion";
+import { WOMEN_EXPANSION_42, WOMEN_EXPANSION_42_EN } from "./womenExpansion42";
+import { WOMEN_TEMPLATES_42, WOMEN_PROGRAMS_42, WOMEN_PROGRAMS_42_EN } from "./womenPrograms42";
 // Women-specific built-in content. Everything here carries only: "female" and
 // is hidden from every other user at read time (the store filters on `only`).
 // Stored data is never touched: these are plain built-in seeds, like the rest.
@@ -12,6 +14,7 @@ const ex = (id, name, muscle, muscleLabel, secondary, sets, reps, equipment, dif
 export const WOMEN_EXERCISES = [
   ...WOMEN_GYM_EXPANSION,
   ...WOMEN_GYM_EXPANSION_MORE,
+  ...WOMEN_EXPANSION_42,
   {"id": "w-hip-thrust", "name": "هيب ثراست بالبار", "muscle": "legs", "muscleLabel": "مؤخرة", "secondary": "فخذ خلفي", "sets": 3, "reps": 10, "equipment": "بار", "difficulty": "متوسط", "description": "دفع الحوض بالبار لتقوية الأرداف. ابدئي بوزن خفيف مع مدربة لو الحركة جديدة.", "instructions": ["ثبتي أعلى الظهر على بنش ثابت وحطي وسادة تحت البار على الحوض.", "ثبتي القدمين واشدي البطن وخلي الذقن للداخل.", "ارفعي الحوض لحد ما يبقى في خط الجسم من غير تقويس أسفل الظهر.", "انزلي بتحكم، ووقفي لو فيه ألم."], "custom": false, "only": "female", "venue": "gym"},
   {"id": "w-cable-kickback", "name": "ركل خلفي بالكابل", "muscle": "legs", "muscleLabel": "مؤخرة", "secondary": "فخذ خلفي", "sets": 3, "reps": 12, "equipment": "كابل", "difficulty": "مبتدئ", "description": "عزل للأرداف بالكابل، التكرارات لكل رجل.", "instructions": ["ثبتي حزام الكاحل في بكرة منخفضة وامسكي الجهاز للتوازن.", "اثني ركبة الارتكاز شوية واشدي البطن.", "ادفعي الرجل للخلف بمدى مريح من غير تقويس الظهر أو لف الحوض.", "ارجعي ببطء وبدلي الرجل بعد التكرارات."], "custom": false, "only": "female", "venue": "gym"},
   {"id": "w-bulgarian-split-squat", "name": "بلغاريان سبليت سكوات", "muscle": "legs", "muscleLabel": "فخذ أمامي", "secondary": "مؤخرة", "sets": 3, "reps": 8, "equipment": "دمبل", "difficulty": "متوسط", "description": "سكوات أحادي الرجل للتوازن وتقوية الأرداف والفخذ. ابدئي من غير أوزان.", "instructions": ["حطي ظهر القدم الخلفية على بنش منخفض وثابت، والأمامية بعيدة بما يكفي للتوازن.", "انزلي بالحوض لأسفل مع ميل بسيط للجذع وظهر محايد.", "خلي الركبة الأمامية في اتجاه أصابع القدم، وانزلي بمدى مريح.", "ادفعي بالقدم الأمامية واطلعي بتحكم ثم بدلي الرجل."], "custom": false, "only": "female", "venue": "gym"},
@@ -27,7 +30,7 @@ export const WOMEN_EXERCISES = [
     "حركة هادية بتشدّ الفخذ الخارجي وجانب الأرداف.",
     ["اتمددي على جنبك والجسم في خط مستقيم.", "ارفعي الرجل اللي فوق لحد ما تحسي بشد في الجنب.", "انزلي ببطء من غير ما الحوض يتحرك.", "كرري وبعدين اقلبي على الجنب التاني."]),
   ex("inner-thigh-lift", "رفع الفخذ الداخلي (نايمة)", "legs", "فخذ داخلي", "", 3, 15, "وزن الجسم", "مبتدئ",
-    "بيستهدف الفخذ الداخلي اللي بيصعب تشغيله في التمارين العادية.",
+    "بيشغّل عضلات الفخذ الداخلي (المقرّبات) بحركة بسيطة على الأرض. القوة هنا بتتبني بالتدريج، لكن مفيش تمرين بيحرق دهون من مكان معين.",
     ["اتمددي على جنبك وثني الرجل اللي فوق وحطيها قدام الجسم.", "ارفعي الرجل اللي تحت لفوق وهي مفرودة.", "اثبتي لثانية وانتي حاسة بشد في الفخذ الداخلي.", "انزلي ببطء وكرري، وبعدين بدّلي الجنب."]),
   ex("sumo-squat-db", "سكوات سومو بدمبل", "legs", "فخذ داخلي ومؤخرة", "فخذ أمامي", 3, 12, "دمبل", "مبتدئ",
     "سكوات بوقفة واسعة بيركز على الفخذ الداخلي والأرداف.",
@@ -60,6 +63,7 @@ export const WOMEN_EXERCISES = [
 
 // Program days: ids refer to built-in exercises (shared + women-only).
 export const WOMEN_TEMPLATES = {
+  ...WOMEN_TEMPLATES_42,
   "w-beginner-start": [
     { title: "جسم كامل خفيف", exerciseIds: ["goblet-squat", "knee-pushup", "one-arm-dumbbell-row", "frog-pump", "bird-dog"] },
     { title: "أرداف وبطن", exerciseIds: ["donkey-kicks", "fire-hydrant", "frog-pump", "standing-oblique-crunch"] },
@@ -107,6 +111,7 @@ export const WOMEN_TEMPLATES = {
 };
 
 export const WOMEN_PROGRAMS = [
+  ...WOMEN_PROGRAMS_42,
   { id: "w-beginner-start", goal: "fitness", name: "بداية للبنات", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع", only: "female",
     dayChips: ["جسم كامل خفيف", "أرداف وبطن", "أرجل وسحب وكور"],
     desc: "أول خطوة مظبوطة لو لسه بتبدأي. تمارين بسيطة ومتدرجة بوزن الجسم وشوية دمبل، بتبني القوة والثبات وتجهزك للبرامج الأقوى." },
@@ -136,6 +141,7 @@ export const WOMEN_PROGRAMS = [
 export const WOMEN_EXERCISES_EN = {
   ...WOMEN_GYM_EXPANSION_EN,
   ...WOMEN_GYM_EXPANSION_MORE_EN,
+  ...WOMEN_EXPANSION_42_EN,
   "w-hip-thrust": {"n": "Barbell Hip Thrust", "d": "Use a comfortable range and controlled movement. Stop if you feel pain.", "i": ["Rest your upper back on a secure bench with a pad between the bar and hips.", "Plant your feet, brace your core and tuck your chin gently.", "Lift until your hips line up with your torso without arching the lower back.", "Lower with control. Start light and stop if you feel pain."]},
   "w-cable-kickback": {"n": "Cable Glute Kickback", "d": "Use a comfortable range and controlled movement. Stop if you feel pain.", "i": ["Attach an ankle strap to the low pulley and hold the machine for balance.", "Soften the standing knee and brace your core.", "Extend the working leg back without arching your back or rotating your hips.", "Return slowly, finish the reps, then switch legs."]},
   "w-bulgarian-split-squat": {"n": "Bulgarian Split Squat", "d": "Use a comfortable range and controlled movement. Stop if you feel pain.", "i": ["Rest the rear foot on a low secure bench; position the front foot for balance.", "Lower your hips with a slight forward torso lean and neutral spine.", "Keep the front knee tracking with the toes and use a comfortable range.", "Push through the front foot to rise. Start without dumbbells and repeat both sides."]},
@@ -144,7 +150,7 @@ export const WOMEN_EXERCISES_EN = {
   "donkey-kicks": { n: "Donkey Kicks", d: "Shapes and tightens the glutes from all fours, no equipment.", i: ["Start on all fours, hands under shoulders, knees under hips.", "Brace your core and keep your back flat.", "Lift one bent leg back until the thigh is in line with your back.", "Squeeze at the top for a second, lower slowly, then switch legs."] },
   "fire-hydrant": { n: "Fire Hydrant", d: "Works the side glutes and outer thigh and steadies the hips.", i: ["Start on all fours with a flat back.", "Lift the knee out to the side, bent, without rotating the hips.", "Hold for a second at the top.", "Lower slowly, repeat, then switch legs."] },
   "side-lying-leg-raise": { n: "Side-Lying Leg Raise", d: "A calm move that tones the outer thigh and side of the glutes.", i: ["Lie on your side with your body in a straight line.", "Raise the top leg until you feel the side glute work.", "Lower slowly without moving the hips.", "Repeat, then roll to the other side."] },
-  "inner-thigh-lift": { n: "Inner Thigh Lift", d: "Targets the inner thigh, with a controlled side-lying movement.", i: ["Lie on your side, bend the top leg and place it in front.", "Lift the straight bottom leg upward.", "Hold a second and feel the inner thigh work.", "Lower slowly, repeat, then switch sides."] },
+  "inner-thigh-lift": { n: "Inner Thigh Lift", d: "Works the inner-thigh (adductor) muscles with a simple floor movement. It builds strength there, but no exercise burns fat from one spot.", i: ["Lie on your side, bend the top leg and place it in front.", "Lift the straight bottom leg upward.", "Hold a second and feel the inner thigh work.", "Lower slowly, repeat, then switch sides."] },
   "sumo-squat-db": { n: "Dumbbell Sumo Squat", d: "A wide-stance squat that focuses on the inner thigh and glutes.", i: ["Stand wider than shoulder width with toes turned out slightly.", "Hold a dumbbell with both hands in front of your hips.", "Lower until your thighs are parallel to the floor, back straight.", "Drive through your heels and squeeze the glutes on the way up."] },
   "curtsy-lunge": { n: "Curtsy Lunge", d: "A back-and-across lunge that shapes the glutes and outer thigh.", i: ["Stand with feet hip-width apart.", "Step one leg back and across behind the other, like a curtsy.", "Lower until the front knee is at 90 degrees with your chest up.", "Return to standing, repeat, then switch legs."] },
   "single-leg-glute-bridge": { n: "Single-Leg Glute Bridge", d: "A harder bridge that works each side of the glutes on its own.", i: ["Lie on your back, knees bent, feet flat.", "Extend one leg up.", "Push through the other heel and lift your hips.", "Squeeze two seconds at the top, lower slowly, then switch legs."] },
@@ -157,6 +163,7 @@ export const WOMEN_EXERCISES_EN = {
 };
 
 export const WOMEN_PROGRAMS_EN = {
+  ...WOMEN_PROGRAMS_42_EN,
   "w-beginner-start": { name: "Beginner Start for Women", level: "Beginner", daysPerWeek: "3 days / week", dayChips: ["Light full body", "Glutes & abs", "Legs, pull & core"],
     desc: "A solid first step if you are just starting. Simple, gradual moves with bodyweight and light dumbbells that build strength and stability." },
   "w-home-glutes": { name: "Glutes at Home", level: "Beginner", daysPerWeek: "3 days / week", dayChips: ["Glutes, no equipment", "Thighs & toning", "Glutes & core"],

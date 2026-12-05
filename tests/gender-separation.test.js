@@ -16,7 +16,7 @@ describe("men and women content stay separate; owner sees everything", () => {
   it("female sees only women programs and women exercises", () => {
     S.setGender("female");
     expect(S.getPrograms().length).toBeGreaterThan(0);
-    expect(S.getPrograms().every((p) => p.only === "female")).toBe(true);
+    expect(S.getPrograms().every((p) => p.only === "female" || p.only === "both")).toBe(true);
     expect(S.getExercises().every((e) => e.custom || S.isWomenExercise(e))).toBe(true);
   });
   it("owner view sees both sets whatever the owner's own gender", () => {

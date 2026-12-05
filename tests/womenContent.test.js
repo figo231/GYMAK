@@ -110,8 +110,8 @@ describe("owner view", () => {
 });
 
 describe("gym content and access guards", () => {
- it("tags every female exercise and includes twenty-one gym moves", () => {
-  expect(WOMEN_EXERCISES.filter(e => e.venue === "gym")).toHaveLength(21);
+ it("tags every female exercise and includes twenty-nine gym moves", () => {
+  expect(WOMEN_EXERCISES.filter(e => e.venue === "gym")).toHaveLength(29);
   expect(WOMEN_EXERCISES.every(e => ["home","gym"].includes(e.venue))).toBe(true);
  });
  it("rejects hidden programs without changing the current program", () => {
@@ -149,6 +149,6 @@ describe("original female illustrations", () => {
 });
 
 describe("separate catalogs",()=>{
- it("female discovers curated female programs only, with every referenced exercise",()=>{S.setGender('female');expect(S.getPrograms().every(p=>p.only==='female')).toBe(true);expect(S.getExerciseById('bench-press-barbell')).toBeNull();for(const p of S.getPrograms())for(const d of S.getProgramDays(p.id))expect(d.exercises.length).toBeGreaterThan(0);});
+ it("female discovers curated female programs only, with every referenced exercise",()=>{S.setGender('female');expect(S.getPrograms().every(p=>p.only==='female'||(p.only==='both'&&p.goal==='cardio'))).toBe(true);expect(S.getPrograms().filter(p=>p.only==='both').map(p=>p.id).sort()).toEqual(['cardio-base-3','cardio-conditioning-3','cardio-intervals-3']);expect(S.getExerciseById('bench-press-barbell')).toBeNull();for(const p of S.getPrograms())for(const d of S.getProgramDays(p.id))expect(d.exercises.length).toBeGreaterThan(0);});
  it("owner retains both complete catalogs",()=>{S.setGender('male');S.setOwnerView(true);expect(S.getExerciseById('bench-press-barbell')).toBeTruthy();expect(S.getExerciseById('w-hip-abductor')).toBeTruthy();expect(S.getPrograms().some(p=>p.id==='glutes-tone')).toBe(true);S.setOwnerView(false);});
 });

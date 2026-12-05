@@ -32,7 +32,7 @@ describe("weight goal progress", () => {
   });
   it("reports behind when weight is not moving toward the goal", () => {
     const up = [{ date: "2026-11-01", weight: 85 }, { date: "2026-11-15", weight: 86.5 }];
-    const p = goalProgress(up, 82, "2026-12-15", "2026-11-15");
+    const p = goalProgress(up, 82, "2027-02-15", "2026-11-15");
     expect(p.status).toBe("behind");
   });
   it("reports done at the goal and missed after the deadline", () => {
@@ -57,5 +57,12 @@ describe("store goal deadline", () => {
     expect(S.getGoalDeadline()).toBe("2026-12-31");
     S.setGoalDeadline("not-a-date");
     expect(S.getGoalDeadline()).toBeNull();
+  });
+});
+
+describe("release 45: realistic rate cap", () => {
+  it("flags a goal needing more than 1% of body weight per week as unrealistic", () => {
+    const h = [{ date: "2026-11-01", weight: 90 }, { date: "2026-11-15", weight: 89 }];
+    expect(goalProgress(h, 70, "2026-12-15", "2026-11-15").status).toBe("unrealistic");
   });
 });

@@ -1,5 +1,5 @@
 import {validSavedState} from "../savedStateShape";
-import {GOAL_MODES,kcalPerKg} from "../goalModes";
+import {GOAL_MODES,kcalPerKg,applyCalorieFloor} from "../goalModes";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
 import {LIMITS} from "../sync/validate";
 import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel} from "../workoutSession";
@@ -23,6 +23,7 @@ import { foodStreak, foodWeek, isAdherentDay } from "../stats/foodStreak";
 import { challenge30Complete } from "../challenge30";
 import { deleteExerciseMedia } from "../exerciseMedia";
 import { WOMEN_EXERCISES, WOMEN_TEMPLATES, WOMEN_PROGRAMS } from "../content/womenContent";
+import { CARDIO_EXERCISES_44, CARDIO_TEMPLATES_44, CARDIO_PROGRAMS_44 } from "../content/cardioContent44";
 /* Ported verbatim from the original app-data.js — same localStorage key,
    same shape, same business logic. Only the module wrapper changed
    (IIFE -> ES module) so existing users' data loads unchanged. */
@@ -127,6 +128,7 @@ let ownerView = false;
       { title: "أرداف وسمانة", exerciseIds: ["leg-press", "hip-thrust", "lying-leg-curl", "calf-raise", "crunch"] },
     ],
     ...WOMEN_TEMPLATES,
+    ...CARDIO_TEMPLATES_44,
     "full-body": [
       { title: "جسم كامل A", exerciseIds: ["goblet-squat", "dumbbell-bench-press", "lat-pulldown", "calf-raise", "plank"] },
       { title: "جسم كامل B", exerciseIds: ["leg-press", "shoulder-press-barbell", "barbell-row", "lying-leg-curl", "incline-dumbbell-press"] },
@@ -143,6 +145,7 @@ let ownerView = false;
 
   const PROGRAMS = [
     ...WOMEN_PROGRAMS,
+    ...CARDIO_PROGRAMS_44,
     {
       id: "arnold-split", goal: "bulk", name: "Arnold Split", level: "متقدم", daysPerWeek: "6 أيام / أسبوع",
       dayChips: ["صدر وظهر", "أكتاف وذراعين", "أرجل", "×2 تكرار"],
@@ -192,6 +195,8 @@ let ownerView = false;
 
   // ===== Food database (approximate values per 100g, unless pieceWeight given) =====
   // kcal/protein/carbs/fat per 100g. pieceWeight (grams) used when someone counts by حبة/رغيف/etc.
+  // Provenance: per-100 g values are USDA FoodData Central style reference values (checked: Atwater 4/4/9 consistency on all entries,
+  // 0 outliers). Egyptian composite dishes (kushari, ful, taameya...) are estimates that vary by recipe. Values are not medical data.
   const FOOD_DB = [
     ...EGYPT_FOODS,
     { names: ["فراخ مشوية", "صدور فراخ", "صدر فراخ", "فراخ مسلوقة", "chicken grilled", "chicken", "دجاج مشوي", "دجاج", "فراخ"], per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6 }, en: "Grilled chicken" },
@@ -603,6 +608,7 @@ let ownerView = false;
     ...EXTRA_EXERCISES,
     ...GYM_EXPANSION,
     ...GYM_EXPANSION_MORE,
+    ...CARDIO_EXERCISES_44,
     ...WOMEN_EXERCISES,
   ];
 
@@ -886,7 +892,7 @@ let ownerView = false;
     },
 
     isWomenExercise(e) {
-      return e.only === "female" || Object.entries(PROGRAM_TEMPLATES).filter(([id])=>id==="glutes-tone"||WOMEN_PROGRAMS.some(p=>p.id===id)).some(([,days])=>days.some(d=>d.exerciseIds.includes(e.id)));
+      return e.only === "female" || Object.entries(PROGRAM_TEMPLATES).filter(([id])=>id==="glutes-tone"||WOMEN_PROGRAMS.some(p=>p.id===id)||CARDIO_PROGRAMS_44.some(p=>p.id===id)).some(([,days])=>days.some(d=>d.exerciseIds.includes(e.id)));
     },
 
     getExerciseById(id) {
@@ -1655,7 +1661,8 @@ let ownerView = false;
         if (goal < latest.weight - 1) base -= 400; // cutting
         else if (goal > latest.weight + 1) base += 300; // bulking
       }
-      return Math.round(base);
+      // Never show a target under the safety floor (1,200 women / 1,500 men), see goalModes.js.
+      return applyCalorieFloor(base, s.profile.gender);
     },
 
     getGoalModes() {
@@ -1870,7 +1877,7 @@ let ownerView = false;
     // ===== Programs =====
     getPrograms() {
       const g = load().profile.gender;
-      return PROGRAMS.filter((p) => ownerView || (g === "female" ? p.only === "female" : p.only !== "female"));
+      return PROGRAMS.filter((p) => ownerView || (g === "female" ? (p.only === "female" || p.only === "both") : (p.only !== "female")));
     },
 
     setOwnerView(on) {

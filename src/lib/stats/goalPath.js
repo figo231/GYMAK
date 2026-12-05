@@ -4,6 +4,9 @@
 import { localISO } from "../dateKey";
 import { tx } from "../i18n/tx";
 
+export const MAX_LOSS_PCT_PER_WEEK = 1;
+export const MAX_GAIN_PCT_PER_WEEK = 0.5;
+
 function days(a, b) {
   return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
 }
@@ -35,8 +38,21 @@ export function goalProgress(history, goal, deadline, todayKey = localISO()) {
   }
   const requiredPerWeek = daysLeft && daysLeft > 0 ? +((remaining / daysLeft) * 7).toFixed(2) : null;
 
-  // Recent rate: first vs last weigh-in over up to the last 28 days.
-  const ref = history.find((h) => days(h.date, last.date) <= 28 && days(h.date, last.date) >= 3) || null;
+  // A deadline that needs a faster change than these rates is flagged instead of cheered on.
+  // PRACTICAL DEFAULTS: about 1% of body weight per week for loss (Garthe 2011 compared 0.7% and 1.4% a week
+  // in athletes and the slower rate kept more lean mass, https://pubmed.ncbi.nlm.nih.gov/21558571/; Mayo Clinic
+  // describes 1/2 to 1 lb a week as a typical rate) and 0.5% per week for gain (the coach already says 0.25 to 0.5%).
+  if (requiredPerWeek != null && requiredPerWeek !== 0) {
+    const pct = Math.abs(requiredPerWeek) / last.weight * 100;
+    if (pct > (dir < 0 ? MAX_LOSS_PCT_PER_WEEK : MAX_GAIN_PCT_PER_WEEK)) {
+      return { status: "unrealistic", remaining, daysLeft, requiredPerWeek, actualPerWeek: null };
+    }
+  }
+
+  // Recent rate: first vs last weigh-in over up to the last 28 days. Body weight moves from day to day
+  // with water, salt and food, so a rate needs at least 7 days between the two weigh-ins (a practical
+  // default, not a trial threshold; before release 45 it was 3 days).
+  const ref = history.find((h) => days(h.date, last.date) <= 28 && days(h.date, last.date) >= 7) || null;
   let actualPerWeek = null;
   if (ref && ref !== last) actualPerWeek = +(((last.weight - ref.weight) / days(ref.date, last.date)) * 7).toFixed(2);
 
@@ -58,6 +74,7 @@ export const GOAL_STATUS_LABEL = {
   missed: tx("المعاد عدّى — جدّد الهدف بتاريخ جديد"),
   ahead: tx("ماشي أسرع من الخطة 🔥"),
   on: tx("ماشي صح على الخطة ✅"),
-  behind: tx("تحتاج تزود الإيقاع عشان تلحق المعاد"),
+  behind: tx("ماشي أبطأ من الخطة. كمّل بثبات، ولو المعاد قريب جدّد التاريخ بدل ما تقلل الأكل أكتر"),
+  unrealistic: tx("المعاد ده سريع على هدفك. المعدل العملي حوالي 1% من وزنك في الأسبوع للنزول و0.5% للزيادة. جدّد المعاد بتاريخ أبعد"),
   "no-data": tx("سجّل وزنك كام مرة عشان نعرف إنت ماشي صح ولا لأ"),
 };

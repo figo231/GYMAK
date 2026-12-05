@@ -5,6 +5,7 @@ import {GYM_EXPANSION_EN} from "../content/gymExpansion";
 // English; stored data and Arabic source stay untouched. Arabic names are
 // pushed into search aliases there, so Arabic search keeps working.
 import { WOMEN_EXERCISES_EN } from "../content/womenContent";
+import { CARDIO_EXERCISES_44_EN } from "../content/cardioContent44";
 
 export const EXERCISES_EN = {
 ...GYM_EXPANSION_EN,
@@ -145,4 +146,5 @@ export const EXERCISES_EN = {
 "side-bridge": { n: "Side Plank", d: "A side hold that strengthens the obliques and trunk.", i: ["Lie on your side, propped on your forearm.", "Raise your hips.", "Hold for the set seconds.", "Switch sides."] },
 "farmers-walk": { n: "Farmer's Walk", d: "Walking with heavy weights builds grip and stability.", i: ["Hold two heavy dumbbells.", "Walk with steady steps.", "Keep your back flat.", "Cover the set distance."] },
 ...WOMEN_EXERCISES_EN,
+...CARDIO_EXERCISES_44_EN,
 };

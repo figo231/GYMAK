@@ -16,6 +16,7 @@ import { equipmentEn, difficultyEn, muscleEn } from "../../lib/i18n/maps";
 import { getFavs, toggleFav } from "../../lib/exerciseFavs";
 import { saveExerciseMedia, deleteExerciseMedia } from "../../lib/exerciseMedia";
 import { tx, txf } from "../../lib/i18n/tx";
+import { isGluteExercise, GLUTES_FILTER, REGION_NOTE } from "../../lib/content/womenRegions43";
 
 const FILTERS = [
   { m: "all", label: tx("الكل") },
@@ -97,7 +98,8 @@ export default function Exercises() {
 
   const filtered = useMemo(() => {
     const list = scopedList.filter((ex) => {
-      if (activeMuscle !== "all" && ex.muscle !== activeMuscle) return false;
+      if (activeMuscle === "glutes") { if (!isGluteExercise(ex)) return false; }
+      else if (activeMuscle !== "all" && ex.muscle !== activeMuscle) return false;
       if (equip && ex.equipment !== equip) return false;
       if (diff && ex.difficulty !== diff) return false;
       if (favOnly && !favs.has(ex.id)) return false;
@@ -223,7 +225,7 @@ export default function Exercises() {
         </div>
 
         {!dayMode && <div className="filters" role="group" aria-label={tx("العضلة")}>
-          {FILTERS.map((f) => (
+          {(isFemale ? [...FILTERS.slice(0, 5), { m: GLUTES_FILTER.m, color: GLUTES_FILTER.color, label: isEn() ? GLUTES_FILTER.en : GLUTES_FILTER.ar }, ...FILTERS.slice(5)] : FILTERS).map((f) => (
             <button
               type="button"
               key={f.m}
@@ -236,6 +238,9 @@ export default function Exercises() {
             </button>
           ))}
         </div>}
+        {!dayMode && isFemale && activeMuscle !== "all" && activeMuscle !== "cardio" && (
+          <p className="region-note" style={{ margin: "8px 4px 0", fontSize: 12.5, color: "var(--text-dim)", lineHeight: 1.6 }}>{isEn() ? REGION_NOTE.en : REGION_NOTE.ar}</p>
+        )}
       </div>
 
       {dayMode && rotation && (

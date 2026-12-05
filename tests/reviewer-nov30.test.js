@@ -189,7 +189,7 @@ describe("coach reading is general, not tuned to one question", () => {
     const out = A.answerFor("عايز أضخم في البيت من غير أدوات، وزني 70 كجم وطولي 170 سم");
     expect(out).toContain("هدفك تضخيم");
     expect(out).toContain("126"); // 1.8 g/kg
-    expect(out).toContain("250-400");
+    expect(out).toContain("250 إلى 400");
     expect(out).not.toContain("عجز السعرات");
   });
   it("gym questions get the gym answer in both languages", () => {

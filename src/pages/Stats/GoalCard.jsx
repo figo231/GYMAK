@@ -5,6 +5,7 @@ import { fmt } from "../../lib/format";
 import { useToast } from "../../hooks/useToast";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { localISO } from "../../lib/dateKey";
+import { goalWeightWarning } from "../../lib/profileLogic";
 import { goalTrajectory, goalProgress, GOAL_STATUS_LABEL } from "../../lib/stats/goalPath";
 import { tx, txf } from "../../lib/i18n/tx";
 
@@ -29,9 +30,10 @@ export default function GoalCard({ history }) {
     if (goalInput.trim() && !(g >= 30 && g <= 300)) { toast(tx(`الوزن المستهدف لازم يكون بين 30 و 300 كجم.`)); return; }
     if (dateInput && dateInput <= today) { toast(tx("اختار معاد في المستقبل.")); return; }
     if (goalInput.trim()) Store.setGoalWeight(g);
+    const warn = goalInput.trim() ? goalWeightWarning(g, Store.getProfile().heightCm) : "";
     if (dateInput) Store.setGoalDeadline(dateInput);
     setEditing(false); setGoalInput(""); setDateInput("");
-    bump(); toast(tx("اتحفظ الهدف ✅"));
+    bump(); toast(warn ? tx("اتحفظ الهدف ✅") + " " + warn : tx("اتحفظ الهدف ✅"));
   }
 
   return (

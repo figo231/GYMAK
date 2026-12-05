@@ -14,7 +14,7 @@ import ProgramDetailSheet from "./ProgramDetailSheet";
 import { tx, txf } from "../../lib/i18n/tx";
 import { programDisplay } from "../../lib/i18n/programsEn";
 
-const GOALS = [["all", tx("الكل")], ["bulk", tx("تضخيم")], ["cut", tx("تنشيف")], ["strength", tx("قوة")], ["fitness", tx("لياقة")]];
+const GOALS = [["all", tx("الكل")], ["bulk", tx("تضخيم")], ["cut", tx("تنشيف")], ["strength", tx("قوة")], ["fitness", tx("لياقة")], ["cardio", tx("كارديو")]];
 const GOAL_LABEL = Object.fromEntries(GOALS);
 const LEVEL_CLASS = { "مبتدئ": "lvl-beginner", "متوسط": "lvl-inter", "متقدم": "lvl-advanced" };
 const LEVEL_BARS = { "مبتدئ": 1, "متوسط": 2, "متقدم": 3 };

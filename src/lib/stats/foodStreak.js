@@ -1,5 +1,7 @@
 // Nutrition adherence streak: consecutive days the user logged food AND kept
-// calories in a sensible band around the daily target (60%..115%). Without a
+// calories in a sensible band around the daily target (80%..115%). The band is a PRACTICAL DEFAULT, not a
+// trial result. It was 60% before release 45; a day at 60% of a target is a very large shortfall and should not
+// be rewarded. Without a
 // target (no weight logged yet), any logged day counts. Cheat days bridge the
 // streak without counting, exactly like the workout streak.
 import { localISO, shiftISO } from "../dateKey";
@@ -7,7 +9,7 @@ import { localISO, shiftISO } from "../dateKey";
 export function isAdherentDay(day, target) {
   if (!day || !day.totalKcal) return false;
   if (!target) return day.totalKcal > 0;
-  return day.totalKcal >= target * 0.6 && day.totalKcal <= target * 1.15;
+  return day.totalKcal >= target * 0.8 && day.totalKcal <= target * 1.15;
 }
 
 export function foodStreak(foodLog, cheatDays = [], target = null, todayKey = localISO()) {
