@@ -1,3 +1,11 @@
+## Release 42, women's section expansion
+
+- 18 new women-only exercises covering chest, back, shoulders, arms, legs, core: women's library 34 to 52, total guides 183 to 201. Women's gym subset 21 to 29.
+- 4 new women's programs: w-upper-lower-4 (upper/lower, 4 days), w-strength-3 (strength, 3 days), w-fat-loss-4 (fat loss, 4 days), w-upper-focus-3 (upper-body focus, 3 days). Women's programs 8 to 12.
+- Each new exercise has Arabic and English copy, a guide with a source link, and two images. Sources in docs/women-expansion-42-sources.md.
+- Inner-thigh-lift copy corrected: it no longer implies spot toning.
+- Images are AI-generated, not trainer-certified footage. Women-only content stays hidden from men.
+
 ## APK24
 
 - 35 additional gym exercises, total183, with Arabic/English guides. Women's gym subset21, full women-tagged library34.

@@ -146,6 +146,151 @@
       "frames": 2,
       "review": "Visual review of both generated poses; not trainer certification",
       "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-assisted-pullup",
+      "source": "w-assisted-pullup.png",
+      "source_sha256": "bd8d6dd69de43fdd5a4f367457fc819fc82681a1af57885d3658c3e284cf55e1",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-barbell-bench-press",
+      "source": "w-barbell-bench-press.png",
+      "source_sha256": "f74e163955cc7cab7dafddb812068d3bfb4e4fa4a13979cebbc703a0b996a032",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-barbell-deadlift",
+      "source": "w-barbell-deadlift.png",
+      "source_sha256": "1f16712b3bb6e4639e7ec2a6131ecb54909323aee061e6a15583c7a28c8d011b",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-barbell-row",
+      "source": "w-barbell-row.png",
+      "source_sha256": "4c306931e586d25874a6a611bfc51ad02dfdb09dcbbdc96b57dced832d1954f3",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-barbell-squat",
+      "source": "w-barbell-squat.png",
+      "source_sha256": "9067f6c0150e1c36a03a46e442e76e02a307bde7fd946201a5cb9c34e312d823",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-db-rdl",
+      "source": "w-db-rdl.png",
+      "source_sha256": "b080ee323096e274adac8af09de84b7c39ee28e3bd8d41783bfab903a977263d",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-dead-bug",
+      "source": "w-dead-bug.png",
+      "source_sha256": "b93220c9e0265200c5652ed907199579396fb8e395ec1b0ad89b6b554fa03df5",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-face-pull",
+      "source": "w-face-pull.png",
+      "source_sha256": "1581e2d1e1493be448d64c9cf61958096ffbf586aa55634cfaa67b4b4c78147c",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-goblet-squat",
+      "source": "w-goblet-squat.png",
+      "source_sha256": "fb7d9406295b89904b83c819c4eebc14cd57cd2f43f739d11e4992b7191d5c58",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-hammer-curl",
+      "source": "w-hammer-curl.png",
+      "source_sha256": "f04066fe6547a7c33100c7053aba7cea2e13fbeedc937dd81d41e323b5cc506d",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-incline-db-press",
+      "source": "w-incline-db-press.png",
+      "source_sha256": "7c19f0afad449e442c61e274ed964386b480b43e5efbb0aa79c0ddfb06bc32d0",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-incline-pushup",
+      "source": "w-incline-pushup.png",
+      "source_sha256": "b037e901357f1f10ba5f994ad9d1655cf769aa7628a671a94444aada8b5ef7a6",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-one-arm-db-row",
+      "source": "w-one-arm-db-row.png",
+      "source_sha256": "2416a6231b626a854b662800f017b2098d2ba446c26e58f7832deab99711e95e",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-overhead-triceps-ext",
+      "source": "w-overhead-triceps-ext.png",
+      "source_sha256": "e9a85b60d5345a8aaf0606e53f99b64006d78fdda713f691d5c4519b3596f580",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-plank",
+      "source": "w-plank.png",
+      "source_sha256": "8039964aea5b02fcc04f89893e4306d096497a22ed7fbf779a1822ba592d4ec5",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-rear-delt-raise",
+      "source": "w-rear-delt-raise.png",
+      "source_sha256": "65c1023d940cd28d4ca85df099845c18af530cb836c175be1f667e169f703eb5",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-seated-leg-curl",
+      "source": "w-seated-leg-curl.png",
+      "source_sha256": "6addbf1a54825ba7182b214cca36059e40ef4bfc2ff3fba24f5c956159b928c6",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
+    },
+    {
+      "id": "w-standing-calf-raise",
+      "source": "w-standing-calf-raise.png",
+      "source_sha256": "32b917003c877b178c5df01d6d4c7c10a27ceb39be505a942d21a279da3bb9c4",
+      "frames": 2,
+      "review": "Visual review of both generated poses; not trainer certification",
+      "type": "AI-generated original illustration"
     }
-  ]
+  ],
+  "release42_note": "Release 42 additions: same style (adult woman, teal top, black leggings, face turned away or in profile), generated 2026-12-05."
 }

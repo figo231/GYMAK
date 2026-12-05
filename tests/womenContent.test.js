@@ -110,8 +110,8 @@ describe("owner view", () => {
 });
 
 describe("gym content and access guards", () => {
- it("tags every female exercise and includes twenty-one gym moves", () => {
-  expect(WOMEN_EXERCISES.filter(e => e.venue === "gym")).toHaveLength(21);
+ it("tags every female exercise and includes twenty-nine gym moves", () => {
+  expect(WOMEN_EXERCISES.filter(e => e.venue === "gym")).toHaveLength(29);
   expect(WOMEN_EXERCISES.every(e => ["home","gym"].includes(e.venue))).toBe(true);
  });
  it("rejects hidden programs without changing the current program", () => {
