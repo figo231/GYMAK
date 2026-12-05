@@ -60,7 +60,7 @@ let ownerView = false;
       cheatDays: [], // ISO dates: free days that don't break the streak
       savedMeals: [], // {id, name, items:[{name,grams,kcal,protein,carbs,fat}]}
       foodLog: [], // {date, items:[{name,grams,kcal,protein,carbs,fat}], totalKcal, totalProtein, totalCarbs, totalFat}
-      settings: { unit: "kg", notificationsMaster:true, notifEnabled: true, notifTime: "19:00", lang: "ar" },
+      settings: { unit: "kg", notificationsMaster:true, notifEnabled: true, notifTime: "19:00", lang: "ar", weeklyReportOn: true, inactivityOn: true },
       // Local deletions not yet confirmed on the server (see Store.deleteXxx and sync/domains.js).
       // Stops a pull from resurrecting a row the user deleted while offline.
       pendingDeletes: { weight: [], food: [], exerciseLogs: [], prs: [] },
@@ -800,6 +800,8 @@ let ownerView = false;
       if (parsed.settings.unit === undefined) parsed.settings.unit = "kg";
       if (parsed.settings.notifEnabled === undefined) parsed.settings.notifEnabled = true;
       if(parsed.settings.notificationsMaster===undefined)parsed.settings.notificationsMaster=true;
+      if(parsed.settings.weeklyReportOn===undefined)parsed.settings.weeklyReportOn=true;
+      if(parsed.settings.inactivityOn===undefined)parsed.settings.inactivityOn=true;
       if (parsed.settings.notifTime === undefined) parsed.settings.notifTime = "19:00";
       if (parsed.settings.lang === undefined) parsed.settings.lang = "ar";
       if (!parsed.foodLog) parsed.foodLog = [];
@@ -1079,6 +1081,8 @@ let ownerView = false;
     },
 
     setNotificationsMaster(enabled){const s=load();s.settings.notificationsMaster=!!enabled;if(!save(s))throw Error("notification_save_failed");return s.settings;},
+    setWeeklyReportOn(on){const s=load();s.settings.weeklyReportOn=!!on;if(!save(s))throw Error("notification_save_failed");return s.settings;},
+    setInactivityOn(on){const s=load();s.settings.inactivityOn=!!on;if(!save(s))throw Error("notification_save_failed");return s.settings;},
     getReminderPrefs() { return normalizeReminders(load().settings.reminders); },
     setReminderPrefs(patch) {
       const s = load();

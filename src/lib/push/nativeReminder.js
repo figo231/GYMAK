@@ -102,10 +102,13 @@ export async function syncMissedReminder(prefs, trainedToday, appVisible) {
 
 // One-off "three days off" notification, re-armed on every open and cancelled the
 // moment a workout lands (the lifecycle reruns on every store change).
-export async function syncInactivityReminder(trainedDates, { time = "19:00", lang = "ar", appVisible = false } = {}) {
+export async function syncInactivityReminder(trainedDates, { time = "19:00", lang = "ar", appVisible = false, enabled = true } = {}) {
   try {
     const { LN } = await plugin();
     await LN.cancel({ notifications: [{ id: INACTIVITY_ID }] });
+    // Per-feature switch. The master switch already cancels everything; this one
+    // only silences this reminder, so the cancellation above still runs.
+    if (!enabled) return false;
     if (appVisible) return false;
     const n = inactivityNotification({ trainedDates, time, lang });
     if (!n) return false;
@@ -120,10 +123,12 @@ export async function syncInactivityReminder(trainedDates, { time = "19:00", lan
 // week's numbers, so it must never repeat on its own: a repeating copy would
 // show last week's numbers a week later if the app was not opened. Every open
 // and every change in the data re-arms it with fresh numbers.
-export async function syncWeeklyReportReminder({ time = "20:00", lang = "ar", week = null } = {}) {
+export async function syncWeeklyReportReminder({ time = "20:00", lang = "ar", week = null, enabled = true } = {}) {
   try {
     const { LN } = await plugin();
     await LN.cancel({ notifications: [{ id: WEEKLY_REPORT_ID }] });
+    // Per-feature switch: cancelled above, not re-armed here.
+    if (!enabled) return false;
     const n = weeklyReportNotification({ week, lang, time });
     const perm = await LN.checkPermissions();
     if (perm.display !== "granted") return false;

@@ -22,7 +22,7 @@ export function prCardData(pr, unit = tx("كجم"), conv = (x) => x) {
   const w = Math.round(conv(pr.weight) * 10) / 10, p = Math.round(conv(pr.prevWeight) * 10) / 10;
   return {
     kind: "pr",
-    title: tx("رقم قياسي جديد 🏆"),
+    title: tx("رقم قياسي جديد"),
     big: `${w}`,
     unit,
     sub: txf(`{0}{1}`, [pr.exerciseName, p > 0 ? txf(` (كان {0})`, [p]) : ""]),
@@ -56,7 +56,7 @@ export function achievementCardData(a) {
   if (!a || !a.unlocked) return null;
   return {
     kind: "badge",
-    title: tx("وسام افتُتح 🏅"),
+    title: tx("وسام افتُتح"),
     big: a.name,
     unit: "",
     sub: tx("صفحة الإنجازات في GYMAK"),
@@ -76,6 +76,44 @@ function wrap(ctx, text, maxW) {
 const FONT = "GymakSans, Tahoma, Arial, sans-serif";
 const EMBER = "#FF6A1A";
 
+// Icons are drawn with paths instead of emoji so the card looks the same on
+// every device and font. Same ember accent as the rest of the card.
+function drawTrophy(ctx, cx, cy) {
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = EMBER; ctx.strokeStyle = EMBER; ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-46, -48); ctx.lineTo(46, -48); ctx.lineTo(38, 8);
+  ctx.quadraticCurveTo(30, 46, 0, 46);
+  ctx.quadraticCurveTo(-30, 46, -38, 8);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(-48, -20, 22, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.arc(48, -20, 22, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+  ctx.fillRect(-9, 46, 18, 20);
+  ctx.fillRect(-40, 66, 80, 14);
+  ctx.restore();
+}
+
+function drawMedal(ctx, cx, cy) {
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = "rgba(255,138,61,.55)";
+  ctx.beginPath(); ctx.moveTo(-30, -74); ctx.lineTo(-4, -18); ctx.lineTo(-32, -2); ctx.lineTo(-54, -58); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(30, -74); ctx.lineTo(4, -18); ctx.lineTo(32, -2); ctx.lineTo(54, -58); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = EMBER;
+  ctx.beginPath(); ctx.arc(0, 20, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "rgba(11,12,15,.42)"; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.arc(0, 20, 31, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#F4F1EA";
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 18 : 8;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = Math.cos(a) * r, y = 20 + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
 export function drawCard(canvas, data, name = "") {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -90,6 +128,9 @@ export function drawCard(canvas, data, name = "") {
   ctx.direction = "ltr"; ctx.textAlign = "center";
   ctx.fillStyle = EMBER; ctx.font = `800 60px ${FONT}`;
   ctx.fillText("GYMAK", W / 2, 170);
+
+  if (data.kind === "pr") drawTrophy(ctx, W / 2, 300);
+  else if (data.kind === "badge") drawMedal(ctx, W / 2, 300);
 
   ctx.direction = "rtl";
   ctx.fillStyle = "#F4F1EA"; ctx.font = `700 62px ${FONT}`;

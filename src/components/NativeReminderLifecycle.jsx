@@ -24,9 +24,9 @@ export default function NativeReminderLifecycle(){
    if(settings.notifEnabled)await enableNativeReminder(settings.notifTime,Store.getLang(),{requestPermission:false});else await disableNativeReminder();
    if(!live)return;
    await syncMissedReminder(Store.getReminderPrefs(),Store.trainedOn(),!document.hidden);
-   await syncInactivityReminder(Store.getRawStateForSync().workoutDays,{time:settings.notifTime||'19:00',lang:Store.getLang(),appVisible:!document.hidden});
+   await syncInactivityReminder(Store.getRawStateForSync().workoutDays,{time:settings.notifTime||'19:00',lang:Store.getLang(),appVisible:!document.hidden,enabled:settings.inactivityOn!==false});
    if(!live)return;
-   await syncWeeklyReportReminder({time:'20:00',lang:Store.getLang(),week:buildWeekly(Store,[])});
+   await syncWeeklyReportReminder({time:'20:00',lang:Store.getLang(),week:buildWeekly(Store,[]),enabled:settings.weeklyReportOn!==false});
   }),200);};
   refresh();const stop=Store.onChange(refresh);document.addEventListener('visibilitychange',refresh);
   return()=>{live=false;clearTimeout(timer);stop();document.removeEventListener('visibilitychange',refresh);enqueue(cancelAllAppReminders);};
