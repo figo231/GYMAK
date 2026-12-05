@@ -49,10 +49,10 @@ Method note: PubMed pages were opened with the page fetch tool; 9 of them return
 | 41 | chamari-2019 | 2019 | Optimizing training and competition during the month of Ramadan: Recommendations for a hol | verified |
 
 ## Counts
-- On the page: 41 references (28 studies, 13 official/institutional pages), 12 fields.
+- On the page: 40 references (27 studies, 13 official/institutional pages), 12 fields. Helander 2016 was on the page in the first version and was removed at the owner's instruction on 2026-12-05 (see below). It stays in the table for the record.
 - Fully verified (title, authors, year match the opened source): 36.
-- Verified with a caveat shown above: 5 (nhlbi-clinical-guidelines, nhs-vlcd, helander-2016, watson-2015-sleep, who-obesity-factsheet).
-- Left off the page: none from the review docs. Added 5 sources that were in my review notes but not in the repo docs: Kreider 2017, Chamari 2019, NBK2004, Helander 2016, WHO TRS 894 (all opened).
+- Verified with a caveat shown above: 5 before the removal, 4 on the page now (nhlbi-clinical-guidelines, nhs-vlcd, helander-2016, watson-2015-sleep, who-obesity-factsheet).
+- Left off the page: Helander 2016 only (removed, see above); nothing else from the review docs. Added 5 sources that were in my review notes but not in the repo docs: Kreider 2017, Chamari 2019, NBK2004, Helander 2016, WHO TRS 894 (all opened).
 
 ## Mismatches and problems (documented, not guessed)
 1. Helms 2014: no Helms reference exists in our review docs. The weight-loss-rate link (PMID 21558571) opens Garthe et al. 2011, so the card is titled Garthe 2011. No Helms card was made.
@@ -63,4 +63,4 @@ Method note: PubMed pages were opened with the page fetch tool; 9 of them return
 6. NHLBI practical guide says 1,000-1,200 kcal for most women and 1,200-1,600 for men; GYMAK floor (1,200 / 1,500) is the app's own default and the card says so.
 7. Morton 2018: has an erratum on PubMed; the 1.6 g/kg figure is shown as a plateau seen in supplement trials, not a requirement.
 8. Two cards (NBK2004, NHS very-low-calorie page) show no year because the opened page states none.
-9. Helander 2016 could not be opened directly; see table. Decide whether to keep it.
+9. Helander 2016 could not be opened directly and was only read through a search excerpt; retraction or correction status was not checked. REMOVED from the page; the entry is only in this table.
