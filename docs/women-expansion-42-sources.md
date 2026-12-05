@@ -1,6 +1,6 @@
-# Women's section expansion (release 42): evidence and sources
+# Women's section expansion (release 43): evidence and sources
 
-Scope: 18 new women-only exercises, 4 new women's programs, 36 new image frames.
+Scope: 18 new women-only exercises, 7 new women's programs (4 goal programs, 3 body-area programs), 36 new image frames.
 Everything below is what the design rests on. Where evidence is thin, it says so.
 
 ## Design rules and their evidence
@@ -33,3 +33,7 @@ Flagged, not changed (needs Kareem's decision, because changing them reshapes sh
 
 ## Images
 The 36 frames are AI-generated photographic figures in the same style as the existing women's frames (adult woman, teal top, black leggings, studio light, no identifiable face). They are not trainer-certified footage. A few show a face partly in profile. Deadlift start and end frames, and calf-raise range, are the least distinct pair and are worth a human look.
+
+## Body-area view and wording
+Regions: chest, back, shoulders, legs, glutes (new chip, matches legs exercises whose main or secondary muscle is glutes), arms, abs and core, cardio. Body-area programs: legs and glutes, abs and core, arms and shoulders, 2 days a week each (twice-a-week frequency per Schoenfeld 2016 above).
+Wording rule: area copy says strengthen and shape the muscles of the area. It never says fat comes off that area. Fat loss is attached to whole-body training and the calorie side (Murphy and Koehler 2022; Vispute 2011, https://pubmed.ncbi.nlm.nih.gov/21804427/ shows ab training did not reduce abdominal fat). Legs and glutes, and arms and shoulders, are labelled as mixed programs in their copy. Evidence caveat: the spot-reduction evidence is limited to short trials, but no trial shows a benefit from aiming fat loss at an area.

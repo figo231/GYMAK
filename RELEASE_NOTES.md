@@ -1,7 +1,8 @@
-## Release 42, women's section expansion
+## Release 43, women's section expansion
 
 - 18 new women-only exercises covering chest, back, shoulders, arms, legs, core: women's library 34 to 52, total guides 183 to 201. Women's gym subset 21 to 29.
-- 4 new women's programs: w-upper-lower-4 (upper/lower, 4 days), w-strength-3 (strength, 3 days), w-fat-loss-4 (fat loss, 4 days), w-upper-focus-3 (upper-body focus, 3 days). Women's programs 8 to 12.
+- 7 new women's programs: w-upper-lower-4 (upper/lower, 4 days), w-strength-3 (strength, 3 days), w-fat-loss-4 (fat loss, 4 days), w-upper-focus-3 (upper body, 3 days), and three body-area programs: w-region-legs-2 (legs and glutes), w-region-core-2 (abs and core), w-region-arms-2 (arms and shoulders), 2 days each. Women's programs 8 to 15.
+- Body-area view in the library for women: the existing muscle chips plus a new Glutes chip, with a note under them: strengthen and shape the muscles of this area, fat loss happens across the whole body.
 - Each new exercise has Arabic and English copy, a guide with a source link, and two images. Sources in docs/women-expansion-42-sources.md.
 - Inner-thigh-lift copy corrected: it no longer implies spot toning.
 - Images are AI-generated, not trainer-certified footage. Women-only content stays hidden from men.

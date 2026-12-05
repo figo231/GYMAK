@@ -34,8 +34,8 @@ describe("release 42 women's content", () => {
     for (const m of ["chest", "back", "shoulders", "arms", "legs", "core", "cardio"]) expect(muscles.has(m), m).toBe(true);
     for (const m of ["chest", "back", "shoulders", "arms", "legs", "core"]) expect(WOMEN_EXERCISES.filter((e) => e.muscle === m).length, m).toBeGreaterThanOrEqual(5);
   });
-  it("4 new programs resolve every exercise and have English", () => {
-    expect(WOMEN_PROGRAMS_42).toHaveLength(4);
+  it("7 new programs resolve every exercise and have English", () => {
+    expect(WOMEN_PROGRAMS_42).toHaveLength(7);
     const all = new Set(S.getExercises().map((e) => e.id));
     for (const p of WOMEN_PROGRAMS_42) {
       expect(WOMEN_PROGRAMS.some((x) => x.id === p.id)).toBe(true);
@@ -88,5 +88,25 @@ describe("release 42 programs follow the evidence behind them", () => {
     const days = S.getProgramDays("w-upper-focus-3");
     for (const m of ["chest", "back", "shoulders"]) expect(days.filter((d) => d.exercises.some((e) => e.muscle === m)).length, m).toBeGreaterThanOrEqual(2);
     expect(days.every((d) => d.exercises.every((e) => e.muscle !== "legs"))).toBe(true);
+  });
+});
+describe("release 43 regional view", () => {
+  it("regional programs never promise fat loss from one area", async () => {
+    const { WOMEN_PROGRAMS_42 } = await import("../src/lib/content/womenPrograms42");
+    const { WOMEN_PROGRAMS_42_EN } = await import("../src/lib/content/womenPrograms42");
+    for (const p of WOMEN_PROGRAMS_42.filter((x) => x.id.startsWith("w-region-"))) {
+      expect(p.desc).toMatch(/قوّي وشكّل/);
+      expect(p.desc).toMatch(/مش في مكان واحد|مش بتحرق|بتنزل من الجسم كله/);
+      expect(WOMEN_PROGRAMS_42_EN[p.id].desc).toMatch(/not in one spot|do not burn|not burn|whole body/i);
+      expect(p.desc).not.toMatch(/تنحيف|تخسيس البطن|حرق دهون البطن بسرعة/);
+    }
+  });
+  it("glutes view matches glute work and the region note says whole-body fat loss", async () => {
+    const { isGluteExercise, REGION_NOTE } = await import("../src/lib/content/womenRegions43");
+    const glutes = S.getExercises().filter(isGluteExercise);
+    expect(glutes.length).toBeGreaterThanOrEqual(8);
+    expect(glutes.every((e) => e.muscle === "legs")).toBe(true);
+    expect(REGION_NOTE.ar).toMatch(/الجسم كله/);
+    expect(REGION_NOTE.en).toMatch(/whole body/);
   });
 });
