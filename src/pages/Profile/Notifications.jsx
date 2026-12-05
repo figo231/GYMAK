@@ -90,11 +90,11 @@ export default function Notifications() {
       ))}
       <p className="notif-note">{tx("المفتاح الكبير فوق بيقفل التنبيهين دول كمان.")}</p>
       <SmartReminderPreference />
+      <EncouragementPreference />
       </fieldset>
       <ServerPushPreferences />
       <WebPushPreference />
       <ChatPushPreference />
-      <EncouragementPreference />
       {ROWS.map((r) => (
         <div key={r.k} className="glass notif-row">
           <div className="toggle-row">
