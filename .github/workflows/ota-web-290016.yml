@@ -1,7 +1,7 @@
 # One-shot: test (Node 22 full suite) and publish signed OTA web-290016 (native 29) for release 41.
 # Release 41 = 30-day OTA bundle TTL + the two reminder switches (Friday report, absence nudge)
 # + drawn share-card icons. No encouragement-push change is included: that item is still a
-# decision with the owner. Source is pinned to 6acd1a0dab4f56df21c27c39144aca21c222825b.
+# decision with the owner. Source is pinned to b06f7c0f9faed1fc887f2ce59dbdbedde5f3cc3f.
 # Approved by Kareem via Main, 09:08 Dec 5 (items 1, 3 and 4 only).
 name: Publish signed OTA web-290016 for APK 29
 on:
@@ -29,8 +29,8 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Build from exactly the approved source commit
         run: |
-          git checkout --detach 6acd1a0dab4f56df21c27c39144aca21c222825b
-          test "$(git rev-parse HEAD^{tree})" = "79f92bd8970e9afbef03b864d15f8642a9f909ca"
+          git checkout --detach b06f7c0f9faed1fc887f2ce59dbdbedde5f3cc3f
+          test "$(git rev-parse HEAD^{tree})" = "66348341f1d411ee8e29e9a66d7e0f28250797cb"
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
@@ -51,7 +51,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release create web-290016 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290016 (native 29)"
-          git fetch origin web-production && git checkout -B ota-publish origin/web-production && git merge --ff-only 6acd1a0dab4f56df21c27c39144aca21c222825b
+          git fetch origin web-production && git checkout -B ota-publish origin/web-production && git merge --ff-only b06f7c0f9faed1fc887f2ce59dbdbedde5f3cc3f
           cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable.json
           git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
           git add public/ota/stable.json && git commit -m "Publish signed OTA web-290016 for native build 29"
