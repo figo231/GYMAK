@@ -2832,4 +2832,5 @@ export const EN = {
 "إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره.": "Android notification permission has to be on, and if you decline it we will not change it.",
 "إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره. ": "Android notification permission has to be on, and if you decline it we will not change it. ",
 "إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره.": "Android notification permission has to be on, and if you decline it we will not change it.",
+"إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره. بنحفظ إعداد الحساب والجهاز ومحاولة الإرسال لمنع التكرار.": "Android notification permission has to be on, and if you decline it we will not change it. We store the account setting, the device and the send attempt so nothing is sent twice.",
 };
