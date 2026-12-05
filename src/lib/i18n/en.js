@@ -2827,4 +2827,9 @@ export const EN = {
 "تنبيه لو عدّت 3 أيام من غير تمرين": "A nudge if 3 days pass without a workout",
 "التغيير متعملش. جرّب تاني.": "That change didn't save. Try again.",
 "المفتاح الكبير فوق بيقفل التنبيهين دول كمان.": "The main switch above turns these two off as well.",
+"مفتوحة افتراضيًا لكل الحسابات، وتقدر تقفلها من هنا في أي وقت. بتوصل مرة واحدة في اليوم الساعة 12 الظهر بتوقيت القاهرة، ومش مرتبطة بتسجيلك لتمرين. محتاجة إنترنت وإذن إشعارات، ووصولها مش مضمون.": "On by default for every account, and you can switch it off here at any time. One message a day at 12 noon Cairo time, not tied to whether you logged a workout. It needs internet and notification permission, and delivery is not guaranteed.",
+"تم تشغيل رسالة التشجيع اليومية.": "The daily encouragement message is on.",
+"إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره.": "Android notification permission has to be on, and if you decline it we will not change it.",
+"إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره. ": "Android notification permission has to be on, and if you decline it we will not change it. ",
+"إذن أندرويد لازم يكون شغال، ولو رفضته مش هنغيّره.": "Android notification permission has to be on, and if you decline it we will not change it.",
 };
