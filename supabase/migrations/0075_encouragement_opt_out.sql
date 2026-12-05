@@ -47,7 +47,7 @@ end $$;
 create or replace function public.owner_encouragement_preview() returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
 begin
  if not public.chat_is_owner() then raise exception 'owner_only'; end if;
- return jsonb_build_object('config',(select to_jsonb(c) from public.encouragement_config c),'messages',(select jsonb_agg(to_jsonb(m) order by id) from public.encouragement_messages m),'eligible_accounts',(select count(distinct t.user_id) from public.push_tokens t where t.is_active and t.platform='android' and t.last_seen>now()-interval '7 days' and not public.encouragement_opted_out(t.user_id)));
+ return jsonb_build_object('config',(select to_jsonb(c) from public.encouragement_config c),'messages',(select jsonb_agg(to_jsonb(m) order by id) from public.encouragement_messages m),'eligible_accounts',(select count(distinct t.user_id) from public.push_tokens t where t.is_active and t.platform='android' and t.last_seen>now()-interval '30 days' and not public.encouragement_opted_out(t.user_id)));
 end $$;
 
 -- Claim: every eligible account once per local day, newest active device per account.
@@ -61,7 +61,7 @@ begin
  return query insert into public.encouragement_deliveries(user_id,local_day,token_id,message_id)
  select s.user_id,day,s.id,mid from (
   select distinct on (t.user_id) t.user_id,t.id from public.push_tokens t
-  where t.is_active and t.platform='android' and t.last_seen>now()-interval '7 days'
+  where t.is_active and t.platform='android' and t.last_seen>now()-interval '30 days'
    and not public.encouragement_opted_out(t.user_id)
    and not exists(select 1 from public.encouragement_deliveries d where d.user_id=t.user_id and d.local_day=day)
   order by t.user_id,t.last_seen desc
@@ -81,7 +81,7 @@ begin
  update public.encouragement_deliveries set status='skipped',completed_at=now() where id=p_claim;return null;end if;
  select jsonb_build_object('token',t.token,'title',m.title,'body',m.body,'notificationId',d.id,'collapseKey','encouragement-'||d.local_day::text)
  into result from public.push_tokens t join public.encouragement_messages m on m.id=d.message_id
- where t.id=d.token_id and t.user_id=d.user_id and t.is_active and t.platform='android' and t.last_seen>now()-interval '7 days';
+ where t.id=d.token_id and t.user_id=d.user_id and t.is_active and t.platform='android' and t.last_seen>now()-interval '30 days';
  update public.encouragement_deliveries set status=case when result is null then 'skipped' else 'outcome_unknown' end,completed_at=now() where id=p_claim;
  return result;
 end $$;
