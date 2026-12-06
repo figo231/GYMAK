@@ -47,10 +47,13 @@ Method note: PubMed pages were opened with the page fetch tool; 9 of them return
 | 39 | helander-2016 | 2016 | Weight Gain over the Holidays in Three Countries | direct fetch failed; title, authors, date and results read from the NEJM page excerpt returned by search and PubMed record 27653588 exists; site blocks scripted access; not checked for corrections or retractions; co-author Wansink |
 | 40 | abaidia-2020 | 2020 | Effects of Ramadan Fasting on Physical Performance: A Systematic Review with Meta-analysis | verified |
 | 41 | chamari-2019 | 2019 | Optimizing training and competition during the month of Ramadan: Recommendations for a hol | verified |
+| 42 | bell-2023-deload | 2023 | Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach | verified on PubMed 37730925 and PMC10511399 (authors, year, Sports Med Open 9:87, 34/29/21 coach rounds) |
+| 43 | colenso-semple-2023 | 2023 | Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training | verified on PMC10076834 (4 authors, 2023, Front Sports Act Living) |
+| 44 | mottola-2018-pregnancy | 2018 | 2019 Canadian guideline for physical activity throughout pregnancy | verified on bjsm.bmj.com/content/52/21/1339 (150 min/week over 3+ days, absolute and relative contraindications, 12 reviews and 104 RCTs) |
 
 ## Counts
-- On the page: 40 references (27 studies, 13 official/institutional pages), 12 fields. Helander 2016 was on the page in the first version and was removed at the owner's instruction on 2026-12-05 (see below). It stays in the table for the record.
-- Fully verified (title, authors, year match the opened source): 36.
+- On the page: 43 references (29 studies, 14 official/institutional pages), 12 fields. Three were added on the gap-fix branch: Bell 2023, Colenso-Semple 2023 and Mottola 2018. Helander 2016 was on the page in the first version and was removed at the owner's instruction on 2026-12-05 (see below). It stays in the table for the record.
+- Fully verified (title, authors, year match the opened source): 39.
 - Verified with a caveat shown above: 5 before the removal, 4 on the page now (nhlbi-clinical-guidelines, nhs-vlcd, helander-2016, watson-2015-sleep, who-obesity-factsheet).
 - Left off the page: Helander 2016 only (removed, see above); nothing else from the review docs. Added 5 sources that were in my review notes but not in the repo docs: Kreider 2017, Chamari 2019, NBK2004, Helander 2016, WHO TRS 894 (all opened).
 

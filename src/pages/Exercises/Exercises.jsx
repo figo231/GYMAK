@@ -11,6 +11,7 @@ import AddExerciseSheet from "./AddExerciseSheet";
 import DayPlan from "./DayPlan";
 import EmptyState from "../../components/ui/EmptyState";
 import { haystack, matchesQuery, DIFFICULTIES, EQUIPMENT_ORDER, isHomeExercise } from "../../lib/exerciseMeta";
+import WomenNotes from "../../components/WomenNotes";
 import { isEn } from "../../lib/i18n/lang";
 import { equipmentEn, difficultyEn, muscleEn } from "../../lib/i18n/maps";
 import { getFavs, toggleFav } from "../../lib/exerciseFavs";
@@ -238,6 +239,7 @@ export default function Exercises() {
             </button>
           ))}
         </div>}
+        {!dayMode && isFemale && <WomenNotes />}
         {!dayMode && isFemale && activeMuscle !== "all" && activeMuscle !== "cardio" && (
           <p className="region-note" style={{ margin: "8px 4px 0", fontSize: 12.5, color: "var(--text-dim)", lineHeight: 1.6 }}>{isEn() ? REGION_NOTE.en : REGION_NOTE.ar}</p>
         )}

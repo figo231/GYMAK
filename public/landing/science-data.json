@@ -614,5 +614,35 @@
   "used": "ملاحظة لما يثبت وزن التمرين لـ3 جلسات: بنعرض اختيارات وبنقول إن الدليل رأي خبراء مش تجارب. مفيش قاعدة إلزامية.",
   "url": "https://pubmed.ncbi.nlm.nih.gov/37730925/",
   "note": "رأي خبراء مبني على استبيان، مش تجربة. النص الكامل مفتوح على PMC10511399."
+ },
+ {
+  "id": "colenso-semple-2023",
+  "title": "Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training",
+  "authors": "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM",
+  "org": "Frontiers in Sports and Active Living",
+  "year": 2023,
+  "venue": "Front Sports Act Living 5:1054542",
+  "kind": "study",
+  "type": "مراجعة شاملة",
+  "field": "training",
+  "summary": "مراجعة شاملة لمراجعات وتحليلات تجميعية عن تأثير مرحلة الدورة على القوة والتضخم. النتائج متفاوتة، ومعظم الدراسات اللي لقت فرق كانت منهجيتها ضعيفة، ولما اتحسبت الدراسات عالية الجودة كانت 9 من 10 بتقول مفيش فرق. الاستنتاج: من البدري نحكم إن هرمونات الدورة بتأثر على الأداء أو التضخم، وبناء برنامج على المرحلة مش مبني على دليل.",
+  "used": "ملاحظة للنساء في شاشة التمارين: البرنامج يتظبط على أساس الشخص مش على أساس يوم الدورة.",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834/",
+  "note": "مراجعة شاملة (umbrella review) مش تجربة جديدة. فيها 4 مؤلفين، واتنشرت 2023، ونصها الكامل مفتوح على PMC."
+ },
+ {
+  "id": "mottola-2018-pregnancy",
+  "title": "2019 Canadian guideline for physical activity throughout pregnancy",
+  "authors": "Mottola MF, Davenport MH, Ruchat SM, et al.",
+  "org": "Society of Obstetricians and Gynaecologists of Canada / Canadian Society for Exercise Physiology",
+  "year": 2018,
+  "venue": "Br J Sports Med 52:1339-1346",
+  "kind": "official",
+  "type": "إرشاد رسمي",
+  "field": "training",
+  "summary": "إرشاد كندي للحوامل: من غير موانع، 150 دقيقة نشاط متوسط الشدة في الأسبوع على 3 أيام على الأقل. الفوايد متوسطة ومفيش أضرار اتلقت في المراجعة. فيه قايمة موانع مطلقة (ممنوع المجهود الشديد) ونسبية (تناقشي مع دكتورة الحمل).",
+  "used": "ملاحظة الحمل في شاشة التمارين، مع بوابة: اسألي دكتورتك قبل ما تكملي.",
+  "url": "https://bjsm.bmj.com/content/52/21/1339",
+  "note": "إرشاد مبني على 12 مراجعة منهجية و104 تجربة عشوائية. التطبيق مش بيعرف حالة الحمل، فالنص بيحوّل لطبيب المستخدمة."
  }
 ]

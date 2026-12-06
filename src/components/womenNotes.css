@@ -1,0 +1,10 @@
+.women-notes{margin:10px 4px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:14px;padding:0 12px;background:var(--surface-2,rgba(255,255,255,.03))}
+.women-notes summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:14px;list-style:none}
+.women-notes summary::-webkit-details-marker{display:none}
+.women-notes summary::after{content:"+";float:inline-end;color:var(--text-dim,#9aa);font-weight:700}
+.women-notes[open] summary::after{content:"–"}
+.women-notes-body{padding:0 0 12px}
+.women-note h4{margin:10px 0 4px;font-size:13.5px}
+.women-note p{margin:0 0 4px;font-size:13px;line-height:1.7;color:var(--text-secondary,#bbb)}
+.women-note a{font-size:11.5px;color:var(--accent-text,#f97316);word-break:break-word}
+.women-notes-gate{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--text-dim,#9aa)}
