@@ -11,6 +11,7 @@ import { useI18n } from "../../hooks/useI18n";
 import SectionNav from "../../components/layout/SectionNav";
 import { programLink, programIdFromSearch, shareText } from "../../lib/shareLink";
 import ProgramDetailSheet from "./ProgramDetailSheet";
+import ProgramBuilder from "./ProgramBuilder";
 import { tx, txf } from "../../lib/i18n/tx";
 import { programDisplay } from "../../lib/i18n/programsEn";
 
@@ -38,6 +39,7 @@ export default function Programs() {
   const [detailId, setDetailId] = useState(null);
   const [goal, setGoal] = useState("all");
   const [ownerGender,setOwnerGender]=useState("all");
+  const [building,setBuilding]=useState(null); // null | {} for new | {id,...} for edit
 
   const programs = useMemo(() => Store.getPrograms().filter(p=>!Store.isOwnerView()||ownerSectionMatches(ownerGender,p.only==="female")), [version,ownerGender]);
   const active = useMemo(() => programDisplay(Store.getActiveProgram()), [version]);
@@ -70,6 +72,13 @@ export default function Programs() {
       action: { label: tx("تراجع"), onClick: () => { if (prev) Store.applyProgram(prev.id); else Store.stopProgram(); } },
     });
   }
+  async function handleDeleteCustom(p) {
+    const ok = await confirm({ title: tx("تمسح البرنامج ده؟"), label: txf(`"{0}" هيختفي من قايمة برامجك. سجلاتك ما بتتمسحش.`, [p.name]), confirmLabel: tx("مسح"), danger: true });
+    if (!ok) return;
+    Store.deleteCustomProgram(p.id);
+    toast(tx("البرنامج اتمسح."));
+  }
+
   async function handleStop() {
     if (!active) return;
     const ok = await confirm({ title: tx("توقّف البرنامج الحالي؟"), label: tx("سجلاتك وتمارينك هتفضل زي ما هي."), confirmLabel: tx("إيقاف"), danger: true });
@@ -107,6 +116,8 @@ export default function Programs() {
         ))}
       </div>
 
+      <button type="button" className="btn pg-build" onClick={() => setBuilding({})}>{tx("+ اعمل برنامجك")}</button>
+
       {shown.length === 0 && <div className="glass" style={{ padding: 20, textAlign: "center", color: "var(--text-dim)", fontWeight: 700, fontSize: 13 }}>{tx("مفيش برامج بالهدف ده دلوقتي.")}</div>}
       {shown.map((pRaw) => {
         const p = programDisplay(pRaw);
@@ -128,9 +139,23 @@ export default function Programs() {
             <button type="button" className={"pg-apply" + (isActive ? " on" : "")} aria-disabled={isActive || undefined} onClick={() => handleApply(p.id)}>
               {isActive ? tx("✓ مطبّق") : tx("طبّق")}
             </button>
+            {p.custom && (
+              <div className="pg-own">
+                <button type="button" onClick={() => setBuilding(Store.getCustomPrograms().find((c) => c.id === p.id) || {})}>{tx("تعديل")}</button>
+                <button type="button" className="danger" onClick={() => handleDeleteCustom(p)}>{tx("مسح")}</button>
+              </div>
+            )}
           </div>
         );
       })}
+
+      {building && (
+        <ProgramBuilder
+          initial={building.id ? building : null}
+          onClose={() => setBuilding(null)}
+          onSaved={(p) => toast(txf(`اتحفظ: {0}`, [p.name]))}
+        />
+      )}
 
       {detailProgram && (
         <ProgramDetailSheet

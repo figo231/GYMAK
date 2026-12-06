@@ -619,3 +619,7 @@ html.ath.pro-ui .sr-plate small{font-size:12px;font-weight:800}
 html.ath.pro-ui .food-hero .food-note-dim{color:#3b2410;opacity:.92;margin:10px 0 14px;line-height:1.6;font-weight:700}
 html.ath.pro-ui .food-hero .food-note{color:#3b2410;opacity:.92;margin:10px 0 14px}
 html.ath.pro-ui .food-hero .food-macros{margin-top:4px}
+html.ath.pro-ui .pg-build{width:100%;margin:10px 0 12px}
+html.ath.pro-ui .pg-own{display:flex;gap:6px;justify-content:flex-end;padding:0 12px 10px}
+html.ath.pro-ui .pg-own button{background:none;border:0;color:var(--text-dim);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+html.ath.pro-ui .pg-own button.danger{color:#ff6b6b}

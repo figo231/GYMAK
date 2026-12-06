@@ -61,6 +61,7 @@ let ownerView = false;
       activeProgramId: null,
       cheatDays: [], // ISO dates: free days that don't break the streak
       savedMeals: [], // {id, name, items:[{name,grams,kcal,protein,carbs,fat}]}
+      customPrograms: [], // {id, name, days:[{title, exerciseIds, plan:{exerciseId:{sets,reps}}}]}
       foodLog: [], // {date, items:[{name,grams,kcal,protein,carbs,fat}], totalKcal, totalProtein, totalCarbs, totalFat}
       settings: { unit: "kg", notificationsMaster:true, notifEnabled: true, notifTime: "19:00", lang: "ar", weeklyReportOn: true, inactivityOn: true },
       // Local deletions not yet confirmed on the server (see Store.deleteXxx and sync/domains.js).
@@ -70,6 +71,23 @@ let ownerView = false;
   }
 
   const KG_PER_LB = 0.45359237;
+  // A user-built program reads like a built-in one in the list, so the rest of
+  // the screen (apply, days, workout player) needs no special case.
+  function customProgramRecord(p) {
+    const days = Array.isArray(p.days) ? p.days : [];
+    return {
+      id: p.id,
+      name: p.name,
+      goal: "fitness",
+      level: "",
+      daysPerWeek: `${days.length} ${days.length === 1 ? "يوم" : "أيام"} / أسبوع`,
+      dayChips: days.map((d) => d.title),
+      desc: "",
+      only: "both",
+      custom: true,
+    };
+  }
+
 
   // ===== Ready-made program day templates =====
   // Maps each program to its actual training days, each day referencing real
@@ -792,6 +810,7 @@ let ownerView = false;
       if(!validSavedState(parsed))throw Error('invalid_saved_state');
       parsed.weightLogs??=[];parsed.workoutDays??=[];parsed.exerciseLogs??={};
       if (!parsed.exercises) parsed.exercises = SEED_EXERCISES.slice();
+      parsed.customPrograms ??= [];
       if (!parsed.profile) parsed.profile = defaultState().profile;
       if (parsed.profile.heightCm === undefined) parsed.profile.heightCm = null;
       if (!parsed.profile.memberSince) parsed.profile.memberSince = todayISO();
@@ -1882,7 +1901,9 @@ let ownerView = false;
     // ===== Programs =====
     getPrograms() {
       const g = load().profile.gender;
-      return PROGRAMS.filter((p) => ownerView || (g === "female" ? (p.only === "female" || p.only === "both") : (p.only !== "female")));
+      const built = PROGRAMS.filter((p) => ownerView || (g === "female" ? (p.only === "female" || p.only === "both") : (p.only !== "female")));
+      const own = (load().customPrograms || []).map(customProgramRecord);
+      return [...built, ...own];
     },
 
     setOwnerView(on) {
@@ -1902,6 +1923,57 @@ let ownerView = false;
       return PROGRAMS;
     },
 
+    // Days for a program id: the user's own program first, then the built-in template.
+    programTemplate(id) {
+      const custom = (load().customPrograms || []).find((p) => p.id === id);
+      if (custom) return (custom.days || []).map((d) => ({ title: d.title, exerciseIds: (d.exerciseIds || []).slice(), plan: { ...(d.plan || {}) } }));
+      return PROGRAM_TEMPLATES[id] || [];
+    },
+
+    getCustomPrograms() { return JSON.parse(JSON.stringify(load().customPrograms || [])); },
+
+    // Build your own program. The limits (10 programs, 7 days, 15 exercises a
+    // day) are app defaults to keep the screen and the backup small, not
+    // training advice.
+    saveCustomProgram({ id = null, name, days } = {}) {
+      const s = load();
+      const nm = String(name || "").trim().slice(0, 40);
+      if (!nm) throw Error("اسم البرنامج مطلوب.");
+      if (!Array.isArray(days) || !days.length) throw Error("ضيف يوم تمرين واحد على الأقل.");
+      if (days.length > 7) throw Error("الحد 7 أيام في البرنامج.");
+      const known = new Set(s.exercises.map((e) => e.id));
+      const clean = days.map((d, i) => {
+        const title = String(d?.title || "").trim().slice(0, 40) || `يوم ${i + 1}`;
+        const ids = (Array.isArray(d?.exerciseIds) ? d.exerciseIds : []).filter((eid) => known.has(eid));
+        if (!ids.length) throw Error("كل يوم لازم يكون فيه تمرين واحد على الأقل.");
+        if (ids.length > 15) throw Error("الحد 15 تمرين في اليوم.");
+        const plan = {};
+        for (const eid of ids) {
+          const p = d?.plan?.[eid];
+          if (p && Number.isFinite(Number(p.sets)) && Number.isFinite(Number(p.reps))) {
+            plan[eid] = { sets: Math.max(1, Math.min(20, Math.round(Number(p.sets)))), reps: Math.max(1, Math.min(100, Math.round(Number(p.reps)))) };
+          }
+        }
+        return { title, exerciseIds: ids, plan };
+      });
+      s.customPrograms = s.customPrograms || [];
+      const existing = id ? s.customPrograms.find((p) => p.id === id) : null;
+      if (!existing && s.customPrograms.length >= 10) throw Error("الحد 10 برامج خاصة.");
+      const rec = { id: existing ? existing.id : `custom-${crypto.randomUUID()}`, name: nm, days: clean };
+      s.customPrograms = existing ? s.customPrograms.map((p) => (p.id === existing.id ? rec : p)) : [...s.customPrograms, rec];
+      save(s);
+      return customProgramRecord(rec);
+    },
+
+    deleteCustomProgram(id) {
+      const s = load();
+      if (!(s.customPrograms || []).some((p) => p.id === id)) return false;
+      s.customPrograms = s.customPrograms.filter((p) => p.id !== id);
+      if (s.activeProgramId === id) s.activeProgramId = null;
+      save(s);
+      return true;
+    },
+
     getActiveProgram() {
       const s = load();
       if (!s.activeProgramId) return null;
@@ -1918,7 +1990,7 @@ let ownerView = false;
       const s = load();
       const byId = new Map(s.exercises.map((e) => [e.id, e]));
       const tombstoned = new Set(s.deletedExerciseIds || []);
-      const template = PROGRAM_TEMPLATES[id] || [];
+      const template = this.programTemplate(id);
       return template.map((day) => ({
         title: day.title,
         exercises: day.exerciseIds
@@ -1935,7 +2007,7 @@ let ownerView = false;
     // custom exercises" instead of the entire library.
     getProgramExerciseIds(id) {
       if (!this.getPrograms().some((p) => p.id === id)) return new Set();
-      const template = PROGRAM_TEMPLATES[id] || [];
+      const template = this.programTemplate(id);
       return new Set(template.flatMap((d) => d.exerciseIds));
     },
 
@@ -1946,7 +2018,7 @@ let ownerView = false;
       // Auto-generate: make sure every exercise this program's days call for
       // actually exists (and isn't tombstoned) in the user's library, so they
       // can start logging sets immediately with no manual setup.
-      const template = PROGRAM_TEMPLATES[id] || [];
+      const template = this.programTemplate(id);
       const neededIds = new Set(template.flatMap((d) => d.exerciseIds));
       const byId = new Map(s.exercises.map((e) => [e.id, e]));
       const tombstoned = new Set(s.deletedExerciseIds || []);
