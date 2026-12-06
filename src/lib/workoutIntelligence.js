@@ -24,6 +24,23 @@ export function suggestedWorkoutTime(logs){
  const minute=(Math.round(best/15)*15)%1440;
  return {time:String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0'),sampleDays:hours.length};
 }
+// The reminder fires before the hour the person actually trains, not at a fixed clock time.
+// LEAD_MINUTES is a practical choice, not a finding: half an hour is enough time to get changed
+// and start, and short enough that the reminder still lands near the session.
+export const REMINDER_LEAD_MINUTES = 30;
+export function shiftTime(hhmm, minutes) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(hhmm || ""))) return null;
+  const [h, m] = String(hhmm).split(":").map(Number);
+  const total = ((h * 60 + m + Number(minutes || 0)) % 1440 + 1440) % 1440;
+  return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+}
+// The time to notify: the learned training hour minus the lead. Falls back to the chosen time
+// when there is not enough history to learn from.
+export function reminderTimeFor(learnedTime, chosenTime, lead = REMINDER_LEAD_MINUTES) {
+  const learned = shiftTime(learnedTime, -lead);
+  return learned || (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(chosenTime || "")) ? chosenTime : "19:00");
+}
+
 export function buildSmartWorkoutReminders({enabled,time,weekdays},trainedDates,now=new Date()){
  if(!enabled||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!Array.isArray(weekdays))return [];
  const days=new Set(weekdays.filter(d=>Number.isInteger(d)&&d>=0&&d<=6)),trained=new Set(trainedDates||[]),[h,m]=time.split(':').map(Number),out=[];

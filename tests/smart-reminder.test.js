@@ -10,3 +10,29 @@ describe('native local reminders',()=>{
  it('keeps account choices isolated',()=>{saveSmartReminder({enabled:false,time:'18:00',weekdays:[1]});localStorage.setItem('gymak_local_data_owner_v1','b');expect(getSmartReminder().enabled).toBe(true);});
  it('does not claim browser delivery',async()=>{mocks.native.mockReturnValue(false);expect((await syncSmartReminder([])).supported).toBe(false);expect(mocks.schedule).not.toHaveBeenCalled();});
 });
+
+describe('reminder lands before the learned hour', () => {
+  it('schedules half an hour before the time the person trains', async () => {
+    const before = Date.now();
+    const r = await syncSmartReminder([], { prefs: { enabled: true, time: '19:00', weekdays: [0, 1, 2, 3, 4, 5, 6], learned: true }, learnedTime: '19:00' });
+    expect(r.enabled).toBe(true);
+    const at = mocks.schedule.mock.calls[0][0].notifications.map((n) => new Date(n.schedule.at));
+    expect(at.length).toBeGreaterThan(0);
+    expect(at[0].getHours()).toBe(18);
+    expect(at[0].getMinutes()).toBe(30);
+    expect(at[0].getTime()).toBeGreaterThan(before);
+  });
+
+  it('uses the chosen time when the person turned learning off', async () => {
+    await syncSmartReminder([], { prefs: { enabled: true, time: '07:15', weekdays: [0, 1, 2, 3, 4, 5, 6], learned: false }, learnedTime: '19:00' });
+    const at = new Date(mocks.schedule.mock.calls[0][0].notifications[0].schedule.at);
+    expect(at.getHours()).toBe(7);
+    expect(at.getMinutes()).toBe(15);
+  });
+
+  it('falls back to the chosen time when there is no history to learn from', async () => {
+    await syncSmartReminder([], { prefs: { enabled: true, time: '20:00', weekdays: [0, 1, 2, 3, 4, 5, 6], learned: true }, learnedTime: null });
+    const at = new Date(mocks.schedule.mock.calls[0][0].notifications[0].schedule.at);
+    expect(at.getHours()).toBe(20);
+  });
+});
