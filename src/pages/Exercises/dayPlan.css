@@ -31,3 +31,4 @@
 .dp-list-num .dp-item{display:flex;align-items:center;gap:10px}
 .dp-list-num .dp-item .ex-card{flex:1;min-width:0;margin-bottom:0}
 .dp-idx{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--accent,#ff741b);color:#111}
+.dp-rest-open { flex-shrink: 0; font-size: 12px; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }

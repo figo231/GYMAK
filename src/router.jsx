@@ -52,6 +52,7 @@ const Supersets = lazy(() => import("./pages/Programs/Supersets"));
 const FoodSwaps = lazy(() => import("./pages/Food/FoodSwaps"));
 const WeeklyCheckIn = lazy(() => import("./pages/FollowUp/WeeklyCheckIn"));
 const Coach = lazy(() => import("./pages/Coach/Coach"));
+const RestDay = lazy(() => import("./pages/Rest/RestDay"));
 
 export const router = createBrowserRouter([
   { path: "/sign-in", element: <Navigate to="/auth/login" replace /> },
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
       { path: "/tour", element: <TourPage /> },
       { path: "/contact", element: <Contact /> },
       { path: "/help", element: <Help /> },
+      { path: "/rest", element: <RestDay /> },
       { path: "/science", element: <ScienceLibrary /> },
       { path: "/whats-new", element: <WhatsNew /> },
       { path: "/backups", element: <Backups /> },

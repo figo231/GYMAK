@@ -53,6 +53,7 @@ export default function DayPlan({ program, rotation, favs, onToggleFav, todayIds
           <div className="dp-rest" role="status">
             <span>{t("النهارده راحة. يومك الجاي لسه مستنيك.", "Rest day logged. This workout is still next.")}</span>
             <button type="button" onClick={act(Store.undoProgramDay.bind(Store))}>{t("تراجع", "Undo")}</button>
+            <Link className="dp-rest-open" to="/rest">{t("شاشة الراحة", "Rest screen")}</Link>
           </div>
         )}
         {rotation.doneToday && !rotation.restToday && isCurrent && rotation.canUndo && (
