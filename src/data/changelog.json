@@ -38,11 +38,11 @@
    "version": "web-290019",
    "date": "2026-12-05",
    "ar": [
-    "صفحة الترحيب فيها مكتبة علمية بـ41 مرجع متحقق منه، مع بحث.",
+    "صفحة الترحيب فيها مكتبة علمية بـ40 مرجع متحقق منه، مع بحث.",
     "قسم بيوري التطبيق من جوه، والأرقام اللي فيه متأكدة باختبار."
    ],
    "en": [
-    "The welcome page now has a science library with 41 verified references and search.",
+    "The welcome page now has a science library with 40 verified references and search.",
     "A section showing the app from the inside, with counts checked by a test."
    ]
   },
@@ -50,13 +50,13 @@
    "version": "web-290018",
    "date": "2026-12-05",
    "ar": [
-    "قسم النساء اتوسّع: 18 تمرين و4 برامج، وصور أوضح لبعض التمارين.",
-    "قسم كارديو للرجال والنساء: 7 تمارين و3 برامج.",
+    "قسم النساء اتوسّع: 18 تمرين و7 برامج (4 برامج أهداف و3 برامج مناطق)، وصور أوضح لبعض التمارين.",
+    "قسم كارديو للرجال والنساء بتمارينه وبرامجه وأدلته.",
     "مراجعة أدلة للأرقام والنصائح: السعرات والماكروز والوزن والمية والنصائح وكلام المدرب."
    ],
    "en": [
-    "The women's section grew: 18 exercises and 4 programs, with clearer art for some exercises.",
-    "A cardio section for men and women: 7 exercises and 3 programs.",
+    "The women's section grew: 18 exercises and 7 programs (4 goal programs and 3 body-area programs), with clearer art for some exercises.",
+    "A cardio section for men and women, with its own exercises, programs and guides.",
     "An evidence audit of the numbers and the tips: calories, macros, weight, water, tips and coach copy."
    ]
   }
