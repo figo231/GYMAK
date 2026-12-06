@@ -3,8 +3,12 @@ import cards from "../../data/scienceCards.json";
 import { isEn } from "../../lib/i18n/lang";
 import { PublicTop, PublicDock, PublicFoot, PublicCta, APK_HREF } from "./PublicShell";
 
-// Public, read-only Science Library. Same verified cards as the app, bundled in,
+// Public, read-only Science Library. Same cards as the app, bundled in,
 // so it opens offline and needs no account.
+// Copy rule: no verification percentage and no count of checked cards here. The
+// per-card verification record lives in docs/science-library-verification.md,
+// and it does not support a single figure for every card on the page.
+
 const FIELDS = [
   ["all", "الكل", "All"],
   ["nutrition", "تغذية", "Nutrition"],
@@ -45,12 +49,12 @@ export default function PublicLibrary() {
           <span className="pub-eyebrow">{en ? "GYMAK Science Library" : "مكتبة GYMAK العلمية"}</span>
           <h1 className="pub-h1">{en ? <>Every number in the app has <em>a source</em></> : <>كل رقم في التطبيق وراه <em>مصدر</em></>}</h1>
           <p className="pub-sub">{en
-            ? "The references behind the calorie target, the protein number, the sleep advice and the training notes. Checked one by one, with the original link on every card. Read it all here, no account."
-            : "المراجع اللي ورا هدف السعرات ورقم البروتين ونصايح النوم وملاحظات التمرين. كل مرجع اتشاف لوحده، ولينك الأصل موجود على كل كارت. اقراها كلها من هنا، من غير حساب."}</p>
+            ? "The references behind the calorie target, the protein number, the sleep advice and the training notes. Every card links to the original it came from. Read the whole library here, no account."
+            : "المراجع اللي ورا هدف السعرات ورقم البروتين ونصايح النوم وملاحظات التمرين. كل كارت فيه لينك الأصل اللي اترجع له. اقرا المكتبة كلها من هنا، من غير حساب."}</p>
           <div className="pub-stats">
             <div className="pub-stat"><b>{cards.length}</b><span>{en ? "references" : "مرجع"}</span></div>
             <div className="pub-stat"><b>{Object.keys(counts).length - 1}</b><span>{en ? "fields" : "مجال"}</span></div>
-            <div className="pub-stat"><b>100%</b><span>{en ? "opened and checked" : "اتفتح واتشاف"}</span></div>
+            <div className="pub-stat"><b>0</b><span>{en ? "ads" : "إعلانات"}</span></div>
           </div>
           <div className="pub-actions">
             <a className="pub-cta" href={APK_HREF}>{en ? "Get the app" : "حمّل التطبيق"}</a>
