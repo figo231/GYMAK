@@ -505,4 +505,10 @@ export const EN_EXTRA = {
   "رجوع لـ": "Back to",
   "حسابك": "your profile",
   "مفيش حاجة بالبحث ده.": "Nothing matches that search.",
+  "آخر {0} يوم": "Last {0} days",
+  "في {0} يوم تمرين": "across {0} training days",
+  "من {0}": "of {0}",
+  "شهر فيه {0} {1}": "A month with {0} {1}",
+  "{0} مجموعة": "{0} sets",
+  "في {0} يوم مسجل": "over {0} logged days",
 };
