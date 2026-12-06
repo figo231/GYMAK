@@ -29,6 +29,9 @@ import Celebration from "./components/Celebration";
 import { isLockEnabled, shouldRelock } from "./lib/appLock";
 
 const ONBOARD_KEY = "gymak_onboarded_v1";
+// Pages that exist for people without an account. The first-run tour belongs to
+// the signed-in app, so it must not cover a public promo page.
+const PUBLIC_PROMO_PATHS = ["/library", "/updates", "/preview"];
 
 function RouteFallback() {
   // Lightweight, matches the glass aesthetic — shown only during lazy chunk loads.
@@ -111,7 +114,7 @@ export default function App() {
                 <Celebration />
                 {showSplash && <SplashScreen />}
                 {locked && <LockScreen onUnlock={() => setLocked(false)} />}
-                {!showSplash && !onboarded && <Onboarding onFinish={finishOnboarding} />}
+                {!showSplash && !locked && !onboarded && !PUBLIC_PROMO_PATHS.includes(window.location.pathname.replace(/\/$/, "")) && <Onboarding onFinish={finishOnboarding} />}
               </AuthProvider>
             </DialogProvider>
           </ToastProvider>
