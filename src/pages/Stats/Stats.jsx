@@ -14,10 +14,33 @@ import TrendChart from "./TrendChart";
 import { loadMeasures, FIELDS } from "../../lib/measure/measure";
 import { windowStart } from "../../lib/dateKey";
 import { tx, txf } from "../../lib/i18n/tx";
+import { useToast } from "../../hooks/useToast";
+import { saveMonthlyReport } from "../../lib/share/monthlyReport";
 
 const STRENGTH_COLORS = ["#C9A24B,#F1DFA8", "#22C55E,#86EFAC", "#A67C2E,#E6C877", "#F59E0B,#FDE68A", "#EC4899,#FBCFE8"];
 const TONE_COLOR = { good: "var(--success)", bad: "var(--danger)", neutral: "var(--text-dim)" };
 const TONE_BG = { good: "rgba(34, 197, 94, 0.14)", bad: "rgba(244, 63, 94, 0.14)", neutral: "rgba(var(--ink), 0.07)" };
+
+// The 30 day report as one image. Built from the same store the screen is showing, then handed
+// to the phone: the share sheet where files can be shared, a download otherwise.
+function MonthlyReportButton() {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await saveMonthlyReport(Store, { unit: Store.unitLabel() });
+      if (!r.ok && r.reason === "empty") toast(tx("لسه مفيش بيانات كفاية للشهر ده."));
+      else if (r.saved) toast(tx("اتحفظت صورة التقرير على جهازك."));
+    } catch { toast(tx("مقدرناش نعمل صورة التقرير. جرّب تاني.")); } finally { setBusy(false); }
+  }
+  return (
+    <button type="button" className="btn" style={{ width: "100%", marginTop: 12 }} disabled={busy} onClick={run} data-testid="monthly-report-btn">
+      {busy ? tx("بيجهّز الصورة...") : tx("تقرير الشهر كصورة")}
+    </button>
+  );
+}
 
 function SectionTitle({ title, sub }) {
   return (
@@ -134,6 +157,7 @@ export default function Stats() {
           </div>
 
           <WeeklyCard />
+          <MonthlyReportButton />
 
           <SectionTitle title={tx("أيام التمرين")} sub={tx("آخر 28 يوم")} />
           <div className="glass" style={{ padding: 14 }}>
