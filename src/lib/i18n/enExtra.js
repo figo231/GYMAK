@@ -458,4 +458,5 @@ export const EN_EXTRA = {
   "(أقرب وزن ممكن {0} {1}، ناقص {2})": "(closest possible weight {0} {1}, short by {2})",
   "الوزن أقل من البار الفاضي ({0} {1}).": "That is lighter than the empty bar ({0} {1}).",
   "أطباق وبار الجيم عندك ممكن تختلف عن المعتاد (بار 20 كجم). دي أرقام استرشادية. نسب التسخين عادة شائعة في الجيم مش نتيجة دراسة، فعدّلها حسب إحساسك.": "Your gym's bar and plates may differ from the usual (20 kg bar). These numbers are a guide. The warm-up percentages are common gym practice, not a study result, so adjust them to how you feel.",
+  "أكلت مؤخرًا": "Recently eaten",
 };

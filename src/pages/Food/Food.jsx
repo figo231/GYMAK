@@ -10,7 +10,7 @@ import { guidedTargetFor, getActiveOwner } from "../../lib/guidedTarget";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { useToast } from "../../hooks/useToast";
 import { useConfirm, usePrompt } from "../../hooks/useDialog";
-import { remaining, pct, macroSplit } from "../../lib/foodLogic";
+import { remaining, pct, macroSplit, recentFoods } from "../../lib/foodLogic";
 import { tx, txf } from "../../lib/i18n/tx";
 import { isEn } from "../../lib/i18n/lang";
 import { GOAL_MODE_EN } from "../../lib/i18n/maps";
@@ -40,6 +40,7 @@ export default function Food() {
     else toast(r.on ? tx("النهارده يوم حر. سلسلتك محمية.") : tx("اتلغى اليوم الحر."));
   }
   const saved = useMemo(() => Store.getSavedMeals(), [version]);
+  const recent = useMemo(() => recentFoods(Store.getFoodLogs(), day.date), [version]);
   const proteinTarget = useMemo(() => Store.getProteinTarget(), [version]);
 
   function parse(t) {
@@ -135,6 +136,19 @@ export default function Food() {
               <button type="button" className="hist-btn danger" aria-label={txf(`مسح {0}`, [m.name])} onClick={() => delSaved(m)}>✕</button>
             </div>
           ))}
+        </div>
+      )}
+
+      {recent.length > 0 && (
+        <div className="saved-meals recent-foods" data-testid="recent-foods">
+          <div className="section-sub">{tx("أكلت مؤخرًا")}</div>
+          <div className="food-chips">
+            {recent.map((it, i) => (
+              <button type="button" key={i} className="section-pill" onClick={() => { Store.logFoodEntries([{ ...it }]); toast(txf(`اتسجّل: {0}`, [Store.foodDisplayName(it.name)])); }}>
+                {Store.foodDisplayName(it.name)} <small dir="ltr">{it.kcal}</small>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

@@ -1644,6 +1644,8 @@ let ownerView = false;
       return this.logFoodEntries(m.items.map((it) => ({ ...it })));
     },
 
+    getFoodLogs() { return JSON.parse(JSON.stringify(load().foodLog || [])); },
+
     getTodayFoodLog() {
       const s = load();
       return s.foodLog.find((f) => f.date === todayISO()) || { date: todayISO(), items: [], totalKcal: 0, totalProtein: 0, totalCarbs: 0, totalFat: 0 };
