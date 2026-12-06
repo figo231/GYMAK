@@ -34,3 +34,16 @@ export function buildSmartWorkoutReminders({enabled,time,weekdays},trainedDates,
  }
  return out;
 }
+
+// Stalled-lift note: the same top weight for the last three training days with no extra reps at that weight.
+// It is only a note. It never changes a plan or a target. The only evidence for what to do about it is an
+// expert-consensus study on deloading (Bell et al. 2023, https://pubmed.ncbi.nlm.nih.gov/37730925/), which
+// calls deloading "under-researched", so the copy says so and offers options instead of a rule.
+export function stalledNote(logs,{unit='reps'}={}){
+ if(unit==='sec')return null;
+ const clean=(logs||[]).filter(l=>/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&Number.isFinite(l.weight)&&l.weight>0&&Number.isInteger(l.reps)&&l.reps>0);
+ const days=[...new Set(clean.map(l=>l.date))].sort();if(days.length<3)return null;
+ const perDay=days.slice(-3).map(d=>{const rows=clean.filter(l=>l.date===d),w=Math.max(...rows.map(l=>l.weight));return {weight:w,reps:Math.max(...rows.filter(l=>l.weight===w).map(l=>l.reps))};});
+ const same=perDay.every(x=>x.weight===perDay[0].weight);
+ return same&&perDay[2].reps<=perDay[0].reps?{sessions:3,weight:perDay[0].weight}:null;
+}

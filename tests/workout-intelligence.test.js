@@ -10,3 +10,11 @@ describe('user-approved reminder suggestions',()=>{
  it('handles late-night history without suggesting midday',()=>{const at=(d,h,m)=>new Date(2026,10,d,h,m).getTime();const x=suggestedWorkoutTime({a:[{at:at(1,23,45)},{at:at(2,0,0)},{at:at(3,0,15)}]});expect(x.time).toBe('00:00');});
  it('never schedules past times, completed days or unselected weekdays',()=>{const now=new Date(2026,10,25,18,0);const x=buildSmartWorkoutReminders({enabled:true,time:'19:00',weekdays:[0,1,2,3,4,5,6]},['2026-11-25'],now);expect(x).toHaveLength(6);expect(x[0].date).toBe('2026-11-26');expect(x.every(n=>n.at>now)).toBe(true);expect(buildSmartWorkoutReminders({enabled:false,time:'19:00',weekdays:[3]},[],now)).toEqual([]);});
 });
+
+import {stalledNote} from '../src/lib/workoutIntelligence';
+describe('stalled-lift note',()=>{
+ const day=(d,w,r)=>({date:`2026-11-${d}`,weight:w,reps:r,at:d});
+ it('fires after three days at the same top weight with no extra reps',()=>{expect(stalledNote([day('01',60,8),day('03',60,8),day('05',60,8)])).toEqual({sessions:3,weight:60});expect(stalledNote([day('01',60,8),day('03',60,8),day('05',60,7)])).not.toBeNull();});
+ it('stays quiet when reps or weight improve, with fewer than three days, for bodyweight and timed work',()=>{expect(stalledNote([day('01',60,8),day('03',60,8),day('05',60,9)])).toBeNull();expect(stalledNote([day('01',60,8),day('03',62.5,8),day('05',62.5,8)])).toBeNull();expect(stalledNote([day('01',60,8),day('03',60,8)])).toBeNull();expect(stalledNote([day('01',0,8),day('03',0,8),day('05',0,8)])).toBeNull();expect(stalledNote([day('01',60,8),day('03',60,8),day('05',60,8)],{unit:'sec'})).toBeNull();});
+ it('copy cites the consensus study and says it is opinion',()=>{const s=require('node:fs').readFileSync('src/pages/Workout/WorkoutPlayer.jsx','utf8');expect(s).toContain('Bell');expect(s).toContain('رأي خبراء مش تجارب');});
+});

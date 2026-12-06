@@ -599,5 +599,20 @@
   "used": "ضمن المراجع التي راجعنا بها محتوى رمضان.",
   "url": "https://pubmed.ncbi.nlm.nih.gov/31691937/",
   "note": "مراجعة وتوصيات خبراء وليست تجربة."
+ },
+ {
+  "id": "bell-2023-deload",
+  "title": "Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach",
+  "authors": "Bell L, Strafford B, Coleman M, Korakakis PA, Nolan D",
+  "org": "Sports Medicine - Open",
+  "year": 2023,
+  "venue": "Sports Med Open 9:87",
+  "kind": "study",
+  "type": "إجماع خبراء (Delphi)",
+  "field": "training",
+  "summary": "الباحثين وصفوا الأسبوع الخفيف (deload) بأنه استراتيجية منتشرة لكن قليلة الأبحاث. جمعوا رأي مدربين خبراء في 3 جولات (34 ثم 29 ثم 21 مدرب)، واتفقوا على تعريف: فترة تقل فيها ضغط التدريب لتخفيف الإجهاد الجسدي والنفسي وتسهيل التعافي والاستعداد للتدريب التالي.",
+  "used": "ملاحظة لما يثبت وزن التمرين لـ3 جلسات: بنعرض اختيارات وبنقول إن الدليل رأي خبراء مش تجارب. مفيش قاعدة إلزامية.",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/37730925/",
+  "note": "رأي خبراء مبني على استبيان، مش تجربة. النص الكامل مفتوح على PMC10511399."
  }
 ]

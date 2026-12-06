@@ -64,3 +64,7 @@ Method note: PubMed pages were opened with the page fetch tool; 9 of them return
 7. Morton 2018: has an erratum on PubMed; the 1.6 g/kg figure is shown as a plateau seen in supplement trials, not a requirement.
 8. Two cards (NBK2004, NHS very-low-calorie page) show no year because the opened page states none.
 9. Helander 2016 could not be opened directly and was only read through a search excerpt; retraction or correction status was not checked. REMOVED from the page; the entry is only in this table.
+
+## Added in the gap-fix branch
+
+- bell-2023-deload (2023): Bell L, Strafford B, Coleman M, Korakakis PA, Nolan D. Sports Med Open 9:87. Title, authors, year, PMID 37730925 and the Delphi numbers (34, 29 and 21 coaches; the consensus definition) read on PubMed and on the open full text PMC10511399. It is an expert-consensus study, not a trial. It backs the stalled-lift note in the workout screen, which offers options and says the evidence is opinion.

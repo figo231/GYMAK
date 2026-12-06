@@ -1,4 +1,4 @@
-import {progressionSuggestion} from "../../lib/workoutIntelligence";
+import {progressionSuggestion,stalledNote} from "../../lib/workoutIntelligence";
 import {findAlternatives} from "../../lib/alternatives";
 import {useState,useEffect,useRef} from 'react';
 import {Link} from 'react-router-dom';
@@ -26,6 +26,7 @@ export default function WorkoutPlayer(){
  function finish(){try{Store.finishWorkoutSession(session.id);setConfirmFinish(false);}catch{setError(text('التمرين ماتقفلش. جرّب تاني.','Could not finish. Try again.'));}}
  const all=Store.getExercises();
  const guidance=current?progressionSuggestion(Store.getExerciseLogs(current.id),{targetReps:current.reps,unit:current.unit}):null;
+ const stalled=current?stalledNote(Store.getExerciseLogs(current.id),{unit:current.unit}):null;
  const currentFull=current?all.find(e=>e.id===current.id):null;
  const canSwap=!!current&&current.completed.length===0;
  const swapCandidates=currentFull?findAlternatives(currentFull,all,{limit:12}).filter(a=>!session.exercises.some(e=>e.id===a.id)).slice(0,6):[];
@@ -57,6 +58,7 @@ export default function WorkoutPlayer(){
     <div className="wp-set-dots">{Array.from({length:current.sets},(_,i)=><span key={i} className={i<current.completed.length?'done':i===current.completed.length?'current':''}>{i<current.completed.length?'✓':i+1}</span>)}</div>
     {remaining(session.restUntil,Math.max(now,Date.now()))>0&&<div className="wp-rest" role="status"><span>{text('راحة. خُد وقتك','REST. TAKE YOUR TIME')}</span><b>{fmtClock(remaining(session.restUntil,Math.max(now,Date.now())))}</b><small>{text('المؤقت مش بيمنعك تسجل لما تكون جاهز','Log your next set when you are ready')}</small></div>}
     {guidance&&<p className="wp-muted">{guidance.kind==='consider'?(isEn()?`You may try ${Store.toDisplayWeight(guidance.weight)} ${Store.unitLabel()} if your form is comfortable. A suggestion, not an automatic increase.`:`ممكن تجرب ${Store.toDisplayWeight(guidance.weight)} ${Store.unitLabel()} لو الأداء مريح. اقتراح بس، مش زيادة تلقائية.`):guidance.kind==='learn'?text('سجل يومين مختلفين عشان نشوف اتجاه أدائك.','Log two separate days to see your trend.'):guidance.kind==='maintain'?text('ثبّت الوزن وركّز على الأداء والعدات. أي ألم؟ وقف التمرين.','Keep the load and focus on form and reps. Stop if you feel pain.'):text('زود الوقت براحتك ومع أداء سليم، مش الوزن.','Focus on comfortable duration and good form, not load.')}</p>}
+    {stalled&&<p className="wp-muted wp-stalled">{isEn()?`Same weight and reps for the last ${stalled.sessions} sessions. That is common. Check sleep, food and recovery first. If you want to try a lighter week (fewer sets or stopping further from failure), that is one option. The evidence for deloading is expert opinion, not trials (Bell et al. 2023).`:`نفس الوزن ونفس التكرارات في آخر ${stalled.sessions} جلسات. ده شائع. راجع نومك وأكلك وراحتك الأول. ولو حبيت تجرب أسبوع أخف (مجموعات أقل أو توقف بعيد عن الفشل) ده اختيار من الاختيارات. الدليل على الأسبوع الخفيف رأي خبراء مش تجارب (Bell وآخرون 2023).`}</p>}
     <div className="wp-fields"><label>{text('الوزن','Weight')} ({Store.unitLabel()})<input inputMode="decimal" type="number" min="0" step="0.5" value={weight} onChange={e=>setWeight(e.target.value)}/></label><label>{current.unit==='sec'?text('ثواني','Seconds'):text('العدات','Reps')}<input inputMode="numeric" type="number" min="1" step="1" value={reps} onChange={e=>setReps(e.target.value)}/></label></div>
     <label className="wp-rir">{text('كان فاضلك كام عدة؟ (اختياري)','Reps left in reserve? (optional)')}<select value={rir} onChange={e=>setRir(e.target.value)}><option value="">{text('مش متأكد','Not sure')}</option>{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n}{n===5?'+':''}</option>)}</select></label>
     <button type="button" className="wp-primary" disabled={saving} onClick={log}>{text('✓ سجل المجموعة','✓ Log set')} {current.completed.length+1}</button>
