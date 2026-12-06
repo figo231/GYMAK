@@ -8,7 +8,7 @@ export const WOMEN_NOTES_SOURCES = {
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834/",
   },
   pregnancy: {
-    label: "Mottola et al., 2019 Canadian Guideline for Physical Activity throughout Pregnancy, BJSM 2018",
+    label: "Mottola et al., 2019 Canadian guideline for physical activity throughout pregnancy (Br J Sports Med, 2018)",
     url: "https://bjsm.bmj.com/content/52/21/1339",
   },
 };
@@ -29,9 +29,9 @@ export const WOMEN_NOTES = [
     titleAr: "الحمل",
     titleEn: "Pregnancy",
     bodyAr:
-      "الإرشاد الكندي 2019: الحامل اللي مفيش عندها موانع تعمل 150 دقيقة نشاط متوسط الشدة في الأسبوع، موزّعة على 3 أيام على الأقل. الموانع المطلقة معناها مفيش مجهود شديد، والموانع النسبية معناها تناقشي الفوايد والمخاطر مع دكتورة الحمل الأول. التطبيق مش عارف حالتك، فاسألي دكتورتك قبل ما تكملي.",
+      "الإرشاد الكندي للنشاط البدني خلال الحمل (عنوانه 2019، ونُشر في BJSM سنة 2018): الحامل اللي مفيش عندها موانع تعمل 150 دقيقة نشاط متوسط الشدة في الأسبوع، موزّعة على 3 أيام على الأقل. الموانع المطلقة معناها مفيش مجهود شديد، والموانع النسبية معناها تناقشي الفوايد والمخاطر مع دكتورة الحمل الأول. التطبيق مش عارف حالتك، فاسألي دكتورتك قبل ما تكملي.",
     bodyEn:
-      "The 2019 Canadian guideline: a pregnant woman with no contraindications should get at least 150 minutes of moderate-intensity activity a week, spread over at least 3 days. Absolute contraindications mean no strenuous activity; relative ones mean discussing the benefits and risks with your obstetric provider first. This app does not know your status, so ask your doctor before continuing.",
+      "The 2019 Canadian guideline for physical activity throughout pregnancy (published in BJSM in 2018): a pregnant woman with no contraindications should get at least 150 minutes of moderate-intensity activity a week, spread over at least 3 days. Absolute contraindications mean no strenuous activity; relative ones mean discussing the benefits and risks with your obstetric provider first. This app does not know your status, so ask your doctor before continuing.",
     source: WOMEN_NOTES_SOURCES.pregnancy,
   },
 ];

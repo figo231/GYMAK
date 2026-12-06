@@ -49,7 +49,7 @@ Method note: PubMed pages were opened with the page fetch tool; 9 of them return
 | 41 | chamari-2019 | 2019 | Optimizing training and competition during the month of Ramadan: Recommendations for a hol | verified |
 | 42 | bell-2023-deload | 2023 | Integrating Deloading into Strength and Physique Sports Training Programmes: An International Delphi Consensus Approach | verified on PubMed 37730925 and PMC10511399 (authors, year, Sports Med Open 9:87, 34/29/21 coach rounds) |
 | 43 | colenso-semple-2023 | 2023 | Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training | verified on PMC10076834 (4 authors, 2023, Front Sports Act Living) |
-| 44 | mottola-2018-pregnancy | 2018 | 2019 Canadian guideline for physical activity throughout pregnancy | verified on bjsm.bmj.com/content/52/21/1339 (150 min/week over 3+ days, absolute and relative contraindications, 12 reviews and 104 RCTs) |
+| 44 | mottola-2018-pregnancy | 2018 | 2019 Canadian guideline for physical activity throughout pregnancy | verified on bjsm.bmj.com/content/52/21/1339 (150 min/week over 3+ days, absolute and relative contraindications, 12 reviews and 104 RCTs). Year note: the guideline's title says 2019, the BJSM issue is 2018; the card shows the title year in the title and the journal year in the venue, and the in-app note says both. |
 
 ## Counts
 - On the page: 43 references (29 studies, 14 official/institutional pages), 12 fields. Three were added on the gap-fix branch: Bell 2023, Colenso-Semple 2023 and Mottola 2018. Helander 2016 was on the page in the first version and was removed at the owner's instruction on 2026-12-05 (see below). It stays in the table for the record.
