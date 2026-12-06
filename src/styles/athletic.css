@@ -625,3 +625,27 @@ html.ath.pro-ui .pg-build{width:100%;margin:10px 0 12px}
 html.ath.pro-ui .pg-own{display:flex;gap:6px;justify-content:flex-end;padding:0 12px 10px}
 html.ath.pro-ui .pg-own button{background:none;border:0;color:var(--text-dim);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 html.ath.pro-ui .pg-own button.danger{color:#ff6b6b}
+
+/* ---- Brand default: orange on black ----
+   The token block at the top of this file defaulted to volt lime, and main.jsx only set
+   data-accent="ember" after the first paint, so a lime card could appear before the app
+   settled on orange. These rules make orange the default in the stylesheet itself, so the
+   first paint is already on brand with no JavaScript involved. The named accents above
+   still work when one is chosen on purpose. */
+html.ath.pro-ui:not([data-accent]) {
+  --glow-blue: #EA580C; --glow-purple: #FF8A3D; --acc-rgb: 234, 88, 12; --acc2-rgb: 255, 138, 61;
+  --accent-text: #C2410C; --accent-text-soft: #EA580C; --on-acc: #150700; --on-acc-rgb: 21, 7, 0;
+  --acc-hi: #FF8A3D; --acc-lo: #F2540A; --lime: #EA580C; --lime-bg: rgba(234, 88, 12, .12);
+}
+html.ath.pro-ui[data-theme="dark"]:not([data-accent]) {
+  --glow-blue: #FF6A1A; --glow-purple: #FF8A3D; --acc-rgb: 255, 106, 26; --acc2-rgb: 255, 138, 61;
+  --accent-text: #FF8F55; --accent-text-soft: #FFA877; --on-acc: #150700; --on-acc-rgb: 21, 7, 0;
+  --acc-hi: #FF8A3D; --acc-lo: #F2540A; --lime: #FF6A1A; --lime-bg: rgba(255, 106, 26, .13);
+}
+@media (prefers-color-scheme: dark) {
+  html.ath.pro-ui:not([data-theme="light"]):not([data-accent]) {
+    --glow-blue: #FF6A1A; --glow-purple: #FF8A3D; --acc-rgb: 255, 106, 26; --acc2-rgb: 255, 138, 61;
+    --accent-text: #FF8F55; --accent-text-soft: #FFA877; --on-acc: #150700; --on-acc-rgb: 21, 7, 0;
+    --acc-hi: #FF8A3D; --acc-lo: #F2540A; --lime: #FF6A1A; --lime-bg: rgba(255, 106, 26, .13);
+  }
+}
