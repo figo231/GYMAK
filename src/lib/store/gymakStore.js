@@ -577,6 +577,17 @@ let ownerView = false;
     return name;
   }
 
+  // Where a food's numbers come from: "nni" means a published food-composition table,
+  // "recipe" means a hand-written estimate from a typical recipe. Null when the entry
+  // carries no marker, which is the extra reference entries added to FOOD_DB by hand.
+  function foodSource(name) {
+    if (!name) return null;
+    for (const food of [...activeRemoteFoods(), ...FOOD_DB]) {
+      if (foodAliases(food).includes(name)) return food.src || null;
+    }
+    return null;
+  }
+
   const XP_DAILY_CAP = 10;
   // Goal modes live in lib/goalModes so the macro calculator reads the same numbers.
 
@@ -1608,6 +1619,7 @@ let ownerView = false;
       return parseFoodText(text);
     },
     foodDisplayName,
+    foodSource,
 
     logFoodEntries(items) {
       if (!items || !items.length) return null;

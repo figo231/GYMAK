@@ -167,7 +167,7 @@ export default function Food() {
           <div className="food-preview">
             <div className="food-note-dim">{tx("راجع الكميات. تقدر تعدّلها بالجرام بعد التسجيل.")}</div>
             {preview.map((it, i) => (
-              <div className="food-row" key={i}><span>{Store.foodDisplayName(it.name)} <small dir="ltr">{Math.round(it.grams)}g</small></span><b dir="ltr">{it.kcal} kcal</b></div>
+              <div className="food-row" key={i}><span>{Store.foodDisplayName(it.name)} {Store.foodSource(it.name) === "nni" ? <small className="food-src">{tx("جدول المعهد")}</small> : null} <small dir="ltr">{Math.round(it.grams)}g</small></span><b dir="ltr">{it.kcal} kcal</b></div>
             ))}
             <button type="button" className="btn btn-primary" style={{ width: "100%" }} onClick={add}>{tx("سجّل (")}{preview.reduce((a, x) => a + x.kcal, 0)} {tx("سعرة)")}</button>
             <button type="button" className="btn" style={{ width: "100%", marginTop: 8 }} onClick={saveCurrent}>{tx("احفظ كوجبة")}</button>
@@ -180,14 +180,15 @@ export default function Food() {
         <div className="glass food-empty">{tx("لسه مسجلتش أكل النهارده.")}</div>
       ) : day.items.map((it, i) => (
         <div className="glass food-row card" key={i}>
-          <div className="food-row-main"><b>{Store.foodDisplayName(it.name)}</b><small dir="ltr">{Math.round(it.grams)}g · P{it.protein} C{it.carbs} F{it.fat}</small></div>
+          <div className="food-row-main"><b>{Store.foodDisplayName(it.name)}</b>{Store.foodSource(it.name) === "nni" ? <small className="food-src">{tx("جدول المعهد")}</small> : null}<small dir="ltr">{Math.round(it.grams)}g · P{it.protein} C{it.carbs} F{it.fat}</small></div>
           <b dir="ltr">{it.kcal}</b>
           <button type="button" className="hist-btn" aria-label={txf(`تعديل {0}`, [it.name])} onClick={() => edit(i, it)}>✎</button>
           <button type="button" className="hist-btn danger" aria-label={txf(`مسح {0}`, [it.name])} onClick={() => del(i, it)}>✕</button>
         </div>
       ))}
       {editing && <EditFoodSheet item={editing.it} onClose={() => setEditing(null)} onSave={saveEdit} />}
-      <p className="food-foot">{tx("القيم تقريبية.")} <Link to="/history">{tx("كل أيام الأكل في السجل")}</Link></p>
+      <p className="food-foot">{tx("القيم تقريبية. اللي جنبه «جدول المعهد» مأخوذ من جداول المعهد القومي للتغذية (نسخة منقولة)، والباقي تقدير من وصفة شائعة.")} <Link to="/history">{tx("كل أيام الأكل في السجل")}</Link></p>
+      <div style={{ textAlign: "center" }}><ScienceLink cardId="nni-food-tables-egypt" /></div>
       {showMacros && <MacroCalculator onClose={() => setShowMacros(false)} />}
       {showBarcode && <BarcodeSheet onClose={() => setShowBarcode(false)} onAdd={(it) => { Store.logFoodEntries([it]); setShowBarcode(false); toast(tx("اتسجّل")); }} />}
     </>
