@@ -19,6 +19,7 @@ import { mergeExercises, activeRemoteFoods } from "../content/remoteContent";
 import { isEn } from "../i18n/lang";
 import { normalizeExercise } from "../exerciseMeta";
 import { localISO, shiftISO, windowStart } from "../dateKey";
+import { activeDeload, deloadSets, newDeload } from "../deload";
 import { celebrate, momentsFor } from "../celebrate";
 import { foodStreak, foodWeek, isAdherentDay } from "../stats/foodStreak";
 import { challenge30Complete } from "../challenge30";
@@ -1991,15 +1992,44 @@ let ownerView = false;
       const byId = new Map(s.exercises.map((e) => [e.id, e]));
       const tombstoned = new Set(s.deletedExerciseIds || []);
       const template = this.programTemplate(id);
-      return template.map((day) => ({
-        title: day.title,
-        exercises: day.exerciseIds
+      // During an offered deload week the plan itself is lighter: same
+      // exercises, about 40% fewer sets. The window ends on its own, and the
+      // day objects carry the flag so the UI can label it.
+      const deload = activeDeload(s.settings.deload);
+      return template.map((day) => {
+        const exercises = day.exerciseIds
           .filter((eid) => !tombstoned.has(eid))
           .map((eid) => byId.get(eid) || SEED_EXERCISES.find((e) => e.id === eid))
           .filter(Boolean)
           .map(normalizeExercise)
-          .map((e) => (day.plan && day.plan[e.id] ? { ...e, ...day.plan[e.id] } : e)),
-      }));
+          .map((e) => (day.plan && day.plan[e.id] ? { ...e, ...day.plan[e.id] } : e));
+        return deload
+          ? { title: day.title, deload: true, exercises: exercises.map((e) => ({ ...e, sets: deloadSets(e.sets) })) }
+          : { title: day.title, exercises };
+      });
+    },
+
+    // Deload week state. Offered after a stalled lift, never applied on its own.
+    // Device-local on purpose: it is a week of intent, not a record, and the
+    // synced settings only carry unit and language.
+    getDeload() {
+      return activeDeload(load().settings.deload);
+    },
+
+    startDeloadWeek() {
+      const s = load();
+      const next = newDeload(todayISO());
+      if (!next) throw Error("deload_start_failed");
+      s.settings.deload = next;
+      if (!save(s)) throw Error("deload_save_failed");
+      return activeDeload(next, todayISO());
+    },
+
+    endDeloadWeek() {
+      const s = load();
+      delete s.settings.deload;
+      if (!save(s)) throw Error("deload_save_failed");
+      return null;
     },
 
     // Flat set of every exercise id that belongs to a given program's

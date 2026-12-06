@@ -1,4 +1,5 @@
 import {progressionSuggestion,stalledNote} from "../../lib/workoutIntelligence";
+import {deloadVolume} from "../../lib/deload";
 import {findAlternatives} from "../../lib/alternatives";
 import {useState,useEffect,useRef} from 'react';
 import {Link} from 'react-router-dom';
@@ -24,10 +25,15 @@ export default function WorkoutPlayer(){
  useEffect(()=>{if(!current)return;const previous=Store.getLastExerciseLog(current.id);setWeight(String(previous?Store.toDisplayWeight(previous.weight):0));setReps(String(previous?.reps||current.reps));setRir('');},[current?.id,session?.id]);
  function start(title,exercises){try{Store.startWorkoutSession(title,exercises);setError('');}catch{setError(text('مقدرناش نبدأ. تأكد إنك داخل بحسابك وفي مساحة على الجهاز.','Could not start. Check your account and device storage.'));}}
  function log(){if(writing.current)return;writing.current=true;setSaving(true);try{const w=Number(weight),r=Number(reps);if(!weight.trim()||!reps.trim())throw Error('empty');Store.logWorkoutSet(session.id,current.id,crypto.randomUUID(),Store.fromDisplayWeight(w),r,rir===''?null:Number(rir));setError('');}catch{setError(text('المجموعة ماتحفظتش. راجع الوزن والعدات والمساحة وجرب تاني.','Set was not saved. Check weight, reps and device storage.'));}finally{setSaving(false);setTimeout(()=>{writing.current=false;},350);}}
+ function startDeload(){try{Store.startDeloadWeek();setError('');}catch{setError(text('مقدرناش نبدأ الأسبوع الخفيف. جرّب تاني.','Could not start the lighter week. Try again.'));}}
+ function endDeload(){try{Store.endDeloadWeek();setError('');}catch{setError(text('مقدرناش نرجّع برنامجك. جرّب تاني.','Could not restore your normal plan. Try again.'));}}
  function finish(){try{Store.finishWorkoutSession(session.id);setConfirmFinish(false);}catch{setError(text('التمرين ماتقفلش. جرّب تاني.','Could not finish. Try again.'));}}
  const all=Store.getExercises();
  const guidance=current?progressionSuggestion(Store.getExerciseLogs(current.id),{targetReps:current.reps,unit:current.unit}):null;
  const stalled=current?stalledNote(Store.getExerciseLogs(current.id),{unit:current.unit}):null;
+ const deload=Store.getDeload();
+ const deloadDay=days.find(d=>d.deload);
+ const deloadCut=deloadDay?deloadVolume(deloadDay.exercises):null;
  const currentFull=current?all.find(e=>e.id===current.id):null;
  const canSwap=!!current&&current.completed.length===0;
  const swapCandidates=currentFull?findAlternatives(currentFull,all,{limit:12}).filter(a=>!session.exercises.some(e=>e.id===a.id)).slice(0,6):[];
@@ -38,6 +44,11 @@ export default function WorkoutPlayer(){
  return <div className="workout-player">
   <DetailTopBar title={text('وضع التمرين','Workout player')} backTo="/exercises" />
   {error&&<p role="alert" className="wp-error">{error}</p>}
+  {deload&&<section className="wp-deload" role="status">
+    <b>{text('أسبوع خفيف شغال','Lighter week is on')}</b>
+    <p>{deloadCut?text(`نفس التمارين، ومجموعات أقل ${deloadCut.percentLess}% (${deloadCut.before} بقيت ${deloadCut.after})، لحد ${deload.end}. بعد كده ترجع لبرنامجك زي ما كان.`,`Same exercises, ${deloadCut.percentLess}% fewer sets (${deloadCut.before} down to ${deloadCut.after}), until ${deload.end}. Then your normal plan comes back.`):text(`نفس التمارين، ومجموعات أقل حوالي 40%، لحد ${deload.end}. بعد كده ترجع لبرنامجك زي ما كان.`,`Same exercises, about 40% fewer sets, until ${deload.end}. Then your normal plan comes back.`)}</p>
+    <button type="button" onClick={endDeload}>{text('رجّع برنامجي العادي','Back to my normal plan')}</button>
+  </section>}
   {!session||session.status!=='active'?<>
    {session?.status==='completed'&&<section className="wp-summary"><p>{text('تمرينك اتحفظ','Workout saved')}</p><h2>{summary.sets} {text('مجموعة','sets')}</h2><span>{summary.exercises} {text('تمارين','exercises')} · {summary.minutes} {text('دقيقة','minutes')}</span><p>{text('كل مجموعة موجودة في سجلك. شغل كويس.','Every set is in your history. Good work.')}</p><Link to="/history">{text('شوف سجل التمرين','View history')}</Link></section>}
    <p className="wp-eyebrow">{text('خطوة بخطوة، من غير تشتيت','ONE SET AT A TIME')}</p><h2>{text('يلا نبدأ تمرينك','Start your workout')}</h2><p className="wp-muted">{text('هنمشي تمرين تمرين. كل مجموعة بتتحفظ فورًا، ولو قفلت تقدر تكمل من مكانك.','Follow your exercises. Each set saves right away, and you can resume after closing.')}</p>
@@ -59,8 +70,12 @@ export default function WorkoutPlayer(){
     <div className="wp-set-dots">{Array.from({length:current.sets},(_,i)=><span key={i} className={i<current.completed.length?'done':i===current.completed.length?'current':''}>{i<current.completed.length?'✓':i+1}</span>)}</div>
     {remaining(session.restUntil,Math.max(now,Date.now()))>0&&<div className="wp-rest" role="status"><span>{text('راحة. خُد وقتك','REST. TAKE YOUR TIME')}</span><b>{fmtClock(remaining(session.restUntil,Math.max(now,Date.now())))}</b><small>{text('المؤقت مش بيمنعك تسجل لما تكون جاهز','Log your next set when you are ready')}</small></div>}
     {guidance&&<p className="wp-muted">{guidance.kind==='consider'?(isEn()?`You may try ${Store.toDisplayWeight(guidance.weight)} ${Store.unitLabel()} if your form is comfortable. A suggestion, not an automatic increase.`:`ممكن تجرب ${Store.toDisplayWeight(guidance.weight)} ${Store.unitLabel()} لو الأداء مريح. اقتراح بس، مش زيادة تلقائية.`):guidance.kind==='learn'?text('سجل يومين مختلفين عشان نشوف اتجاه أدائك.','Log two separate days to see your trend.'):guidance.kind==='maintain'?text('ثبّت الوزن وركّز على الأداء والعدات. أي ألم؟ وقف التمرين.','Keep the load and focus on form and reps. Stop if you feel pain.'):text('زود الوقت براحتك ومع أداء سليم، مش الوزن.','Focus on comfortable duration and good form, not load.')}</p>}
-    {stalled&&<p className="wp-muted wp-stalled">{isEn()?`Same weight and reps for the last ${stalled.sessions} sessions. That is common. Check sleep, food and recovery first. If you want to try a lighter week (fewer sets or stopping further from failure), that is one option. The evidence for deloading is expert opinion, not trials (Bell et al. 2023).`:`نفس الوزن ونفس التكرارات في آخر ${stalled.sessions} جلسات. ده شائع. راجع نومك وأكلك وراحتك الأول. ولو حبيت تجرب أسبوع أخف (مجموعات أقل أو توقف بعيد عن الفشل) ده اختيار من الاختيارات. الدليل على الأسبوع الخفيف رأي خبراء مش تجارب (Bell وآخرون 2023).`}</p>}
+    {stalled&&<p className="wp-muted wp-stalled">{isEn()?`Same weight and reps for the last ${stalled.sessions} sessions. That is common. Check sleep, food and recovery first. A lighter week is one option, not a rule. The evidence for deloading is expert opinion, not trials (Bell et al. 2023).`:`نفس الوزن ونفس التكرارات في آخر ${stalled.sessions} جلسات. ده شائع. راجع نومك وأكلك وراحتك الأول. والأسبوع الخفيف اختيار، مش قاعدة. الدليل عليه رأي خبراء مش تجارب (Bell وآخرون 2023).`}</p>}
     {stalled&&<ScienceLink cardId="bell-2023-deload" />}
+    {stalled&&!deload&&<div className="wp-deload-offer">
+      <button type="button" className="wp-primary" onClick={startDeload}>{text('ابدأ أسبوع خفيف','Start a lighter week')}</button>
+      <small>{text('نفس التمارين، ومجموعات أقل حوالي 40% لمدة أسبوع، وبعدها ترجع زي ما كنت. تقدر ترجّعه في أي وقت.','Same exercises, about 40% fewer sets for a week, then you go back to where you were. You can undo it any time.')}</small>
+    </div>}
     <div className="wp-fields"><label>{text('الوزن','Weight')} ({Store.unitLabel()})<input inputMode="decimal" type="number" min="0" step="0.5" value={weight} onChange={e=>setWeight(e.target.value)}/></label><label>{current.unit==='sec'?text('ثواني','Seconds'):text('العدات','Reps')}<input inputMode="numeric" type="number" min="1" step="1" value={reps} onChange={e=>setReps(e.target.value)}/></label></div>
     <label className="wp-rir">{text('كان فاضلك كام عدة؟ (اختياري)','Reps left in reserve? (optional)')}<select value={rir} onChange={e=>setRir(e.target.value)}><option value="">{text('مش متأكد','Not sure')}</option>{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n}{n===5?'+':''}</option>)}</select></label>
     <button type="button" className="wp-primary" disabled={saving} onClick={log}>{text('✓ سجل المجموعة','✓ Log set')} {current.completed.length+1}</button>
