@@ -7,6 +7,7 @@ import MuscleFigure from "../../lib/muscleFigure";
 import { buzz } from "../../lib/haptics";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import LoadTools from "../../components/LoadTools";
 import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useConfirm } from "../../hooks/useDialog";
@@ -289,6 +290,7 @@ function ExerciseDetail({ id }) {
             )}
           </div>
         )}
+        {!secUnit && exercise?.muscle !== "cardio" && !isBodyweight(exercise) && <LoadTools weight={weight} unit={unit} barbell={exercise?.equipment === "بار"} />}
         {todaySets.length > 0 && (
           <div className="log-today">
             <div className="log-today-head"><span>{tx("النهارده ·")} {todaySets.length} {todaySets.length === 1 ? tx("تسجيلة") : tx("تسجيلات")}</span>{!secUnit && <span dir="ltr">{Store.formatWeight(volume(todaySets))}</span>}</div>

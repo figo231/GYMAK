@@ -451,4 +451,11 @@ export const EN_EXTRA = {
   "مش مناسب مع الضغط العالي أو خفقان القلب أو الحمل إلا بإذن دكتور.": "Not suitable with high blood pressure, palpitations or pregnancy unless a doctor agrees.",
   "دراسات كتير بتشير لنقص منتشر في المنطقة العربية. الأفضل تعمل تحليل قبل ما تاخد.": "Many studies point to widespread deficiency across the Arab region. Best to get a blood test before taking it.",
   "الهدف ده جاي من خطة أكلك المحفوظة (بعمرك وطولك ونشاطك)، فهو نفس الرقم في كل صفحات التطبيق.": "This target comes from your saved food plan (your age, height and activity), so it is the same number everywhere in the app.",
+  "حاسبة الأطباق وسخّن": "Plate calculator and warm-up",
+  "سخّن قبل الوزن ده": "Warm up toward this weight",
+  "على كل جنب من البار ({0} {1}): ": "Per side of the bar ({0} {1}): ",
+  "من غير أطباق": "no plates",
+  "(أقرب وزن ممكن {0} {1}، ناقص {2})": "(closest possible weight {0} {1}, short by {2})",
+  "الوزن أقل من البار الفاضي ({0} {1}).": "That is lighter than the empty bar ({0} {1}).",
+  "أطباق وبار الجيم عندك ممكن تختلف عن المعتاد (بار 20 كجم). دي أرقام استرشادية. نسب التسخين عادة شائعة في الجيم مش نتيجة دراسة، فعدّلها حسب إحساسك.": "Your gym's bar and plates may differ from the usual (20 kg bar). These numbers are a guide. The warm-up percentages are common gym practice, not a study result, so adjust them to how you feel.",
 };
