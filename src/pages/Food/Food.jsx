@@ -11,6 +11,7 @@ import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { useToast } from "../../hooks/useToast";
 import { useConfirm, usePrompt } from "../../hooks/useDialog";
 import { remaining, pct, macroSplit, recentFoods } from "../../lib/foodLogic";
+import ScienceLink from "../../components/ScienceLink";
 import { tx, txf } from "../../lib/i18n/tx";
 import { isEn } from "../../lib/i18n/lang";
 import { GOAL_MODE_EN } from "../../lib/i18n/maps";
@@ -96,6 +97,7 @@ export default function Food() {
       </div>
       <button type="button" className={"cheat-toggle" + (cheat ? " on" : "")} aria-pressed={cheat} onClick={toggleCheat}>{cheat ? tx("النهارده يوم حر ✓ (سلسلتك محمية)") : tx("خلّي النهارده يوم حر")}</button>
       {mode && <div className="goal-tip">{isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].tip : modes[mode].tip}{proteinTarget ? txf(` هدف البروتين: {0} جم.`, [proteinTarget]) : ""}</div>}
+      {proteinTarget ? <ScienceLink cardId="issn-protein-2017" /> : null}
       <button type="button" className="mc-open" onClick={() => setShowMacros(true)}>{tx("حاسبة ماكروز سريعة")}</button>
 
       <div className="food-hero" data-testid="food-hero">
@@ -118,6 +120,7 @@ export default function Food() {
         )}
         {target && guidedTargetFor(getActiveOwner()) ? <div className="food-note-dim">{tx("الهدف ده جاي من خطة أكلك المحفوظة (بعمرك وطولك ونشاطك)، فهو نفس الرقم في كل صفحات التطبيق.")}</div> : null}
         {target ? <div className="food-note-dim">{tx("الهدف تقدير تقريبي من وزنك وجنسك، مش قياس لحرقك الفعلي. لو وزنك مش بيتحرك زي ما متوقع بعد 2 إلى 3 أسابيع تسجيل منتظم، عدّل السعرات شوية. مش بديل لدكتور أو أخصائي تغذية. لو حامل أو بترضّع أو تحت 18 سنة أو عندك سكر أو ضغط أو مرض في الكلى أو تاريخ اضطراب أكل، استشير مختص.")}</div> : null}
+        {target ? <ScienceLink className="on-hero" cardId="nhlbi-practical-guide-2000" /> : null}
         <div className="food-macros">
           <div><b dir="ltr">{m.p}</b><span>{tx("بروتين جم")}</span></div>
           <div><b dir="ltr">{m.c}</b><span>{tx("كارب جم")}</span></div>

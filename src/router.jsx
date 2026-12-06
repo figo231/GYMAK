@@ -33,6 +33,8 @@ const OwnerPanel = lazy(() => import("./pages/Owner/OwnerPanel"));
 import Food from "./pages/Food/Food";
 import TourPage from "./pages/TourPage";
 import Preview from "./pages/Preview/Preview";
+import ScienceLibrary from "./pages/Science/ScienceLibrary";
+import WhatsNew from "./pages/WhatsNew/WhatsNew";
 const Warmup = lazy(() => import("./pages/Help/Warmup"));
 const Notifications = lazy(() => import("./pages/Profile/Notifications"));
 const Admin = lazy(() => import("./pages/Admin/Admin"));
@@ -72,6 +74,8 @@ export const router = createBrowserRouter([
       { path: "/tour", element: <TourPage /> },
       { path: "/contact", element: <Contact /> },
       { path: "/help", element: <Help /> },
+      { path: "/science", element: <ScienceLibrary /> },
+      { path: "/whats-new", element: <WhatsNew /> },
       { path: "/backups", element: <Backups /> },
       { path: "/notifications", element: <Notifications /> },
       { path: "/strength", element: <Strength /> },

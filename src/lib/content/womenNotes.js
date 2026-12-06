@@ -16,6 +16,7 @@ export const WOMEN_NOTES_SOURCES = {
 export const WOMEN_NOTES = [
   {
     id: "cycle",
+    cardId: "colenso-semple-2023",
     titleAr: "الدورة والتكرارات",
     titleEn: "Your cycle and your program",
     bodyAr:
@@ -26,6 +27,7 @@ export const WOMEN_NOTES = [
   },
   {
     id: "pregnancy",
+    cardId: "mottola-2018-pregnancy",
     titleAr: "الحمل",
     titleEn: "Pregnancy",
     bodyAr:
