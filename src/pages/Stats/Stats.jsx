@@ -36,7 +36,7 @@ function MonthlyReportButton() {
     } catch { toast(tx("مقدرناش نعمل صورة التقرير. جرّب تاني.")); } finally { setBusy(false); }
   }
   return (
-    <button type="button" className="btn" style={{ width: "100%", marginTop: 12 }} disabled={busy} onClick={run} data-testid="monthly-report-btn">
+    <button type="button" className="btn btn-primary" style={{ width: "100%", marginTop: 12 }} disabled={busy} onClick={run} data-testid="monthly-report-btn">
       {busy ? tx("بيجهّز الصورة...") : tx("تقرير الشهر كصورة")}
     </button>
   );
