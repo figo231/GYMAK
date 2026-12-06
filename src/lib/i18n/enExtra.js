@@ -459,4 +459,11 @@ export const EN_EXTRA = {
   "الوزن أقل من البار الفاضي ({0} {1}).": "That is lighter than the empty bar ({0} {1}).",
   "أطباق وبار الجيم عندك ممكن تختلف عن المعتاد (بار 20 كجم). دي أرقام استرشادية. نسب التسخين عادة شائعة في الجيم مش نتيجة دراسة، فعدّلها حسب إحساسك.": "Your gym's bar and plates may differ from the usual (20 kg bar). These numbers are a guide. The warm-up percentages are common gym practice, not a study result, so adjust them to how you feel.",
   "أكلت مؤخرًا": "Recently eaten",
+  "نومك على مدى الأسابيع": "Your sleep over the weeks",
+  "متوسط {0} ساعة": "Average {0} h",
+  "أعلى من الأسبوع اللي قبله": "Higher than the week before",
+  "أقل من الأسبوع اللي قبله": "Lower than the week before",
+  "قريب من الأسبوع اللي قبله": "About the same as the week before",
+  "الأرقام دي اللي انت كتبتها. مش تقييم طبي ولا نصيحة.": "These are the numbers you entered. Not a medical assessment or advice.",
+  "من 0 لـ {0} ساعة": "0 to {0} h",
 };

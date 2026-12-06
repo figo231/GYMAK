@@ -16,3 +16,24 @@ export function normalizeCheckIn(value, date = localISO()) {
 export function checkInText(row) {
   return [`متابعتي الأسبوعية | ${row.date}`,`متوسط النوم: ${row.sleep} ساعة`,`الطاقة: ${row.energy}/5`,`الجوع: ${row.hunger}/5`,`الالتزام بالخطة: ${row.adherence}%`,row.note ? `ملاحظتي: ${row.note}` : ''].filter(Boolean).join('\n');
 }
+
+// Sleep trend from the saved weekly check-ins: last `weeks` weeks, oldest first.
+// Neutral: it reports what the user entered, no advice and no medical reading.
+export function sleepTrend(rows, { weeks = 8 } = {}) {
+  const seen = new Map();
+  for (const r of rows || []) {
+    if (!r || typeof r.week !== 'string') continue;
+    const v = Number(r.sleep);
+    if (!Number.isFinite(v) || v < 0 || v > 24) continue;
+    if (!seen.has(r.week)) seen.set(r.week, v);
+  }
+  const points = [...seen.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-weeks).map(([week, sleep]) => ({ week, sleep }));
+  const avg = points.length ? Math.round((points.reduce((a, p) => a + p.sleep, 0) / points.length) * 10) / 10 : null;
+  let dir = 'none';
+  if (points.length >= 2) {
+    const d = Math.round((points.at(-1).sleep - points.at(-2).sleep) * 10) / 10;
+    dir = Math.abs(d) < 0.3 ? 'flat' : d > 0 ? 'up' : 'down';
+  }
+  const scale = Math.max(10, Math.ceil(Math.max(0, ...points.map((p) => p.sleep))));
+  return { points, avg, dir, scale };
+}
