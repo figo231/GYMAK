@@ -10,6 +10,7 @@
 .pub-brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.5px}
 .pub-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#ff8a3d,#f25a00);display:grid;place-items:center;
   font-weight:900;color:#1a0d02;font-size:15px;box-shadow:0 6px 18px rgba(242,90,0,.35)}
+.pub-home{display:inline-flex;align-items:center;border:1px solid var(--pub-line);background:rgba(255,255,255,.04);color:var(--pub-ink);font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:10px}
 .pub-nav{display:none;gap:22px;font-size:13.5px;color:var(--pub-dim);font-weight:700}
 .pub-cta{display:inline-flex;align-items:center;gap:8px;background:var(--pub-hot);color:#160a01;font-weight:900;font-size:13.5px;
   padding:10px 16px;border-radius:12px;box-shadow:0 8px 22px rgba(255,106,19,.28);white-space:nowrap}
@@ -70,6 +71,7 @@
 @media(min-width:760px){
   .pub{padding-bottom:24px}
   .pub-nav{display:flex}
+  .pub-home{display:none}
   .pub-h1{font-size:44px}
   .pub-grid{grid-template-columns:1fr 1fr;gap:14px}
   .pub-dock{display:none}

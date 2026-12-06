@@ -8,15 +8,17 @@ export const APK_HREF = "/download/GYMAK.apk";
 export function PublicTop({ en }) {
   return (
     <header className="pub-top">
-      <Link to="/" className="pub-brand" aria-label="GYMAK">
+      <Link to="/welcome" className="pub-brand" aria-label="GYMAK">
         <span className="pub-mark">G</span>
         <span>GYMAK</span>
       </Link>
       <nav className="pub-nav">
+        <Link to="/welcome">{en ? "Home" : "الرئيسية"}</Link>
         <Link to="/library">{en ? "Science Library" : "المكتبة العلمية"}</Link>
         <Link to="/updates">{en ? "What's new" : "الجديد"}</Link>
         <Link to="/preview">{en ? "Preview" : "معاينة"}</Link>
       </nav>
+      <Link to="/welcome" className="pub-home">{en ? "Home" : "الرئيسية"}</Link>
       <a className="pub-cta" href={APK_HREF}>{en ? "Get the app" : "حمّل التطبيق"}</a>
     </header>
   );
@@ -39,7 +41,7 @@ export function PublicFoot({ en }) {
     <footer className="pub-foot">
       <div>© GYMAK</div>
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-        <Link to="/">{en ? "Home" : "الرئيسية"}</Link>
+        <Link to="/welcome">{en ? "Home" : "الرئيسية"}</Link>
         <Link to="/library">{en ? "Science Library" : "المكتبة العلمية"}</Link>
         <Link to="/updates">{en ? "What's new" : "الجديد"}</Link>
         <Link to="/auth/register">{en ? "Create account" : "حساب جديد"}</Link>

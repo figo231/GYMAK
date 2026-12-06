@@ -9,7 +9,7 @@ const upd = readFileSync("src/pages/Public/PublicUpdates.jsx", "utf8");
 const pages = [shell, lib, upd].join("\n");
 
 // Links a signed-out visitor can tap: every one must work without a session.
-const PUBLIC_TARGETS = ["/", "/library", "/updates", "/preview", "/auth/register", "/auth/login", "/download/GYMAK.apk"];
+const PUBLIC_TARGETS = ["/welcome", "/library", "/updates", "/preview", "/auth/register", "/auth/login", "/download/GYMAK.apk"];
 
 describe("public promo pages", () => {
   it("are public routes, outside the protected shell", () => {
@@ -40,6 +40,22 @@ describe("public promo pages", () => {
     for (const m of pages.matchAll(/href=\{?["']([^"']+)["']/g)) targets.add(m[1]);
     expect(targets.size).toBeGreaterThan(3);
     for (const t of targets) expect(PUBLIC_TARGETS, t).toContain(t);
+  });
+  it("send every visitor back to the welcome page, on mobile too", () => {
+    expect(shell).not.toContain('to="/"');
+    expect(shell).toContain('<Link to="/welcome" className="pub-brand"');
+    expect(shell).toContain('<Link to="/welcome" className="pub-home"');
+    const css = readFileSync("src/pages/Public/publicPages.css", "utf8");
+    expect(css).toContain(".pub-home{display:inline-flex");
+    expect(css).toContain(".pub-home{display:none}");
+  });
+  it("links both public pages from the one shared welcome page", () => {
+    const landing = readFileSync("public/landing.html", "utf8");
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+    expect(vercel.rewrites.some((r) => r.source === "/welcome" && r.destination === "/landing.html")).toBe(true);
+    for (const href of ["/library", "/updates"]) {
+      expect(landing.split('href="' + href + '"').length - 1, href).toBeGreaterThanOrEqual(3);
+    }
   });
   it("carry a real get-the-app call to action", () => {
     expect(shell).toContain('export const APK_HREF = "/download/GYMAK.apk"');
