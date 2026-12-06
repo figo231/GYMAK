@@ -1,5 +1,4 @@
 import {progressionSuggestion,stalledNote} from "../../lib/workoutIntelligence";
-import {deloadVolume} from "../../lib/deload";
 import {findAlternatives} from "../../lib/alternatives";
 import {useState,useEffect,useRef} from 'react';
 import {Link} from 'react-router-dom';
@@ -33,7 +32,8 @@ export default function WorkoutPlayer(){
  const stalled=current?stalledNote(Store.getExerciseLogs(current.id),{unit:current.unit}):null;
  const deload=Store.getDeload();
  const deloadDay=days.find(d=>d.deload);
- const deloadCut=deloadDay?deloadVolume(deloadDay.exercises):null;
+ const deloadCut=deloadDay?deloadDay.deload:null;
+ const deloadUntil=deload?String(deload.end).split("-").reverse().join("/"):"";
  const currentFull=current?all.find(e=>e.id===current.id):null;
  const canSwap=!!current&&current.completed.length===0;
  const swapCandidates=currentFull?findAlternatives(currentFull,all,{limit:12}).filter(a=>!session.exercises.some(e=>e.id===a.id)).slice(0,6):[];
@@ -46,7 +46,7 @@ export default function WorkoutPlayer(){
   {error&&<p role="alert" className="wp-error">{error}</p>}
   {deload&&<section className="wp-deload" role="status">
     <b>{text('أسبوع خفيف شغال','Lighter week is on')}</b>
-    <p>{deloadCut?text(`نفس التمارين، ومجموعات أقل ${deloadCut.percentLess}% (${deloadCut.before} بقيت ${deloadCut.after})، لحد ${deload.end}. بعد كده ترجع لبرنامجك زي ما كان.`,`Same exercises, ${deloadCut.percentLess}% fewer sets (${deloadCut.before} down to ${deloadCut.after}), until ${deload.end}. Then your normal plan comes back.`):text(`نفس التمارين، ومجموعات أقل حوالي 40%، لحد ${deload.end}. بعد كده ترجع لبرنامجك زي ما كان.`,`Same exercises, about 40% fewer sets, until ${deload.end}. Then your normal plan comes back.`)}</p>
+    <p>{deloadCut?text(`نفس التمارين، ومجموعات أقل ${deloadCut.percentLess}% (${deloadCut.before} بقيت ${deloadCut.after})، لحد ${deloadUntil}. بعد كده ترجع لبرنامجك زي ما كان.`,`Same exercises, ${deloadCut.percentLess}% fewer sets (${deloadCut.before} down to ${deloadCut.after}), until ${deloadUntil}. Then your normal plan comes back.`):text(`نفس التمارين، ومجموعات أقل حوالي 40%، لحد ${deloadUntil}. بعد كده ترجع لبرنامجك زي ما كان.`,`Same exercises, about 40% fewer sets, until ${deloadUntil}. Then your normal plan comes back.`)}</p>
     <button type="button" onClick={endDeload}>{text('رجّع برنامجي العادي','Back to my normal plan')}</button>
   </section>}
   {!session||session.status!=='active'?<>

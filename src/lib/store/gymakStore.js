@@ -19,7 +19,7 @@ import { mergeExercises, activeRemoteFoods } from "../content/remoteContent";
 import { isEn } from "../i18n/lang";
 import { normalizeExercise } from "../exerciseMeta";
 import { localISO, shiftISO, windowStart } from "../dateKey";
-import { activeDeload, deloadSets, newDeload } from "../deload";
+import { activeDeload, deloadExercises, deloadVolume, newDeload } from "../deload";
 import { celebrate, momentsFor } from "../celebrate";
 import { foodStreak, foodWeek, isAdherentDay } from "../stats/foodStreak";
 import { challenge30Complete } from "../challenge30";
@@ -1329,7 +1329,13 @@ let ownerView = false;
       const s=load();
       if(s.workoutSession?.status==='active')throw Error('workout_already_active');
       const allowed=new Map(this.getExercises().map(e=>[e.id,e]));
-      const selected=exercises.map(e=>allowed.get(e.id)).filter(Boolean);
+      // The day the person tapped is the plan: keep its sets and reps
+      // (a program day's own numbers, or a deload week's lighter ones)
+      // and only fall back to the library default when it has none.
+      const selected=exercises.map(e=>{const base=allowed.get(e.id);if(!base)return null;
+        const sets=Number.isFinite(Number(e.sets))&&Number(e.sets)>0?Number(e.sets):base.sets;
+        const reps=Number.isFinite(Number(e.reps))&&Number(e.reps)>0?Number(e.reps):base.reps;
+        return {...base,sets,reps,unit:e.unit||base.unit};}).filter(Boolean);
       s.workoutSession=createWorkoutSession({id:crypto.randomUUID(),owner,title,exercises:selected});
       if(!save(s))throw Error('workout_save_failed');
       return this.getWorkoutSession();
@@ -2003,9 +2009,8 @@ let ownerView = false;
           .filter(Boolean)
           .map(normalizeExercise)
           .map((e) => (day.plan && day.plan[e.id] ? { ...e, ...day.plan[e.id] } : e));
-        return deload
-          ? { title: day.title, deload: true, exercises: exercises.map((e) => ({ ...e, sets: deloadSets(e.sets) })) }
-          : { title: day.title, exercises };
+        if (!deload) return { title: day.title, exercises };
+        return { title: day.title, deload: deloadVolume(exercises), exercises: deloadExercises(exercises) };
       });
     },
 

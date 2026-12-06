@@ -53,7 +53,7 @@ describe("deload week", () => {
     expect(storeSrc).toContain("delete s.settings.deload");
     // the plan is rebuilt lighter while the window is open, nothing else changes
     expect(storeSrc).toContain("const deload = activeDeload(s.settings.deload);");
-    expect(storeSrc).toContain("exercises.map((e) => ({ ...e, sets: deloadSets(e.sets) }))");
+    expect(storeSrc).toContain("deload: deloadVolume(exercises), exercises: deloadExercises(exercises)");
   });
 
   it("offers it on a stalled lift, never starts it by itself", () => {
@@ -79,6 +79,7 @@ describe("deload week in the store", () => {
     vi.resetModules();
     S = (await import("../src/lib/store/gymakStore.js")).default;
     S.resetAllData();
+    localStorage.setItem("gymak_local_data_owner_v1", "test-user");
   });
 
   it("starts, lightens the program days and restores them", () => {
@@ -93,7 +94,8 @@ describe("deload week in the store", () => {
     expect(started.daysLeft).toBe(7);
 
     const during = S.getProgramDays(program.id);
-    expect(during[0].deload).toBe(true);
+    expect(during[0].deload.percentLess).toBeGreaterThanOrEqual(30);
+    expect(during[0].deload.before).toBeGreaterThan(during[0].deload.after);
     expect(during[0].exercises.map((e) => e.id)).toEqual(before[0].exercises.map((e) => e.id));
     const afterSets = sum(during);
     expect(afterSets).toBeLessThan(beforeSets);
@@ -107,6 +109,24 @@ describe("deload week in the store", () => {
     expect(back[0].deload).toBeUndefined();
     expect(sum(back)).toBe(beforeSets);
     expect(back[0].exercises.map((e) => e.sets)).toEqual(before[0].exercises.map((e) => e.sets));
+  });
+
+  it("starts the session with the lighter plan, then the full plan again", () => {
+    const program = S.getPrograms().find((p) => p.id === "strength-5x5");
+    const full = S.getProgramDays(program.id)[0];
+    expect(full.exercises.map((e) => e.sets)).toEqual([5, 5, 5]);
+
+    S.startDeloadWeek();
+    const light = S.getProgramDays(program.id)[0];
+    expect(light.exercises.map((e) => e.sets)).toEqual([3, 3, 3]);
+    const session = S.startWorkoutSession(light.title, light.exercises);
+    expect(session.exercises.map((e) => e.sets)).toEqual([3, 3, 3]);
+    S.cancelEmptyWorkoutSession(session.id);
+
+    S.endDeloadWeek();
+    const back = S.getProgramDays(program.id)[0];
+    const next = S.startWorkoutSession(back.title, back.exercises);
+    expect(next.exercises.map((e) => e.sets)).toEqual([5, 5, 5]);
   });
 
   it("survives a reload and keeps the log untouched", () => {
