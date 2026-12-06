@@ -1,5 +1,7 @@
 // Extra English strings found by the overnight audit. Merged by tx().
 export const EN_EXTRA = {
+  "المنتج ده محتاج نت أول مرة. بعد ما تفتحه مرة، بيتحفظ على جهازك وبيشتغل من غير نت.": "This product needs a connection the first time. After you open it once it is saved on your device and works offline.",
+  "محفوظ على جهازك، بيشتغل من غير نت.": "Saved on your device, works offline.",
   "جدول المعهد": "Food table",
   "القيم تقريبية. اللي جنبه «جدول المعهد» مأخوذ من جداول المعهد القومي للتغذية (نسخة منقولة)، والباقي تقدير من وصفة شائعة.": "Values are approximate. Items marked Food table come from the Egyptian National Nutrition Institute composition tables (a transcription); the rest are estimates from a typical recipe.",
   "معرفناش نفتح البيانات المحفوظة. النسخة الأصلية متغيرتش. نزّل نسخة للاسترجاع قبل أي محاولة تانية، ومتعملش حذف لبيانات التطبيق.": "We couldn't open the saved data. The original copy is unchanged. Download a recovery copy before trying again, and don't delete any app data.",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { validBarcode, lookupBarcode, itemFor, cameraScanSupported } from "../../lib/barcode";
 import { tx } from "../../lib/i18n/tx";
 
-const MSG = { invalid: tx("الرقم ده مش باركود صحيح. اتأكد من الأرقام."), notfound: tx("المنتج ده مش موجود في قاعدة البيانات. سجّله بالاسم أو دخّل القيم بإيدك."), network: tx("معرفناش نوصل للإنترنت. جرّب تاني.") };
+const MSG = { invalid: tx("الرقم ده مش باركود صحيح. اتأكد من الأرقام."), notfound: tx("المنتج ده مش موجود في قاعدة البيانات. سجّله بالاسم أو دخّل القيم بإيدك."), network: tx("معرفناش نوصل للإنترنت. جرّب تاني."), offline: tx("المنتج ده محتاج نت أول مرة. بعد ما تفتحه مرة، بيتحفظ على جهازك وبيشتغل من غير نت.") };
 
 export default function BarcodeSheet({ onClose, onAdd }) {
   const [code, setCode] = useState("");
@@ -11,6 +11,7 @@ export default function BarcodeSheet({ onClose, onAdd }) {
   const [prod, setProd] = useState(null);
   const [grams, setGrams] = useState("100");
   const [cam, setCam] = useState(false);
+  const [fromDevice, setFromDevice] = useState(false);
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -21,13 +22,13 @@ export default function BarcodeSheet({ onClose, onAdd }) {
 
   async function search(c = code) {
     if (busy) return;
-    setErr(""); setProd(null);
+    setErr(""); setProd(null); setFromDevice(false);
     if (!validBarcode(c)) { setErr(MSG.invalid); return; }
     setBusy(true);
     const r = await lookupBarcode(c);
     setBusy(false);
     if (!r.ok) { setErr(MSG[r.error] || MSG.network); return; }
-    setProd(r.product); setGrams(String(r.product.serving || 100));
+    setProd(r.product); setFromDevice(Boolean(r.cached)); setGrams(String(r.product.serving || 100));
   }
 
   useEffect(() => {
@@ -70,6 +71,7 @@ export default function BarcodeSheet({ onClose, onAdd }) {
         {prod && (
           <div className="bc-result">
             <b>{prod.name}{prod.brand ? ` · ${prod.brand}` : ""}</b>
+            {fromDevice ? <small className="bc-cached">{tx("محفوظ على جهازك، بيشتغل من غير نت.")}</small> : null}
             <small>{tx("لكل 100 جم:")} {prod.per100.kcal} {tx("سعرة · بروتين")} {prod.per100.protein} {tx("· كارب")} {prod.per100.carbs} {tx("· دهون")} {prod.per100.fat}</small>
             <div className="edit-field"><label htmlFor="bc-g">{tx("الكمية اللي أكلتها (جم)")}</label>
               <input id="bc-g" type="number" inputMode="decimal" min="1" value={grams} onChange={(e) => setGrams(e.target.value)} /></div>
