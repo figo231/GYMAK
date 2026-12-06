@@ -46,6 +46,6 @@ describe('larger gym batch',()=>{
   for(const e of [...a,...w]){expect(g[e.id].source).toMatch(/^https:/);for(const lang of ['ar','en']){expect(g[e.id][lang].steps.length).toBeGreaterThanOrEqual(4);expect(g[e.id][lang].mistakes).toHaveLength(3);expect(g[e.id][lang].safety.length).toBeGreaterThan(30);}}
  });
  it('hides rejected illustrations and serves checked frames for every other addition',async()=>{
-  const{GYM_EXPANSION_MORE:a,WOMEN_GYM_EXPANSION_MORE:w}=await import('../src/lib/content/gymExpansionMore');for(const e of [...a,...w]){const frames=getExerciseFrames(e.id);if(['single-arm-cable-chest-press','barbell-front-squat'].includes(e.id)){expect(frames).toBeNull();continue;}expect(frames).toHaveLength(2);for(const p of frames)expect(fs.existsSync(`public${p.split('?')[0]}`)).toBe(true);}
+  const{GYM_EXPANSION_MORE:a,WOMEN_GYM_EXPANSION_MORE:w}=await import('../src/lib/content/gymExpansionMore');for(const e of [...a,...w]){const frames=getExerciseFrames(e.id);expect(frames,e.id).toHaveLength(2);for(const p of frames)expect(fs.existsSync(`public${p.split('?')[0]}`),p).toBe(true);}
  });
 });

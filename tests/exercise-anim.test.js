@@ -11,14 +11,20 @@ describe("exercise animated demos", () => {
     ]);
   });
 
-  it("hides the incorrect bundled floor-bridge demo without losing search aliases", () => {
-    expect(getExerciseFrames("glute-bridge")).toBeNull();
+  it("serves the corrected floor-bridge art and keeps search aliases", () => {
+    expect(getExerciseFrames("glute-bridge")).toEqual([
+      "/exercises/glute-bridge/0.webp?art=studio-v2",
+      "/exercises/glute-bridge/1.webp?art=studio-v2",
+    ]);
     expect(getExerciseFrames("hip-thrust")).not.toBeNull();
     expect(getExerciseEnglish("glute-bridge")).toBe("Barbell Glute Bridge");
   });
 
-  it("hides mismatched lengthwise pullover art while retaining search terms", () => {
-    expect(getExerciseFrames("db-pullover")).toBeNull();
+  it("serves the corrected cross-bench pullover art and keeps search terms", () => {
+    expect(getExerciseFrames("db-pullover")).toEqual([
+      "/exercises/db-pullover/0.webp?art=studio-v2",
+      "/exercises/db-pullover/1.webp?art=studio-v2",
+    ]);
     expect(getExerciseEnglish("db-pullover")).toContain("Pullover");
   });
 
@@ -37,8 +43,8 @@ describe("exercise animated demos", () => {
     const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../scripts/men-art-manifest.json"), "utf8"));
     expect(manifest.complete).toBe(true);
     expect(manifest.external_stock_used).toBe(false);
-    expect(manifest.records).toHaveLength(130);
-    expect(new Set(manifest.records.map(r => r.id)).size).toBe(130);
+    expect(manifest.records).toHaveLength(132);
+    expect(new Set(manifest.records.map(r => r.id)).size).toBe(132);
     for (const record of manifest.records) {
       expect(record.frames).toBe(2);
       expect(record.source_sha256).toMatch(/^[a-f0-9]{64}$/);

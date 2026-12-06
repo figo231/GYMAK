@@ -574,10 +574,10 @@
     },
     {
       "id": "db-pullover",
-      "source": "men-072.png",
-      "source_sha256": "670f7a010f22d4142ad80e308519ee3102f72aeea8572406429759558cd4a4fc",
+      "source": "dp-2026-12-06",
+      "source_sha256": "751e000d891f6f6cc3ae315a7fcab8ad906d90138440214963343b8f84a8b73c",
       "frames": 2,
-      "review": "Both generated poses visually reviewed; not trainer certification",
+      "review": "Replaced on 2026-12-06: cross-bench pullover, hips below the bench, stretched then over the chest, checked against the guide steps. Not trainer certification.",
       "type": "AI-generated illustration"
     },
     {
@@ -822,10 +822,10 @@
     },
     {
       "id": "glute-bridge",
-      "source": "men-103.png",
-      "source_sha256": "d36c9e50087fa0f5d622491a0422dcb35f026ec66ea262a3d120524df0be2560",
+      "source": "gb-2026-12-06",
+      "source_sha256": "8f8970d4f568d08e9bfdace3e895437cdd0380a614120e8ea7d4195a17692ff5",
       "frames": 2,
-      "review": "Both generated poses visually reviewed; not trainer certification",
+      "review": "Replaced on 2026-12-06: floor glute bridge with the bar across the hips, down and up, no bench, checked against the guide steps. Not trainer certification.",
       "type": "AI-generated illustration"
     },
     {
@@ -1048,15 +1048,17 @@
       "id": "barbell-front-squat",
       "source": "fsq-2026-12-06",
       "frames": 2,
-      "review": "Both generated poses reviewed against the exercise's own guide steps on 2026-12-06: front rack with elbows up, cross-bench pullover with hips below the bench, floor glute bridge with the bar across the hips, single-arm cable press drawn back then pressed forward. Not trainer certification.",
-      "type": "AI-generated illustration"
+      "review": "Replaced on 2026-12-06: front rack with elbows up, standing and bottom, checked against the exercise's own guide steps. Not trainer certification.",
+      "type": "AI-generated illustration",
+      "source_sha256": "b340b8d42651efa8a9ff20e433b2ad55d470fbfe1349b709be8ecf0721a30154"
     },
     {
       "id": "single-arm-cable-chest-press",
       "source": "scp-2026-12-06",
       "frames": 2,
-      "review": "Both generated poses reviewed against the exercise's own guide steps on 2026-12-06: front rack with elbows up, cross-bench pullover with hips below the bench, floor glute bridge with the bar across the hips, single-arm cable press drawn back then pressed forward. Not trainer certification.",
-      "type": "AI-generated illustration"
+      "review": "Replaced on 2026-12-06: arm drawn back beside the chest then pressed forward, no torso rotation, checked against the guide steps. Not trainer certification.",
+      "type": "AI-generated illustration",
+      "source_sha256": "b3106ea1bd07060e088afe06e3f778e61aa427d5e16c8d687ebe19de52e9001e"
     }
   ],
   "apk23_visual_corrections": [
