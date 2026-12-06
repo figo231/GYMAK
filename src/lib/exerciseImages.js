@@ -78,6 +78,8 @@ const IMAGE_IDS = {
   "low-cable-crossover": "Low_Cable_Crossover",
   "chest-dips": "Dips_-_Chest_Version",
   "db-pullover": "Bent-Arm_Dumbbell_Pullover",
+  "barbell-front-squat": "Barbell_Front_Squat",
+  "single-arm-cable-chest-press": "Single-Arm_Cable_Chest_Press",
   "straight-arm-pulldown": "Straight-Arm_Pulldown",
   "close-grip-pulldown": "Close-Grip_Front_Lat_Pulldown",
   "underhand-pulldown": "Underhand_Cable_Pulldowns",
@@ -142,15 +144,10 @@ import { remoteExerciseFrames } from "./content/remoteContent";
 const EXPANSION_IMAGE_IDS = new Set([...GYM_EXPANSION_MORE.map(e => e.id),"pallof-press","single-arm-landmine-press","incline-treadmill-walk","upright-stationary-bike","elliptical-cross-trainer","rowing-ergometer","treadmill-brisk-walk","treadmill-run","stair-climber","jump-rope","burpees","shadow-boxing","sprint-intervals"]);
 function resolveExerciseFrames(id) {
   // Rejected/incomplete poses must not be shown as form examples.
-  if (["single-arm-cable-chest-press", "barbell-front-squat"].includes(id)) return null;
   if (EXPANSION_IMAGE_IDS.has(id)) return [`/exercises/${id}/0.webp`, `/exercises/${id}/1.webp`];
   if (WOMEN_IMAGE_IDS.has(id)) return [`/women-exercises/${id}/0.webp`, `/women-exercises/${id}/1.webp`];
   const rf = remoteExerciseFrames(id);
   if (rf) return rf;
-  // APK23 visual audit: floor-bridge art shows a bench hip thrust; pullover art
-  // shows full-length support instead of the seeded cross-bench variation.
-  // Hide only that incorrect bundled demo. A later owner-provided replacement above still wins.
-  if (id === "glute-bridge" || id === "db-pullover") return null;
   const k = IMAGE_IDS[id];
   return k ? [LOCAL_BASE + id + "/0.webp", LOCAL_BASE + id + "/1.webp"] : null;
 }

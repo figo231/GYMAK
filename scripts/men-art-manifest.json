@@ -1043,6 +1043,20 @@
       "frames": 2,
       "review": "Both generated poses visually reviewed; not trainer certification",
       "type": "AI-generated illustration"
+    },
+    {
+      "id": "barbell-front-squat",
+      "source": "fsq-2026-12-06",
+      "frames": 2,
+      "review": "Both generated poses reviewed against the exercise's own guide steps on 2026-12-06: front rack with elbows up, cross-bench pullover with hips below the bench, floor glute bridge with the bar across the hips, single-arm cable press drawn back then pressed forward. Not trainer certification.",
+      "type": "AI-generated illustration"
+    },
+    {
+      "id": "single-arm-cable-chest-press",
+      "source": "scp-2026-12-06",
+      "frames": 2,
+      "review": "Both generated poses reviewed against the exercise's own guide steps on 2026-12-06: front rack with elbows up, cross-bench pullover with hips below the bench, floor glute bridge with the bar across the hips, single-arm cable press drawn back then pressed forward. Not trainer certification.",
+      "type": "AI-generated illustration"
     }
   ],
   "apk23_visual_corrections": [
