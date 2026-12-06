@@ -450,4 +450,5 @@ export const EN_EXTRA = {
   "الجرعة اللي اتدرست للأداء حوالي 3 إلى 6 ملجم لكل كجم من وزنك قبل التمرين. جهة سلامة الغذاء الأوروبية (EFSA) بتعتبر لحد 400 ملجم في اليوم (حوالي 4 فناجين قهوة) آمن للبالغين الأصحاء، و200 ملجم للحامل والمرضعة.": "The dose studied for performance is about 3 to 6 mg per kg of body weight before training. The European Food Safety Authority (EFSA) considers up to 400 mg a day (about 4 cups of coffee) safe for healthy adults, and 200 mg for pregnant and breastfeeding women.",
   "مش مناسب مع الضغط العالي أو خفقان القلب أو الحمل إلا بإذن دكتور.": "Not suitable with high blood pressure, palpitations or pregnancy unless a doctor agrees.",
   "دراسات كتير بتشير لنقص منتشر في المنطقة العربية. الأفضل تعمل تحليل قبل ما تاخد.": "Many studies point to widespread deficiency across the Arab region. Best to get a blood test before taking it.",
+  "الهدف ده جاي من خطة أكلك المحفوظة (بعمرك وطولك ونشاطك)، فهو نفس الرقم في كل صفحات التطبيق.": "This target comes from your saved food plan (your age, height and activity), so it is the same number everywhere in the app.",
 };

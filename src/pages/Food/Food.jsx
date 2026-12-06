@@ -6,6 +6,7 @@ import BarcodeSheet from "./BarcodeSheet";
 import MacroCalculator from "./MacroCalculator";
 import SectionNav from "../../components/layout/SectionNav";
 import Store from "../../lib/store/gymakStore";
+import { guidedTargetFor, getActiveOwner } from "../../lib/guidedTarget";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { useToast } from "../../hooks/useToast";
 import { useConfirm, usePrompt } from "../../hooks/useDialog";
@@ -114,6 +115,7 @@ export default function Food() {
         ) : (
           <div className="food-note">{tx("سجّل وزنك في الرئيسية عشان نحسب هدف السعرات.")}</div>
         )}
+        {target && guidedTargetFor(getActiveOwner()) ? <div className="food-note-dim">{tx("الهدف ده جاي من خطة أكلك المحفوظة (بعمرك وطولك ونشاطك)، فهو نفس الرقم في كل صفحات التطبيق.")}</div> : null}
         {target ? <div className="food-note-dim">{tx("الهدف تقدير تقريبي من وزنك وجنسك، مش قياس لحرقك الفعلي. لو وزنك مش بيتحرك زي ما متوقع بعد 2 إلى 3 أسابيع تسجيل منتظم، عدّل السعرات شوية. مش بديل لدكتور أو أخصائي تغذية. لو حامل أو بترضّع أو تحت 18 سنة أو عندك سكر أو ضغط أو مرض في الكلى أو تاريخ اضطراب أكل، استشير مختص.")}</div> : null}
         <div className="food-macros">
           <div><b dir="ltr">{m.p}</b><span>{tx("بروتين جم")}</span></div>

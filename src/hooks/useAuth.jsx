@@ -16,6 +16,7 @@ import { syncManager } from "../lib/sync/syncManager";
 import { registerForPush, removePushToken } from "../lib/push/pushService";
 import { isOwnerAdmin } from "../lib/push/ownerBroadcast";
 import { isDeveloperContentUser } from "../lib/developerContent";
+import { setActiveOwner } from "../lib/guidedTarget";
 import Store from "../lib/store/gymakStore";
 import { parseAuthUrl, isDuplicateSignup, recoveryActive, setRecovery, withTimeout, runChangePassword } from "../lib/authLogic";
 
@@ -78,6 +79,7 @@ export function AuthProvider({ children }) {
   // Owner view: the owner account sees all built-in content (checked server side).
   useEffect(() => {
     const userId = session?.user?.id;
+    setActiveOwner(userId && !isPasswordRecovery ? userId : null);
     if (!userId || isPasswordRecovery) { Store.setOwnerView(false); return undefined; }
     const developerContent = isDeveloperContentUser(userId);
     Store.setOwnerView(developerContent);

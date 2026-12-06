@@ -1,5 +1,6 @@
 import {validSavedState} from "../savedStateShape";
 import {GOAL_MODES,kcalPerKg,applyCalorieFloor} from "../goalModes";
+import {guidedTargetFor,getActiveOwner} from "../guidedTarget";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
 import {LIMITS} from "../sync/validate";
 import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel} from "../workoutSession";
@@ -1649,6 +1650,8 @@ let ownerView = false;
     },
 
     getDailyCalorieTarget() {
+      const planned = guidedTargetFor(getActiveOwner());
+      if (planned) return planned; // saved diet-wizard plan wins: one number everywhere
       const s = load();
       const latest = s.weightLogs.at(-1);
       if (!latest) return null;
