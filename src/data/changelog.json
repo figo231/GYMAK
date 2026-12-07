@@ -1,6 +1,66 @@
 {
  "releases": [
   {
+   "version": "web-290025",
+   "date": "2026-12-07",
+   "ar": [
+    "أسبوع ديلود لما وزن التمرين يوقف: بدل ما تزوّد الحمل، التطبيق بيقترح أسبوع أخف.",
+    "شاشة يوم راحة فيها خريطة عضلات وروتين حركة 8 دقايق.",
+    "الأكل المصري بقى 235 أكلة بدل 98، وكل صنف مكتوب جنبه إنه من جدول NNI أو تقدير وصفة.",
+    "الباركود بيشتغل أوفلاين بعد أول قراءة.",
+    "تذكير التمرين بيتعلم ميعاد تمرينك المعتاد.",
+    "تقرير الـ30 يوم بقى صورة تقدر تشاركها.",
+    "لينك واحد للتحميل: /welcome، والبرتقالي بقى اللون الافتراضي، وتقوية تباين خانات الأرقام."
+   ],
+   "en": [
+    "A real deload week when a lift stalls: instead of adding load, the app proposes a lighter week.",
+    "A rest-day screen with a muscle map and an 8-minute mobility routine.",
+    "Egyptian foods go from 98 to 235 entries, each marked as an NNI table value or a recipe estimate.",
+    "Barcode scanning works offline after the first scan.",
+    "The workout reminder learns your usual training hour.",
+    "The 30-day report is a shareable image.",
+    "One link for everything: /welcome. Orange is now the default colour, and the numeric entry fields got a contrast fix."
+   ]
+  },
+  {
+   "version": "web-290024",
+   "date": "2026-12-06",
+   "ar": [
+    "المكتبة العلمية وصفحة الجديد في التطبيق بقوا مفتوحين لأي حد من غير حساب، على /library و /updates.",
+    "كل صفحة فيهم فيها زرار تحميل التطبيق وشريط تحميل ثابت."
+   ],
+   "en": [
+    "The Science Library and the What's new page are now readable without an account, at /library and /updates.",
+    "Each page has a get-the-app button and a sticky download bar."
+   ]
+  },
+  {
+   "version": "web-290023",
+   "date": "2026-12-06",
+   "ar": [
+    "مكتبة علمية جوه التطبيق على /science: 43 كارت، شغالة أوفلاين، والنصايح بتفتح الكارت اللي بيستند عليه.",
+    "صفحة الجديد في التطبيق جوه التطبيق على /whats-new.",
+    "تصحيح عددين في الصفحة: مراجع صفحة الترحيب 40، وقسم الستات 18 تمرين و7 برامج."
+   ],
+   "en": [
+    "A Science Library inside the app at /science: 43 cards, works offline, and tips link to the card they rely on.",
+    "The What's new page inside the app at /whats-new.",
+    "Two counts corrected on the page: the welcome-page library has 40 references, and the women's section has 18 exercises and 7 programs."
+   ]
+  },
+  {
+   "version": "web-290022",
+   "date": "2026-12-06",
+   "ar": [
+    "صفحة الترحيب: عنوان قسم التحديثات بقى «الجديد في التطبيق» بدل رقم إصدار قديم.",
+    "عدد برامج الستات بقى 19 في كل الصفحة: 16 برنامج للستات و3 برامج كارديو مشتركة مع الرجالة."
+   ],
+   "en": [
+    "Welcome page: the update section is titled \"What's new in the app\" instead of an old release number.",
+    "The women's program count is 19 everywhere on the page: 16 women-only programs plus the 3 shared cardio programs."
+   ]
+  },
+  {
    "version": "web-290021",
    "date": "2026-12-06",
    "ar": [
@@ -38,11 +98,11 @@
    "version": "web-290019",
    "date": "2026-12-05",
    "ar": [
-    "صفحة الترحيب فيها مكتبة علمية بـ40 مرجع متحقق منه، مع بحث.",
+    "صفحة الترحيب فيها مكتبة علمية بـ40 مرجع متحقق منه وقتها، مع بحث.",
     "قسم بيوري التطبيق من جوه، والأرقام اللي فيه متأكدة باختبار."
    ],
    "en": [
-    "The welcome page now has a science library with 40 verified references and search.",
+    "The welcome page now has a science library with 40 verified references at the time, and search.",
     "A section showing the app from the inside, with counts checked by a test."
    ]
   },
