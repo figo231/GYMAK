@@ -9,6 +9,10 @@ function read() {
   try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
 }
 export function remoteExercises() { const rows=read()?.exercises;return Array.isArray(rows)?rows.filter(r=>r&&typeof r.id==="string"&&r.data&&typeof r.data==="object"):[]; }
+/* Stamp of the last write to the content cache. Every write goes through refreshRemoteContent,
+   which sets `at`, so this changes whenever the food table can have changed. Read-only callers
+   that cache a derived view of the table (the food alias index) key their cache on it. */
+export function remoteContentStamp() { return Number(read()?.at) || 0; }
 export function remoteFoods() { const rows=read()?.foods;return Array.isArray(rows)?rows.filter(r=>r&&typeof r.id==="string"&&r.data&&typeof r.data==="object"):[]; }
 
 export async function refreshRemoteContent() {

@@ -15,7 +15,7 @@ import { personalRecords } from "../strength";
 import { normalizeReminders } from "../push/reminders";
 import { EXTRA_EXERCISES } from "./extraExercises";
 import { EGYPT_FOODS } from "./egyptFoods";
-import { mergeExercises, activeRemoteFoods } from "../content/remoteContent";
+import { mergeExercises, activeRemoteFoods, remoteContentStamp } from "../content/remoteContent";
 import { isEn } from "../i18n/lang";
 import { normalizeExercise } from "../exerciseMeta";
 import { localISO, shiftISO, windowStart } from "../dateKey";
@@ -441,6 +441,26 @@ let ownerView = false;
     return out;
   }
 
+  // The parser used to fold and lowercase every alias of every food on every call: roughly 350
+  // normArabic + toLowerCase passes for one lookup. The guided diet builder asks for the same
+  // foods hundreds of times while it sizes a 30 day plan, so that folding dominated the cost of
+  // building a plan. The index below folds each alias once per food table version and keeps the
+  // original alias next to it, so matching rules, order and lengths are exactly what they were.
+  let aliasIndex = null;
+  let aliasIndexKey = null;
+  function foodAliasIndex() {
+    const remote = activeRemoteFoods();
+    const key = remoteContentStamp() + "|" + remote.length;
+    if (aliasIndex && key === aliasIndexKey) return aliasIndex;
+    const out = [];
+    [...remote, ...FOOD_DB].forEach((food, order) => {
+      for (const alias of foodAliases(food)) out.push({ food, alias, folded: normArabic(alias).toLowerCase(), order });
+    });
+    aliasIndex = out;
+    aliasIndexKey = key;
+    return out;
+  }
+
   function parseFoodText(rawText) {
     const items = [];
     const usedRanges = [];
@@ -451,8 +471,7 @@ let ownerView = false;
       .replace(/ربع\s*كيلو/g, "250 جم")
       .toLowerCase();
     // Whole-word match only ("بيض" must not match inside "ابيض" or "بيضاء", "بط" not inside "بطاطا").
-    const wordAt = (rawAlias) => {
-      const alias = normArabic(rawAlias).toLowerCase();
+    const wordAt = (alias) => {
       let from = 0;
       for (;;) {
         const at = lower.indexOf(alias, from);
@@ -467,9 +486,8 @@ let ownerView = false;
       }
     };
     // Longest alias first so "فراخ مقلية" wins over the shorter "فراخ"; one item per food; text order kept.
-    const foodsAll = [...activeRemoteFoods(), ...FOOD_DB];
     const cands = [];
-    foodsAll.forEach((food, order) => { for (const alias of foodAliases(food)) { const at = wordAt(alias); if (at !== -1) cands.push({ food, alias, idx: at, order }); } });
+    for (const entry of foodAliasIndex()) { const at = wordAt(entry.folded); if (at !== -1) cands.push({ food: entry.food, alias: entry.alias, idx: at, order: entry.order }); }
     cands.sort((a, b) => b.alias.length - a.alias.length || a.order - b.order);
     const chosen = []; const seenFood = new Set();
     for (const c of cands) {
