@@ -1,5 +1,10 @@
 import {it,expect,beforeEach} from 'vitest';import {DIET_DEFAULTS,DIET_FOODS,dietAssessment,buildGuidedDiet} from '../src/lib/guidedDiet';import {shoppingList,fmtGrams,listText} from '../src/lib/mealPlan';import Store from '../src/lib/store/gymakStore';
-const base={...DIET_DEFAULTS,age:30,sex:'male',height:175,weight:75,ack:true};const lookup=(n,g)=>{const a=Store.parseFood(`${n} ${g} جم`);return a?.length===1?a[0]:null;};beforeEach(()=>{localStorage.clear();Store.resetAllData();});
+const base={...DIET_DEFAULTS,age:30,sex:'male',height:175,weight:75,ack:true};// Store.parseFood is pure but costs about half a millisecond per call, and these sweeps ask the same
+// few hundred name/gram pairs thousands of times. Memoise it so the tests measure the generator and
+// not the parser. Each call returns a fresh copy, so a caller that mutates a result cannot poison the next.
+const lookupCache=new Map();
+const lookup=(n,g)=>{const k=n+'|'+g;let v=lookupCache.get(k);if(v===undefined){const a=Store.parseFood(`${n} ${g} جم`);v=a?.length===1?a[0]:null;lookupCache.set(k,v);}return v?{...v}:null;};
+beforeEach(()=>{lookupCache.clear();localStorage.clear();Store.resetAllData();});
 it('all curated food names resolve to actual app foods',()=>{for(const f of DIET_FOODS)expect(lookup(f.name,f.g)?.kcal).toBeGreaterThan(0);});
 it('calculates an estimate only for validated eligible adults',()=>{expect(dietAssessment(base).target).toBe(2350);for(const x of [{age:17},{age:80},{medical:true},{weight:45},{height:'bad'},{ack:false},{allergies:['unknown']}])expect(dietAssessment({...base,...x}).error).toBeTruthy();});
 it('keeps exact meal count, thirty days, exclusions and calorie estimates without network',()=>{for(const meals of [3,4,5]){const r=buildGuidedDiet({...base,meals,allergies:['dairy','fish']},lookup);expect(r.days).toHaveLength(30);for(const d of r.days){expect(d.meals).toHaveLength(meals);expect(Math.abs(d.kcal-r.target)/r.target).toBeLessThan(.05);expect(d.meals.flatMap(m=>m.items).some(i=>['زبادي','جبنة قريش','سمك مشوي','تونة'].includes(i.name))).toBe(false);}}});
