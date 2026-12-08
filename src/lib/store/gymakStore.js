@@ -16,6 +16,7 @@ import { normalizeReminders } from "../push/reminders";
 import { EXTRA_EXERCISES } from "./extraExercises";
 import { EGYPT_FOODS } from "./egyptFoods";
 import { mergeExercises, activeRemoteFoods, remoteContentStamp } from "../content/remoteContent";
+import { adaptDay, normalizeEquipment } from "../equipment";
 import { isEn } from "../i18n/lang";
 import { normalizeExercise } from "../exerciseMeta";
 import { localISO, shiftISO, windowStart } from "../dateKey";
@@ -64,7 +65,7 @@ let ownerView = false;
       savedMeals: [], // {id, name, items:[{name,grams,kcal,protein,carbs,fat}]}
       customPrograms: [], // {id, name, days:[{title, exerciseIds, plan:{exerciseId:{sets,reps}}}]}
       foodLog: [], // {date, items:[{name,grams,kcal,protein,carbs,fat}], totalKcal, totalProtein, totalCarbs, totalFat}
-      settings: { unit: "kg", notificationsMaster:true, notifEnabled: true, notifTime: "19:00", lang: "ar", weeklyReportOn: true, inactivityOn: true },
+      settings: { unit: "kg", notificationsMaster:true, notifEnabled: true, notifTime: "19:00", lang: "ar", weeklyReportOn: true, inactivityOn: true, equipment: null },
       // Local deletions not yet confirmed on the server (see Store.deleteXxx and sync/domains.js).
       // Stops a pull from resurrecting a row the user deleted while offline.
       pendingDeletes: { weight: [], food: [], exerciseLogs: [], prs: [] },
@@ -860,6 +861,7 @@ let ownerView = false;
       if(parsed.settings.inactivityOn===undefined)parsed.settings.inactivityOn=true;
       if (parsed.settings.notifTime === undefined) parsed.settings.notifTime = "19:00";
       if (parsed.settings.lang === undefined) parsed.settings.lang = "ar";
+      if (parsed.settings.equipment === undefined) parsed.settings.equipment = null;
       if (!parsed.foodLog) parsed.foodLog = [];
       if (!Array.isArray(parsed.savedMeals)) parsed.savedMeals = [];
       if (!Array.isArray(parsed.cheatDays)) parsed.cheatDays = [];
@@ -1964,7 +1966,37 @@ let ownerView = false;
     programTemplate(id) {
       const custom = (load().customPrograms || []).find((p) => p.id === id);
       if (custom) return (custom.days || []).map((d) => ({ title: d.title, exerciseIds: (d.exerciseIds || []).slice(), plan: { ...(d.plan || {}) } }));
-      return PROGRAM_TEMPLATES[id] || [];
+      const base = PROGRAM_TEMPLATES[id] || [];
+      const equipment = this.getEquipment();
+      // No equipment picked yet: the template is returned untouched, so nothing
+      // changes for anyone who has not set this up.
+      if (!equipment || !base.length) return base;
+      // The pool is exactly what this user can see: their library plus custom moves,
+      // with gender-tagged content filtered the same way the rest of the app filters
+      // it. Using the visible list also keeps the answer stable, because applying a
+      // program only ever adds exercises that were already visible.
+      const all = this.getExercises();
+      return base.map((day) => adaptDay(day, all, equipment));
+    },
+
+    // What the gym has, for building the ready-made programs. Device-local like the
+    // deload window: a preference, not a record, and nothing here is uploaded.
+    getEquipment() {
+      const v = load().settings.equipment;
+      return Array.isArray(v) ? v.slice() : null;
+    },
+
+    setEquipment(list) {
+      const s = load();
+      s.settings.equipment = normalizeEquipment(list);
+      if (!save(s)) throw Error("equipment_save_failed");
+      // The active program's days change with the equipment, so make sure the
+      // exercises it now calls for exist in the library, the same way applying a
+      // program does. Custom programs are never touched.
+      const activeId = load().activeProgramId;
+      const builtIn = activeId && PROGRAM_TEMPLATES[activeId];
+      if (builtIn) { try { this.applyProgram(activeId); } catch (e) { /* the days still render from the template */ } }
+      return this.getEquipment();
     },
 
     getCustomPrograms() { return JSON.parse(JSON.stringify(load().customPrograms || [])); },
@@ -2033,12 +2065,14 @@ let ownerView = false;
       // day objects carry the flag so the UI can label it.
       const deload = activeDeload(s.settings.deload);
       return template.map((day) => {
+        const stuck = new Set(day.missing || []);
         const exercises = day.exerciseIds
           .filter((eid) => !tombstoned.has(eid))
           .map((eid) => byId.get(eid) || SEED_EXERCISES.find((e) => e.id === eid))
           .filter(Boolean)
           .map(normalizeExercise)
-          .map((e) => (day.plan && day.plan[e.id] ? { ...e, ...day.plan[e.id] } : e));
+          .map((e) => (day.plan && day.plan[e.id] ? { ...e, ...day.plan[e.id] } : e))
+          .map((e) => (stuck.has(e.id) ? { ...e, needsEquipment: true } : e));
         if (!deload) return { title: day.title, exercises };
         return { title: day.title, deload: deloadVolume(exercises), exercises: deloadExercises(exercises) };
       });

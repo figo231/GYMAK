@@ -649,3 +649,14 @@ html.ath.pro-ui[data-theme="dark"]:not([data-accent]) {
     --acc-hi: #FF8A3D; --acc-lo: #F2540A; --lime: #FF6A1A; --lime-bg: rgba(255, 106, 26, .13);
   }
 }
+
+/* Equipment the user has, above the program list it changes. */
+.equip-strip { padding: 14px 14px 10px; margin: 0 0 12px; border-radius: 18px; }
+.equip-head b { display: block; font-size: 14px; font-weight: 900; color: var(--text-primary); }
+.equip-head span { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; color: var(--text-dim); line-height: 1.5; }
+.equip-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.equip-chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-soft); background: transparent; color: var(--text-primary); font-size: 13px; font-weight: 800; font-family: inherit; }
+.equip-chip.is-always { color: var(--text-dim); border-style: dashed; }
+.equip-chip.on { background: var(--volt); color: var(--on-acc); border-color: transparent; }
+.equip-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--text-dim); line-height: 1.5; }
+.equip-reset { border: 0; background: transparent; color: var(--volt); font-size: 12px; font-weight: 800; font-family: inherit; text-decoration: underline; padding: 0; }

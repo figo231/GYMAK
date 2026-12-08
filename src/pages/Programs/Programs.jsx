@@ -14,6 +14,7 @@ import ProgramDetailSheet from "./ProgramDetailSheet";
 import ProgramBuilder from "./ProgramBuilder";
 import { tx, txf } from "../../lib/i18n/tx";
 import { programDisplay } from "../../lib/i18n/programsEn";
+import { EQUIPMENT_CHOICES } from "../../lib/equipment";
 
 const GOALS = [["all", tx("الكل")], ["bulk", tx("تضخيم")], ["cut", tx("تنشيف")], ["strength", tx("قوة")], ["fitness", tx("لياقة")], ["cardio", tx("كارديو")]];
 const GOAL_LABEL = Object.fromEntries(GOALS);
@@ -31,6 +32,45 @@ function LevelMeter({ level }) {
   );
 }
 
+
+// What the gym has, said once. The ready-made programs are built from it, so the
+// choices sit right above the list they change. Bodyweight is always available.
+function EquipmentStrip({ value, onChange }) {
+  const picked = value || [];
+  const started = value !== null;
+  const summary = !started
+    ? tx("لسه مختارتش أجهزة. البرامج بتظهر بكل الأجهزة.")
+    : picked.length
+      ? txf(`البرامج هتتبني على {0} + وزن الجسم.`, [picked.join(" + ")])
+      : tx("هتتبني على وزن الجسم بس.");
+  return (
+    <div className="glass equip-strip">
+      <div className="equip-head">
+        <b>{tx("أجهزة الجيم اللي عندك")}</b>
+        <span>{tx("البرامج بتتبني على اللي عندك. اختار اللي متاح في جيمك.")}</span>
+      </div>
+      <div className="equip-chips">
+        <i className="equip-chip is-always">{tx("وزن الجسم")}</i>
+        {EQUIPMENT_CHOICES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={"equip-chip" + (picked.includes(name) ? " on" : "")}
+            aria-pressed={picked.includes(name)}
+            onClick={() => onChange(name)}
+          >
+            {tx(name)}
+          </button>
+        ))}
+      </div>
+      <p className="equip-note">
+        <span>{summary}</span>
+        {started && <button type="button" className="equip-reset" onClick={() => onChange(null)}>{tx("رجّع كل الأجهزة")}</button>}
+      </p>
+    </div>
+  );
+}
+
 export default function Programs() {
   const [version] = useStoreVersion();
   const toast = useToast();
@@ -40,6 +80,7 @@ export default function Programs() {
   const [goal, setGoal] = useState("all");
   const [ownerGender,setOwnerGender]=useState("all");
   const [building,setBuilding]=useState(null); // null | {} for new | {id,...} for edit
+  const [equipment,setEquipmentState]=useState(() => Store.getEquipment());
 
   const programs = useMemo(() => Store.getPrograms().filter(p=>!Store.isOwnerView()||ownerSectionMatches(ownerGender,p.only==="female")), [version,ownerGender]);
   const active = useMemo(() => programDisplay(Store.getActiveProgram()), [version]);
@@ -56,6 +97,14 @@ export default function Programs() {
     const r = await shareText({ title: p.name, text: txf(`برنامج {0} على GYMAK`, [p.name]), url: programLink(p.id) });
     if (r === "copied") toast(tx("اتنسخ لينك البرنامج."));
     else if (r === "failed") toast(tx("معرفناش نشارك اللينك."));
+  }
+  function changeEquipment(name) {
+    const cur = Store.getEquipment();
+    const next = name === null ? null : cur && cur.includes(name) ? cur.filter((x) => x !== name) : [...(cur || []), name];
+    try { Store.setEquipment(next); } catch { toast(tx("معرفناش نحفظ الأجهزة. جرّب تاني.")); return; }
+    setEquipmentState(Store.getEquipment());
+    buzz(10);
+    toast(tx("اتحفظت أجهزتك. البرامج هتتبني عليها."));
   }
   async function handleApply(id) {
     const prev = Store.getActiveProgram();
@@ -93,6 +142,8 @@ export default function Programs() {
       {Store.isOwnerView()?<OwnerGenderSwitch value={ownerGender} onChange={setOwnerGender}/>:<p className="pc-hint">{Store.getProfile().gender==='female'?tx("قسم تمارين البنات"):tx("قسم تمارين الرجال")}</p>}
 
       <p className="pg-sub">{tx("اختار برنامج وطبّقه تلقائيًا على جدولك")}</p>
+
+      <EquipmentStrip value={equipment} onChange={changeEquipment} />
 
       {active && (
         <div className="glass active-banner">
