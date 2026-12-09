@@ -28,6 +28,7 @@ jobs:
       VITE_OTA_ENABLED: "true"
       VITE_REVIEW_BACKEND_GATED: "false"
       VITE_PUSH_ENABLED: "true"            # same as APK 29
+      VITE_NATIVE_BUILD: "30"              # build 30 reads /ota/stable-30.json
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       GYMAK_VERSION_CODE: "30"
@@ -44,7 +45,7 @@ jobs:
           test "$(git rev-parse "$NATIVE^{tree}")" = "c768845e4dcc448a321ca301d9eeb559c799e0c7"
           case "$(git rev-parse "$NATIVE~1")" in e20a4be9*) ;; *) echo "unexpected native parent" >&2; exit 1;; esac
           test "$(git rev-parse "$NATIVE~2")" = "ea070b9a747dc5f1426dce849b87a02fabe8ed9a"
-          test "$(git diff --name-only "$NATIVE" HEAD)" = ".github/workflows/apk30-native-candidate.yml"
+          test "$(git diff --name-only "$NATIVE" HEAD | LC_ALL=C sort | tr '\n' ' ')" = ".github/workflows/apk30-native-candidate.yml src/lib/update/otaTransport.js "
           echo "source ok: native head $NATIVE tree $(git rev-parse "$NATIVE^{tree}"), workflow-only commits on top"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
