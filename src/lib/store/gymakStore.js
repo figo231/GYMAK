@@ -817,6 +817,21 @@ let ownerView = false;
   // call invalidateCache() below instead of resetting cache state ad hoc
   // elsewhere in the codebase.
   let cachedState = null;
+  // Bumped whenever the state changes. Derived reads that are expensive to rebuild
+  // (the exercise library, a program's days) memoise on it, so they can never serve
+  // a stale answer: any save or reload makes every cached derivation miss once.
+  let stateVersion = 0;
+  let exercisesCache = { key: "", list: null };
+  const programDaysCache = new Map();
+  const programTemplateCache = new Map();
+  function copyTemplate(days) {
+    return days.map((d) => ({
+      ...d,
+      exerciseIds: (d.exerciseIds || []).slice(),
+      plan: { ...(d.plan || {}) },
+      ...(d.missing ? { missing: d.missing.slice() } : {}),
+    }));
+  }
 
   /** Explicit escape hatch: forces the next load() to re-read from
       localStorage instead of serving the in-memory cache. Not used by any
@@ -826,6 +841,8 @@ let ownerView = false;
       cases, instead of scattering `cachedState = null` throughout. */
   function invalidateCache() {
     cachedState = null;
+    stateVersion += 1;
+    programTemplateCache.clear();
   }
 
   function load() {
@@ -905,6 +922,7 @@ let ownerView = false;
       // useStoreVersion and syncManager both react to onChange, and must
       // see the new state as already-current when they do).
       cachedState = state;
+      stateVersion += 1;
       changeListeners.forEach((fn) => {
         try { fn(state); } catch (e) { console.error("gymak store change listener failed", e); }
       });
@@ -936,11 +954,19 @@ let ownerView = false;
     getExercises() {
       const st = load();
       const gender = st.profile && st.profile.gender;
+      // Building the visible library means merging, filtering and normalising every
+      // exercise, which costs about 20ms. Every screen that lists exercises asked for
+      // it again, so the result is memoised per state version and per language, and
+      // each caller still gets its own copy of the records, exactly as before.
+      const key = `${stateVersion}|${isEn() ? "en" : "ar"}|${ownerView ? 1 : 0}|${gender || ""}`;
+      if (exercisesCache.key === key) return exercisesCache.list.map((e) => ({ ...e }));
       // Gender-tagged built-ins (only: "female") are hidden from everyone else,
       // History remains stored independently of discovery visibility.
-      return mergeExercises(st.exercises || SEED_EXERCISES.slice())
+      const list = mergeExercises(st.exercises || SEED_EXERCISES.slice())
         .filter((e) => e.custom || ownerView || (gender === "female" ? this.isWomenExercise(e) : e.only !== "female"))
         .map(normalizeExercise);
+      exercisesCache = { key, list };
+      return list.map((e) => ({ ...e }));
     },
 
     isWomenExercise(e) {
@@ -1964,6 +1990,18 @@ let ownerView = false;
 
     // Days for a program id: the user's own program first, then the built-in template.
     programTemplate(id) {
+      // Adapting a template walks every slot against the visible library, and the
+      // program screens resolve the same few templates repeatedly. Cached per state
+      // version (any save or reload makes it miss once), same as getProgramDays.
+      const tKey = `${stateVersion}|${id}`;
+      const tCached = programTemplateCache.get(tKey);
+      if (tCached) return copyTemplate(tCached);
+      const built = this.buildTemplate(id);
+      programTemplateCache.set(tKey, built);
+      return copyTemplate(built);
+    },
+
+    buildTemplate(id) {
       const custom = (load().customPrograms || []).find((p) => p.id === id);
       if (custom) return (custom.days || []).map((d) => ({ title: d.title, exerciseIds: (d.exerciseIds || []).slice(), plan: { ...(d.plan || {}) } }));
       const base = PROGRAM_TEMPLATES[id] || [];
@@ -2056,7 +2094,13 @@ let ownerView = false;
     // they won't reappear just because a program template references them.
     getProgramDays(id) {
       if (!this.getPrograms().some((p) => p.id === id)) return [];
+      // Same idea as getExercises: resolving a template into real exercise records is
+      // ~5ms and the program screens ask for it repeatedly. Cached per state version,
+      // and the deload window is part of the key because it ends on its own.
       const s = load();
+      const cacheKey = `${stateVersion}|${id}|${s.settings.deload ? JSON.stringify(s.settings.deload) : ""}`;
+      const cached = programDaysCache.get(cacheKey);
+      if (cached) return cached.map((d) => ({ ...d, exercises: d.exercises.map((e) => ({ ...e })) }));
       const byId = new Map(s.exercises.map((e) => [e.id, e]));
       const tombstoned = new Set(s.deletedExerciseIds || []);
       const template = this.programTemplate(id);
@@ -2064,7 +2108,7 @@ let ownerView = false;
       // exercises, about 40% fewer sets. The window ends on its own, and the
       // day objects carry the flag so the UI can label it.
       const deload = activeDeload(s.settings.deload);
-      return template.map((day) => {
+      const days = template.map((day) => {
         const stuck = new Set(day.missing || []);
         const exercises = day.exerciseIds
           .filter((eid) => !tombstoned.has(eid))
@@ -2076,6 +2120,9 @@ let ownerView = false;
         if (!deload) return { title: day.title, exercises };
         return { title: day.title, deload: deloadVolume(exercises), exercises: deloadExercises(exercises) };
       });
+      if (programDaysCache.size > 24) programDaysCache.clear();
+      programDaysCache.set(cacheKey, days);
+      return days.map((d) => ({ ...d, exercises: d.exercises.map((e) => ({ ...e })) }));
     },
 
     // Deload week state. Offered after a stalled lift, never applied on its own.

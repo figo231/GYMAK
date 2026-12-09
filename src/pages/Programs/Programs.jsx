@@ -15,6 +15,9 @@ import ProgramBuilder from "./ProgramBuilder";
 import { tx, txf } from "../../lib/i18n/tx";
 import { programDisplay } from "../../lib/i18n/programsEn";
 import { EQUIPMENT_CHOICES } from "../../lib/equipment";
+import { EN } from "../../lib/i18n/en";
+import { EN_EXTRA } from "../../lib/i18n/enExtra";
+import { getLang } from "../../lib/i18n/lang";
 
 const GOALS = [["all", tx("الكل")], ["bulk", tx("تضخيم")], ["cut", tx("تنشيف")], ["strength", tx("قوة")], ["fitness", tx("لياقة")], ["cardio", tx("كارديو")]];
 const GOAL_LABEL = Object.fromEntries(GOALS);
@@ -38,20 +41,39 @@ function LevelMeter({ level }) {
 function EquipmentStrip({ value, onChange }) {
   const picked = value || [];
   const started = value !== null;
+  // tx() re-reads and re-parses the persisted state on every call and the strip
+  // draws eight strings, so read the language once and resolve the labels from
+  // the same dictionaries and fallbacks tx() uses. One parse per render.
+  const { lang: uiLang } = useI18n();
+  const lang = uiLang || (getLang() === "en" ? "en" : "ar");
+  const labels = useMemo(() => {
+    const en = lang === "en";
+    const T = (s) => (en ? EN[s] || EN_EXTRA[s] || s : s);
+    return {
+      head: T("أجهزة الجيم اللي عندك"),
+      sub: T("البرامج بتتبني على اللي عندك. اختار اللي متاح في جيمك."),
+      body: T("وزن الجسم"),
+      chips: EQUIPMENT_CHOICES.map((n) => T(n)),
+      idle: T("لسه مختارتش أجهزة. البرامج بتظهر بكل الأجهزة."),
+      pickedTpl: T("البرامج هتتبني على {0} + وزن الجسم."),
+      bodyOnly: T("هتتبني على وزن الجسم بس."),
+      reset: T("رجّع كل الأجهزة"),
+    };
+  }, [lang]);
   const summary = !started
-    ? tx("لسه مختارتش أجهزة. البرامج بتظهر بكل الأجهزة.")
+    ? labels.idle
     : picked.length
-      ? txf(`البرامج هتتبني على {0} + وزن الجسم.`, [picked.join(" + ")])
-      : tx("هتتبني على وزن الجسم بس.");
+      ? labels.pickedTpl.split("{0}").join(picked.join(" + "))
+      : labels.bodyOnly;
   return (
     <div className="glass equip-strip">
       <div className="equip-head">
-        <b>{tx("أجهزة الجيم اللي عندك")}</b>
-        <span>{tx("البرامج بتتبني على اللي عندك. اختار اللي متاح في جيمك.")}</span>
+        <b>{labels.head}</b>
+        <span>{labels.sub}</span>
       </div>
       <div className="equip-chips">
-        <i className="equip-chip is-always">{tx("وزن الجسم")}</i>
-        {EQUIPMENT_CHOICES.map((name) => (
+        <i className="equip-chip is-always">{labels.body}</i>
+        {EQUIPMENT_CHOICES.map((name, i) => (
           <button
             key={name}
             type="button"
@@ -59,13 +81,13 @@ function EquipmentStrip({ value, onChange }) {
             aria-pressed={picked.includes(name)}
             onClick={() => onChange(name)}
           >
-            {tx(name)}
+            {labels.chips[i]}
           </button>
         ))}
       </div>
       <p className="equip-note">
         <span>{summary}</span>
-        {started && <button type="button" className="equip-reset" onClick={() => onChange(null)}>{tx("رجّع كل الأجهزة")}</button>}
+        {started && <button type="button" className="equip-reset" onClick={() => onChange(null)}>{labels.reset}</button>}
       </p>
     </div>
   );

@@ -12,13 +12,16 @@ export default function ScienceLibrary() {
   const loc = useLocation();
   const focusId = new URLSearchParams(loc.search).get("card") || "";
   const [q, setQ] = useState("");
+  // Each card's searchable text is built once. Rebuilding it inside the filter meant
+  // re-joining and lower-casing the whole library on every keystroke.
+  const hay = useMemo(() => cards.map((c) => [c.title, c.authors, c.summary, c.used, c.org].join(" ").toLowerCase()), []);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     const base = s
-      ? cards.filter((c) => [c.title, c.authors, c.summary, c.used, c.org].join(" ").toLowerCase().includes(s))
+      ? cards.filter((c, i) => hay[i].includes(s))
       : cards;
     return focusId ? [...base].sort((a, b) => (b.id === focusId) - (a.id === focusId)) : base;
-  }, [q, focusId]);
+  }, [q, focusId, hay]);
 
   return (
     <div className="sc-page" dir={en ? "ltr" : "rtl"} data-testid="science-library">
