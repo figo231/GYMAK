@@ -2539,7 +2539,11 @@ let ownerView = false;
         exceptional case has one documented place to invalidate, instead of
         resetting cache state ad hoc elsewhere in the codebase. */
     invalidateCache() {
-      cachedState = null;
+      // Same escape hatch as the internal invalidateCache(): it has to drop the
+      // derived caches too, or a caller that bypasses save() (a direct localStorage
+      // write, a test fixture) would keep reading a stale exercise library or
+      // program days after the data underneath it changed.
+      invalidateCache();
     },
 
     /** True if there's nothing a first-login migration would need to upload. */
