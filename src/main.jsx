@@ -1,4 +1,6 @@
 import {bootWithOta} from "./lib/update/otaBootstrap";
+import { installShortcutLaunch } from "./lib/native/shortcutLaunch";
+import { router } from "./router";
 import { installA11yEnhance } from "./lib/a11yEnhance";
 import { installGlobalErrorBuffer } from "./lib/crashReporting";
 import React from "react";
@@ -25,6 +27,8 @@ try {
 import("./lib/push/pushService").then((m) => m.initBroadcastPush()).catch(() => {});
 
 installA11yEnhance();
+// Launcher long-press shortcuts (native only): route the screen the tap asked for.
+installShortcutLaunch({ navigate: (to) => router.navigate(to) });
 installGlobalErrorBuffer();
 function renderApp(){ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -6,13 +6,15 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 
 public class MainActivity extends BridgeActivity {
-    @Override protected void onNewIntent(android.content.Intent intent){super.onNewIntent(intent);OwnerPushTapPlugin.record(this,intent);}
+    @Override protected void onNewIntent(android.content.Intent intent){super.onNewIntent(intent);OwnerPushTapPlugin.record(this,intent);GymakShortcutPlugin.record(this,intent);}
     @Override
     public void onCreate(Bundle state) {
         registerPlugin(OtaLifecyclePlugin.class);
         registerPlugin(OwnerPushTapPlugin.class);
+        registerPlugin(GymakShortcutPlugin.class);
         super.onCreate(state);
         OwnerPushTapPlugin.record(this,getIntent());
+        GymakShortcutPlugin.record(this,getIntent());
         if (getBridge() == null) return;
         android.content.SharedPreferences mediaPrefs = getSharedPreferences("gymak_media_revision", MODE_PRIVATE);
         if (!mediaPrefs.getBoolean("studio_v2", false)) {

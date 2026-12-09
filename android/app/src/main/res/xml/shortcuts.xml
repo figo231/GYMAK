@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press shortcuts on the launcher icon. Each one only names a screen:
+     MainActivity records the id and the web app routes to it, so the shortcut
+     can never carry data or skip a permission check the screen does itself. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="today"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_today_short"
+        android:shortcutLongLabel="@string/shortcut_today_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.gymak.app"
+            android:targetClass="com.gymak.app.MainActivity">
+            <extra android:name="gymak_shortcut" android:value="today" />
+        </intent>
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="exercises"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_exercises_short"
+        android:shortcutLongLabel="@string/shortcut_exercises_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.gymak.app"
+            android:targetClass="com.gymak.app.MainActivity">
+            <extra android:name="gymak_shortcut" android:value="exercises" />
+        </intent>
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="food"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_food_short"
+        android:shortcutLongLabel="@string/shortcut_food_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.gymak.app"
+            android:targetClass="com.gymak.app.MainActivity">
+            <extra android:name="gymak_shortcut" android:value="food" />
+        </intent>
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="stats"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_stats_short"
+        android:shortcutLongLabel="@string/shortcut_stats_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.gymak.app"
+            android:targetClass="com.gymak.app.MainActivity">
+            <extra android:name="gymak_shortcut" android:value="stats" />
+        </intent>
+        <categories android:name="android.intent.category.LAUNCHER" />
+    </shortcut>
+</shortcuts>

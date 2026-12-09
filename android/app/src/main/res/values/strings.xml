@@ -4,4 +4,14 @@
     <string name="title_activity_main">GYMAK</string>
     <string name="package_name">com.gymak.app</string>
     <string name="custom_url_scheme">com.gymak.app</string>
+    <!-- Long-press launcher shortcuts. Short labels must stay short: Android
+         shows them under the icon on the home screen. -->
+    <string name="shortcut_today_short">النهاردة</string>
+    <string name="shortcut_today_long">شاشة النهاردة</string>
+    <string name="shortcut_exercises_short">التمارين</string>
+    <string name="shortcut_exercises_long">افتح التمارين</string>
+    <string name="shortcut_food_short">الأكل</string>
+    <string name="shortcut_food_long">سجّل أكلك</string>
+    <string name="shortcut_stats_short">التقدم</string>
+    <string name="shortcut_stats_long">شوف تقدمك</string>
 </resources>
