@@ -9,6 +9,8 @@ name: Publish APK 30 (latest) and open the native-30 OTA line
 # Source: live web-production tip ea070b9a plus the two native commits (shortcuts, widget),
 # the build-30 manifest path in src/lib/update/otaTransport.js, and the two changelog entries.
 # Approved by Kareem, 9 Dec 08:03 EET ("موافق"), relayed by Main.
+# The 30 manifest carries version web-290028 because a release asset URL embeds its version,
+# and the 29 line already owns web-290027; the two lines then move on separate numbers.
 on:
   push:
     branches: [stage/apk30-publish]
