@@ -7,7 +7,7 @@ const router = readFileSync("src/router.jsx", "utf8");
 
 describe("what's new page", () => {
   it("lists every release, newest first", () => {
-    expect(changelog.releases.map((r) => r.version)).toEqual(["web-290025", "web-290024", "web-290023", "web-290022", "web-290021", "web-290020", "web-290019", "web-290018"]);
+    expect(changelog.releases.map((r) => r.version)).toEqual(["web-290027", "web-290026", "web-290025", "web-290024", "web-290023", "web-290022", "web-290021", "web-290020", "web-290019", "web-290018"]);
   });
   it("every release has dated Arabic and English lines of the same length", () => {
     for (const r of changelog.releases) {

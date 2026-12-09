@@ -1,6 +1,26 @@
 {
  "releases": [
   {
+   "version": "web-290027",
+   "date": "2026-12-09",
+   "ar": [
+    "البرامج بقت على حسب أجهزة الجيم اللي عندك، وشاشة التمارين أسرع"
+   ],
+   "en": [
+    "Programs now follow the equipment your gym has, and the exercises screen is faster"
+   ]
+  },
+  {
+   "version": "web-290026",
+   "date": "2026-12-07",
+   "ar": [
+    "إصلاح تهنيج بناء الخطة، وصفحة التحديثات جوه التطبيق"
+   ],
+   "en": [
+    "Fixed the freeze when building a plan, and the in-app updates page"
+   ]
+  },
+  {
    "version": "web-290025",
    "date": "2026-12-07",
    "ar": [
