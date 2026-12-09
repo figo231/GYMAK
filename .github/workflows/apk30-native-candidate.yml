@@ -40,12 +40,12 @@ jobs:
       - name: Source must be the live tip plus exactly the two native commits plus this workflow
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD~2)" = "3ff0e5539c6a144d33f00029a145944552862b02"
-          case "$(git rev-parse HEAD~3)" in e20a4be9*) ;; *) echo "unexpected HEAD~3" >&2; exit 1;; esac
-          test "$(git rev-parse HEAD~2^{tree})" = "c768845e4dcc448a321ca301d9eeb559c799e0c7"
-          test "$(git rev-parse HEAD~4)" = "ea070b9a747dc5f1426dce849b87a02fabe8ed9a"
-          test "$(git diff --name-only HEAD~2 HEAD)" = ".github/workflows/apk30-native-candidate.yml"
-          echo "source ok: native head $(git rev-parse HEAD~2) tree $(git rev-parse HEAD~2^{tree})"
+          NATIVE=3ff0e5539c6a144d33f00029a145944552862b02
+          test "$(git rev-parse "$NATIVE^{tree}")" = "c768845e4dcc448a321ca301d9eeb559c799e0c7"
+          case "$(git rev-parse "$NATIVE~1")" in e20a4be9*) ;; *) echo "unexpected native parent" >&2; exit 1;; esac
+          test "$(git rev-parse "$NATIVE~2")" = "ea070b9a747dc5f1426dce849b87a02fabe8ed9a"
+          test "$(git diff --name-only "$NATIVE" HEAD)" = ".github/workflows/apk30-native-candidate.yml"
+          echo "source ok: native head $NATIVE tree $(git rev-parse "$NATIVE^{tree}"), workflow-only commits on top"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
