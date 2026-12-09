@@ -14,4 +14,12 @@
     <string name="shortcut_food_long">سجّل أكلك</string>
     <string name="shortcut_stats_short">التقدم</string>
     <string name="shortcut_stats_long">شوف تقدمك</string>
+    <!-- Home-screen widget. The last-updated line is always shown: the widget
+         reads whatever the app last wrote, so it must never look live. -->
+    <string name="widget_name">GYMAK</string>
+    <string name="widget_empty_primary">افتح GYMAK وسجّل يومك</string>
+    <string name="widget_empty_secondary">الأرقام بتظهر هنا بعد أول تسجيل</string>
+    <string name="widget_updated_at">آخر تحديث %1$s</string>
+    <string name="widget_updated_never">لسه متحدثش</string>
+    <string name="widget_description">ملخص يومك من GYMAK، مع وقت آخر تحديث.</string>
 </resources>

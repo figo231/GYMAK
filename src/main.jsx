@@ -1,5 +1,6 @@
 import {bootWithOta} from "./lib/update/otaBootstrap";
 import { installShortcutLaunch } from "./lib/native/shortcutLaunch";
+import { installHomeWidget } from "./lib/native/homeWidget";
 import { router } from "./router";
 import { installA11yEnhance } from "./lib/a11yEnhance";
 import { installGlobalErrorBuffer } from "./lib/crashReporting";
@@ -29,6 +30,8 @@ import("./lib/push/pushService").then((m) => m.initBroadcastPush()).catch(() => 
 installA11yEnhance();
 // Launcher long-press shortcuts (native only): route the screen the tap asked for.
 installShortcutLaunch({ navigate: (to) => router.navigate(to) });
+// Home-screen widget (native only): push today's numbers, stamped with the time.
+installHomeWidget();
 installGlobalErrorBuffer();
 function renderApp(){ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
