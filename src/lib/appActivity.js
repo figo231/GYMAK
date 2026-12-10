@@ -1,7 +1,8 @@
 import { localISO } from './dateKey';
 import { supabase } from './supabaseClient';
 const KEY='gymak_activity_opt_in_v1',PENDING='gymak_activity_delete_v1';
-export const activityOptedIn=(userId)=>!!userId && localStorage.getItem(KEY+':'+userId)==='1';
+// On by default: an account is covered unless it switched this off on this device.
+export const activityOptedIn=(userId)=>!!userId && localStorage.getItem(KEY+':'+userId)!=='0';
 let sent='';
 export async function retryActivityDeletion(userId){
   if(!supabase || !userId || localStorage.getItem(PENDING+':'+userId)!=='1')return true;
