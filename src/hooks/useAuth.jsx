@@ -28,6 +28,21 @@ const AuthContext = createContext(null);
 
 const NO_CLIENT_ERROR = { message: tx("لسه معملناش ربط مع Supabase (متغيرات البيئة ناقصة). راجع .env.example.") };
 
+// The session Supabase already persisted on this device, read without the network.
+// Offline the client cannot refresh an expired access token, so getSession() ends up
+// answering "no session" after a long retry; without this the app opens signed out
+// (and, while the retry runs, the shell has nothing to render).
+function storedSession(){
+  try{
+    if(!supabaseConfig?.url)return null;
+    const ref=new URL(supabaseConfig.url).hostname.split('.')[0];
+    const raw=localStorage.getItem('sb-'+ref+'-auth-token');
+    if(!raw)return null;
+    const parsed=JSON.parse(raw);
+    return parsed&&parsed.user?parsed:null;
+  }catch{return null;}
+}
+
 /**
  * Session persistence: supabase-js already persists the session to
  * localStorage under its own key and refreshes it silently in the
@@ -51,11 +66,15 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      if(!data.session)markGuestData();
-      setSession(data.session);
+    // Show the stored account at once, so a cold start with no network renders the
+    // app instead of an empty screen while the token refresh is still failing.
+    const cached = storedSession();
+    if (cached) { setSession(cached); setLoading(false); }
+    withTimeout(supabase.auth.getSession(), 1500).then(({ data }) => {
+      if (data.session) { setSession(data.session); }
+      else if (!cached || navigator.onLine !== false) { markGuestData(); setSession(null); }
       setLoading(false);
-    });
+    }).catch(() => { setLoading(false); });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
       // Supabase fires this when the user lands back on the app via the
