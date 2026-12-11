@@ -95,9 +95,9 @@ describe("per-thread drafts", () => {
 describe("care cards in the thread", () => {
   it("turns a training version, a nutrition plan and an appointment into cards", () => {
     expect(trainingEvents({ versions: [{ id: "v1", version: 2, created_at: "2026-12-01T10:00:00Z", snapshot: { name: "علوي/سفلي" }, change_note: "تقسيمة جديدة" }] }))
-      .toEqual([{ id: "training-v1", at: "2026-12-01T10:00:00Z", type: "training", title: "نسخة خطة تمرين 2", detail: "علوي/سفلي", note: "تقسيمة جديدة" }]);
+      .toEqual([{ id: "training-v1", at: "2026-12-01T10:00:00Z", type: "training", title: "علوي/سفلي", version: 2, detail: "", note: "تقسيمة جديدة" }]);
     expect(planEvents({ versions: [{ id: "p1", version: 1, created_at: "2026-12-02T10:00:00Z", title: "خطة الأسبوع الأول", change_note: "" }] })[0])
-      .toMatchObject({ id: "plan-p1", type: "plan", title: "نسخة خطة تغذية 1", detail: "خطة الأسبوع الأول" });
+      .toMatchObject({ id: "plan-p1", type: "plan", title: "خطة الأسبوع الأول", version: 1, detail: "" });
     const appointment = appointmentEvents({ appointments: [{ id: "a1", created_at: "2026-12-03T09:00:00Z", starts_at: "2026-12-05T17:00:00Z", status: "pending", minutes: 30 }] })[0];
     expect(appointment).toMatchObject({ id: "appointment-a1", type: "appointment", status: "pending", minutes: 30, detail: "2026-12-05T17:00:00Z" });
     expect(appointment.title).toContain("طلب");
@@ -265,5 +265,43 @@ describe("reactions", () => {
     const chips = [{ emoji: "B", count: 2, mine: false }];
     const c = client([{ message_id: "m1", chips }, { message_id: "m2", chips: [] }]);
     expect(await fetchChatReactions("thread", c)).toEqual({ m1: chips, m2: [] });
+  });
+});
+
+describe("the three review fixes stay fixed", () => {
+  const read = (path) => readFileSync(path, "utf8");
+  it("the card label and the card title never say the same thing", () => {
+    const plan = planEvents({ versions: [{ id: "p1", version: 2, created_at: "2026-12-02T10:00:00Z", title: "خطة الأسبوع الأول", change_note: "" }] })[0];
+    expect(plan.title).toBe("خطة الأسبوع الأول");
+    expect(plan.title).not.toContain("نسخة خطة تغذية");
+    const training = trainingEvents({ versions: [{ id: "t1", version: 2, created_at: "2026-12-02T10:00:00Z", snapshot: { name: "علوي/سفلي" }, change_note: "" }] })[0];
+    expect(training.title).toBe("علوي/سفلي");
+    expect(training.version).toBe(2);
+    expect(planEvents({ versions: [{ id: "p2", version: 3, created_at: "2026-12-02T10:00:00Z", title: "", change_note: "" }] })[0].title).toBe("خطة تغذية 3");
+  });
+
+  it("the photo time has its own line and never sits over the caption", () => {
+    const css = read("src/pages/PrivateChat/conversation.css");
+    expect(css).toContain(".pc-photo-slide time { position: static;");
+    expect(css).not.toMatch(/\.pc-photo-slide time \{[^}]*position: absolute/);
+    expect(css).toContain(".pc-photo-slide { display: flex; flex-direction: column; }");
+  });
+
+  it("reaction chips sit under the bubble, not on it", () => {
+    const page = read("src/pages/PrivateChat/PrivateChat.jsx");
+    const css = read("src/pages/PrivateChat/conversation.css");
+    const chipIndex = page.indexOf('className={"pc-reactions "');
+    const articleClose = page.lastIndexOf("</article>", chipIndex);
+    expect(chipIndex).toBeGreaterThan(-1);
+    expect(articleClose).toBeGreaterThan(-1);
+    expect(articleClose).toBeLessThan(chipIndex);
+    expect(css).toContain(".pc-reactions.mine { align-self: flex-start; }");
+    expect(css).toContain(".pc-reactions.theirs { align-self: flex-end; }");
+  });
+
+  it("a muted conversation reads as muted in the inbox list too", () => {
+    const page = read("src/pages/PrivateChat/PrivateChat.jsx");
+    expect(page).toContain("pc-muted-mark");
+    expect(page).toContain("fetchChatMuteList().then");
   });
 });

@@ -102,10 +102,13 @@
 .pc-photo-row.theirs { align-self: flex-end; }
 .pc-photo-slide { position: relative; flex: 0 0 auto; scroll-snap-align: start; border-radius: 14px; overflow: hidden; background: var(--bg-deep-2); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .pc-photo-slide .chat-photo { max-width: 232px; min-width: 168px; }
-.pc-photo-slide time { position: absolute; inset-inline-end: 6px; bottom: 5px; padding: 1px 6px; border-radius: 9px; background: rgba(0,0,0,.45); color: #fff; font-size: 9px; }
+.pc-photo-slide { display: flex; flex-direction: column; }
+.pc-photo-slide time { position: static; order: 3; align-self: flex-end; margin: 0 8px 6px; padding: 0; background: none; color: var(--text-secondary); font-size: 9px; }
 
 /* Reactions sit under the bubble, never inside the text. */
-.pc-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 1px; }
+.pc-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; max-width: 84%; }
+.pc-reactions.mine { align-self: flex-start; }
+.pc-reactions.theirs { align-self: flex-end; }
 .pc-reactions button { display: inline-flex; align-items: center; gap: 3px; min-height: 26px; padding: 1px 8px; border: 1px solid var(--border-soft); border-radius: 13px; background: var(--bg-deep-2); color: var(--text-primary); font-size: 12px; line-height: 1; cursor: pointer; }
 .pc-reactions button.mine { border-color: rgba(var(--acc-rgb), .55); background: rgba(255,120,30,.12); }
 .pc-reactions button span { font-size: 10px; color: var(--text-secondary); }
@@ -123,3 +126,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pc-conversation *, .inbox-list * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Muted marker in the inbox list. */
+.pc-muted-mark { display: inline-flex; align-items: center; margin-inline-start: 5px; color: var(--text-secondary); vertical-align: middle; }
+.pc-muted-mark svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

@@ -81,12 +81,14 @@ function Inbox() {
   const nav = useNavigate(); const location = useLocation(); const [rows, setRows] = useState([]); const [contacts, setContacts] = useState([]);
   const [busy, setBusy] = useState(true); const [more, setMore] = useState(false); const [err, setErr] = useState(""); const [starting, setStarting] = useState("");
   const [contactsMore, setContactsMore] = useState(false), [contactsBusy, setContactsBusy] = useState(false);
+  const [mutes, setMutes] = useState([]);
   const contactEpoch = useRef(0);
   const live = useRef(true); const request = useRef(0);
   const load = useCallback(async () => {
     const n = ++request.current; contactEpoch.current++; setBusy(true);
     try {
       const [r, c] = await Promise.all([fetchChatInbox(null, undefined, query), fetchChatContacts()]);
+      fetchChatMuteList().then((list) => { if (live.current && n === request.current) setMutes(list || []); }).catch(() => {});
       if (!live.current || n !== request.current) return;
       setRows(r || []); setContacts(c || []);setIdentityVersion(x=>x+1); setContactsMore(c?.length === 50); setMore(r?.length === 50); setErr("");
     } catch (e) { if (live.current && n === request.current) setErr(chatError(e)); }
@@ -136,7 +138,7 @@ function Inbox() {
     {!busy && !err && rows.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
     <div className="pc-list inbox-list">{rows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}>
       <ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>
-      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}</strong><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span><span className="inbox-preview">{r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة")}</span><small>{r.kind==='support'?(isEn()?"App developer":"مطور التطبيق"):(r.kind==='direct'?(isEn()?'Member':'عضو'):CHAT_ROLE_LABELS[r.kind])}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
+      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}{mutes.includes(r.id)&&<span className="pc-muted-mark" role="img" aria-label={tx("مكتوم")} title={tx("مكتوم")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m2 2 20 20"/></svg></span>}</strong><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span><span className="inbox-preview">{r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة")}</span><small>{r.kind==='support'?(isEn()?"App developer":"مطور التطبيق"):(r.kind==='direct'?(isEn()?'Member':'عضو'):CHAT_ROLE_LABELS[r.kind])}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
       {Number(r.unread)>0&&<span className="pc-unread" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}>{r.unread>99?'99+':r.unread}</span>}
     </Link>)}</div>
     {more && <button type="button" className="pc-small" disabled={busy} onClick={older}>{tx("محادثات أقدم")}</button>}
@@ -180,7 +182,7 @@ function CareCard({ event, onOpen }) {
     <strong>{event.title}</strong>
     {event.type === "appointment"
       ? <p className="pc-care-when">{careWhen(event.detail)}{event.minutes ? ` · ${txf("{0} دقيقة", [event.minutes])}` : ""}</p>
-      : event.detail ? <p className="pc-care-when">{event.detail}</p> : null}
+      : event.version ? <p className="pc-care-when">{txf("نسخة {0}", [event.version])}</p> : null}
     {event.note ? <p className="pc-care-note">{event.note}</p> : null}
     <button type="button" className="pc-small" onClick={onOpen}>{event.type === "appointment" ? tx("افتح المواعيد") : tx("افتح التفاصيل")}</button>
   </article>;
@@ -469,10 +471,11 @@ function Thread({ id, userId }) {
         </button>}
 
         {m.photo_id?<ChatPhoto photoId={m.photo_id} userId={userId} mine={m.author_id===userId}/>:<MessageText body={m.body} />}
-        {chips.length>0 && <div className="pc-reactions">{chips.map((chip)=><button type="button" key={chip.emoji} className={chip.mine?"mine":""} aria-pressed={!!chip.mine} aria-label={txf("{0} رد", [chip.count])} onClick={()=>react(m,chip.emoji)}>{chip.emoji}<span>{chip.count>1?chip.count:""}</span></button>)}</div>}
         <div className="pc-bubble-footer"><time dateTime={m.created_at}>{chatTime(m.created_at)}{m.edited_at && <span className="pc-edited" title={stamp(m.edited_at)}> · {tx("معدّلة")}</span>}{m.author_id===userId&&<MessageTicks seq={m.seq} status={receipt}/>}</time>
         <button type="button" className="pc-message-options" aria-label={tx("خيارات الرسالة")} onClick={()=>setActionMessage(m)}>•••</button></div>
-      </article></div>;
+      </article>
+      {chips.length>0 && <div className={"pc-reactions " + (m.author_id===userId?"mine":"theirs")}>{chips.map((chip)=><button type="button" key={chip.emoji} className={chip.mine?"mine":""} aria-pressed={!!chip.mine} aria-label={txf("{0} رد", [chip.count])} onClick={()=>react(m,chip.emoji)}>{chip.emoji}<span>{chip.count>1?chip.count:""}</span></button>)}</div>}
+      </div>;
       })}
       <div ref={end} />
     </section>

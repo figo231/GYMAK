@@ -593,4 +593,7 @@ export const EN_EXTRA = {
   "{0} صور": "{0} photos",
   "{0} رد": "{0} reactions",
   "الرد ده مش متاح. جرّب رمز تاني.": "That reaction isn't available. Try another one.",
+  "خطة تمرين {0}": "Training plan {0}",
+  "خطة تغذية {0}": "Nutrition plan {0}",
+  "نسخة {0}": "Version {0}",
 };

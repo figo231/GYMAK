@@ -28,8 +28,9 @@ export function trainingEvents(data) {
     id: `training-${v.id}`,
     at: v.created_at,
     type: "training",
-    title: txf("نسخة خطة تمرين {0}", [v.version]),
-    detail: v?.snapshot?.name || "",
+    title: v?.snapshot?.name || txf("خطة تمرين {0}", [v.version]),
+    version: v.version,
+    detail: "",
     note: v.change_note || "",
   }));
 }
@@ -40,8 +41,9 @@ export function planEvents(data) {
     id: `plan-${v.id}`,
     at: v.created_at,
     type: "plan",
-    title: txf("نسخة خطة تغذية {0}", [v.version]),
-    detail: v.title || "",
+    title: v.title || txf("خطة تغذية {0}", [v.version]),
+    version: v.version,
+    detail: "",
     note: v.change_note || "",
   }));
 }
