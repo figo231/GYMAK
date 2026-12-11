@@ -6,6 +6,9 @@ import { useConfirm } from "../../hooks/useDialog";
 import { userFacingError } from "../../lib/coach/errors";
 import Store from "../../lib/store/gymakStore";
 import { sentAssignments, assignProgram, latestAssignment, isCoach, myInvites, respondInvite, inviteTrainee, myTrainees, revokeLink, traineeReport } from "../../lib/coach/coachApi";
+import { assignmentPayload, importCoachProgram } from "../../lib/coach/coachProgramImport";
+import { importPlan } from "../../lib/coach/programSnapshot";
+import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { activityStrip, attention, filterTrainees, sortTrainees, summarize, weightTrend } from "../../lib/coach/dashboard";
 import { tx, txf } from "../../lib/i18n/tx";
 
@@ -31,11 +34,17 @@ function Detail({ trainee, onClose }) {
   const [prog, setProg] = useState(() => Store.getPrograms()[0]?.id);
   const [sent, setSent] = useState([]);
   const [sending, setSending] = useState(false);
+  const pickedCustom = Store.getCustomPrograms().some((p) => p.id === prog);
   useEffect(() => { sentAssignments(trainee.trainee_id).then(setSent).catch(() => setSent([])); }, [trainee.trainee_id]);
   async function send() {
     if (sending) return;
     setSending(true);
-    try { await assignProgram(trainee.trainee_id, prog); toast(tx("اتبعت البرنامج للمتدرب ✅")); setSent(await sentAssignments(trainee.trainee_id)); }
+    try {
+      const payload = assignmentPayload(prog);
+      await assignProgram(trainee.trainee_id, payload.programId, "", payload.program);
+      toast(payload.program ? tx("اتبعت نسخة من برنامجك للمتدرب ✅") : tx("اتبعت البرنامج للمتدرب ✅"));
+      setSent(await sentAssignments(trainee.trainee_id));
+    }
     catch (e) { toast(userFacingError(e, tx("فشل الإرسال. اتأكد من الاتصال وحاول تاني."))); }
     finally { setSending(false); }
   }
@@ -70,10 +79,11 @@ function Detail({ trainee, onClose }) {
           </select>
           <button type="button" className="btn btn-primary" style={{ padding: "9px 14px", borderRadius: 10 }} disabled={sending} onClick={send}>{sending ? tx("بيبعت...") : tx("إرسال")}</button>
         </div>
+        {pickedCustom && <p className="notif-note" style={{ marginTop: 6 }}>{tx("هيتبعت نسخة من البرنامج زي ما هو دلوقتي. أي تعديل تعمله بعد كده مش هيوصلها لوحده.")}</p>}
         {sent.length > 0 && (
           <div style={{ marginTop: 10, fontSize: 12 }}>
             <div style={{ fontWeight: 800, marginBottom: 4 }}>{tx("اللي بعتّه قبل كده")}</div>
-            {sent.map((a) => <div key={a.id} style={{ opacity: 0.8 }}>{Store.getPrograms().find((p) => p.id === a.program_id)?.name || a.program_id} · <span dir="ltr">{String(a.created_at).slice(0, 10)}</span></div>)}
+            {sent.map((a) => <div key={a.id} style={{ opacity: 0.8 }}>{Store.getPrograms().find((p) => p.id === a.program_id)?.name || a.program?.name || a.program_id} · <span dir="ltr">{String(a.created_at).slice(0, 10)}</span></div>)}
           </div>
         )}
         <div className="edit-sheet-actions" style={{ marginTop: 12 }}><button type="button" onClick={onClose}>{tx("إغلاق")}</button></div>
@@ -91,16 +101,25 @@ export default function Coach() {
   const [email, setEmail] = useState("");
   const [open, setOpen] = useState(null);
   const [assign, setAssign] = useState(null);
+  const [imported, setImported] = useState(null);
   const [q, setQ] = useState("");
   const [pendingAction, setPendingAction] = useState("");
   const confirmAsync = useConfirm();
+  // The coach's program is imported into the store, which is outside React, so
+  // the card has to re-render when that write lands.
+  useStoreVersion();
 
   async function load() {
     try {
       const c = await isCoach();
       setCoach(c);
       setInvites(await myInvites());
-      setAssign(await latestAssignment());
+      const a = await latestAssignment();
+      setAssign(a);
+      if (a?.program) {
+        const res = importCoachProgram(a);
+        setImported((prev) => (prev && prev.status === "imported" && res.status === "present" ? prev : res));
+      }
       if (c) {
         const t = await myTrainees();
         setTrainees(t);
@@ -109,6 +128,10 @@ export default function Coach() {
     } catch (e) { toast(tx("فشل التحميل: ") + tx("اتأكد من الاتصال وحاول تاني.")); }
   }
   useEffect(() => { load(); }, []);
+
+  // What the coach's snapshot could not bring over, measured against this
+  // device's library on every visit, so the count does not disappear on reload.
+  const gaps = assign?.program ? importPlan(assign.program, new Set(Store.getExercises().map((e) => e.id))) : null;
 
   const sum = summarize(trainees, reports);
   const list = sortTrainees(filterTrainees(trainees, reports, q), reports);
@@ -161,8 +184,29 @@ export default function Coach() {
           <div dir="ltr" style={{ fontSize: 12, opacity: 0.7 }}>{assign.coach_email}</div>
           <div style={{ fontSize: 14, fontWeight: 800, margin: "6px 0" }}>{Store.getPrograms().find((p) => p.id === assign.program_id).name}</div>
           {assign.note && <div style={{ fontSize: 12.5, marginBottom: 8 }}>{assign.note}</div>}
+          {assign.program && (
+            <div style={{ fontSize: 11.5, opacity: 0.75, marginBottom: 8 }}>
+              <div>{tx("دي نسخة من برنامج مدربك وقت ما بعتهالك. تعديلاته بعد كده مش بتوصلها لوحدها.")}</div>
+              {gaps?.dropped > 0 && <div>{txf("اتشال {0} تمرين مش موجود في مكتبتك.", [gaps.dropped])}</div>}
+              {gaps?.droppedDays > 0 && <div>{txf("واتشال {0} يوم فضى بعد كده.", [gaps.droppedDays])}</div>}
+            </div>
+          )}
           <button type="button" className="btn btn-primary" style={{ width: "100%", padding: 9, borderRadius: 10 }}
             onClick={() => { Store.applyProgram(assign.program_id); toast(tx("اتطبّق البرنامج على جدولك ✅")); }}>{tx("تطبيق البرنامج")}</button>
+        </div>
+      )}
+
+      {assign?.program && !Store.getPrograms().some((p) => p.id === assign.program_id) && (
+        <div style={card} data-testid="coach-program-import-failed">
+          <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 4 }}>{tx("برنامج من مدربك")}</div>
+          <div dir="ltr" style={{ fontSize: 12, opacity: 0.7 }}>{assign.coach_email}</div>
+          <div style={{ fontSize: 12.5, margin: "6px 0" }}>
+            {imported?.reason === "no_days"
+              ? tx("البرنامج اللي بعتهولك فيه تمارين مش موجودة في مكتبتك، فمفيش حاجة اتضافت. كلم مدربك.")
+              : tx("مقدرناش نضيف البرنامج على جهازك.")}
+          </div>
+          {imported?.reason === "store" && /10/.test(imported.message || "") && <div style={{ fontSize: 12, marginBottom: 8 }}>{tx("لو عندك 10 برامج خاصة، امسح واحد وجرّب تاني.")}</div>}
+          <button type="button" style={{ ...ghost, width: "100%" }} onClick={() => assign && setImported(importCoachProgram(assign))}>{tx("جرّب تاني")}</button>
         </div>
       )}
 

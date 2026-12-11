@@ -2066,7 +2066,13 @@ let ownerView = false;
       s.customPrograms = s.customPrograms || [];
       const existing = id ? s.customPrograms.find((p) => p.id === id) : null;
       if (!existing && s.customPrograms.length >= 10) throw Error("الحد 10 برامج خاصة.");
-      const rec = { id: existing ? existing.id : `custom-${crypto.randomUUID()}`, name: nm, days: clean };
+      // An id that is not in the list yet is honoured, so a program that came
+      // from somewhere else (a coach's assignment) keeps the id the rest of the
+      // app already points at. Taken and built-in ids are never reused.
+      const wanted = id && /^[A-Za-z0-9_-]{1,64}$/.test(String(id)) ? String(id) : null;
+      const taken = wanted ? s.customPrograms.some((p) => p.id === wanted) || PROGRAMS.some((p) => p.id === wanted) : true;
+      const newId = existing ? existing.id : (wanted && !taken ? wanted : `custom-${crypto.randomUUID()}`);
+      const rec = { id: newId, name: nm, days: clean };
       s.customPrograms = existing ? s.customPrograms.map((p) => (p.id === existing.id ? rec : p)) : [...s.customPrograms, rec];
       save(s);
       return customProgramRecord(rec);

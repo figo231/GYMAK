@@ -1,6 +1,7 @@
 import { localISO } from "../dateKey";
 import { supabase } from "../supabaseClient";
 import { tx } from "../i18n/tx";
+import { programSnapshot } from "./programSnapshot";
 
 const lower = (s) => String(s || "").trim().toLowerCase();
 async function me() {
@@ -83,18 +84,44 @@ export async function traineeReport(traineeId) {
 }
 
 /* ---- program assignments (migration 0019; every call fails soft if the table is missing) ---- */
-export async function assignProgram(traineeId, programId, note = "") {
+const ASSIGN_COLS = "id,coach_email,program_id,note,created_at";
+// The program body arrives with migration 0076. Reading it is the only way to
+// know whether a coach-authored program actually travelled, so try it first and
+// fall back to the old column set while the database has not been updated yet.
+const ASSIGN_COLS_WITH_PROGRAM = `${ASSIGN_COLS},program`;
+
+async function selectAssignments(build) {
+  const withProgram = await build(ASSIGN_COLS_WITH_PROGRAM);
+  if (!withProgram.error) return withProgram;
+  return build(ASSIGN_COLS);
+}
+
+const missingProgramColumn = (error) => {
+  const msg = String(error?.message || "");
+  return error?.code === "42703" || (error?.code === "PGRST204" && /program/i.test(msg));
+};
+
+/**
+ * Sends a program to one trainee.
+ * A built-in program is just its id, exactly as before. A custom program also
+ * carries its body (`program`), because the trainee's device has no copy to
+ * resolve the id against.
+ */
+export async function assignProgram(traineeId, programId, note = "", program = null) {
   const u = await me();
-  const { error } = await supabase.from("coach_assignments").insert({
+  const body = programSnapshot(program);
+  const row = {
     coach_id: u.id, coach_email: u.email, trainee_id: traineeId, program_id: programId, note: note.trim().slice(0, 500) || null,
-  });
-  if (error) throw new Error(error.message);
+  };
+  if (body) row.program = body;
+  const { error } = await supabase.from("coach_assignments").insert(row);
+  if (error) throw new Error(missingProgramColumn(error) ? tx("السيرفر لسه مش جاهز لإرسال البرامج الخاصة. جرّب تاني بعد شوية.") : error.message);
 }
 export async function latestAssignment() {
   try {
     const u = await me();
-    const { data, error } = await supabase.from("coach_assignments").select("id,coach_email,program_id,note,created_at")
-      .eq("trainee_id", u.id).order("created_at", { ascending: false }).limit(1);
+    const { data, error } = await selectAssignments((cols) => supabase.from("coach_assignments").select(cols)
+      .eq("trainee_id", u.id).order("created_at", { ascending: false }).limit(1));
     if (error) return null;
     return data?.[0] || null;
   } catch { return null; }
@@ -104,8 +131,8 @@ export async function latestAssignment() {
 export async function sentAssignments(traineeId, limit = 5) {
   try {
     const u = await me();
-    const { data, error } = await supabase.from("coach_assignments").select("id,program_id,note,created_at")
-      .eq("coach_id", u.id).eq("trainee_id", traineeId).order("created_at", { ascending: false }).limit(limit);
+    const { data, error } = await selectAssignments((cols) => supabase.from("coach_assignments").select(cols)
+      .eq("coach_id", u.id).eq("trainee_id", traineeId).order("created_at", { ascending: false }).limit(limit));
     return error ? [] : data || [];
   } catch { return []; }
 }

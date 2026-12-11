@@ -545,4 +545,13 @@ export const EN_EXTRA = {
   "اتحفظت أجهزتك. البرامج هتتبني عليها.": "Saved. Programs will be built from your equipment.",
   "معرفناش نحفظ الأجهزة. جرّب تاني.": "We could not save your equipment. Try again.",
   "محتاج جهاز مش عندك": "Needs equipment you don't have",
+  "هيتبعت نسخة من البرنامج زي ما هو دلوقتي. أي تعديل تعمله بعد كده مش هيوصلها لوحده.": "A copy of the program goes as it is right now. Edits you make after this won't reach them on their own.",
+  "اتبعت نسخة من برنامجك للمتدرب ✅": "Sent a copy of your program to the trainee ✅",
+  "دي نسخة من برنامج مدربك وقت ما بعتهالك. تعديلاته بعد كده مش بتوصلها لوحدها.": "This is a copy of your coach's program from when they sent it. Their later edits don't reach it on their own.",
+  "اتشال {0} تمرين مش موجود في مكتبتك.": "{0} exercises aren't in your library, so they were left out.",
+  "واتشال {0} يوم فضى بعد كده.": "{0} days were left out because nothing was left in them.",
+  "البرنامج اللي بعتهولك فيه تمارين مش موجودة في مكتبتك، فمفيش حاجة اتضافت. كلم مدربك.": "The program your coach sent uses exercises that aren't in your library, so nothing was added. Ask your coach.",
+  "مقدرناش نضيف البرنامج على جهازك.": "We couldn't add the program to your device.",
+  "لو عندك 10 برامج خاصة، امسح واحد وجرّب تاني.": "If you already have 10 custom programs, delete one and try again.",
+  "السيرفر لسه مش جاهز لإرسال البرامج الخاصة. جرّب تاني بعد شوية.": "The server can't take custom programs yet. Try again in a bit.",
 };
