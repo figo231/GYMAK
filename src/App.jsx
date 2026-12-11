@@ -6,6 +6,7 @@ import AnnouncementNotice from "./components/AnnouncementNotice";
 import NotificationAsk from "./components/NotificationAsk";
 import StorageFullNotice from "./components/StorageFullNotice";
 import ForegroundPushBanner from "./components/ForegroundPushBanner";
+import ChatPushRouter from "./components/ChatPushRouter";
 import Store from "./lib/store/gymakStore";
 import { autoSnapshotIfDue } from "./lib/backup";
 import { initializeOta } from "./lib/update/otaUpdateStrategy";
@@ -106,6 +107,7 @@ export default function App() {
                   <RouterProvider router={router} />
                 </Suspense>
                 {!showSplash && !locked && onboarded && <ForegroundPushBanner />}
+                {!showSplash && !locked && onboarded && <ChatPushRouter />}
                 {!showSplash && !locked && onboarded && <><CompleteIdentityPrompt key={"identity"} /><PrivateAgePrompt key={"private-age"}/></>}
                 {!showSplash && !locked && onboarded && <AnnouncementNotice />}
                 {!showSplash && !locked && onboarded && <NotificationAsk />}

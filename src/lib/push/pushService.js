@@ -142,6 +142,25 @@ function getDeviceId() {
   return id;
 }
 
+const CHAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A chat push carries one routing key and no message text. Only a well-formed
+ * conversation id from the delivery payload is accepted, so a notification can
+ * never steer the app to a URL, another account's thread, or arbitrary text.
+ */
+export function chatTargetFromNotification(notification) {
+  const id = notification?.data?.chat_conversation_id;
+  return typeof id === "string" && CHAT_ID.test(id) ? id : null;
+}
+
+function openChatFromNotification(notification) {
+  const conversationId = chatTargetFromNotification(notification);
+  if (!conversationId) return false;
+  try { window.dispatchEvent(new CustomEvent("gymak-open-chat", { detail: { conversationId } })); } catch { return false; }
+  return true;
+}
+
 const registerListeners = createPushListenerRegistrar();
 function ensurePushListeners(plugin) {
   const receive = event => {
@@ -156,7 +175,7 @@ function ensurePushListeners(plugin) {
       const n=event?.notification || {};
       window.dispatchEvent(new CustomEvent("gymak-foreground-push",{detail:{title:n.title,body:n.body}}));
     },
-    notificationActionPerformed: event=>{receive(event);queueOwnerReceipt(event?.notification,'opened');if(currentUserId)flushOwnerReceipts(currentUserId,getDeviceId()).catch(()=>{});},
+    notificationActionPerformed: event=>{receive(event);openChatFromNotification(event?.notification);queueOwnerReceipt(event?.notification,'opened');if(currentUserId)flushOwnerReceipts(currentUserId,getDeviceId()).catch(()=>{});},
   });
 }
 let currentUserId = null;

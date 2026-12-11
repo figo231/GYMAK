@@ -61,10 +61,16 @@ export function chatError(error) {
   if (/coach_email_required/.test(s)) return tx("الحساب ده ملوش بريد مسجل. دور المدرب محتاج بريد، لكن ممكن تعيينه دكتور أو مستخدم.");
   if (/account_not_found/.test(s)) return tx("مفيش حساب بالإيميل ده. لازم يسجل في التطبيق الأول.");
   if (/idempotency_conflict/.test(s)) return tx("الرسالة لسه قيد المراجعة. حدّث المحادثة قبل ما تحاول تاني.");
+  if (/invalid_reply_target/.test(s)) return tx("الرسالة اللي بترد عليها مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
+  if (/invalid_mute/.test(s)) return tx("تغيير الكتم متمش. جرّب تاني.");
+  if (/invalid_hide_target|invalid_hide/.test(s)) return tx("الرسالة مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
   if (/chat_not_allowed|not_authenticated|not_allowed/.test(s) || error?.code === "42501") return tx("المحادثة دي مش متاحة لحسابك. راجع تسجيل الدخول والمتابعة.");
   if (/PGRST202|PGRST205|42883|42P01/.test(`${error?.code} ${s}`) || /Could not find.*(?:chat_|function)/i.test(s)) return tx("الرسائل لسه مش مفعلة على السيرفر. جرّب بعد التفعيل.");
   return tx("معرفناش نكمل الطلب. راجع النت وجرب تاني. الرسائل غير المرسلة مش محفوظة بعد قفل الصفحة.");
 }
+// One column list for every message read, so a quote never goes missing.
+const CHAT_MESSAGE_FIELDS = "id,seq,conversation_id,author_id,body,created_at,edited_at,revision,photo_id,reply_to";
+
 function clientOrThrow(client) {
   if (!client) throw new Error("chat_not_configured");
   return client;
@@ -86,12 +92,27 @@ export const fetchOwnerUsers = (search = "", role = "all", cursor = null, client
 export const fetchLegacyCoaches = (after = null, client) => rpc("chat_legacy_coaches", { p_after_email: after }, client);
 export const setOwnerUserRole = (id, role, client) => rpc("chat_set_user_role", { p_user_id: id, p_role: role }, client);
 export const setChatRole = (email, role, client) => rpc("chat_set_role", { p_email: String(email || "").trim().toLowerCase(), p_role: role }, client);
-export async function sendChatMessage(id, body, clientId, client) {
+// Reply-quote rides on chat_send_v3: same send, plus an optional pointer to a
+// message of the same thread. chat_send_v2 keeps its three-argument shape for
+// older APKs, so a reply and a plain send are the same call here.
+export async function sendChatMessage(id, body, clientId, client, replyTo = null) {
   const v = validateChatMessage(body);
   if (!v.ok) throw new Error(v.error);
-  const rows = await rpc("chat_send_v2", { p_conversation_id: id, p_body: v.body, p_client_id: clientId }, client);
+  const rows = await rpc("chat_send_v3", { p_conversation_id: id, p_body: v.body, p_client_id: clientId, p_reply_to: replyTo || null }, client);
   if (!rows?.[0]) throw new Error("missing_message");
   return rows[0];
+}
+export async function setChatMute(id, muted, client) {
+  return rpc("chat_mute_set_v1", { p_conversation: id, p_muted: !!muted }, client);
+}
+export async function fetchChatMuteList(client) {
+  return (await rpc("chat_mute_list_v1", {}, client)) || [];
+}
+export async function hideChatMessage(id, messageId, hide, client) {
+  return rpc("chat_hide_message_v1", { p_conversation: id, p_message: messageId, p_hide: !!hide }, client);
+}
+export async function fetchChatHiddenIds(id, client) {
+  return (await rpc("chat_hide_list_v1", { p_conversation: id }, client)) || [];
 }
 export async function editChatMessage(id, message, body, client) {
   const v = validateChatMessage(body);
@@ -103,14 +124,14 @@ export async function editChatMessage(id, message, body, client) {
 export async function refreshChatMessages(id, ids, client = supabase) {
   const rows = [];
   for (let offset = 0; offset < ids.length; offset += 50) {
-    const { data, error } = await withTimeout(clientOrThrow(client).from("chat_messages").select("id,seq,conversation_id,author_id,body,created_at,edited_at,revision,photo_id").eq("conversation_id", id).in("id", ids.slice(offset, offset + 50)), 15000);
+    const { data, error } = await withTimeout(clientOrThrow(client).from("chat_messages").select(CHAT_MESSAGE_FIELDS).eq("conversation_id", id).in("id", ids.slice(offset, offset + 50)), 15000);
     if (error) throw error;
     rows.push(...(data || []));
   }
   return rows;
 }
 export async function fetchChatMessages(id, before = null, client = supabase) {
-  let q = clientOrThrow(client).from("chat_messages").select("id,seq,conversation_id,author_id,body,created_at,edited_at,revision,photo_id")
+  let q = clientOrThrow(client).from("chat_messages").select(CHAT_MESSAGE_FIELDS)
     .eq("conversation_id", id).order("seq", { ascending: false }).limit(50);
   if (before != null) q = q.lt("seq", before);
   const { data, error } = await withTimeout(q, 15000);

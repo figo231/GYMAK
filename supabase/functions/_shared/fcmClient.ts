@@ -103,6 +103,8 @@ export interface FcmMessagePayload {
   ownerUserId?: string;
   category?: string;
   queuedBroadcast?: boolean;
+  /** Chat only: the conversation a tap should open. Never message text. */
+  chatConversationId?: string;
 }
 
 export type FcmResult =
@@ -122,6 +124,7 @@ function buildMessageBody(target: { token: string } | { topic: string }, payload
         notification_id: payload.notificationId,
         ...(payload.ownerUserId?{owner_delivery_id:payload.notificationId,owner_user_id:payload.ownerUserId}:{}),
         ...(payload.deepLink ? { deep_link: payload.deepLink } : {}),
+        ...(payload.chatConversationId ? { chat_conversation_id: payload.chatConversationId } : {}),
       },
       android: {
         priority: payload.priority === "high" ? "high" : "normal",

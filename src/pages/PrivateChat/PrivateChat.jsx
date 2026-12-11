@@ -20,7 +20,7 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useAuth } from "../../hooks/useAuth";
-import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage } from "../../lib/privateChat";
+import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds } from "../../lib/privateChat";
 import { TERMS_URL, blockChatUser, fetchMyChatBlocks, reportContent, unblockChatUser } from "../../lib/moderation";
 import ChatSearchPins, { chatToolsRpc } from "./ChatSearchPins";
 import TrainingHistory from "./TrainingHistory";
@@ -29,6 +29,8 @@ import CarePlanPanel from "./CarePlanPanel";
 import ReportDialog from "../../components/ReportDialog";
 import "./privateChat.css";
 import { tx, txf } from "../../lib/i18n/tx";
+import { readChatDraft, saveChatDraft, clearChatDraft } from "../../lib/chatDrafts";
+import { fetchCareTimeline, mergeThreadItems, careCardPanel } from "../../lib/careTimeline";
 
 function stamp(value) {
   try { return new Date(value).toLocaleString(appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
@@ -166,13 +168,41 @@ function MessageText({ body }) {
 
 function chatDay(value) { return new Date(value).toLocaleDateString(appLocale(), {day:"numeric",month:"long",year:"numeric"}); }
 function chatTime(value) { return new Date(value).toLocaleTimeString(appLocale(), {hour:"2-digit",minute:"2-digit"}); }
+function careWhen(value) { try { return new Date(value).toLocaleString(appLocale(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } }
+
+// A plan version or an appointment request, shown where it happened in the
+// thread. The panel that owns the record is one tap away.
+function CareCard({ event, onOpen }) {
+  const label = event.type === "training" ? tx("نسخة خطة تمرين") : event.type === "plan" ? tx("خطة تغذية") : tx("ميعاد متابعة");
+  return <article className={`pc-care-card ${event.type}`} aria-label={label}>
+    <span className="pc-care-eyebrow">{label}</span>
+    <strong>{event.title}</strong>
+    {event.type === "appointment"
+      ? <p className="pc-care-when">{careWhen(event.detail)}{event.minutes ? ` · ${txf("{0} دقيقة", [event.minutes])}` : ""}</p>
+      : event.detail ? <p className="pc-care-when">{event.detail}</p> : null}
+    {event.note ? <p className="pc-care-note">{event.note}</p> : null}
+    <button type="button" className="pc-small" onClick={onOpen}>{event.type === "appointment" ? tx("افتح المواعيد") : tx("افتح التفاصيل")}</button>
+  </article>;
+}
 function Thread({ id, userId }) {
   const [actionMessage,setActionMessage]=useState(null);
   const [receipt,setReceipt]=useState(null);const [identityVersion,setIdentityVersion]=useState(0);
   const [photo,setPhoto]=useState(null),[photoBusy,setPhotoBusy]=useState(false),[photoAgree,setPhotoAgree]=useState(false),[photoError,setPhotoError]=useState("");
   const location = useLocation(); const nav=useNavigate();
   useEffect(()=>{if(location.state?.proposedDraft)nav(location.pathname,{replace:true,state:null});},[]);
-  const [thread, setThread] = useState(null); const [rows, setRows] = useState([]); const [draft, setDraft] = useState(() => String(location.state?.draftOwner===userId ? location.state?.proposedDraft || "" : "").slice(0,CHAT_MAX_LENGTH));
+  const [thread, setThread] = useState(null); const [rows, setRows] = useState([]);
+  // A draft and its pending send nonce come back from this device, so a reload
+  // never loses what was typed and a retry cannot send the same text twice.
+  const restoredDraft = useRef(readChatDraft(userId, id));
+  const [draft, setDraft] = useState(() => String(location.state?.draftOwner===userId ? location.state?.proposedDraft || "" : restoredDraft.current?.body || "").slice(0,CHAT_MAX_LENGTH));
+  const [replyTo, setReplyTo] = useState(null);
+  const [quoted, setQuoted] = useState({});
+  const quotedTried = useRef(new Set());
+  const [hidden, setHidden] = useState([]);
+  const [muted, setMuted] = useState(false); const [muteBusy, setMuteBusy] = useState(false);
+  const [careEvents, setCareEvents] = useState([]); const [careTick, setCareTick] = useState(0);
+  const [highlight, setHighlight] = useState(null); const [jumpNote, setJumpNote] = useState("");
+  const nodes = useRef(new Map()); const longPress = useRef(null);
   const [busy, setBusy] = useState(true); const [sending, setSending] = useState(false); const [olderBusy, setOlderBusy] = useState(false);
   const [more, setMore] = useState(false); const [err, setErr] = useState(""); const [sendErr, setSendErr] = useState("");
   const [myBlocks, setMyBlocks] = useState([]); const [blockBusy, setBlockBusy] = useState(false);
@@ -185,7 +215,8 @@ function Thread({ id, userId }) {
   const [editing,setEditing]=useState(null),[editText,setEditText]=useState(""),[editBusy,setEditBusy]=useState(false),[editErr,setEditErr]=useState("");
   const loadedRows=useRef([]); loadedRows.current=rows;
   const [report, setReport] = useState(null); const [note, setNote] = useState("");
-  const [online, setOnline] = useState(navigator.onLine); const live = useRef(true); const request = useRef(0); const pending = useRef(null); const end = useRef(null); const first = useRef(true);
+  const [online, setOnline] = useState(navigator.onLine); const live = useRef(true); const request = useRef(0); const pending = useRef(restoredDraft.current?.nonce ? { body: restoredDraft.current.body, id: restoredDraft.current.nonce, reply: null } : null); const end = useRef(null); const first = useRef(true);
+  const draftRef = useRef(draft); draftRef.current = draft; const moreRef = useRef(more); moreRef.current = more;
   const load = useCallback(async () => {
     const n = ++request.current;
     try {
@@ -197,6 +228,7 @@ function Thread({ id, userId }) {
       if (olderIds.length) messages.push(...await refreshChatMessages(id, olderIds));
       if (!live.current || n !== request.current) return;
       setThread(t); setIdentityVersion(x=>x+1);setRows((old) => mergeChatMessages(old, messages)); setErr("");
+      fetchChatHiddenIds(id).then((v) => { if (live.current && n === request.current) setHidden(v || []); }).catch(() => {});
       const through=Math.max(0,...messages.map(m=>Number(m.seq)));
       acknowledgeChat(id,through,false).catch(()=>{});
       receiptStatus(id).then(x=>{if(live.current&&n===request.current)setReceipt(x);}).catch(()=>{});
@@ -214,6 +246,17 @@ function Thread({ id, userId }) {
     return () => { live.current = false; request.current++; off(); document.removeEventListener("visibilitychange", update); window.removeEventListener("online", update); window.removeEventListener("offline", update); };
   }, [id, load]);
   useEffect(()=>subscribeIdentity(thread?.peer_id,load),[thread?.peer_id,load]);
+  // Draft text and its pending nonce survive closing the page.
+  useEffect(() => { const t = setTimeout(() => { saveChatDraft(userId, id, draft, pending.current?.id || null); }, 350); return () => clearTimeout(t); }, [draft, userId, id]);
+  useEffect(() => () => { saveChatDraft(userId, id, draftRef.current, pending.current?.id || null); }, [userId, id]);
+  // Mute is per account and per conversation; absence of a row means not muted.
+  useEffect(() => { let active = true; fetchChatMuteList().then((list) => { if (active) setMuted((list || []).includes(id)); }).catch(() => {}); return () => { active = false; }; }, [id]);
+  // Plan versions and appointment requests become cards in the thread.
+  useEffect(() => { let active = true; setCareEvents([]); if (!["coach","doctor"].includes(thread?.kind)) return () => { active = false; }; fetchCareTimeline(id, thread.kind).then((list) => { if (active) setCareEvents(list || []); }).catch(() => {}); return () => { active = false; }; }, [id, thread?.kind, careTick]);
+  // Quoted text outside the loaded window is fetched once, never guessed.
+  useEffect(() => { const missing = [...new Set(rows.map((m) => m.reply_to).filter(Boolean))].filter((mid) => !rows.some((x) => x.id === mid) && !quotedTried.current.has(mid)); if (!missing.length) return; missing.forEach((mid) => quotedTried.current.add(mid)); refreshChatMessages(id, missing).then((list) => { if (!live.current) return; setQuoted((old) => { const next = { ...old }; for (const m of list || []) next[m.id] = m; return next; }); }).catch(() => {}); }, [rows, id]);
+  // A search jump lands on the message, then the highlight fades on its own.
+  useEffect(() => { if (!highlight) return; const el = nodes.current.get(highlight); if (el) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* jsdom */ } } const t = setTimeout(() => { if (live.current) setHighlight(null); }, 4000); return () => clearTimeout(t); }, [highlight]);
   useEffect(() => { if (!olderBusy) end.current?.scrollIntoView({ block: "end", behavior: "auto" }); }, [rows[rows.length - 1]?.id, olderBusy]);
   useEffect(() => {
     const markDisplayed = () => {
@@ -233,12 +276,15 @@ function Thread({ id, userId }) {
   async function send(event) {
     event.preventDefault(); if (sending || !thread?.writable || !online) return;
     const v = validateChatMessage(draft); if (!v.ok) { setSendErr(v.error); return; }
-    if (!pending.current || pending.current.body !== v.body) pending.current = { body: v.body, id: newChatNonce() };
+    const reply = replyTo?.id || null;
+    // The nonce is reused only for the exact same text and the same quote, so a
+    // retry after a network drop asks the server for the same message again.
+    if (!pending.current || pending.current.body !== v.body || (pending.current.reply || null) !== reply) pending.current = { body: v.body, id: newChatNonce(), reply };
     setSending(true); setSendErr("");
     try {
-      const row = await sendChatMessage(id, v.body, pending.current.id);
+      const row = await sendChatMessage(id, v.body, pending.current.id, undefined, reply);
       if (!live.current) return;
-      setRows((old) => mergeChatMessages(old, [row])); setDraft(""); const input=document.getElementById("private-chat-draft");if(input)input.style.height="46px"; pending.current = null; await load();
+      setRows((old) => mergeChatMessages(old, [row])); setDraft(""); setReplyTo(null); clearChatDraft(userId, id); const input=document.getElementById("private-chat-draft");if(input)input.style.height="46px"; pending.current = null; await load();
     } catch (e) { if (live.current) { setSendErr(txf(`{0} لو الإرسال مش مؤكد، اضغط إرسال بنفس النص لإعادة المحاولة من غير تكرار.`, [chatError(e)])); if (/chat_read_only|chat_blocked|chat_not_allowed|consent_required/.test(e?.message || "")) load(); } }
     finally { if (live.current) setSending(false); }
   }
@@ -261,11 +307,87 @@ function Thread({ id, userId }) {
     } catch (e) { if (live.current) setErr(chatError(e)); }
     finally { if (live.current) setBlockBusy(false); }
   }
+  async function toggleMute() {
+    if (muteBusy || !thread) return; setMuteBusy(true); setNote("");
+    const next = !muted;
+    try {
+      await setChatMute(id, next);
+      if (!live.current) return;
+      setMuted(next);
+      setNote(next ? tx("كتمت إشعارات المحادثة دي. الرسايل لسه بتوصلك هنا زي العادي.") : tx("إشعارات المحادثة دي رجعت."));
+    } catch (e) { if (live.current) setNote(chatError(e)); }
+    finally { if (live.current) setMuteBusy(false); }
+  }
+  async function copyMessage(m) {
+    setActionMessage(null);
+    const text = String(m.body || "");
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const area = document.createElement("textarea");
+        area.value = text; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0";
+        document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove();
+      }
+      if (live.current) setNote(tx("اتنقل نص الرسالة."));
+    } catch { if (live.current) setNote(tx("النسخ متمش. حدد النص وانسخه بنفسك.")); }
+  }
+  async function hideForMe(m) {
+    setActionMessage(null);
+    try {
+      await hideChatMessage(id, m.id, true);
+      if (!live.current) return;
+      setHidden((old) => (old.includes(m.id) ? old : [...old, m.id]));
+      if (replyTo?.id === m.id) setReplyTo(null);
+      setNote(tx("اتشالت من عندك بس. الطرف التاني لسه شايفها."));
+    } catch (e) { if (live.current) setNote(chatError(e)); }
+  }
+  // Jump from a search result or a quote: load older pages until the message is
+  // here, then highlight it. Never claims to have found something it did not.
+  async function jumpToMessage(messageId) {
+    if (!messageId) return;
+    setShowSearch(false); setJumpNote("");
+    if (hidden.includes(messageId)) { setJumpNote(tx("الرسالة دي متشالة من عندك.")); return; }
+    if (rows.some((m) => m.id === messageId)) { setHighlight(messageId); return; }
+    if (!rows.length) { setJumpNote(tx("مقدرناش نلاقي الرسالة دي في المحادثة.")); return; }
+    setOlderBusy(true);
+    let list = rows; let guard = 0;
+    try {
+      while (guard++ < 20 && moreRef.current) {
+        const older = await fetchChatMessages(id, list[0].seq);
+        if (!live.current) return;
+        if (!older.length) { setMore(false); break; }
+        list = mergeChatMessages(older, list);
+        setRows(list);
+        if (list.some((m) => m.id === messageId)) break;
+        if (older.length < 50) { setMore(false); break; }
+      }
+    } catch (e) { if (live.current) setErr(chatError(e)); }
+    finally { if (live.current) setOlderBusy(false); }
+    if (!live.current) return;
+    if (list.some((m) => m.id === messageId)) setHighlight(messageId);
+    else setJumpNote(tx("الرسالة أقدم من الصفحات اللي حمّلناها. جرّب تحميل رسائل أقدم."));
+  }
+  function startLongPress(m, event) {
+    if (event?.button != null && event.button !== 0) return;
+    const x = event?.clientX || 0, y = event?.clientY || 0;
+    clearTimeout(longPress.current?.timer);
+    longPress.current = { x, y, timer: setTimeout(() => { longPress.current = null; setActionMessage(m); }, 450) };
+  }
+  function moveLongPress(event) {
+    const current = longPress.current;
+    if (!current) return;
+    if (Math.abs((event?.clientX || 0) - current.x) > 10 || Math.abs((event?.clientY || 0) - current.y) > 10) { clearTimeout(current.timer); longPress.current = null; }
+  }
+  function endLongPress() { if (longPress.current) { clearTimeout(longPress.current.timer); longPress.current = null; } }
+  function openPanel(kind) { setShowHistory(kind === "history"); setShowPlan(kind === "plan"); setShowAppointments(kind === "appointments"); setShowSearch(false); }
+  // Hidden messages leave my view only; cards for plans and appointments sit
+  // in the same time order as the messages.
+  const items = mergeThreadItems(rows.filter((m) => !hidden.includes(m.id)), careEvents);
   return <div className="pc-conversation">
     <header className="pc-chat-header">
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
       <Link to={`/chat-profile/${thread?.peer_id}`} aria-label={isEn()?"Open profile":"افتح الملف الشخصي"}><ChatAvatar identityVersion={identityVersion} className="pc-chat-avatar" userId={thread?.peer_id} label={thread?.peer_label} developer={thread?.is_developer}/></Link>
-      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{CHAT_ROLE_LABELS[thread?.kind]||tx("رسائل خاصة")}</span></div>
+      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{CHAT_ROLE_LABELS[thread?.kind]||tx("رسائل خاصة")}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
       <button className="pc-icon-button" type="button" aria-label={tx("تحديث")} disabled={busy} onClick={load}><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
       <button className={`pc-icon-button ${showTools?"active":""}`} type="button" aria-label={tx("أدوات المحادثة")} aria-expanded={showTools} onClick={()=>setShowTools(x=>!x)}><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
     </header>
@@ -275,6 +397,7 @@ function Thread({ id, userId }) {
       <button type="button" className="pc-small" onClick={()=>{setShowSearch(x=>!x);setShowAppointments(false);setShowPlan(false);setShowHistory(false);}}>{tx("بحث والمثبتة")}</button>
       {thread.kind === "coach" && <button type="button" className="pc-small" onClick={()=>{setShowHistory(x=>!x);setShowAppointments(false);setShowSearch(false);setShowPlan(false);}}>{tx("سجل خطة التمرين")}</button>}
       {thread.kind === "doctor" && <button type="button" className="pc-small" onClick={()=>{setShowPlan(x=>!x);setShowAppointments(false);setShowSearch(false);setShowHistory(false);}}>{tx("خطة التغذية")}</button>}
+      <button type="button" className="pc-small" aria-pressed={muted} disabled={muteBusy} onClick={toggleMute}>{muteBusy ? "..." : muted ? tx("إلغاء كتم الإشعارات") : tx("كتم إشعارات المحادثة")}</button>
       <button type="button" className="pc-small" onClick={() => setReport({ kind: "user" })}>{tx("إبلاغ")}</button>
       <button type="button" className="pc-small" disabled={blockBusy} onClick={toggleBlock}>{blockBusy ? "..." : blockedByMe ? tx("إلغاء الحظر") : tx("حظر")}</button>
     </div>}
@@ -283,10 +406,10 @@ function Thread({ id, userId }) {
     <div className="pc-chat-scroll">
     {note && <p className="pc-hint" role="status">{note}</p>}
     {thread?.blocked && <p className="pc-blocked-note" role="status">{blockedByMe ? tx("حظرت المستخدم ده. الرسايل الجديدة متوقفة في الاتجاهين، والسجل القديم ظاهر للقراءة بس.") : tx("المحادثة متوقفة بسبب حظر. الرسايل القديمة ظاهرة للقراءة بس.")}</p>}
-    {showHistory && thread?.kind === "coach" && <TrainingHistory key={`history-${id}`} threadId={id} writable={thread.writable} onClose={()=>setShowHistory(false)}/>}
-    {showAppointments && thread && <AppointmentsPanel key={`appointments-${id}`} threadId={id} writable={thread.writable} onClose={()=>setShowAppointments(false)}/>}
-    {showSearch && thread && <ChatSearchPins key={`search-${id}`} threadId={id} onClose={()=>setShowSearch(false)}/>}
-    {showPlan && thread?.kind === "doctor" && <CarePlanPanel key={`plan-${id}`} threadId={id} writable={thread.writable} onClose={()=>setShowPlan(false)}/>}
+    {showHistory && thread?.kind === "coach" && <TrainingHistory key={`history-${id}`} threadId={id} writable={thread.writable} onClose={()=>{setShowHistory(false);setCareTick(x=>x+1);}}/>}
+    {showAppointments && thread && <AppointmentsPanel key={`appointments-${id}`} threadId={id} writable={thread.writable} onClose={()=>{setShowAppointments(false);setCareTick(x=>x+1);}}/>}
+    {showSearch && thread && <ChatSearchPins key={`search-${id}`} threadId={id} onJump={(m)=>jumpToMessage(m.id)} onClose={()=>setShowSearch(false)}/>}
+    {showPlan && thread?.kind === "doctor" && <CarePlanPanel key={`plan-${id}`} threadId={id} writable={thread.writable} onClose={()=>{setShowPlan(false);setCareTick(x=>x+1);}}/>}
     {thread?.kind === "doctor" && <p className="pc-health-notice">{tx("إرشادات عامة، مش للطوارئ ولا بديل عن الكشف. صفة الحساب مش توثيق لترخيص طبي.")}</p>}
     {!online && <p className="pc-error" role="status">{tx("أنت غير متصل. الرسايل الجديدة محتاجة نت. النص اللي لسه متبعتش هيضيع لو قفلت الصفحة.")}</p>}
     <ErrorBox text={err} />
@@ -295,20 +418,40 @@ function Thread({ id, userId }) {
       {more && <button type="button" className="pc-small" disabled={olderBusy} onClick={older}>{olderBusy ? tx("بيحمّل...") : tx("رسائل أقدم")}</button>}
       {!busy && thread && !rows.length && <p className="pc-empty">{tx("اكتب أول رسالة. متبعتش معلومات شخصية أو مستندات طبية مش ضرورية.")}</p>}
       <div className="pc-watermark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 15 L19.6 32.5 L19.6 67.5 L50 85 L80.4 67.5 L80.4 50 L53 50"/></svg><span>GYMAK</span></div>
-      {rows.map((m,index) => <div className="pc-message-row" key={m.id}>
-        {(index===0||chatDay(rows[index-1].created_at)!==chatDay(m.created_at)) && <div className="pc-day"><span>{chatDay(m.created_at)}</span></div>}
-        {m.author_id!==userId&&(index===0||rows[index-1].author_id!==m.author_id||chatDay(rows[index-1].created_at)!==chatDay(m.created_at))&&<ChatAvatar identityVersion={identityVersion} className="pc-message-avatar" userId={m.author_id} label={thread?.peer_label||''} developer={thread?.is_developer}/>}
-        <article aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${index>0&&rows[index-1].author_id===m.author_id&&chatDay(rows[index-1].created_at)===chatDay(m.created_at)?"grouped":""}`}>
+      {jumpNote && <p className="pc-hint" role="status">{jumpNote}</p>}
+      {items.map((item,index) => {
+        const at = item.kind === "message" ? item.message.created_at : item.event.at;
+        const prev = index ? items[index-1] : null;
+        const prevAt = prev ? (prev.kind === "message" ? prev.message.created_at : prev.event.at) : null;
+        const newDay = index === 0 || chatDay(prevAt) !== chatDay(at);
+        if (item.kind === "care") return <div className="pc-message-row pc-care-row" key={item.event.id}>
+          {newDay && <div className="pc-day"><span>{chatDay(at)}</span></div>}
+          <CareCard event={item.event} onOpen={() => openPanel(careCardPanel(item.event.type))} />
+        </div>;
+        const m = item.message;
+        const grouped = !!prev && prev.kind === "message" && prev.message.author_id === m.author_id && chatDay(prev.message.created_at) === chatDay(m.created_at);
+        const quote = m.reply_to ? (rows.find((x) => x.id === m.reply_to) || quoted[m.reply_to] || null) : null;
+        return <div className="pc-message-row" key={m.id}>
+        {newDay && <div className="pc-day"><span>{chatDay(m.created_at)}</span></div>}
+        {m.author_id!==userId&&!grouped&&<ChatAvatar identityVersion={identityVersion} className="pc-message-avatar" userId={m.author_id} label={thread?.peer_label||''} developer={thread?.is_developer}/>}
+        <article ref={(el)=>{ if(el)nodes.current.set(m.id,el); else nodes.current.delete(m.id); }} aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${grouped?"grouped":""} ${highlight===m.id?"pc-message-hit":""}`}
+          onPointerDown={(e)=>startLongPress(m,e)} onPointerMove={moveLongPress} onPointerUp={endLongPress} onPointerCancel={endLongPress} onPointerLeave={endLongPress}
+          onContextMenu={(e)=>{e.preventDefault();setActionMessage(m);}}>
+        {m.reply_to && <button type="button" className="pc-quote" onClick={()=>jumpToMessage(m.reply_to)} aria-label={tx("الرسالة المقتبسة")}>
+          <b>{quote ? (quote.author_id===userId ? tx("أنت") : (thread?.peer_label||tx("الطرف التاني"))) : tx("رسالة")}</b>
+          <small>{quote ? (quote.photo_id ? tx("صورة") : String(quote.body||"").slice(0,120)) : (hidden.includes(m.reply_to) ? tx("رسالة متشالة من عندك") : tx("الرسالة المقتبسة لسه مش محمّلة"))}</small>
+        </button>}
 
         {m.photo_id?<ChatPhoto photoId={m.photo_id} userId={userId} mine={m.author_id===userId}/>:<MessageText body={m.body} />}
         <div className="pc-bubble-footer"><time dateTime={m.created_at}>{chatTime(m.created_at)}{m.edited_at && <span className="pc-edited" title={stamp(m.edited_at)}> · {tx("معدّلة")}</span>}{m.author_id===userId&&<MessageTicks seq={m.seq} status={receipt}/>}</time>
         <button type="button" className="pc-message-options" aria-label={tx("خيارات الرسالة")} onClick={()=>setActionMessage(m)}>•••</button></div>
-      </article></div>)}
+      </article></div>;
+      })}
       <div ref={end} />
     </section>
     {thread && !thread.writable && !thread.blocked && <p className="pc-error" role="status">{tx("المحادثة للقراءة بس: المتابعة أو الصفة اتغيّرت. الرسايل القديمة لسه ظاهرة للطرفين.")}</p>}
     </div>
-    {thread?.writable && <div className="pc-composer-dock"><form className="pc-compose" onSubmit={send}>
+    {thread?.writable && <div className="pc-composer-dock">{replyTo && <div className="pc-reply-strip" role="status"><span><b>{replyTo.author_id===userId?tx("أنت"):(thread?.peer_label||tx("الطرف التاني"))}</b><small>{replyTo.photo_id?tx("صورة"):String(replyTo.body||"").slice(0,120)}</small></span><button type="button" className="pc-reply-cancel" aria-label={tx("إلغاء الرد")} onClick={()=>setReplyTo(null)}>✕</button></div>}<form className="pc-compose" onSubmit={send}>
       <label className="pc-photo-pick" title={isEn()?"Send photo":"إرسال صورة"}><input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusy||sending||!online} onChange={pickPhoto}/><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg></label><div className="pc-input-wrap"><label className="pc-visually-hidden" htmlFor="private-chat-draft">{tx("رسالتك")}</label><textarea id="private-chat-draft" rows={1} maxLength={CHAT_MAX_LENGTH} value={draft} disabled={sending} onChange={(e) => { setDraft(e.target.value); setSendErr("");e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"; }} placeholder={tx("اكتب رسالة...")} />
       {draft.length>1800&&<small className="pc-char-count">{draft.length}/{CHAT_MAX_LENGTH}</small>}</div>
       <button className="pc-send" type="submit" aria-label={sending?tx("بيتأكد الإرسال..."):pending.current&&sendErr?tx("إعادة المحاولة"):tx("إرسال")} disabled={sending || !online || !draft.trim()}>{sending?<span className="pc-send-wait">···</span>:<svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="m21 3-11.3 10.3"/></svg>}</button>
@@ -316,6 +459,9 @@ function Thread({ id, userId }) {
     {photo&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog photo-preview" role="dialog" aria-modal="true" aria-label={isEn()?"Send photo":"إرسال صورة"}><h2>{isEn()?"Send a photo":"إرسال صورة"}</h2><img src={photo.url} alt={isEn()?"Photo preview":"معاينة الصورة"}/><p>{isEn()?"The recipient saves it on one device. The server copy is deleted after that device confirms saving, or expires after 7 days. Clearing app data or reinstalling can lose your copy. This is not E2EE.":"الطرف التاني بيحفظها على جهاز واحد. نسخة السيرفر بتتمسح بعد تأكيد الحفظ أو بتنتهي بعد 7 أيام. مسح بيانات التطبيق أو تثبيته من جديد ممكن يضيّع نسختك. ده مش E2EE."}</p>{thread?.kind==='doctor'&&<p className="pc-error">{isEn()?"Avoid faces, IDs, prescriptions and medical records unless necessary. This is not a medical-record service or emergency care.":"متبعتش وشوش أو بطايق أو وصفات وتقارير طبية إلا لو ضروري. دي مش خدمة حفظ سجلات طبية ولا للطوارئ."}</p>}<label className="pc-check"><input type="checkbox" checked={photoAgree} disabled={photoBusy} onChange={e=>setPhotoAgree(e.target.checked)}/>{isEn()?"I reviewed this photo and agree to share it with this person.":"راجعت الصورة وموافق أشاركها مع الشخص ده."}</label><ErrorBox text={photoError}/><div className="pc-edit-buttons"><button className="btn btn-primary" disabled={photoBusy||!photoAgree||!online} onClick={deliverPhoto}>{photoBusy?'…':isEn()?'Send photo':'إرسال الصورة'}</button><button className="pc-small" disabled={photoBusy} onClick={()=>{URL.revokeObjectURL(photo.url);setPhoto(null);setPhotoError("");}}>{isEn()?'Cancel':'إلغاء'}</button></div></section></div>}
     {actionMessage&&<div className="pc-actions-backdrop" onClick={e=>{if(e.target===e.currentTarget)setActionMessage(null);}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات الرسالة")} onKeyDown={e=>{if(e.key==='Escape')setActionMessage(null);if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{tx("خيارات الرسالة")}</h2><p className="pc-action-preview">{actionMessage.body}</p>
           {actionMessage.author_id === userId && !actionMessage.photo_id && thread?.writable && <button type="button" disabled={!online || editBusy} onClick={()=>{setActionMessage(null);setEditing(actionMessage);setEditText(actionMessage.body);setEditErr("");setNote("");}}>{tx("تعديل الرسالة")}</button>}
+          {!actionMessage.photo_id && <button type="button" onClick={()=>copyMessage(actionMessage)}>{tx("انسخ النص")}</button>}
+          {thread?.writable && <button type="button" onClick={()=>{const target=actionMessage;setActionMessage(null);setReplyTo(target);setNote("");}}>{tx("رد على الرسالة دي")}</button>}
+          <button type="button" onClick={()=>hideForMe(actionMessage)}>{tx("احذفها من عندي")}</button>
           <button type="button" disabled={pinBusy} onClick={async()=>{if(pinBusy)return;setActionMessage(null);setPinBusy(true);try{await chatToolsRpc("care_chat_pin",{p_thread:id,p_message:actionMessage.id,p_pin:true});if(live.current)setNote(tx("اتثبتت عندك بس. افتح بحث والمثبتة عشان ترجع لها."));}catch{if(live.current)setNote(tx("التثبيت متعملش. محتاج تفعيل السيرفر، والحد 30 رسالة للمحادثة."));}finally{if(live.current)setPinBusy(false);}}}>{tx("ثبّت عندي")}</button>
           {actionMessage.author_id !== userId && <button type="button" onClick={() => {setActionMessage(null);setReport({ kind: "message", message: actionMessage });}}>{tx("إبلاغ")}</button>}
         <button type="button" autoFocus className="pc-action-cancel" onClick={()=>setActionMessage(null)}>{tx("إلغاء")}</button></section></div>}

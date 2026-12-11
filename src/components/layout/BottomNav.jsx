@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { tx } from "../../lib/i18n/tx";
+import { tx, txf } from "../../lib/i18n/tx";
+import useChatUnread from "../../hooks/useChatUnread";
 
 const ITEMS = [
   { to: "/", end: true, key: "nav_home", fallback: "الرئيسية", match: ["/"], icon: (
@@ -39,20 +40,27 @@ function isOn(item, path) {
 
 export default function BottomNav() {
   const { pathname } = useLocation();
+  // Total unread across conversations. It comes from the inbox counts, so the
+  // tab and the list can never disagree, and it refreshes on focus and on the
+  // inbox realtime channel.
+  const unread = useChatUnread();
   return (
     <div className="bottom-nav bottom-nav-six">
       <div className="bottom-nav-inner">
-        {ITEMS.map((item) => (
+        {ITEMS.map((item) => {
+          const badge = item.to === "/messages" ? unread : 0;
+          return (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.end}
             className={"nav-item" + (isOn(item, pathname) ? " active" : "")}
           >
-            <span className="nav-icon-chip">{item.icon}</span>
+            <span className="nav-icon-chip">{item.icon}{badge > 0 && <span className="nav-badge" aria-label={txf("{0} رسالة غير مقروءة", [badge])}>{badge > 99 ? "99+" : badge}</span>}</span>
             <span>{tx(item.fallback)}</span>
           </NavLink>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
