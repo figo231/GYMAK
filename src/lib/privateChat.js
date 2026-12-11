@@ -64,6 +64,8 @@ export function chatError(error) {
   if (/invalid_reply_target/.test(s)) return tx("الرسالة اللي بترد عليها مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
   if (/invalid_mute/.test(s)) return tx("تغيير الكتم متمش. جرّب تاني.");
   if (/invalid_hide_target|invalid_hide/.test(s)) return tx("الرسالة مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
+  if (/invalid_reaction_target/.test(s)) return tx("الرسالة مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
+  if (/invalid_reaction/.test(s)) return tx("الرد ده مش متاح. جرّب رمز تاني.");
   if (/chat_not_allowed|not_authenticated|not_allowed/.test(s) || error?.code === "42501") return tx("المحادثة دي مش متاحة لحسابك. راجع تسجيل الدخول والمتابعة.");
   if (/PGRST202|PGRST205|42883|42P01/.test(`${error?.code} ${s}`) || /Could not find.*(?:chat_|function)/i.test(s)) return tx("الرسائل لسه مش مفعلة على السيرفر. جرّب بعد التفعيل.");
   return tx("معرفناش نكمل الطلب. راجع النت وجرب تاني. الرسائل غير المرسلة مش محفوظة بعد قفل الصفحة.");
@@ -113,6 +115,19 @@ export async function hideChatMessage(id, messageId, hide, client) {
 }
 export async function fetchChatHiddenIds(id, client) {
   return (await rpc("chat_hide_list_v1", { p_conversation: id }, client)) || [];
+}
+// A reaction is not a message: it never inserts a row in chat_messages and
+// never changes what the author wrote.
+export const CHAT_REACTIONS = ["❤️", "👍", "😂", "😮", "😢", "🙏"];
+export async function reactToChatMessage(id, messageId, emoji, client) {
+  if (emoji && !CHAT_REACTIONS.includes(emoji)) throw new Error("invalid_reaction");
+  return (await rpc("chat_react_v1", { p_conversation: id, p_message: messageId, p_emoji: emoji || "" }, client)) || [];
+}
+export async function fetchChatReactions(id, client) {
+  const rows = (await rpc("chat_reactions_list_v1", { p_conversation: id }, client)) || [];
+  const map = {};
+  for (const row of rows) if (row?.message_id) map[row.message_id] = row.chips || [];
+  return map;
 }
 export async function editChatMessage(id, message, body, client) {
   const v = validateChatMessage(body);

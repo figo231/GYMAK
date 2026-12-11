@@ -589,4 +589,8 @@ export const EN_EXTRA = {
   "تغيير الكتم متمش. جرّب تاني.": "The mute change didn't go through. Try again.",
   "الرسالة مش في المحادثة دي. حدّث المحادثة وجرب تاني.": "That message isn't in this conversation. Refresh the thread and try again.",
   "اذهب للرسالة": "Go to message",
+  "رد سريع": "Quick reaction",
+  "{0} صور": "{0} photos",
+  "{0} رد": "{0} reactions",
+  "الرد ده مش متاح. جرّب رمز تاني.": "That reaction isn't available. Try another one.",
 };

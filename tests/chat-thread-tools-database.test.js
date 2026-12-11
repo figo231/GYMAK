@@ -15,6 +15,7 @@ const CHAIN = [
   "0046_chat_push_queue.sql",
 ];
 const TOOLS = "0077_chat_thread_tools.sql";
+const REACTIONS = "0078_chat_reactions.sql";
 const V1 = "2026-11-22-v1", V2 = "2026-11-23-tou-v1";
 
 let db;
@@ -93,6 +94,7 @@ beforeEach(async () => {
   await db.exec("update apk18_rollout_control set chat_writes=true");
   for (const name of ["client", "doctor", "coach", "owner", "sender", "stranger"]) await rpc(name, "chat_accept_terms_v2", [V2]);
   await db.exec(sql(TOOLS));
+  await db.exec(sql(REACTIONS));
 });
 
 describe("reply-quote on an embedded PostgreSQL engine", () => {
@@ -242,6 +244,55 @@ describe("chat push claim", () => {
     await db.exec("set role authenticated");
     await expect(db.query("select chat_push_claim_v1()")).rejects.toThrow(/permission denied/);
     await db.exec("reset role");
+  });
+});
+
+describe("0078 reactions", () => {
+  it("adds one reaction per account per message and returns the chips", async () => {
+    const thread = await startConversation();
+    const row = await send("client", thread, "\u0631\u0633\u0627\u0644\u0629", 1);
+    expect(await rpc("client", "chat_react_v1", [thread, row.id, "\u2764\ufe0f"])).toEqual([{ emoji: "\u2764\ufe0f", count: 1, mine: true }]);
+    expect(await rpc("doctor", "chat_react_v1", [thread, row.id, "\u2764\ufe0f"])).toEqual([{ emoji: "\u2764\ufe0f", count: 2, mine: true }]);
+    expect((await query("select count(*)::int n from public.chat_message_reactions")).at(0).n).toBe(2);
+    // One reaction per account: a different emoji replaces the old one.
+    const replaced = await rpc("doctor", "chat_react_v1", [thread, row.id, "\ud83d\udc4d"]);
+    expect(replaced).toHaveLength(2);
+    expect(replaced.find((c) => c.emoji === "\ud83d\udc4d")).toEqual({ emoji: "\ud83d\udc4d", count: 1, mine: true });
+    expect(replaced.find((c) => c.emoji === "\u2764\ufe0f")).toEqual({ emoji: "\u2764\ufe0f", count: 1, mine: false });
+  });
+
+  it("removes the caller's reaction and never touches the message", async () => {
+    const thread = await startConversation();
+    const row = await send("client", thread, "\u0631\u0633\u0627\u0644\u0629", 1);
+    await rpc("client", "chat_react_v1", [thread, row.id, "\ud83d\ude02"]);
+    expect(await rpc("client", "chat_react_v1", [thread, row.id, ""])).toEqual([]);
+    expect((await query("select body,edited_at,revision from public.chat_messages where id=$1", [row.id])).at(0)).toEqual({ body: "\u0631\u0633\u0627\u0644\u0629", edited_at: null, revision: 0 });
+  });
+
+  it("refuses another conversation, a stranger and an unknown emoji", async () => {
+    const one = await startConversation("doctor");
+    const two = await startConversation("coach");
+    const elsewhere = await send("client", two, "\u0645\u0643\u0627\u0646 \u062a\u0627\u0646\u064a", 1);
+    await expect(rpc("client", "chat_react_v1", [one, elsewhere.id, "\u2764\ufe0f"])).rejects.toThrow(/invalid_reaction_target/);
+    const own = await send("client", one, "\u0631\u0633\u0627\u0644\u0629", 2);
+    await expect(rpc("stranger", "chat_react_v1", [one, own.id, "\u2764\ufe0f"])).rejects.toThrow(/chat_not_allowed/);
+    await expect(rpc("client", "chat_react_v1", [one, own.id, "\ud83d\udd25"])).rejects.toThrow(/invalid_reaction/);
+  });
+
+  it("lists the whole thread for a participant only", async () => {
+    const thread = await startConversation();
+    const row = await send("client", thread, "\u0631\u0633\u0627\u0644\u0629", 1);
+    await rpc("doctor", "chat_react_v1", [thread, row.id, "\ud83d\ude4f"]);
+    expect(await rpc("client", "chat_reactions_list_v1", [thread])).toEqual([{ message_id: row.id, chips: [{ emoji: "\ud83d\ude4f", count: 1, mine: false }] }]);
+    await expect(rpc("stranger", "chat_reactions_list_v1", [thread])).rejects.toThrow(/chat_not_allowed/);
+  });
+
+  it("re-runs without losing reactions", async () => {
+    const thread = await startConversation();
+    const row = await send("client", thread, "\u0631\u0633\u0627\u0644\u0629", 1);
+    await rpc("client", "chat_react_v1", [thread, row.id, "\u2764\ufe0f"]);
+    await db.exec(sql(REACTIONS));
+    expect(await rpc("client", "chat_reactions_list_v1", [thread])).toEqual([{ message_id: row.id, chips: [{ emoji: "\u2764\ufe0f", count: 1, mine: true }] }]);
   });
 });
 

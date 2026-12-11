@@ -20,7 +20,7 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useAuth } from "../../hooks/useAuth";
-import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds } from "../../lib/privateChat";
+import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
 import { TERMS_URL, blockChatUser, fetchMyChatBlocks, reportContent, unblockChatUser } from "../../lib/moderation";
 import ChatSearchPins, { chatToolsRpc } from "./ChatSearchPins";
 import TrainingHistory from "./TrainingHistory";
@@ -31,6 +31,7 @@ import "./privateChat.css";
 import { tx, txf } from "../../lib/i18n/tx";
 import { readChatDraft, saveChatDraft, clearChatDraft } from "../../lib/chatDrafts";
 import { fetchCareTimeline, mergeThreadItems, careCardPanel } from "../../lib/careTimeline";
+import { groupThreadItems } from "../../lib/chatGroups";
 
 function stamp(value) {
   try { return new Date(value).toLocaleString(appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
@@ -133,7 +134,7 @@ function Inbox() {
     {contacts.some(c=>c.is_developer)&&<div className="developer-contacts">{contacts.filter(c=>c.is_developer).map(c=><button type="button" className="developer-contact" key={c.user_id} disabled={!!starting} onClick={()=>open(c)}><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span><strong>{c.label} <VerifiedBadge developer/></strong><small>{isEn()?"GYMAK developer · contact support":"مطور GYMAK · تواصل معايا"}</small></span><LineIcon name="chat" size={20}/></button>)}</div>}
     <ErrorBox text={err} />
     {!busy && !err && rows.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
-    <div className="pc-list inbox-list">{rows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className="pc-thread">
+    <div className="pc-list inbox-list">{rows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}>
       <ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>
       <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}</strong><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span><span className="inbox-preview">{r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة")}</span><small>{r.kind==='support'?(isEn()?"App developer":"مطور التطبيق"):(r.kind==='direct'?(isEn()?'Member':'عضو'):CHAT_ROLE_LABELS[r.kind])}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
       {Number(r.unread)>0&&<span className="pc-unread" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}>{r.unread>99?'99+':r.unread}</span>}
@@ -201,6 +202,7 @@ function Thread({ id, userId }) {
   const [hidden, setHidden] = useState([]);
   const [muted, setMuted] = useState(false); const [muteBusy, setMuteBusy] = useState(false);
   const [careEvents, setCareEvents] = useState([]); const [careTick, setCareTick] = useState(0);
+  const [reactions, setReactions] = useState({}); const [openTime, setOpenTime] = useState(null);
   const [highlight, setHighlight] = useState(null); const [jumpNote, setJumpNote] = useState("");
   const nodes = useRef(new Map()); const longPress = useRef(null);
   const [busy, setBusy] = useState(true); const [sending, setSending] = useState(false); const [olderBusy, setOlderBusy] = useState(false);
@@ -229,6 +231,7 @@ function Thread({ id, userId }) {
       if (!live.current || n !== request.current) return;
       setThread(t); setIdentityVersion(x=>x+1);setRows((old) => mergeChatMessages(old, messages)); setErr("");
       fetchChatHiddenIds(id).then((v) => { if (live.current && n === request.current) setHidden(v || []); }).catch(() => {});
+      fetchChatReactions(id).then((map) => { if (live.current && n === request.current) setReactions(map || {}); }).catch(() => {});
       const through=Math.max(0,...messages.map(m=>Number(m.seq)));
       acknowledgeChat(id,through,false).catch(()=>{});
       receiptStatus(id).then(x=>{if(live.current&&n===request.current)setReceipt(x);}).catch(()=>{});
@@ -318,6 +321,14 @@ function Thread({ id, userId }) {
     } catch (e) { if (live.current) setNote(chatError(e)); }
     finally { if (live.current) setMuteBusy(false); }
   }
+  async function react(m, emoji) {
+    if (!m) return;
+    const mine = (reactions[m.id] || []).find((chip) => chip.mine && chip.emoji === emoji);
+    try {
+      const chips = await reactToChatMessage(id, m.id, mine ? "" : emoji);
+      if (live.current) setReactions((old) => ({ ...old, [m.id]: chips || [] }));
+    } catch (e) { if (live.current) setNote(chatError(e)); }
+  }
   async function copyMessage(m) {
     setActionMessage(null);
     const text = String(m.body || "");
@@ -382,7 +393,7 @@ function Thread({ id, userId }) {
   function openPanel(kind) { setShowHistory(kind === "history"); setShowPlan(kind === "plan"); setShowAppointments(kind === "appointments"); setShowSearch(false); }
   // Hidden messages leave my view only; cards for plans and appointments sit
   // in the same time order as the messages.
-  const items = mergeThreadItems(rows.filter((m) => !hidden.includes(m.id)), careEvents);
+  const items = groupThreadItems(mergeThreadItems(rows.filter((m) => !hidden.includes(m.id)), careEvents));
   return <div className="pc-conversation">
     <header className="pc-chat-header">
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
@@ -420,22 +431,37 @@ function Thread({ id, userId }) {
       <div className="pc-watermark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 15 L19.6 32.5 L19.6 67.5 L50 85 L80.4 67.5 L80.4 50 L53 50"/></svg><span>GYMAK</span></div>
       {jumpNote && <p className="pc-hint" role="status">{jumpNote}</p>}
       {items.map((item,index) => {
-        const at = item.kind === "message" ? item.message.created_at : item.event.at;
+        const at = item.kind === "message" ? item.message.created_at : item.at;
         const prev = index ? items[index-1] : null;
-        const prevAt = prev ? (prev.kind === "message" ? prev.message.created_at : prev.event.at) : null;
+        const prevAt = prev ? prev.at : null;
         const newDay = index === 0 || chatDay(prevAt) !== chatDay(at);
         if (item.kind === "care") return <div className="pc-message-row pc-care-row" key={item.event.id}>
           {newDay && <div className="pc-day"><span>{chatDay(at)}</span></div>}
           <CareCard event={item.event} onOpen={() => openPanel(careCardPanel(item.event.type))} />
         </div>;
+        // Several photos that arrived together read as one swipe row.
+        if (item.kind === "photos") {
+          const mine = item.messages[0].author_id === userId;
+          return <div className="pc-message-row" key={item.messages[0].id}>
+            {newDay && <div className="pc-day"><span>{chatDay(at)}</span></div>}
+            <div className={`pc-photo-row ${mine?"mine":"theirs"}`} aria-label={txf("{0} صور", [item.messages.length])}>
+              {item.messages.map((photo)=> <div className="pc-photo-slide" key={photo.id} ref={(el)=>{ if(el)nodes.current.set(photo.id,el); else nodes.current.delete(photo.id); }}>
+                <ChatPhoto photoId={photo.photo_id} userId={userId} mine={mine}/>
+                <time dateTime={photo.created_at}>{chatTime(photo.created_at)}</time>
+              </div>)}
+            </div>
+          </div>;
+        }
         const m = item.message;
-        const grouped = !!prev && prev.kind === "message" && prev.message.author_id === m.author_id && chatDay(prev.message.created_at) === chatDay(m.created_at);
+        const grouped = !!prev && prev.kind !== "care" && (prev.kind === "photos" ? prev.messages[0].author_id : prev.message.author_id) === m.author_id && chatDay(prevAt) === chatDay(m.created_at);
         const quote = m.reply_to ? (rows.find((x) => x.id === m.reply_to) || quoted[m.reply_to] || null) : null;
+        const chips = reactions[m.id] || [];
         return <div className="pc-message-row" key={m.id}>
         {newDay && <div className="pc-day"><span>{chatDay(m.created_at)}</span></div>}
         {m.author_id!==userId&&!grouped&&<ChatAvatar identityVersion={identityVersion} className="pc-message-avatar" userId={m.author_id} label={thread?.peer_label||''} developer={thread?.is_developer}/>}
-        <article ref={(el)=>{ if(el)nodes.current.set(m.id,el); else nodes.current.delete(m.id); }} aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${grouped?"grouped":""} ${highlight===m.id?"pc-message-hit":""}`}
+        <article ref={(el)=>{ if(el)nodes.current.set(m.id,el); else nodes.current.delete(m.id); }} aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${grouped?"grouped":""} ${item.last?"last":""} ${openTime===m.id?"pc-time-open":""} ${highlight===m.id?"pc-message-hit":""}`}
           onPointerDown={(e)=>startLongPress(m,e)} onPointerMove={moveLongPress} onPointerUp={endLongPress} onPointerCancel={endLongPress} onPointerLeave={endLongPress}
+          onClick={()=>setOpenTime((old)=>old===m.id?null:m.id)}
           onContextMenu={(e)=>{e.preventDefault();setActionMessage(m);}}>
         {m.reply_to && <button type="button" className="pc-quote" onClick={()=>jumpToMessage(m.reply_to)} aria-label={tx("الرسالة المقتبسة")}>
           <b>{quote ? (quote.author_id===userId ? tx("أنت") : (thread?.peer_label||tx("الطرف التاني"))) : tx("رسالة")}</b>
@@ -443,6 +469,7 @@ function Thread({ id, userId }) {
         </button>}
 
         {m.photo_id?<ChatPhoto photoId={m.photo_id} userId={userId} mine={m.author_id===userId}/>:<MessageText body={m.body} />}
+        {chips.length>0 && <div className="pc-reactions">{chips.map((chip)=><button type="button" key={chip.emoji} className={chip.mine?"mine":""} aria-pressed={!!chip.mine} aria-label={txf("{0} رد", [chip.count])} onClick={()=>react(m,chip.emoji)}>{chip.emoji}<span>{chip.count>1?chip.count:""}</span></button>)}</div>}
         <div className="pc-bubble-footer"><time dateTime={m.created_at}>{chatTime(m.created_at)}{m.edited_at && <span className="pc-edited" title={stamp(m.edited_at)}> · {tx("معدّلة")}</span>}{m.author_id===userId&&<MessageTicks seq={m.seq} status={receipt}/>}</time>
         <button type="button" className="pc-message-options" aria-label={tx("خيارات الرسالة")} onClick={()=>setActionMessage(m)}>•••</button></div>
       </article></div>;
@@ -460,6 +487,7 @@ function Thread({ id, userId }) {
     {actionMessage&&<div className="pc-actions-backdrop" onClick={e=>{if(e.target===e.currentTarget)setActionMessage(null);}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات الرسالة")} onKeyDown={e=>{if(e.key==='Escape')setActionMessage(null);if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{tx("خيارات الرسالة")}</h2><p className="pc-action-preview">{actionMessage.body}</p>
           {actionMessage.author_id === userId && !actionMessage.photo_id && thread?.writable && <button type="button" disabled={!online || editBusy} onClick={()=>{setActionMessage(null);setEditing(actionMessage);setEditText(actionMessage.body);setEditErr("");setNote("");}}>{tx("تعديل الرسالة")}</button>}
           {!actionMessage.photo_id && <button type="button" onClick={()=>copyMessage(actionMessage)}>{tx("انسخ النص")}</button>}
+          <div className="pc-react-bar" role="group" aria-label={tx("رد سريع")}>{CHAT_REACTIONS.map((emoji)=><button type="button" key={emoji} aria-label={emoji} onClick={()=>{const target=actionMessage;setActionMessage(null);react(target,emoji);}}>{emoji}</button>)}</div>
           {thread?.writable && <button type="button" onClick={()=>{const target=actionMessage;setActionMessage(null);setReplyTo(target);setNote("");}}>{tx("رد على الرسالة دي")}</button>}
           <button type="button" onClick={()=>hideForMe(actionMessage)}>{tx("احذفها من عندي")}</button>
           <button type="button" disabled={pinBusy} onClick={async()=>{if(pinBusy)return;setActionMessage(null);setPinBusy(true);try{await chatToolsRpc("care_chat_pin",{p_thread:id,p_message:actionMessage.id,p_pin:true});if(live.current)setNote(tx("اتثبتت عندك بس. افتح بحث والمثبتة عشان ترجع لها."));}catch{if(live.current)setNote(tx("التثبيت متعملش. محتاج تفعيل السيرفر، والحد 30 رسالة للمحادثة."));}finally{if(live.current)setPinBusy(false);}}}>{tx("ثبّت عندي")}</button>

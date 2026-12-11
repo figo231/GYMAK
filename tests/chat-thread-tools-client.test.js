@@ -15,7 +15,8 @@ vi.mock("../src/lib/supabaseClient", () => ({ supabase: null }));
 import { chatUnreadCount, refreshChatUnread, resetChatUnread, subscribeChatUnread } from "../src/lib/chatUnread";
 import { readChatDraft, saveChatDraft, clearChatDraft } from "../src/lib/chatDrafts";
 import { appointmentEvents, careCardPanel, fetchCareTimeline, mergeThreadItems, planEvents, trainingEvents } from "../src/lib/careTimeline";
-import { sendChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, chatError } from "../src/lib/privateChat";
+import { sendChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, chatError, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../src/lib/privateChat";
+import { groupThreadItems } from "../src/lib/chatGroups";
 import { chatTargetFromNotification } from "../src/lib/push/pushService";
 import { chatPushPayload, runChatPush } from "../supabase/functions/_shared/chatPushRunner.ts";
 
@@ -213,5 +214,56 @@ describe("wiring the app needs", () => {
   });
   it("lets a search result jump to its message", () => {
     expect(read("src/pages/PrivateChat/ChatSearchPins.jsx")).toContain("onJump");
+  });
+});
+
+describe("thread display grouping", () => {
+  const photo = (id, author, at) => ({ kind: "message", message: { id, author_id: author, photo_id: "p-" + id, created_at: at } });
+  const text = (id, author, at) => ({ kind: "message", message: { id, author_id: author, body: "x", created_at: at } });
+
+  it("turns photos that arrived together into one swipe row and keeps every id", () => {
+    const items = groupThreadItems([photo("a", "u1", "2026-12-01T10:00:00Z"), photo("b", "u1", "2026-12-01T10:00:20Z"), photo("c", "u1", "2026-12-01T10:00:40Z")]);
+    expect(items).toHaveLength(1);
+    expect(items[0].kind).toBe("photos");
+    expect(items[0].messages.map((m) => m.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("keeps separate rows across a day change, another sender or a long gap", () => {
+    expect(groupThreadItems([photo("a", "u1", "2026-12-01T10:00:00Z"), photo("b", "u2", "2026-12-01T10:00:10Z")]).map((i) => i.kind)).toEqual(["photos", "photos"]);
+    // Local wall-clock strings: a minute apart but on either side of midnight.
+    expect(groupThreadItems([photo("a", "u1", "2026-12-01T23:59:00"), photo("b", "u1", "2026-12-02T00:00:10")])).toHaveLength(2);
+    expect(groupThreadItems([photo("a", "u1", "2026-12-01T10:00:00Z"), photo("b", "u1", "2026-12-01T11:00:00Z")])).toHaveLength(2);
+  });
+
+  it("never merges a text message or a card into a photo row", () => {
+    const items = groupThreadItems([photo("a", "u1", "2026-12-01T10:00:00Z"), text("b", "u1", "2026-12-01T10:00:05Z"), { kind: "care", event: { id: "c1", at: "2026-12-01T10:00:06Z", type: "plan" } }]);
+    expect(items.map((i) => i.kind)).toEqual(["photos", "message", "care"]);
+  });
+
+  it("marks only the last bubble of a sender run with the time", () => {
+    const items = groupThreadItems([text("a", "u1", "2026-12-01T10:00:00Z"), text("b", "u1", "2026-12-01T10:00:05Z"), text("c", "u2", "2026-12-01T10:00:09Z")]);
+    expect(items.map((i) => i.last)).toEqual([false, true, true]);
+  });
+});
+
+describe("reactions", () => {
+  it("offers a fixed small set and sends the emoji the person picked", async () => {
+    const c = client([{ emoji: "A", count: 1, mine: true }]);
+    expect(await reactToChatMessage("thread", "m1", CHAT_REACTIONS[0], c)).toEqual([{ emoji: "A", count: 1, mine: true }]);
+    expect(c.rpc).toHaveBeenCalledWith("chat_react_v1", { p_conversation: "thread", p_message: "m1", p_emoji: CHAT_REACTIONS[0] });
+    await expect(reactToChatMessage("thread", "m1", "nope", c)).rejects.toThrow("invalid_reaction");
+    expect(CHAT_REACTIONS.length).toBe(6);
+  });
+
+  it("removes a reaction by sending an empty emoji", async () => {
+    const c = client([]);
+    await reactToChatMessage("thread", "m1", "", c);
+    expect(c.rpc).toHaveBeenCalledWith("chat_react_v1", { p_conversation: "thread", p_message: "m1", p_emoji: "" });
+  });
+
+  it("reads the thread's reactions into a per-message map", async () => {
+    const chips = [{ emoji: "B", count: 2, mine: false }];
+    const c = client([{ message_id: "m1", chips }, { message_id: "m2", chips: [] }]);
+    expect(await fetchChatReactions("thread", c)).toEqual({ m1: chips, m2: [] });
   });
 });
