@@ -100,7 +100,8 @@ describe("care cards in the thread", () => {
       .toMatchObject({ id: "plan-p1", type: "plan", title: "خطة الأسبوع الأول", version: 1, detail: "" });
     const appointment = appointmentEvents({ appointments: [{ id: "a1", created_at: "2026-12-03T09:00:00Z", starts_at: "2026-12-05T17:00:00Z", status: "pending", minutes: 30 }] })[0];
     expect(appointment).toMatchObject({ id: "appointment-a1", type: "appointment", status: "pending", minutes: 30, detail: "2026-12-05T17:00:00Z" });
-    expect(appointment.title).toContain("طلب");
+    expect(appointment.statusLabel).toBe("مستني قبول المختص");
+    expect(appointment.title).toBeUndefined();
   });
 
   it("says nothing when a panel is empty or missing", () => {
@@ -297,6 +298,18 @@ describe("the three review fixes stay fixed", () => {
     expect(articleClose).toBeLessThan(chipIndex);
     expect(css).toContain(".pc-reactions.mine { align-self: flex-start; }");
     expect(css).toContain(".pc-reactions.theirs { align-self: flex-end; }");
+  });
+
+  it("the appointment card says the kind once, then the day and time", () => {
+    const label = "ميعاد متابعة";
+    const appointment = appointmentEvents({ appointments: [{ id: "a1", created_at: "2026-12-03T09:00:00Z", starts_at: "2026-12-05T17:00:00Z", status: "accepted", minutes: 30 }] })[0];
+    expect(appointment.statusLabel).toBe("مؤكد");
+    expect(appointment.statusLabel).not.toContain("ميعاد");
+    expect(label).not.toContain(appointment.statusLabel);
+    // The title is the appointment's own time, never a status sentence.
+    const page = read("src/pages/PrivateChat/PrivateChat.jsx");
+    expect(page).toContain("<strong>{careWhen(event.detail)}</strong>");
+    expect(page).toContain("{event.statusLabel}");
   });
 
   it("a muted conversation reads as muted in the inbox list too", () => {

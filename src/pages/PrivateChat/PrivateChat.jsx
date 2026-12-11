@@ -179,10 +179,9 @@ function CareCard({ event, onOpen }) {
   const label = event.type === "training" ? tx("نسخة خطة تمرين") : event.type === "plan" ? tx("خطة تغذية") : tx("ميعاد متابعة");
   return <article className={`pc-care-card ${event.type}`} aria-label={label}>
     <span className="pc-care-eyebrow">{label}</span>
-    <strong>{event.title}</strong>
     {event.type === "appointment"
-      ? <p className="pc-care-when">{careWhen(event.detail)}{event.minutes ? ` · ${txf("{0} دقيقة", [event.minutes])}` : ""}</p>
-      : event.version ? <p className="pc-care-when">{txf("نسخة {0}", [event.version])}</p> : null}
+      ? <><strong>{careWhen(event.detail)}</strong><p className="pc-care-when">{event.statusLabel}{event.minutes ? ` · ${txf("{0} دقيقة", [event.minutes])}` : ""}</p></>
+      : <><strong>{event.title}</strong>{event.version ? <p className="pc-care-when">{txf("نسخة {0}", [event.version])}</p> : null}</>}
     {event.note ? <p className="pc-care-note">{event.note}</p> : null}
     <button type="button" className="pc-small" onClick={onOpen}>{event.type === "appointment" ? tx("افتح المواعيد") : tx("افتح التفاصيل")}</button>
   </article>;

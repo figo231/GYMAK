@@ -50,18 +50,16 @@ export function planEvents(data) {
 
 export function appointmentEvents(data) {
   const rows = Array.isArray(data?.appointments) ? data.appointments : [];
-  const labels = {
-    pending: tx("طلب ميعاد متابعة"),
-    accepted: tx("ميعاد متابعة مؤكد"),
-    declined: tx("طلب ميعاد مرفوض"),
-    canceled: tx("ميعاد متابعة ملغي"),
-  };
+  // The card's title is the appointment itself (day and time, formatted where
+  // the card renders); the status is a separate short word, so the label, the
+  // title and the status never repeat each other.
+  const labels = { pending: tx("مستني قبول المختص"), accepted: tx("مؤكد"), declined: tx("مرفوض"), canceled: tx("ملغي") };
   return rows.map((a) => ({
     id: `appointment-${a.id}`,
     at: a.created_at,
     type: "appointment",
     status: a.status,
-    title: labels[a.status] || labels.pending,
+    statusLabel: labels[a.status] || labels.pending,
     detail: a.starts_at || "",
     note: a.note || "",
     minutes: a.minutes,

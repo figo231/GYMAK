@@ -596,4 +596,7 @@ export const EN_EXTRA = {
   "خطة تمرين {0}": "Training plan {0}",
   "خطة تغذية {0}": "Nutrition plan {0}",
   "نسخة {0}": "Version {0}",
+  "مؤكد": "Confirmed",
+  "مرفوض": "Declined",
+  "ملغي": "Canceled",
 };
