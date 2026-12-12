@@ -76,3 +76,4 @@
 :root[data-theme="light"] .pc-conversation .pc-message.mine time { color: #7d5738; }
 :root[data-theme="light"] .inbox-list .pc-thread { background: #fff; }
 
+.inbox-list .inbox-meta { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
