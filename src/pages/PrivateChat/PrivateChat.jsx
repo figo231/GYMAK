@@ -67,7 +67,7 @@ export function Consent({ onAccept }) {
     <details className="pc-privacy"><summary>{tx("التفاصيل الكاملة قبل ما توافق")}</summary>
       {CONSENT_DETAILS.map((line, i) => <p key={i}>{line}</p>)}
     </details>
-    <label className="pc-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{tx("قرأت")} <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{tx("شروط الاستخدام")}</a> {tx("وموافق عليها، وفاهم إن الرسائل مش E2EE وبتتحفظ على السيرفر وتظهر للطرف اللي هختاره.")}</label>
+    <label className="pc-check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /><span>{tx("قرأت")} <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">{tx("شروط الاستخدام")}</a> {tx("وموافق عليها. الرسائل بتتحفظ على السيرفر، والطرف اللي بتبعتله يقدر يشوفها.")}</span></label>
     <ErrorBox text={err} /><button type="button" className="btn btn-primary" disabled={!agree || busy} onClick={accept}>{busy ? tx("بيتحفظ...") : tx("موافق، افتح الرسائل")}</button>
   </section>;
 }

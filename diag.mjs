@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const p = await b.newPage();
+const errs = [];
+p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+p.on('console', (m) => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 200)); });
+p.on('requestfailed', (r) => errs.push('REQFAIL ' + r.url().slice(0, 120)));
+await p.goto('http://localhost:4173/messages', { waitUntil: 'networkidle2' });
+await new Promise((r) => setTimeout(r, 3000));
+console.log(errs.slice(0, 8).join('\n') || 'no errors');
+console.log('TEXT:', (await p.evaluate(() => document.body.innerText)).slice(0, 200).replace(/\s+/g, ' '));
+await b.close();

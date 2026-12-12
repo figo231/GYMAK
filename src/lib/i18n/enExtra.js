@@ -600,4 +600,5 @@ export const EN_EXTRA = {
   "مرفوض": "Declined",
   "ملغي": "Canceled",
   "الرسايل": "Messages",
+  "وموافق عليها. الرسائل بتتحفظ على السيرفر، والطرف اللي بتبعتله يقدر يشوفها.": "and I agree to them. Messages are stored on the server, and the person I send them to can see them.",
 };

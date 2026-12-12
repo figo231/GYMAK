@@ -33,9 +33,10 @@ const INBOX = [
 ];
 
 const CHIPS = [{ emoji: '👍', count: 2, mine: true }, { emoji: '❤️', count: 1, mine: false }];
+let state = { emptyInbox: false, terms: false };
 const RPC = {
-  chat_bootstrap_v2: { consent: true, owner: false, role: 'user' },
-  chat_inbox_v3: (body) => (body && body.p_only ? [THREAD_ROW] : INBOX),
+  chat_bootstrap_v2: () => ({ consent: !state.terms, owner: false, role: 'user' }),
+  chat_inbox_v3: (body) => (body && body.p_only ? [THREAD_ROW] : (state.emptyInbox ? [] : INBOX)),
   chat_contacts_v3: [],
   chat_mute_list_v1: [OTHER],
   chat_hide_list_v1: [],
@@ -44,7 +45,7 @@ const RPC = {
   care_plan_list: { can_author: false, is_client: true, selected_id: null, versions: [{ id: 'plan-1', version: 2, created_at: at(229), title: 'خطة الأسبوع الثاني', note: '', change_note: 'رفع البروتين 20 جرام', meals: [] }] },
   care_training_list: { can_author: false, is_client: true, versions: [] },
   care_appointments_list: { is_professional: false, slots: [], appointments: [{ id: 'appt-1', created_at: at(226), starts_at: new Date(Date.now() + 172800000).toISOString(), status: 'pending', minutes: 30, note: '' }] },
-  professional_directory_v2: [{ id: 'prof-1', user_id: PEER, label: 'د. سارة عبد الرحمن', kind: 'doctor', bio: 'دكتور تغذية إكلينيكي، متابعة أسبوعية وخطط أكل مصرية.', verified: true, link: 'none' }, { id: 'prof-2', user_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', label: 'كابتن أحمد فتحي', kind: 'coach', bio: 'تدريب قوة وبرامج للمبتدئين.', verified: true, link: 'active' }],
+  professional_directory_v2: [{ user_id: PEER, name: 'د. سارة عبد الرحمن', kind: 'doctor', bio: 'دكتور تغذية إكلينيكي، متابعة أسبوعية وخطط أكل مصرية.', verified: true, ready: true, request_status: null }, { user_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', name: 'كابتن أحمد فتحي', kind: 'coach', bio: 'تدريب قوة وبرامج للمبتدئين، 8 سنين خبرة في الجيم.', verified: true, ready: true, request_status: null }],
 };
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json' };
 
@@ -73,12 +74,14 @@ page.on('request', (req) => {
 
 const session = { access_token: jwt, token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: 'refresh', user: { id: USER, aud: 'authenticated', role: 'authenticated', email: 'kareem@example.test', created_at: at(100000), app_metadata: {}, user_metadata: {} } };
 // A 4x4 warm-grey square stands in for a chat photo so the row renders real pixels.
-const PHOTO_B64 = ['/downloads/shots/p1.jpg', '/downloads/shots/p2.jpg', '/downloads/shots/p3.jpg'].map((f) => readFileSync(f).toString('base64'));
-const PNG = PHOTO_B64[0];
+const PHOTO_FILES = ['/downloads/shots/r1.jpg', '/downloads/shots/r2.jpg', '/downloads/shots/p3.jpg'];
+const PHOTO_B64 = PHOTO_FILES.map((f) => readFileSync(f).toString('base64'));
+
 await page.goto('http://localhost:4173/auth/login', { waitUntil: 'domcontentloaded' });
 await page.evaluate(async (s, user, pngB64) => {
   localStorage.setItem('sb-demo-auth-token', JSON.stringify(s));
   localStorage.setItem('gymak_onboarded_v1', '1');
+  localStorage.setItem('gymak_notif_ask_v1', JSON.stringify({ n: 2, done: true, at: Date.now() }));
   const blobs = pngB64.map((b64) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }));
   await new Promise((res, rej) => {
     const r = indexedDB.open('gymak_chat_photos_v1', 1);
@@ -97,9 +100,10 @@ await page.evaluate(async (s, user, pngB64) => {
 
 const shot = async (name, path, opts = {}) => {
   photoRun = !!opts.photos;
+  state = { emptyInbox: !!opts.empty, terms: !!opts.terms };
   await page.goto('http://localhost:4173' + path, { waitUntil: 'networkidle2' });
-  await new Promise((r) => setTimeout(r, opts.wait || 1500));
-  await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/بعدين|Later|Not now|Skip/.test(b.textContent || '')) b.click(); });
+  await new Promise((r) => setTimeout(r, opts.wait || 4500));
+  await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/بعدين|مش دلوقتي|Later|Not now|Skip|إلغاء/.test(b.textContent || '')) b.click(); });
   await new Promise((r) => setTimeout(r, 400));
   await page.evaluate((light) => { document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark'); }, !!opts.light);
   await new Promise((r) => setTimeout(r, 500));
@@ -115,5 +119,7 @@ await shot('04-thread-photos', `/messages/${THREAD}`, { photos: true });
 await shot('05-thread-light', `/messages/${THREAD}`, { light: true });
 await shot('06-chat-profile', '/chat-profile');
 await shot('07-professionals', '/professionals');
+await shot('08-inbox-empty', '/messages', { empty: true });
+await shot('09-terms-gate', `/messages/${THREAD}`, { terms: true });
 photoRun = false;
 await browser.close();
