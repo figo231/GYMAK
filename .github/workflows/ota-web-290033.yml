@@ -35,7 +35,7 @@ jobs:
           test "$(git rev-parse HEAD^{tree})" = "18436da485e2c248b3cf2ed0a2c29407ee2de3d1"
           grep -qF 'كتم إشعارات المحادثة' src/lib/i18n/enExtra.js
           grep -q "chat_send_v3" src/lib/privateChat.js
-          grep -q "chat_thread_mutes" src/lib/chatUnread.js
+          grep -q "chat_mute_set_v1" src/lib/privateChat.js
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
