@@ -8,6 +8,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { CHAT_ROLE_LABELS, startChat } from '../../lib/privateChat';
 import { answerProfessionalRequest, listProfessionalRequests, listProfessionals, professionalError, requestProfessional, REQUEST_LABELS } from '../../lib/professionals';
 import '../PrivateChat/privateChat.css';
+import '../Profile/chatProfile.css';
 import './professionals.css';
 import { tx, txf } from "../../lib/i18n/tx";
 

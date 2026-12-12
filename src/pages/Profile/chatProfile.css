@@ -1,2 +1,78 @@
 .chat-profile-page{padding-bottom:30px}.chat-profile-card{text-align:center;padding:30px 16px;border-bottom:1px solid var(--border-soft)}.profile-avatar{width:88px;height:88px;border-radius:50%;background:rgba(249,115,22,.12);color:var(--accent-text);display:grid;place-items:center;margin:0 auto 18px;font-size:34px;font-weight:700;overflow:hidden}.profile-avatar img{width:100%;height:100%;object-fit:cover}.chat-profile-card h1{font-size:22px;margin:0 0 10px;overflow-wrap:anywhere}.profile-role{font-size:12px;color:var(--accent-text)}.chat-bio{font-size:14px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}.profile-disclaimer{font-size:11px;color:var(--text-secondary);line-height:1.9}.chat-profile-form{display:grid;gap:10px;padding:22px 4px}.chat-profile-form>label{font-size:12px;font-weight:600}.chat-profile-form>input,.chat-profile-form textarea{width:100%;box-sizing:border-box;border:1px solid var(--border-soft);background:var(--bg-deep-2);color:var(--text-primary);font:inherit;border-radius:12px;padding:12px}.profile-upload{padding:14px;border:1px dashed var(--border-soft);border-radius:12px}.profile-upload input{display:block;font:inherit;font-size:11px;margin-top:10px;max-width:100%}.chat-profile-form .pc-check{margin:8px 0 0}.chat-profile-form .pc-hint{margin:0 0 10px}.pc-chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.message-ticks{display:inline-flex;vertical-align:middle;margin-inline-start:4px;opacity:.7;color:inherit}.message-ticks.read{color:#ff791b;opacity:1}.pc-message.mine .message-ticks.read{filter:drop-shadow(0 0 1px #502100)}
 .pc-message.mine .message-ticks.read{color:#ffad67;filter:drop-shadow(0 1px 1px #5b2300)}
+
+/* ==========================================================================
+   Chat tab design language: one header, one row anatomy, one spacing scale,
+   one radius scale, one type scale. Everything below is shared by the inbox,
+   the thread, the chat profile, the professionals list and the role request.
+   ========================================================================== */
+.pc-page, .chat-profile-page, .pro-page, .pc-conversation {
+  --chat-gap: 8px;
+  --chat-radius: 16px;
+  --chat-pad: 14px;
+  --chat-title: 19px;
+  --chat-body: 13.5px;
+  --chat-meta: 11px;
+}
+/* ---- inbox header: compact, one field ---- */
+.inbox-head { padding: 4px 0 12px; }
+.inbox-head-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.inbox-head-top h1 { margin: 0; font-size: var(--chat-title); font-weight: 700; letter-spacing: -.2px; }
+.inbox-head-tools { display: flex; gap: 4px; }
+.inbox-head-tools > a, .inbox-head-tools > button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--text-secondary); cursor: pointer; }
+.inbox-head-tools > a:hover, .inbox-head-tools > button:hover { color: var(--accent-text); background: rgba(255,120,30,.08); }
+.inbox-search-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.inbox-search-row .inbox-search { flex: 1; margin: 0; border-radius: 12px; padding: 0 12px; }
+.inbox-search-row .inbox-search input { padding: 11px 0; font-size: 14px; }
+.inbox-find { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-soft); border-radius: 12px; background: none; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.inbox-find.active { color: var(--accent-text); border-color: rgba(var(--acc-rgb), .45); background: rgba(255,120,30,.08); }
+.inbox-find-panel { margin-top: 10px; padding: 12px; border: 1px solid var(--border-soft); border-radius: var(--chat-radius); }
+.inbox-find-panel .username-find { margin: 0; }
+.inbox-find-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 12.5px; color: var(--text-secondary); text-decoration: none; }
+/* ---- one row anatomy ---- */
+.inbox-list .pc-thread, .pc-list .pc-thread { gap: 12px; }
+.inbox-list .pc-thread.unread { background: rgba(255,120,30,.06); border-color: rgba(var(--acc-rgb), .22); }
+.inbox-list .inbox-title, .pc-list .inbox-title { gap: 10px; align-items: baseline; }
+.inbox-list .inbox-title time, .pc-list .inbox-title time { font-size: 10px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.inbox-list .pc-unread { min-width: 22px; height: 22px; font-size: 11px; align-self: center; }
+.developer-row { width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+.developer-row .developer-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; overflow: hidden; }
+.developer-row .developer-icon img { width: 100%; height: 100%; object-fit: cover; }
+.developer-row > svg { color: var(--text-secondary); flex-shrink: 0; }
+/* ---- empty, loading and error states, the same everywhere ---- */
+.pc-empty { border: 1px dashed var(--border-soft); border-radius: var(--chat-radius); padding: 22px 16px; margin: 12px 0; font-size: 12.5px; line-height: 1.9; color: var(--text-secondary); background: none; text-align: start; }
+.pc-page > .pc-hint[role="status"], .pc-conversation > .pc-hint[role="status"] { padding: 18px 0; text-align: center; }
+/* ---- thread rhythm ---- */
+.pc-conversation .pc-messages { padding: 10px 0 14px; }
+.pc-message-row { margin-top: 6px; }
+.pc-message-row:has(.grouped) { margin-top: 2px; }
+.pc-day { margin: 14px 0 10px; }
+.pc-day span { padding: 0; background: none; font-size: 10px; letter-spacing: .04em; color: var(--text-secondary); }
+.pc-conversation .pc-message { box-shadow: none; }
+/* reaction chips read as attached, not as buttons */
+.pc-reactions { margin: 4px 0 0; gap: 3px; }
+.pc-reactions button { min-height: 24px; padding: 0 7px; border: 0; border-radius: 11px; background: rgba(var(--ink), .06); font-size: 11.5px; }
+.pc-reactions button.mine { background: rgba(255,120,30,.14); color: var(--accent-text); }
+/* the saved-on-device caption belongs in the photo viewer, not under every photo */
+.pc-message .chat-photo-local, .pc-photo-slide .chat-photo-local { display: none; }
+/* an inactive send button reads as inactive */
+.pc-send:disabled { background: rgba(var(--ink), .08); color: var(--text-secondary); opacity: 1; }
+/* ---- chat profile as a settings surface ---- */
+.chat-profile-page { padding: 0 0 24px; }
+.chat-profile-card { display: flex; align-items: center; gap: 14px; text-align: start; padding: 16px; margin: 6px 0 14px; border: 1px solid var(--border-soft); border-radius: var(--chat-radius); }
+.chat-profile-card .profile-avatar { width: 64px; height: 64px; margin: 0; font-size: 24px; flex: 0 0 64px; }
+.chat-profile-card h1 { font-size: 17px; margin: 0 0 4px; }
+.chat-profile-form { gap: 12px; padding: 16px; border: 1px solid var(--border-soft); border-radius: var(--chat-radius); }
+/* ---- professionals ---- */
+.pro-intro, .pro-card { border-radius: var(--chat-radius); }
+.pro-eyebrow { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+.pro-card-head { display: flex; align-items: center; gap: 10px; }
+.pro-bio { font-size: var(--chat-body); line-height: 1.9; }
+/* ---- light mode: real surfaces, not washed out ---- */
+:root[data-theme="light"] .pc-conversation { background: #f6f4f1; }
+:root[data-theme="light"] .pc-chat-header, :root[data-theme="light"] .pc-composer-dock { background: #fff; }
+:root[data-theme="light"] .pc-conversation .pc-message.theirs { background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+:root[data-theme="light"] .pc-conversation .pc-message.mine { background: #ffd7b3; color: #38200f; }
+:root[data-theme="light"] .pc-conversation .pc-message.mine time { color: #7d5738; }
+:root[data-theme="light"] .inbox-list .pc-thread { background: #fff; }
+

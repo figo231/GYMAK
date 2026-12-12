@@ -82,6 +82,7 @@ function Inbox() {
   const [busy, setBusy] = useState(true); const [more, setMore] = useState(false); const [err, setErr] = useState(""); const [starting, setStarting] = useState("");
   const [contactsMore, setContactsMore] = useState(false), [contactsBusy, setContactsBusy] = useState(false);
   const [mutes, setMutes] = useState([]);
+  const [showFind, setShowFind] = useState(false);
   const contactEpoch = useRef(0);
   const live = useRef(true); const request = useRef(0);
   const load = useCallback(async () => {
@@ -130,10 +131,22 @@ function Inbox() {
     finally { if (live.current) setStarting(""); }
   }
   return <>
-    <div className="inbox-masthead"><div><span className="inbox-eyebrow">GYMAK MESSAGES</span><h1>{isEn()?"Your conversations":"رسايلك"}</h1><p>{isEn()?"A little support. A better next step.":"سؤال صغير. خطوة أحسن."}</p></div><Link to="/chat-profile" className="inbox-settings" aria-label={isEn()?"My profile and privacy":"ملفي وخصوصية الرسايل"}><LineIcon name="user" size={23}/></Link></div><div className="inbox-quicklinks"><UsernameSearch/><Link to="/professionals">{isEn()?"Find a coach":"مدربين ودكاترة"}<span>↗</span></Link><button type="button" disabled={busy} onClick={load} aria-label={isEn()?"Refresh":"تحديث"}><LineIcon name="refresh" size={17}/></button></div>
-    <label className="inbox-search"><LineIcon name="search" size={19}/><input aria-label={isEn()?"Search existing conversations only by name or username":"بحث في المحادثات الحالية فقط بالاسم أو اليوزر"} type="search" maxLength={80} value={search} onChange={e=>setSearch(e.target.value)} placeholder={isEn()?"Filter your existing conversations":"فلتر محادثاتك الحالية بس"}/></label>
-    {developerSelf && <Link to="/chat-profile" className="developer-contact developer-self-preview"><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span><strong>{isEn()?"GYMAK developer":"مطور GYMAK"} <VerifiedBadge developer/></strong><small>{isEn()?"Your pinned developer card · edit your profile":"حسابك المثبت للمستخدمين · تعديل ملفك"}</small></span><LineIcon name="user" size={20}/></Link>}
-    {contacts.some(c=>c.is_developer)&&<div className="developer-contacts">{contacts.filter(c=>c.is_developer).map(c=><button type="button" className="developer-contact" key={c.user_id} disabled={!!starting} onClick={()=>open(c)}><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span><strong>{c.label} <VerifiedBadge developer/></strong><small>{isEn()?"GYMAK developer · contact support":"مطور GYMAK · تواصل معايا"}</small></span><LineIcon name="chat" size={20}/></button>)}</div>}
+    <header className="inbox-head">
+      <div className="inbox-head-top">
+        <h1>{tx("الرسايل")}</h1>
+        <div className="inbox-head-tools">
+          <button type="button" disabled={busy} onClick={load} aria-label={isEn()?"Refresh":"تحديث"}><LineIcon name="refresh" size={18}/></button>
+          <Link to="/chat-profile" aria-label={isEn()?"My profile and privacy":"ملفي وخصوصية الرسايل"}><LineIcon name="user" size={19}/></Link>
+        </div>
+      </div>
+      <div className="inbox-search-row">
+        <label className="inbox-search"><LineIcon name="search" size={18}/><input aria-label={isEn()?"Search your conversations":"بحث في محادثاتك"} type="search" maxLength={80} value={search} onChange={e=>setSearch(e.target.value)} placeholder={isEn()?"Search conversations":"بحث في محادثاتك"}/></label>
+        <button type="button" className={"inbox-find"+(showFind?" active":"")} aria-expanded={showFind} onClick={()=>setShowFind(x=>!x)}>{isEn()?"New":"جديد"}</button>
+      </div>
+      {showFind && <div className="inbox-find-panel"><UsernameSearch/><Link to="/professionals" className="inbox-find-link">{isEn()?"Suggested coaches and doctors":"مدربين ودكاترة مقترحين"}<span aria-hidden="true">↗</span></Link></div>}
+    </header>
+    {developerSelf && <Link to="/chat-profile" className="pc-thread developer-row"><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span className="pc-thread-main"><span className="inbox-title"><strong>{isEn()?"GYMAK developer":"مطور GYMAK"} <VerifiedBadge developer/></strong></span><span className="inbox-preview">{isEn()?"Your pinned developer card":"حسابك المثبت للمستخدمين"}</span></span><LineIcon name="chat" size={18}/></Link>}
+    {contacts.filter(c=>c.is_developer).map(c=><button type="button" className="pc-thread developer-row" key={c.user_id} disabled={!!starting} onClick={()=>open(c)}><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span className="pc-thread-main"><span className="inbox-title"><strong>{c.label} <VerifiedBadge developer/></strong></span><span className="inbox-preview">{isEn()?"Contact the app developer":"تواصل مع مطور التطبيق"}</span></span><LineIcon name="chat" size={18}/></button>)}
     <ErrorBox text={err} />
     {!busy && !err && rows.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
     <div className="pc-list inbox-list">{rows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}>
@@ -429,7 +442,6 @@ function Thread({ id, userId }) {
     <section className="pc-messages" aria-label={tx("الرسائل")} aria-live="polite" aria-relevant="additions">
       {more && <button type="button" className="pc-small" disabled={olderBusy} onClick={older}>{olderBusy ? tx("بيحمّل...") : tx("رسائل أقدم")}</button>}
       {!busy && thread && !rows.length && <p className="pc-empty">{tx("اكتب أول رسالة. متبعتش معلومات شخصية أو مستندات طبية مش ضرورية.")}</p>}
-      <div className="pc-watermark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 15 L19.6 32.5 L19.6 67.5 L50 85 L80.4 67.5 L80.4 50 L53 50"/></svg><span>GYMAK</span></div>
       {jumpNote && <p className="pc-hint" role="status">{jumpNote}</p>}
       {items.map((item,index) => {
         const at = item.kind === "message" ? item.message.created_at : item.at;
@@ -463,6 +475,7 @@ function Thread({ id, userId }) {
         <article ref={(el)=>{ if(el)nodes.current.set(m.id,el); else nodes.current.delete(m.id); }} aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${grouped?"grouped":""} ${item.last?"last":""} ${openTime===m.id?"pc-time-open":""} ${highlight===m.id?"pc-message-hit":""}`}
           onPointerDown={(e)=>startLongPress(m,e)} onPointerMove={moveLongPress} onPointerUp={endLongPress} onPointerCancel={endLongPress} onPointerLeave={endLongPress}
           onClick={()=>setOpenTime((old)=>old===m.id?null:m.id)}
+          tabIndex={0} onKeyDown={(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setActionMessage(m);}}}
           onContextMenu={(e)=>{e.preventDefault();setActionMessage(m);}}>
         {m.reply_to && <button type="button" className="pc-quote" onClick={()=>jumpToMessage(m.reply_to)} aria-label={tx("الرسالة المقتبسة")}>
           <b>{quote ? (quote.author_id===userId ? tx("أنت") : (thread?.peer_label||tx("الطرف التاني"))) : tx("رسالة")}</b>
@@ -471,7 +484,7 @@ function Thread({ id, userId }) {
 
         {m.photo_id?<ChatPhoto photoId={m.photo_id} userId={userId} mine={m.author_id===userId}/>:<MessageText body={m.body} />}
         <div className="pc-bubble-footer"><time dateTime={m.created_at}>{chatTime(m.created_at)}{m.edited_at && <span className="pc-edited" title={stamp(m.edited_at)}> · {tx("معدّلة")}</span>}{m.author_id===userId&&<MessageTicks seq={m.seq} status={receipt}/>}</time>
-        <button type="button" className="pc-message-options" aria-label={tx("خيارات الرسالة")} onClick={()=>setActionMessage(m)}>•••</button></div>
+        </div>
       </article>
       {chips.length>0 && <div className={"pc-reactions " + (m.author_id===userId?"mine":"theirs")}>{chips.map((chip)=><button type="button" key={chip.emoji} className={chip.mine?"mine":""} aria-pressed={!!chip.mine} aria-label={txf("{0} رد", [chip.count])} onClick={()=>react(m,chip.emoji)}>{chip.emoji}<span>{chip.count>1?chip.count:""}</span></button>)}</div>}
       </div>;
@@ -484,7 +497,7 @@ function Thread({ id, userId }) {
       <label className="pc-photo-pick" title={isEn()?"Send photo":"إرسال صورة"}><input type="file" accept="image/jpeg,image/png,image/webp" disabled={photoBusy||sending||!online} onChange={pickPhoto}/><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg></label><div className="pc-input-wrap"><label className="pc-visually-hidden" htmlFor="private-chat-draft">{tx("رسالتك")}</label><textarea id="private-chat-draft" rows={1} maxLength={CHAT_MAX_LENGTH} value={draft} disabled={sending} onChange={(e) => { setDraft(e.target.value); setSendErr("");e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"; }} placeholder={tx("اكتب رسالة...")} />
       {draft.length>1800&&<small className="pc-char-count">{draft.length}/{CHAT_MAX_LENGTH}</small>}</div>
       <button className="pc-send" type="submit" aria-label={sending?tx("بيتأكد الإرسال..."):pending.current&&sendErr?tx("إعادة المحاولة"):tx("إرسال")} disabled={sending || !online || !draft.trim()}>{sending?<span className="pc-send-wait">···</span>:<svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="m21 3-11.3 10.3"/></svg>}</button>
-    </form><ErrorBox text={sendErr}/><ErrorBox text={photoError}/><span className="pc-compose-hint">{tx("محادثة خاصة · الرد مش فوري")}</span></div>}
+    </form><ErrorBox text={sendErr}/><ErrorBox text={photoError}/></div>}
     {photo&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog photo-preview" role="dialog" aria-modal="true" aria-label={isEn()?"Send photo":"إرسال صورة"}><h2>{isEn()?"Send a photo":"إرسال صورة"}</h2><img src={photo.url} alt={isEn()?"Photo preview":"معاينة الصورة"}/><p>{isEn()?"The recipient saves it on one device. The server copy is deleted after that device confirms saving, or expires after 7 days. Clearing app data or reinstalling can lose your copy. This is not E2EE.":"الطرف التاني بيحفظها على جهاز واحد. نسخة السيرفر بتتمسح بعد تأكيد الحفظ أو بتنتهي بعد 7 أيام. مسح بيانات التطبيق أو تثبيته من جديد ممكن يضيّع نسختك. ده مش E2EE."}</p>{thread?.kind==='doctor'&&<p className="pc-error">{isEn()?"Avoid faces, IDs, prescriptions and medical records unless necessary. This is not a medical-record service or emergency care.":"متبعتش وشوش أو بطايق أو وصفات وتقارير طبية إلا لو ضروري. دي مش خدمة حفظ سجلات طبية ولا للطوارئ."}</p>}<label className="pc-check"><input type="checkbox" checked={photoAgree} disabled={photoBusy} onChange={e=>setPhotoAgree(e.target.checked)}/>{isEn()?"I reviewed this photo and agree to share it with this person.":"راجعت الصورة وموافق أشاركها مع الشخص ده."}</label><ErrorBox text={photoError}/><div className="pc-edit-buttons"><button className="btn btn-primary" disabled={photoBusy||!photoAgree||!online} onClick={deliverPhoto}>{photoBusy?'…':isEn()?'Send photo':'إرسال الصورة'}</button><button className="pc-small" disabled={photoBusy} onClick={()=>{URL.revokeObjectURL(photo.url);setPhoto(null);setPhotoError("");}}>{isEn()?'Cancel':'إلغاء'}</button></div></section></div>}
     {actionMessage&&<div className="pc-actions-backdrop" onClick={e=>{if(e.target===e.currentTarget)setActionMessage(null);}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات الرسالة")} onKeyDown={e=>{if(e.key==='Escape')setActionMessage(null);if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{tx("خيارات الرسالة")}</h2><p className="pc-action-preview">{actionMessage.body}</p>
           {actionMessage.author_id === userId && !actionMessage.photo_id && thread?.writable && <button type="button" disabled={!online || editBusy} onClick={()=>{setActionMessage(null);setEditing(actionMessage);setEditText(actionMessage.body);setEditErr("");setNote("");}}>{tx("تعديل الرسالة")}</button>}

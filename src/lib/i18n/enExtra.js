@@ -599,4 +599,5 @@ export const EN_EXTRA = {
   "مؤكد": "Confirmed",
   "مرفوض": "Declined",
   "ملغي": "Canceled",
+  "الرسايل": "Messages",
 };
