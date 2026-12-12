@@ -73,13 +73,13 @@ page.on('request', (req) => {
 
 const session = { access_token: jwt, token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: 'refresh', user: { id: USER, aud: 'authenticated', role: 'authenticated', email: 'kareem@example.test', created_at: at(100000), app_metadata: {}, user_metadata: {} } };
 // A 4x4 warm-grey square stands in for a chat photo so the row renders real pixels.
-const PNG = readFileSync('/downloads/shots/photo.jpg').toString('base64');
+const PHOTO_B64 = ['/downloads/shots/p1.jpg', '/downloads/shots/p2.jpg', '/downloads/shots/p3.jpg'].map((f) => readFileSync(f).toString('base64'));
+const PNG = PHOTO_B64[0];
 await page.goto('http://localhost:4173/auth/login', { waitUntil: 'domcontentloaded' });
 await page.evaluate(async (s, user, pngB64) => {
   localStorage.setItem('sb-demo-auth-token', JSON.stringify(s));
   localStorage.setItem('gymak_onboarded_v1', '1');
-  const bytes = Uint8Array.from(atob(pngB64), (c) => c.charCodeAt(0));
-  const blob = new Blob([bytes], { type: 'image/jpeg' });
+  const blobs = pngB64.map((b64) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }));
   await new Promise((res, rej) => {
     const r = indexedDB.open('gymak_chat_photos_v1', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' });
@@ -87,13 +87,13 @@ await page.evaluate(async (s, user, pngB64) => {
       const db = r.result;
       const tx = db.transaction('photos', 'readwrite');
       const st = tx.objectStore('photos');
-      for (const p of ['photo-1', 'photo-2', 'photo-3']) st.put({ id: `${user}:${p}`, blob, savedAt: Date.now() });
+      ['photo-1', 'photo-2', 'photo-3'].forEach((p, i) => st.put({ id: `${user}:${p}`, blob: blobs[i], savedAt: Date.now() }));
       tx.oncomplete = () => { db.close(); res(); };
       tx.onerror = () => rej(tx.error);
     };
     r.onerror = () => rej(r.error);
   });
-}, session, USER, PNG);
+}, session, USER, PHOTO_B64);
 
 const shot = async (name, path, opts = {}) => {
   photoRun = !!opts.photos;

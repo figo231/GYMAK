@@ -106,3 +106,25 @@
 .pc-photo-slide { flex: 0 0 140px; width: 140px; max-width: 140px; height: 140px; border-radius: 14px; overflow: hidden; }
 .pc-photo-slide .chat-photo, .pc-photo-slide .chat-photo-open, .pc-photo-slide .chat-photo img { width: 140px; height: 140px; min-width: 0; max-width: none; object-fit: cover; border-radius: 0; }
 .pc-photo-time { position: absolute; inset-inline-end: 4px; bottom: 0; font-size: 9px; color: var(--text-secondary); }
+.profile-upload { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--bg-deep-2); cursor: pointer; font-size: 12.5px; }
+.profile-upload input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chat-profile-form input[type="checkbox"], .pc-check input[type="checkbox"] { accent-color: var(--accent, #ff791b); }
+
+/* unread state on the avatar; nothing sits on the row border */
+.pc-avatar-wrap { position: relative; display: grid; flex: 0 0 auto; }
+.pc-unread-dot { position: absolute; top: -2px; inset-inline-start: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent, #ff791b); box-shadow: 0 0 0 2px var(--bg-deep-2); }
+/* header: same height in both themes, real surfaces in light */
+.inbox-head { padding: 0 0 8px; }
+.inbox-search-row { margin-top: 6px; }
+:root[data-theme="light"] .inbox-search { background: #fff; border-color: rgba(0,0,0,.14); }
+:root[data-theme="light"] .inbox-find { background: #fff; border-color: rgba(0,0,0,.14); color: var(--text-primary); }
+:root[data-theme="light"] .inbox-find.active { background: rgba(255,120,30,.12); border-color: rgba(255,120,30,.5); color: #b34a00; }
+/* chat profile as a settings surface: no native controls, no resize handle */
+.chat-profile-form textarea { resize: none; }
+.chat-profile-form input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 42px; height: 24px; min-width: 42px; border-radius: 12px; background: rgba(var(--ink), .18); position: relative; cursor: pointer; transition: background .16s ease; margin: 0; }
+.chat-profile-form input[type="checkbox"]::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .16s ease; }
+.chat-profile-form input[type="checkbox"]:checked { background: var(--accent, #ff791b); }
+.chat-profile-form input[type="checkbox"]:checked::after { transform: translateX(-18px); }
+[dir="ltr"] .chat-profile-form input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.chat-profile-form .pc-check { display: flex; align-items: flex-start; gap: 10px; line-height: 1.7; }
+.chat-profile-card h1 { display: flex; align-items: center; gap: 6px; }
