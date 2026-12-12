@@ -1,0 +1,99 @@
+# One-shot: sign and publish OTA web-290034 for native build 30 (APK 30 line, push enabled).
+# Kareem approved publishing on 12 Dec 2026 («انشر»), relayed by Main.
+# Source is the released chat branch head (coach custom program, chat thread tools,
+# chat redesign). Kareem approved publishing on 12 Dec 2026, relayed by Main. Only
+# ota/stable-30.json and the release change; ota/stable.json (native 29) stays as it is.
+name: Publish signed OTA web-290034 for APK 30
+on:
+  push:
+    branches: [stage/ota-290034-publish]
+    paths: [.github/workflows/ota-web-290034.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-production-ota-web-290034
+  cancel-in-progress: false
+jobs:
+  ota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "30"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Build from exactly the approved source commit
+        run: |
+          set -euo pipefail
+          git checkout --detach 74e53cb55ca7d9653553bca9909c8446039ba571
+          test "$(git rev-parse HEAD^{tree})" = "18436da485e2c248b3cf2ed0a2c29407ee2de3d1"
+          grep -qF 'كتم إشعارات المحادثة' src/lib/i18n/enExtra.js
+          grep -q "chat_send_v3" src/lib/privateChat.js
+          grep -q "chat_mute_set_v1" src/lib/privateChat.js
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Public trust anchor and full tests
+        env: { GYMAK_OTA_PUBLIC_KEY: "${{ vars.GYMAK_OTA_PUBLIC_KEY }}" }
+        run: |
+          set -euo pipefail
+          node scripts/ota/write-native-trust.mjs
+          git diff --exit-code src/lib/update/otaTrust.js
+          npx vitest run --maxWorkers=2 --minWorkers=2
+          npm run build
+          if grep -rqE 'sb_secret_[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' dist; then echo "secret-like text in bundle" >&2; exit 1; fi
+          grep -rqF 'gymak_activity_opt_in_v1' dist/assets
+      - name: Sign the native-30 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290034 30 sideload https://github.com/figo231/GYMAK/releases/download/web-290034/bundle.zip
+          sha256sum "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" | tee "$RUNNER_TEMP/rel/sums.txt"
+      - name: Publish the native-30 web bundle (manifest pointer not changed yet)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290034 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290034 (native 30)"
+          gh release view web-290034 -R figo231/GYMAK --json assets --jq '.assets[]|"\(.name) \(.digest)"'
+      - name: Point ota/stable-30.json at web-290034
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          # web-production already carries the 29 manifest commit, so assert the only
+          # difference from the approved source is that manifest file.
+          test "$(git diff --name-only 74e53cb55ca7d9653553bca9909c8446039ba571 HEAD)" = "public/ota/stable.json"
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-30.json
+          git add public/ota/stable-30.json
+          test "$(git diff --cached --name-only)" = "public/ota/stable-30.json"
+          git commit -m "Publish OTA web-290034 for native 30 (chat thread tools and redesign)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+      - name: Verify the served manifests (stop on mismatch)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/check"
+          gh release download web-290034 -R figo231/GYMAK -p stable.json -D "$RUNNER_TEMP/check" --clobber
+          mv "$RUNNER_TEMP/check/stable.json" "$RUNNER_TEMP/check/released-30.json"
+          gh release download web-290033 -R figo231/GYMAK -p stable.json -D "$RUNNER_TEMP/check" --clobber
+          mv "$RUNNER_TEMP/check/stable.json" "$RUNNER_TEMP/check/released-29.json"
+          for n in $(seq 1 40); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable.json -o "$RUNNER_TEMP/check/served-29.json" || true
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json -o "$RUNNER_TEMP/check/served-30.json" || true
+            cmp -s "$RUNNER_TEMP/check/served-29.json" "$RUNNER_TEMP/check/released-29.json" && cmp -s "$RUNNER_TEMP/check/served-30.json" "$RUNNER_TEMP/check/released-30.json" && break
+            sleep 15
+          done
+          sha256sum "$RUNNER_TEMP/check/"*.json
+          cmp "$RUNNER_TEMP/check/served-30.json" "$RUNNER_TEMP/check/released-30.json" || { echo "SERVED 30 MANIFEST MISMATCH" >&2; exit 1; }
+          cmp "$RUNNER_TEMP/check/served-29.json" "$RUNNER_TEMP/check/released-29.json" || { echo "29 LINE CHANGED UNEXPECTEDLY" >&2; exit 1; }
+          echo "served manifests match the releases"
