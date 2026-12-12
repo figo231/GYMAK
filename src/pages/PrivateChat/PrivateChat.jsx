@@ -459,8 +459,8 @@ function Thread({ id, userId }) {
             <div className={`pc-photo-row ${mine?"mine":"theirs"}`} aria-label={txf("{0} صور", [item.messages.length])}>
               {item.messages.map((photo)=> <div className="pc-photo-slide" key={photo.id} ref={(el)=>{ if(el)nodes.current.set(photo.id,el); else nodes.current.delete(photo.id); }}>
                 <ChatPhoto photoId={photo.photo_id} userId={userId} mine={mine}/>
-                <time dateTime={photo.created_at}>{chatTime(photo.created_at)}</time>
               </div>)}
+              <time className="pc-photo-time" dateTime={item.messages[item.messages.length-1].created_at}>{chatTime(item.messages[item.messages.length-1].created_at)}</time>
             </div>
           </div>;
         }
@@ -470,7 +470,6 @@ function Thread({ id, userId }) {
         const chips = reactions[m.id] || [];
         return <div className="pc-message-row" key={m.id}>
         {newDay && <div className="pc-day"><span>{chatDay(m.created_at)}</span></div>}
-        {m.author_id!==userId&&!grouped&&<ChatAvatar identityVersion={identityVersion} className="pc-message-avatar" userId={m.author_id} label={thread?.peer_label||''} developer={thread?.is_developer}/>}
         <article ref={(el)=>{ if(el)nodes.current.set(m.id,el); else nodes.current.delete(m.id); }} aria-label={m.author_id===userId?tx("أنت"):thread?.peer_label} className={`pc-message ${m.author_id === userId ? "mine" : "theirs"} ${grouped?"grouped":""} ${item.last?"last":""} ${openTime===m.id?"pc-time-open":""} ${highlight===m.id?"pc-message-hit":""}`}
           onPointerDown={(e)=>startLongPress(m,e)} onPointerMove={moveLongPress} onPointerUp={endLongPress} onPointerCancel={endLongPress} onPointerLeave={endLongPress}
           onClick={()=>setOpenTime((old)=>old===m.id?null:m.id)}

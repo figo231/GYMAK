@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const USER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const THREAD = '11111111-1111-4111-8111-111111111111';
@@ -73,7 +73,7 @@ page.on('request', (req) => {
 
 const session = { access_token: jwt, token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: 'refresh', user: { id: USER, aud: 'authenticated', role: 'authenticated', email: 'kareem@example.test', created_at: at(100000), app_metadata: {}, user_metadata: {} } };
 // A 4x4 warm-grey square stands in for a chat photo so the row renders real pixels.
-const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAFklEQVR4AWP8z8Dwn4GBgYGRgYGBgQEADQAB/1kH3QAAAABJRU5ErkJggg==';
+const PNG = readFileSync('/downloads/shots/photo.jpg').toString('base64');
 await page.goto('http://localhost:4173/auth/login', { waitUntil: 'domcontentloaded' });
 await page.evaluate(async (s, user, pngB64) => {
   localStorage.setItem('sb-demo-auth-token', JSON.stringify(s));

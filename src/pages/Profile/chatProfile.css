@@ -77,3 +77,32 @@
 :root[data-theme="light"] .inbox-list .pc-thread { background: #fff; }
 
 .inbox-list .inbox-meta { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.pc-message-row { min-width: 0; }
+.pc-photo-row { max-width: 100%; }
+.pc-photo-slide .chat-photo img { max-height: 240px; object-fit: cover; }
+
+/* photo swipe row: fixed slide box, image cropped to it, time in its own bar */
+.pc-photo-row { width: 100%; max-width: 100%; }
+.pc-photo-slide { flex: 0 0 62%; max-width: 62%; }
+.pc-photo-slide .chat-photo { min-width: 0; max-width: none; }
+.pc-photo-slide .chat-photo-open { display: block; height: 200px; }
+.pc-photo-slide .chat-photo img { width: 100%; height: 200px; object-fit: cover; border-radius: 0; }
+.pc-photo-slide time { margin: 4px 8px 6px; }
+
+/* a swipe row starts at the inline start edge and spans the column */
+.pc-photo-row, .pc-photo-row.mine, .pc-photo-row.theirs { align-self: stretch; padding-inline: 2px; scroll-padding-inline-start: 2px; }
+.pc-photo-row { min-width: 0; }
+
+/* fixed slide box: no percentage maths inside a scroll container */
+.pc-photo-row { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 6px; width: 100%; max-width: 100%; min-width: 0; align-self: stretch; }
+.pc-photo-slide, .pc-photo-row.mine .pc-photo-slide, .pc-photo-row.theirs .pc-photo-slide { flex: 0 0 150px; width: 150px; max-width: 150px; display: flex; flex-direction: column; overflow: hidden; }
+.pc-photo-slide .chat-photo, .pc-photo-slide .chat-photo-open { width: 150px; height: 150px; min-width: 0; max-width: none; }
+.pc-photo-slide .chat-photo img { width: 150px; height: 150px; object-fit: cover; border-radius: 0; }
+.pc-photo-slide time { margin: 3px 6px 5px; font-size: 9px; }
+
+/* photo row: fixed squares, no inner caption, one time for the run */
+.pc-photo-row { position: relative; align-items: flex-start; padding-bottom: 16px; }
+.pc-photo-slide { flex: 0 0 140px; width: 140px; max-width: 140px; height: 140px; border-radius: 14px; overflow: hidden; }
+.pc-photo-slide .chat-photo, .pc-photo-slide .chat-photo-open, .pc-photo-slide .chat-photo img { width: 140px; height: 140px; min-width: 0; max-width: none; object-fit: cover; border-radius: 0; }
+.pc-photo-time { position: absolute; inset-inline-end: 4px; bottom: 0; font-size: 9px; color: var(--text-secondary); }
