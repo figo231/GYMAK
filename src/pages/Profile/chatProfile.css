@@ -132,3 +132,26 @@
 .pc-consent .pc-check { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; line-height: 1.9; }
 .pc-consent .pc-check input[type="checkbox"] { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 4px; accent-color: var(--accent, #ff791b); }
 .pc-consent .pc-check span { display: block; }
+
+/* consent row: the checkbox sits at the inline-start edge (right in RTL) */
+.pc-consent .pc-check { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; margin: 14px 0; line-height: 1.9; }
+.pc-consent .pc-check input[type="checkbox"] { grid-column: 1; grid-row: 1; width: 20px; height: 20px; margin: 4px 0 0; accent-color: var(--accent, #ff791b); }
+.pc-consent .pc-check span { grid-column: 2; grid-row: 1; display: block; }
+
+.pc-consent .pc-check { position: relative; display: block; margin: 14px 0; line-height: 1.9; }
+.pc-consent .pc-check[dir="rtl"] { padding-right: 32px; }
+.pc-consent .pc-check[dir="ltr"] { padding-left: 32px; }
+.pc-consent .pc-check input[type="checkbox"] { position: absolute; top: 4px; width: 20px; height: 20px; margin: 0; accent-color: var(--accent, #ff791b); }
+.pc-consent .pc-check[dir="rtl"] input[type="checkbox"] { right: 0; left: auto; }
+.pc-consent .pc-check[dir="ltr"] input[type="checkbox"] { left: 0; right: auto; }
+.pc-consent .pc-check span { display: block; }
+
+/* consent checkbox: force the block to resolve RTL at every level */
+.pc-consent, .pc-consent * { direction: rtl; }
+html[lang="en"] .pc-consent, html[lang="en"] .pc-consent * { direction: ltr; }
+.pc-consent .pc-check { position: relative !important; display: block !important; margin: 14px 0; line-height: 1.9; }
+.pc-consent .pc-check[dir="rtl"] { padding-right: 34px; padding-left: 0; }
+.pc-consent .pc-check[dir="ltr"] { padding-left: 34px; padding-right: 0; }
+.pc-consent .pc-check input[type="checkbox"] { position: absolute !important; top: 6px; width: 22px; height: 22px; margin: 0 !important; accent-color: #ff791b; }
+.pc-consent .pc-check[dir="rtl"] input[type="checkbox"] { right: 0 !important; left: auto !important; }
+.pc-consent .pc-check[dir="ltr"] input[type="checkbox"] { left: 0 !important; right: auto !important; }
