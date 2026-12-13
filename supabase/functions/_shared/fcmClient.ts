@@ -105,6 +105,8 @@ export interface FcmMessagePayload {
   queuedBroadcast?: boolean;
   /** Chat only: the conversation a tap should open. Never message text. */
   chatConversationId?: string;
+  /** Android groups one notification per value: a newer message replaces the older. */
+  notificationTag?: string;
 }
 
 export type FcmResult =
@@ -127,6 +129,7 @@ function buildMessageBody(target: { token: string } | { topic: string }, payload
         ...(payload.chatConversationId ? { chat_conversation_id: payload.chatConversationId } : {}),
       },
       android: {
+        ...(payload.notificationTag ? { notification: { tag: payload.notificationTag } } : {}),
         priority: payload.priority === "high" ? "high" : "normal",
         ...(payload.ttlSeconds != null ? { ttl: `${payload.ttlSeconds}s` } : {}),
         ...(payload.collapseKey ? { collapse_key: payload.collapseKey } : {}),

@@ -2,9 +2,10 @@
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function chatPushPayload(delivery:string,language:string='ar',preview?:string,conversationId?:string){
  const en=language==='en';
- // The conversation id is a routing key only: no text, no sender, no name.
+ // The conversation id is a routing key only: no text, no sender, no name. It is also
+ // the Android notification tag, so one conversation keeps one slot in the shade.
  // It is optional so a claim without one still sends a plain notification.
- return {title:'GYMAK',body:preview|| (en?'You have a new message. Open GYMAK to view it.':'عندك رسالة جديدة. افتح GYMAK عشان تشوفها.'),notificationId:delivery,priority:'high',ttlSeconds:900,...(conversationId?{chatConversationId:conversationId}:{})};
+ return {title:'GYMAK',body:preview|| (en?'You have a new message. Open GYMAK to view it.':'عندك رسالة جديدة. افتح GYMAK عشان تشوفها.'),notificationId:delivery,priority:'high',ttlSeconds:900,...(conversationId?{chatConversationId:conversationId,notificationTag:`chat:${conversationId}`}:{})};
 }
 export async function runChatPush(db:any,send:any,limit=50){
  let attempted=0,accepted=0,skipped=0,unknown=0;

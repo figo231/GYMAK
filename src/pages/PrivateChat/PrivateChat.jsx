@@ -20,7 +20,7 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useAuth } from "../../hooks/useAuth";
-import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
+import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, deleteChatForAll, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
 import { TERMS_URL, blockChatUser, fetchMyChatBlocks, reportContent, unblockChatUser } from "../../lib/moderation";
 import ChatSearchPins, { chatToolsRpc } from "./ChatSearchPins";
 import TrainingHistory from "./TrainingHistory";
@@ -29,9 +29,11 @@ import CarePlanPanel from "./CarePlanPanel";
 import ReportDialog from "../../components/ReportDialog";
 import "./privateChat.css";
 import { tx, txf } from "../../lib/i18n/tx";
-import { readChatDraft, saveChatDraft, clearChatDraft } from "../../lib/chatDrafts";
+import { readChatDraft, saveChatDraft, clearChatDraft, listChatDrafts } from "../../lib/chatDrafts";
+import { getNotificationPermission } from "../../lib/push/nativeReminder";
+import { readThreadCache, saveThreadCache, markDeletedForAll } from "../../lib/chatCache";
 import { fetchCareTimeline, mergeThreadItems, careCardPanel } from "../../lib/careTimeline";
-import { groupThreadItems } from "../../lib/chatGroups";
+import { groupThreadItems, threadWindow, newMessagesIndex } from "../../lib/chatGroups";
 
 function stamp(value) {
   try { return new Date(value).toLocaleString(appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
@@ -82,7 +84,26 @@ function Inbox() {
   const [busy, setBusy] = useState(true); const [more, setMore] = useState(false); const [err, setErr] = useState(""); const [starting, setStarting] = useState("");
   const [contactsMore, setContactsMore] = useState(false), [contactsBusy, setContactsBusy] = useState(false);
   const [mutes, setMutes] = useState([]);
+  // A draft lives on this device only; the inbox reads it to mark the thread.
+  const [drafts, setDrafts] = useState({});
+  // The chat tab says so when the system is blocking notifications, instead of
+  // leaving someone wondering why messages never pop up.
+  const [notifPerm, setNotifPerm] = useState("");
+  // Message text search across every conversation, separate from the name search.
+  const [msgHits, setMsgHits] = useState([]); const [msgBusy, setMsgBusy] = useState(false);
   const [showFind, setShowFind] = useState(false);
+  const [requestBusy, setRequestBusy] = useState("");
+  // A brand new direct thread from a stranger waits here until it is accepted.
+  const requests = rows.filter((r) => r.request_state === "pending" && r.requested_by && r.requested_by !== user?.id);
+  const requestIds = new Set(requests.map((r) => r.id));
+  const listRows = rows.filter((r) => !requestIds.has(r.id));
+  async function answerRequest(id, accept) {
+    if (requestBusy) return;
+    setRequestBusy(id);
+    try { await answerChatRequest(id, accept); await load(); }
+    catch (e) { setErr(chatError(e)); }
+    finally { setRequestBusy(""); }
+  }
   const contactEpoch = useRef(0);
   const live = useRef(true); const request = useRef(0);
   const load = useCallback(async () => {
@@ -94,6 +115,22 @@ function Inbox() {
       setRows(r || []); setContacts(c || []);setIdentityVersion(x=>x+1); setContactsMore(c?.length === 50); setMore(r?.length === 50); setErr("");
     } catch (e) { if (live.current && n === request.current) setErr(chatError(e)); }
     finally { if (live.current && n === request.current) setBusy(false); }
+  }, [query]);
+  useEffect(() => {
+    if (!user?.id) return;
+    const sync = () => setDrafts(listChatDrafts(user.id));
+    sync();
+    const onBack = () => { if (!document.hidden) sync(); };
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("focus", onBack);
+    return () => { document.removeEventListener("visibilitychange", onBack); window.removeEventListener("focus", onBack); };
+  }, [user?.id, rows.length]);
+  useEffect(() => { let active = true; getNotificationPermission().then((p) => { if (active) setNotifPerm(p); }).catch(() => {}); return () => { active = false; }; }, []);
+  useEffect(() => {
+    if (query.length < 2) { setMsgHits([]); setMsgBusy(false); return undefined; }
+    let active = true; setMsgBusy(true);
+    searchMyMessages(query).then((list) => { if (active) { setMsgHits(list || []); setMsgBusy(false); } }).catch(() => { if (active) { setMsgHits([]); setMsgBusy(false); } });
+    return () => { active = false; };
   }, [query]);
   useEffect(() => {
     live.current = true; load();
@@ -145,15 +182,32 @@ function Inbox() {
       </div>
       {showFind && <div className="inbox-find-panel"><UsernameSearch/><Link to="/professionals" className="inbox-find-link">{isEn()?"Suggested coaches and doctors":"مدربين ودكاترة مقترحين"}<span aria-hidden="true">↗</span></Link></div>}
     </header>
+    {notifPerm === "denied" && <p className="pc-notif-off glass" role="status">{isEn()?"Notifications are off, so new messages arrive only when you open the app. Turn them on in Android settings, Apps, GYMAK, Notifications.":"الإشعارات مقفولة، فالرسايل الجديدة مش بتيجي غير لما تفتح التطبيق. افتحها من إعدادات أندرويد، التطبيقات، GYMAK، الإشعارات."}</p>}
     {developerSelf && <Link to="/chat-profile" className="pc-thread developer-row"><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span className="pc-thread-main"><span className="inbox-title"><strong>{isEn()?"GYMAK developer":"مطور GYMAK"} <VerifiedBadge developer/></strong></span><span className="inbox-preview">{isEn()?"Your pinned developer card":"حسابك المثبت للمستخدمين"}</span></span><LineIcon name="chat" size={18}/></Link>}
     {contacts.filter(c=>c.is_developer).map(c=><button type="button" className="pc-thread developer-row" key={c.user_id} disabled={!!starting} onClick={()=>open(c)}><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span className="pc-thread-main"><span className="inbox-title"><strong>{c.label} <VerifiedBadge developer/></strong></span><span className="inbox-preview">{isEn()?"Contact the app developer":"تواصل مع مطور التطبيق"}</span></span><LineIcon name="chat" size={18}/></button>)}
     <ErrorBox text={err} />
-    {!busy && !err && rows.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
-    <div className="pc-list inbox-list">{rows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}>
+    {!busy && !err && listRows.length === 0 && requests.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
+    {requests.length > 0 && <div className="inbox-requests">
+      <p className="pc-hint" role="status">{tx("طلبات رسايل من ناس مش في محادثاتك.")}</p>
+      {requests.map((r) => <div className="pc-thread" key={r.id}>
+        <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label || tx("عضو")}</strong></span>
+          <span className="inbox-preview">{r.preview || (isEn() ? "Wants to message you" : "عايز يبعتلك رسالة")}</span>
+          <span className="inbox-request-actions"><button type="button" className="btn btn-primary" disabled={!!requestBusy} onClick={() => answerRequest(r.id, true)}>{tx("قبول")}</button><button type="button" className="pc-small" disabled={!!requestBusy} onClick={() => answerRequest(r.id, false)}>{tx("رفض")}</button></span>
+        </span>
+      </div>)}
+    </div>}
+    <div className="pc-list inbox-list">{listRows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}>
       <span className="pc-avatar-wrap"><ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>{Number(r.unread)>0&&<span className="pc-unread-dot" role="img" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}/>}</span>
-      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}{mutes.includes(r.id)&&<span className="pc-muted-mark" role="img" aria-label={tx("مكتوم")} title={tx("مكتوم")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m2 2 20 20"/></svg></span>}</strong><span className="inbox-meta"><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span></span><span className="inbox-preview">{r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة")}</span><small>{r.kind==='support'?(isEn()?"App developer":"مطور التطبيق"):(r.kind==='direct'?(isEn()?'Member':'عضو'):CHAT_ROLE_LABELS[r.kind])}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
+      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}{mutes.includes(r.id)&&<span className="pc-muted-mark" role="img" aria-label={tx("مكتوم")} title={tx("مكتوم")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m2 2 20 20"/></svg></span>}</strong><span className="inbox-meta"><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span></span><span className="inbox-preview">{drafts[r.id]?<><strong className="pc-draft-tag">{tx("مسودة")}</strong> {drafts[r.id].slice(0,80)}</>:(r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة"))}</span><small>{chatRoleLabel(r,isEn)}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
     </Link>)}</div>
     {more && <button type="button" className="pc-small" disabled={busy} onClick={older}>{tx("محادثات أقدم")}</button>}
+    {query.length >= 2 && <div className="inbox-msg-hits">
+      <p className="pc-hint" role="status">{msgBusy ? tx("بيدور في رسايلك...") : msgHits.length ? txf(`رسايل فيها «{0}»`, [query]) : tx("مفيش رسايل فيها الكلمة دي.")}</p>
+      {msgHits.map((h) => <button type="button" key={h.message_id} className="pc-thread" onClick={() => nav(`/messages/${h.conversation_id}`, { state: { jumpTo: h.message_id } })}>
+        <span className="pc-thread-main"><span className="inbox-title"><strong>{h.peer_label || tx("محادثة")}</strong><span className="inbox-meta"><time dateTime={h.created_at}>{new Date(h.created_at).toLocaleDateString(appLocale(), { day: "numeric", month: "short" })}</time></span></span>
+          <span className="inbox-preview">{h.body}</span></span>
+      </button>)}
+    </div>}
     <details className="inbox-start-fold"><summary>{isEn()?"Other available contacts":"جهات التواصل المتاحة"}</summary>
     <p className="pc-hint">{tx("الأشخاص اللي قبلوا طلب تواصلك، ومدربيك اللي وافقت على متابعتهم. الصفة مش توثيق مهني.")}</p>
     <div className="pc-list">{contacts.filter(c=>!c.is_developer).map((c) => <button type="button" className="pc-contact glass" key={`${c.user_id}-${c.kind}`} disabled={!!starting} onClick={() => open(c)}>
@@ -198,8 +252,11 @@ function CareCard({ event, onOpen }) {
     <button type="button" className="pc-small" onClick={onOpen}>{event.type === "appointment" ? tx("افتح المواعيد") : tx("افتح التفاصيل")}</button>
   </article>;
 }
+// One page of rendered messages at a time in a long thread.
+const RENDER_STEP = 80;
 function Thread({ id, userId }) {
   const [actionMessage,setActionMessage]=useState(null);
+  const [confirmDelete,setConfirmDelete]=useState(null); const [deleteBusy,setDeleteBusy]=useState(false);
   const [receipt,setReceipt]=useState(null);const [identityVersion,setIdentityVersion]=useState(0);
   const [photo,setPhoto]=useState(null),[photoBusy,setPhotoBusy]=useState(false),[photoAgree,setPhotoAgree]=useState(false),[photoError,setPhotoError]=useState("");
   const location = useLocation(); const nav=useNavigate();
@@ -220,6 +277,9 @@ function Thread({ id, userId }) {
   const nodes = useRef(new Map()); const longPress = useRef(null);
   const [busy, setBusy] = useState(true); const [sending, setSending] = useState(false); const [olderBusy, setOlderBusy] = useState(false);
   const [more, setMore] = useState(false); const [err, setErr] = useState(""); const [sendErr, setSendErr] = useState("");
+  const [renderCap, setRenderCap] = useState(RENDER_STEP);
+  // True when the thread on screen came from this device instead of the server.
+  const [stale, setStale] = useState(false);
   const [myBlocks, setMyBlocks] = useState([]); const [blockBusy, setBlockBusy] = useState(false);
   const [showTools,setShowTools]=useState(false);
   const [showAppointments,setShowAppointments]=useState(false);
@@ -229,6 +289,14 @@ function Thread({ id, userId }) {
   const [pinBusy,setPinBusy]=useState(false);
   const [editing,setEditing]=useState(null),[editText,setEditText]=useState(""),[editBusy,setEditBusy]=useState(false),[editErr,setEditErr]=useState("");
   const loadedRows=useRef([]); loadedRows.current=rows;
+  // A search result opens the thread and lands on the message it found.
+  const jumpRef = useRef(location.state?.jumpTo || null);
+  useEffect(() => {
+    if (!jumpRef.current || busy || !thread) return;
+    const target = jumpRef.current; jumpRef.current = null;
+    nav(location.pathname, { replace: true, state: null });
+    jumpToMessage(target);
+  }, [busy, thread?.id]);
   const [report, setReport] = useState(null); const [note, setNote] = useState("");
   const [online, setOnline] = useState(navigator.onLine); const live = useRef(true); const request = useRef(0); const pending = useRef(restoredDraft.current?.nonce ? { body: restoredDraft.current.body, id: restoredDraft.current.nonce, reply: null } : null); const end = useRef(null); const first = useRef(true);
   const draftRef = useRef(draft); draftRef.current = draft; const moreRef = useRef(more); moreRef.current = more;
@@ -242,7 +310,12 @@ function Thread({ id, userId }) {
       const olderIds = loadedRows.current.filter(m => !messages.some(x => x.id === m.id)).map(m => m.id);
       if (olderIds.length) messages.push(...await refreshChatMessages(id, olderIds));
       if (!live.current || n !== request.current) return;
-      setThread(t); setIdentityVersion(x=>x+1);setRows((old) => mergeChatMessages(old, messages)); setErr("");
+      setThread(t); setIdentityVersion(x=>x+1);setRows((old) => mergeChatMessages(old, messages)); setErr(""); setStale(false);
+      // A message the server says is gone for both sides is tombstoned here
+      // too, so a later offline open cannot bring it back from the cache.
+      const gone = messages.filter((m) => m?.deleted_for_all).map((m) => m.id);
+      if (gone.length) markDeletedForAll(userId, id, gone).catch(() => {});
+      saveThreadCache(userId, id, messages).catch(() => {});
       fetchChatHiddenIds(id).then((v) => { if (live.current && n === request.current) setHidden(v || []); }).catch(() => {});
       fetchChatReactions(id).then((map) => { if (live.current && n === request.current) setReactions(map || {}); }).catch(() => {});
       const through=Math.max(0,...messages.map(m=>Number(m.seq)));
@@ -251,9 +324,15 @@ function Thread({ id, userId }) {
       if (first.current) { setMore(messages.length === 50); first.current = false; }
       fetchMyChatBlocks().then((b) => { if (live.current && n === request.current) setMyBlocks(b || []); }).catch(() => {});
 
-    } catch (e) { if (live.current && n === request.current) setErr(chatError(e)); }
+    } catch (e) {
+      // No network: show the page kept on this device instead of an error.
+      const cached = await readThreadCache(userId, id);
+      if (!live.current || n !== request.current) return;
+      if (cached.length) { setRows((old) => (old.length ? old : cached)); setStale(true); setErr(""); }
+      else setErr(chatError(e));
+    }
     finally { if (live.current && n === request.current) setBusy(false); }
-  }, [id]);
+  }, [id, userId]);
   useEffect(() => {
     live.current = true; load();
     const update = () => { setOnline(navigator.onLine); if (!document.hidden && navigator.onLine) load(); };
@@ -274,18 +353,25 @@ function Thread({ id, userId }) {
   // A search jump lands on the message, then the highlight fades on its own.
   useEffect(() => { if (!highlight) return; const el = nodes.current.get(highlight); if (el) { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* jsdom */ } } const t = setTimeout(() => { if (live.current) setHighlight(null); }, 4000); return () => clearTimeout(t); }, [highlight]);
   useEffect(() => { if (!olderBusy) end.current?.scrollIntoView({ block: "end", behavior: "auto" }); }, [rows[rows.length - 1]?.id, olderBusy]);
+  // Ticks are re-read when the thread comes back to the front and a few seconds
+  // after anything changes, so a read receipt lands without leaving the screen.
+  const refreshReceipt = useCallback(async () => { try { const x = await receiptStatus(id); if (live.current) setReceipt(x); } catch { /* keep the last known state */ } }, [id]);
+  useEffect(() => { const t = setTimeout(refreshReceipt, 3000); return () => clearTimeout(t); }, [rows.length, refreshReceipt]);
   useEffect(() => {
     const markDisplayed = () => {
       const last = rows[rows.length - 1];
-      if (last && !document.hidden && document.hasFocus()) {markChatRead(id, last.seq).catch(() => {});acknowledgeChat(id,last.seq,true).catch(()=>{});}
+      if (last && !document.hidden && document.hasFocus()) {markChatRead(id, last.seq).catch(() => {});acknowledgeChat(id,last.seq,true).catch(()=>{});refreshReceipt();}
     };
     markDisplayed(); document.addEventListener("visibilitychange", markDisplayed);window.addEventListener("focus",markDisplayed);
     return () => {document.removeEventListener("visibilitychange", markDisplayed);window.removeEventListener("focus",markDisplayed);};
-  }, [id, rows[rows.length - 1]?.seq]);
+  }, [id, rows[rows.length - 1]?.seq, refreshReceipt]);
   async function pickPhoto(e){const file=e.target.files?.[0];e.target.value="";if(!file||photoBusy)return;setPhotoBusy(true);setPhotoError("");try{const blob=await prepareChatPhoto(file);setPhoto({blob,url:URL.createObjectURL(blob),nonce:newChatNonce()});setPhotoAgree(false);}catch{setPhotoError(isEn()?"Choose a JPEG, PNG or WebP photo below 5 MB.":"اختار صورة JPEG أو PNG أو WebP أصغر من 5 ميجا.");}finally{setPhotoBusy(false);}}
   async function deliverPhoto(){if(!photo||!photoAgree||photoBusy)return;setPhotoBusy(true);setPhotoError("");try{const m=await sendPhoto(userId,id,photo.nonce,photo.blob);setRows(old=>mergeChatMessages(old,[m]));URL.revokeObjectURL(photo.url);setPhoto(null);}catch(e){setPhotoError(photoSendError(e,isEn()));}finally{setPhotoBusy(false);}}
   async function older() {
-    if (olderBusy || !rows.length) return; setOlderBusy(true);
+    if (olderBusy || !rows.length) return;
+    // Items already loaded but outside the window come back before a fetch.
+    if (items.length > renderCap) { setRenderCap((n) => n + RENDER_STEP); return; }
+    setOlderBusy(true);
     try { const msgs = await fetchChatMessages(id, rows[0].seq); if (live.current) { setRows((old) => mergeChatMessages(msgs, old)); setMore(msgs.length === 50); } }
     catch (e) { if (live.current) setErr(chatError(e)); } finally { if (live.current) setOlderBusy(false); }
   }
@@ -355,6 +441,21 @@ function Thread({ id, userId }) {
       if (live.current) setNote(tx("اتنقل نص الرسالة."));
     } catch { if (live.current) setNote(tx("النسخ متمش. حدد النص وانسخه بنفسك.")); }
   }
+  async function deleteForAll(m) {
+    if (!m || deleteBusy) return;
+    setDeleteBusy(true); setNote("");
+    try {
+      await deleteChatForAll(id, m.id);
+      const left = rows.filter((x) => x.id !== m.id);
+      setRows(left);
+      setActionMessage(null); setConfirmDelete(null);
+      // The cache must not resurrect it offline on this device either.
+      await markDeletedForAll(userId, id, m.id);
+      await saveThreadCache(userId, id, left);
+      setNote(tx("اتحذفت الرسالة للطرفين."));
+    } catch (e) { setNote(chatError(e)); }
+    finally { setDeleteBusy(false); }
+  }
   async function hideForMe(m) {
     setActionMessage(null);
     try {
@@ -388,7 +489,7 @@ function Thread({ id, userId }) {
     } catch (e) { if (live.current) setErr(chatError(e)); }
     finally { if (live.current) setOlderBusy(false); }
     if (!live.current) return;
-    if (list.some((m) => m.id === messageId)) setHighlight(messageId);
+    if (list.some((m) => m.id === messageId)) { setRenderCap((n) => Math.max(n, list.length)); setHighlight(messageId); }
     else setJumpNote(tx("الرسالة أقدم من الصفحات اللي حمّلناها. جرّب تحميل رسائل أقدم."));
   }
   function startLongPress(m, event) {
@@ -407,11 +508,15 @@ function Thread({ id, userId }) {
   // Hidden messages leave my view only; cards for plans and appointments sit
   // in the same time order as the messages.
   const items = groupThreadItems(mergeThreadItems(rows.filter((m) => !hidden.includes(m.id)), careEvents));
+  const shown = threadWindow(items, renderCap);
+  // One line marks where the unread part starts, using my own read position.
+  const dividerAt = newMessagesIndex(shown, thread?.my_read_seq);
+  const rendered = dividerAt < 0 ? shown : [...shown.slice(0, dividerAt), { kind: "divider", id: "unread-divider", at: null }, ...shown.slice(dividerAt)];
   return <div className="pc-conversation">
     <header className="pc-chat-header">
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
       <Link to={`/chat-profile/${thread?.peer_id}`} aria-label={isEn()?"Open profile":"افتح الملف الشخصي"}><ChatAvatar identityVersion={identityVersion} className="pc-chat-avatar" userId={thread?.peer_id} label={thread?.peer_label} developer={thread?.is_developer}/></Link>
-      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{CHAT_ROLE_LABELS[thread?.kind]||tx("رسائل خاصة")}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
+      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
       <button className="pc-icon-button" type="button" aria-label={tx("تحديث")} disabled={busy} onClick={load}><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
       <button className={`pc-icon-button ${showTools?"active":""}`} type="button" aria-label={tx("أدوات المحادثة")} aria-expanded={showTools} onClick={()=>setShowTools(x=>!x)}><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
     </header>
@@ -438,13 +543,17 @@ function Thread({ id, userId }) {
     {!online && <p className="pc-error" role="status">{tx("أنت غير متصل. الرسايل الجديدة محتاجة نت. النص اللي لسه متبعتش هيضيع لو قفلت الصفحة.")}</p>}
     <ErrorBox text={err} />
     {busy && <p className="pc-hint" role="status">{tx("بنحمّل المحادثة...")}</p>}
+    {stale && <p className="pc-notif-off glass" role="status">{isEn()?"No connection. You are reading the last messages saved on this device.":"مفيش نت دلوقتي. بتقرا آخر رسائل محفوظة على الجهاز."}</p>}
     <section className="pc-messages" aria-label={tx("الرسائل")} aria-live="polite" aria-relevant="additions">
-      {more && <button type="button" className="pc-small" disabled={olderBusy} onClick={older}>{olderBusy ? tx("بيحمّل...") : tx("رسائل أقدم")}</button>}
+      {(more || items.length > renderCap) && <button type="button" className="pc-small" disabled={olderBusy} onClick={older}>{olderBusy ? tx("بيحمّل...") : tx("رسائل أقدم")}</button>}
       {!busy && thread && !rows.length && <p className="pc-empty">{tx("اكتب أول رسالة. متبعتش معلومات شخصية أو مستندات طبية مش ضرورية.")}</p>}
       {jumpNote && <p className="pc-hint" role="status">{jumpNote}</p>}
-      {items.map((item,index) => {
+      {rendered.map((item,index) => {
+        if (item.kind === "divider") return <div className="pc-unread-divider" key="unread-divider" role="separator"><span>{tx("رسائل جديدة")}</span></div>;
         const at = item.kind === "message" ? item.message.created_at : item.at;
-        const prev = index ? items[index-1] : null;
+        let back = index - 1;
+        while (back >= 0 && rendered[back].kind === "divider") back -= 1;
+        const prev = back >= 0 ? rendered[back] : null;
         const prevAt = prev ? prev.at : null;
         const newDay = index === 0 || chatDay(prevAt) !== chatDay(at);
         if (item.kind === "care") return <div className="pc-message-row pc-care-row" key={item.event.id}>
@@ -503,6 +612,9 @@ function Thread({ id, userId }) {
           <div className="pc-react-bar" role="group" aria-label={tx("رد سريع")}>{CHAT_REACTIONS.map((emoji)=><button type="button" key={emoji} aria-label={emoji} onClick={()=>{const target=actionMessage;setActionMessage(null);react(target,emoji);}}>{emoji}</button>)}</div>
           {thread?.writable && <button type="button" onClick={()=>{const target=actionMessage;setActionMessage(null);setReplyTo(target);setNote("");}}>{tx("رد على الرسالة دي")}</button>}
           <button type="button" onClick={()=>hideForMe(actionMessage)}>{tx("احذفها من عندي")}</button>
+          {actionMessage.author_id === userId && (confirmDelete === actionMessage.id
+            ? <div className="pc-role-editor"><p>{tx("تأكيد حذف الرسالة للطرفين؟ مش هترجع تاني عند حد.")}</p><button type="button" disabled={deleteBusy} onClick={()=>deleteForAll(actionMessage)}>{tx("تأكيد")}</button><button type="button" onClick={()=>setConfirmDelete(null)}>{tx("إلغاء")}</button></div>
+            : <button type="button" disabled={!online || deleteBusy} onClick={()=>setConfirmDelete(actionMessage.id)}>{tx("احذفها للطرفين")}</button>)}
           <button type="button" disabled={pinBusy} onClick={async()=>{if(pinBusy)return;setActionMessage(null);setPinBusy(true);try{await chatToolsRpc("care_chat_pin",{p_thread:id,p_message:actionMessage.id,p_pin:true});if(live.current)setNote(tx("اتثبتت عندك بس. افتح بحث والمثبتة عشان ترجع لها."));}catch{if(live.current)setNote(tx("التثبيت متعملش. محتاج تفعيل السيرفر، والحد 30 رسالة للمحادثة."));}finally{if(live.current)setPinBusy(false);}}}>{tx("ثبّت عندي")}</button>
           {actionMessage.author_id !== userId && <button type="button" onClick={() => {setActionMessage(null);setReport({ kind: "message", message: actionMessage });}}>{tx("إبلاغ")}</button>}
         <button type="button" autoFocus className="pc-action-cancel" onClick={()=>setActionMessage(null)}>{tx("إلغاء")}</button></section></div>}

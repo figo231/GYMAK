@@ -62,3 +62,29 @@ function dayOf(value) {
     return "";
   }
 }
+
+// Only the newest slice of a long thread is on screen. Older items stay in
+// memory and are revealed a page at a time, so a months-old coaching thread
+// keeps the same DOM size as a short one on a cheap phone.
+export function threadWindow(items, cap) {
+  const list = Array.isArray(items) ? items : [];
+  const size = Number.isFinite(cap) && cap > 0 ? Math.floor(cap) : 0;
+  return size && list.length > size ? list.slice(list.length - size) : list;
+}
+
+// Where the unread part of a thread starts: the first rendered item whose
+// highest sequence is past the reader's own last-read position. -1 when the
+// thread is fully read or the position is unknown.
+export function newMessagesIndex(items, readSeq) {
+  const list = Array.isArray(items) ? items : [];
+  const read = Number(readSeq);
+  if (!Number.isFinite(read) || read <= 0) return -1;
+  for (let i = 0; i < list.length; i += 1) {
+    const item = list[i];
+    const seqs = item?.kind === "photos"
+      ? (item.messages || []).map((m) => Number(m.seq))
+      : item?.message ? [Number(item.message.seq)] : [];
+    if (seqs.some((seq) => Number.isFinite(seq) && seq > read)) return i;
+  }
+  return -1;
+}

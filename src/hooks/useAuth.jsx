@@ -1,3 +1,4 @@
+import { purgeThreadCacheExcept } from "../lib/chatCache";
 import DefaultChatAvatarSync from '../components/DefaultChatAvatarSync';
 import { tx } from "../lib/i18n/tx";
 import {savePrivateAge,syncPrivateAge,validAge} from '../lib/privateAge';
@@ -75,6 +76,11 @@ export function AuthProvider({ children }) {
       else if (!cached || navigator.onLine !== false) { markGuestData(); setSession(null); }
       setLoading(false);
     }).catch(() => { setLoading(false); });
+
+    // Cached chat threads belong to one account only. Whenever the account on
+    // this device changes, every other account's cached rows are deleted, not
+    // just hidden, and a sign-out leaves nothing behind.
+    purgeThreadCacheExcept(session?.user?.id).catch(() => {});
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
       // Supabase fires this when the user lands back on the app via the

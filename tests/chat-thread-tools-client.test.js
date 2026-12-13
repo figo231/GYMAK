@@ -5,7 +5,7 @@ const inbox = vi.hoisted(() => ({ fetchChatInbox: vi.fn(), subscribeChat: vi.fn(
 // Keep the real chat helpers; only the inbox read the badge uses is replaced.
 vi.mock("../src/lib/privateChat", async (importOriginal) => {
   const actual = await importOriginal();
-  return { ...actual, fetchChatInbox: inbox.fetchChatInbox, subscribeChat: inbox.subscribeChat };
+  return { ...actual, fetchChatInbox: inbox.fetchChatInbox, subscribeChat: inbox.subscribeChat, actualFetchChatInbox: actual.fetchChatInbox };
 });
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => false }, registerPlugin: () => ({}) }));
 vi.mock("@capacitor-firebase/messaging", () => ({ FirebaseMessaging: {} }));
@@ -13,10 +13,11 @@ vi.mock("../src/lib/push/ownerReceipts", () => ({ queueOwnerReceipt: vi.fn(), fl
 vi.mock("../src/lib/supabaseClient", () => ({ supabase: null }));
 
 import { chatUnreadCount, refreshChatUnread, resetChatUnread, subscribeChatUnread } from "../src/lib/chatUnread";
-import { readChatDraft, saveChatDraft, clearChatDraft } from "../src/lib/chatDrafts";
+import { readChatDraft, saveChatDraft, clearChatDraft, listChatDrafts } from "../src/lib/chatDrafts";
 import { appointmentEvents, careCardPanel, fetchCareTimeline, mergeThreadItems, planEvents, trainingEvents } from "../src/lib/careTimeline";
-import { sendChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, chatError, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../src/lib/privateChat";
-import { groupThreadItems } from "../src/lib/chatGroups";
+import { sendChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, chatError, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions, chatRoleLabel, answerChatRequest, actualFetchChatInbox as fetchChatInbox, CHAT_ROLE_LABELS } from "../src/lib/privateChat";
+import { groupThreadItems, threadWindow, newMessagesIndex } from "../src/lib/chatGroups";
+import { cacheKey, trimForCache, readThreadCache, saveThreadCache, markDeletedForAll, purgeThreadCacheExcept, __setCacheBackend } from "../src/lib/chatCache";
 import { chatTargetFromNotification } from "../src/lib/push/pushService";
 import { chatPushPayload, runChatPush } from "../supabase/functions/_shared/chatPushRunner.ts";
 
@@ -316,5 +317,155 @@ describe("the three review fixes stay fixed", () => {
     const page = read("src/pages/PrivateChat/PrivateChat.jsx");
     expect(page).toContain("pc-muted-mark");
     expect(page).toContain("fetchChatMuteList().then");
+  });
+});
+
+describe("inbox role line", () => {
+  it("shows the other person's role, not the conversation kind", () => {
+    expect(chatRoleLabel({ kind: "support", peer_role: "coach" }, () => false)).toBe(CHAT_ROLE_LABELS.coach);
+    expect(chatRoleLabel({ kind: "support", peer_role: "doctor" }, () => false)).toBe(CHAT_ROLE_LABELS.doctor);
+    expect(chatRoleLabel({ kind: "support", peer_role: "user" }, () => false)).toBe(CHAT_ROLE_LABELS.user);
+  });
+
+  it("calls the developer the app developer for a user, and an ordinary user a user for the developer", () => {
+    expect(chatRoleLabel({ kind: "support", peer_role: "support" }, () => false)).toBe("مطور التطبيق");
+    expect(chatRoleLabel({ kind: "support", peer_role: "support" }, () => true)).toBe("App developer");
+    expect(chatRoleLabel({ kind: "support", peer_role: "user" }, () => false)).not.toBe("مطور التطبيق");
+  });
+
+  it("falls back to the old kind labels when an older server sends no peer_role", () => {
+    expect(chatRoleLabel({ kind: "support" }, () => false)).toBe("مطور التطبيق");
+    expect(chatRoleLabel({ kind: "direct" }, () => false)).toBe("عضو");
+    expect(chatRoleLabel({ kind: "doctor" }, () => false)).toBe(CHAT_ROLE_LABELS.doctor);
+    expect(chatRoleLabel({}, () => false)).toBe("");
+  });
+
+  it("reads the inbox from chat_inbox_v4 and keeps working when the migration is not live yet", async () => {
+    const fresh = client([{ id: "c1", peer_role: "coach" }]);
+    expect(await fetchChatInbox(null, fresh)).toEqual([{ id: "c1", peer_role: "coach" }]);
+    expect(fresh.rpc.mock.calls[0][0]).toBe("chat_inbox_v6");
+
+    const older = { rpc: vi.fn().mockResolvedValueOnce({ data: null, error: { code: "PGRST202", message: "Could not find the function public.chat_inbox_v6" } }).mockResolvedValueOnce({ data: [{ id: "c2" }], error: null }) };
+    expect(await fetchChatInbox(null, older)).toEqual([{ id: "c2" }]);
+    expect(older.rpc.mock.calls[1][0]).toBe("chat_inbox_v5");
+  });
+});
+
+describe("inbox draft marker", () => {
+  it("lists only threads that hold real draft text", () => {
+    saveChatDraft("u1", "t1", "نص ناقص");
+    saveChatDraft("u1", "t2", "   ");
+    saveChatDraft("u1", "t3", "", "10000000-0000-4000-8000-000000000001");
+    expect(listChatDrafts("u1")).toEqual({ t1: "نص ناقص" });
+    expect(listChatDrafts("u2")).toEqual({});
+    clearChatDraft("u1", "t1");
+    expect(listChatDrafts("u1")).toEqual({});
+  });
+});
+
+describe("long thread window", () => {
+  it("keeps only the newest slice on screen and preserves order", () => {
+    const items = Array.from({ length: 200 }, (_, i) => ({ n: i }));
+    const shown = threadWindow(items, 80);
+    expect(shown).toHaveLength(80);
+    expect(shown[0].n).toBe(120);
+    expect(shown[79].n).toBe(199);
+    expect(threadWindow(items.slice(0, 10), 80)).toHaveLength(10);
+    expect(threadWindow(null, 80)).toEqual([]);
+    expect(threadWindow(items, 0)).toHaveLength(200);
+  });
+});
+
+describe("on-device thread cache", () => {
+  it("keeps the newest page and only the fields a bubble needs", () => {
+    const rows = Array.from({ length: 60 }, (_, i) => ({ id: `m${i}`, seq: i + 1, body: `b${i}`, created_at: "2026-12-01T00:00:00Z", author_id: "u", extra: "x" }));
+    const kept = trimForCache(rows);
+    expect(kept).toHaveLength(50);
+    expect(kept[0].id).toBe("m10");
+    expect(kept[49].id).toBe("m59");
+    expect(kept[0].extra).toBeUndefined();
+    expect(Object.keys(kept[0]).sort()).toEqual(["author_id", "body", "created_at", "id", "seq"]);
+  });
+
+  it("is keyed by account as well as thread and never throws without storage", async () => {
+    const saved = globalThis.indexedDB;
+    delete globalThis.indexedDB;
+    try {
+      expect(cacheKey("u1", "t1")).toBe("u1:t1");
+      expect(cacheKey("", "t1")).toBe("");
+      expect(await readThreadCache("u1", "t1")).toEqual([]);
+      expect(await saveThreadCache("u1", "t1", [{ id: "m1" }])).toBe(false);
+    } finally { if (saved) globalThis.indexedDB = saved; }
+  });
+});
+
+describe("chat cache release gates", () => {
+  const memoryStore = () => {
+    const map = new Map();
+    return { get: async (k) => map.get(k), put: async (k, v) => { map.set(k, v); }, keys: async () => [...map.keys()], del: async (k) => { map.delete(k); }, _map: map };
+  };
+
+  it("gate 1: signing out or switching account deletes the other account's rows", async () => {
+    const store = memoryStore();
+    __setCacheBackend(store);
+    try {
+      await saveThreadCache("accountA", "t1", [{ id: "m1", seq: 1, body: "a" }]);
+      await saveThreadCache("accountB", "t2", [{ id: "m2", seq: 1, body: "b" }]);
+      expect(await readThreadCache("accountA", "t1")).toHaveLength(1);
+      expect(await purgeThreadCacheExcept("accountB")).toBe(1);
+      expect(await readThreadCache("accountA", "t1")).toEqual([]);
+      expect([...store._map.keys()]).toEqual(["accountB:t2"]);
+      await purgeThreadCacheExcept(undefined);
+      expect([...store._map.keys()]).toEqual([]);
+    } finally { __setCacheBackend(null); }
+  });
+
+  it("gate 2: a message deleted for both sides never returns from the cache", async () => {
+    const store = memoryStore();
+    __setCacheBackend(store);
+    try {
+      await saveThreadCache("accountA", "t1", [{ id: "m1", seq: 1, body: "keep" }, { id: "m2", seq: 2, body: "gone" }]);
+      await markDeletedForAll("accountA", "t1", "m2");
+      expect((await readThreadCache("accountA", "t1")).map((m) => m.id)).toEqual(["m1"]);
+      await saveThreadCache("accountA", "t1", [{ id: "m1", seq: 1, body: "keep" }, { id: "m2", seq: 2, body: "gone" }]);
+      expect((await readThreadCache("accountA", "t1")).map((m) => m.id)).toEqual(["m1"]);
+    } finally { __setCacheBackend(null); }
+  });
+});
+
+describe("new messages divider", () => {
+  it("points at the first item past my read position", () => {
+    const items = [
+      { kind: "message", message: { id: "m1", seq: 1 } },
+      { kind: "message", message: { id: "m2", seq: 2 } },
+      { kind: "photos", messages: [{ id: "p3", seq: 3 }, { id: "p4", seq: 4 }] },
+      { kind: "message", message: { id: "m5", seq: 5 } },
+    ];
+    expect(newMessagesIndex(items, 0)).toBe(-1);
+    expect(newMessagesIndex(items, 2)).toBe(2);
+    expect(newMessagesIndex(items, 4)).toBe(3);
+    expect(newMessagesIndex(items, 99)).toBe(-1);
+    expect(newMessagesIndex(items, null)).toBe(-1);
+    expect(newMessagesIndex([{ kind: "care", event: { id: "e" } }], 1)).toBe(-1);
+  });
+
+  it("walks down the inbox versions when a newer one is not deployed", async () => {
+    const missing = (name) => ({ data: null, error: { code: "PGRST202", message: `Could not find the function public.${name}` } });
+    const older = { rpc: vi.fn().mockResolvedValueOnce(missing("chat_inbox_v6")).mockResolvedValueOnce(missing("chat_inbox_v5")).mockResolvedValueOnce(missing("chat_inbox_v4")).mockResolvedValueOnce({ data: [{ id: "c3" }], error: null }) };
+    expect(await fetchChatInbox(null, older)).toEqual([{ id: "c3" }]);
+    expect(older.rpc.mock.calls.map((c) => c[0])).toEqual(["chat_inbox_v6", "chat_inbox_v5", "chat_inbox_v4", "chat_inbox_v3"]);
+  });
+});
+
+describe("message requests in the inbox", () => {
+  const read = (path) => readFileSync(path, "utf8");
+  it("answers a request by id and keeps it out of the normal list", async () => {
+    const c = client({ conversation_id: "conv-1", state: "accepted" });
+    await answerChatRequest("conv-1", true, c);
+    expect(c.rpc).toHaveBeenCalledWith("chat_request_answer_v1", { p_conversation: "conv-1", p_accept: true });
+    const page = read("src/pages/PrivateChat/PrivateChat.jsx");
+    expect(page).toContain('r.request_state === "pending"');
+    expect(page).toContain("inbox-requests");
+    expect(page).toContain("answerRequest");
   });
 });

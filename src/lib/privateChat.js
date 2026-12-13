@@ -85,8 +85,35 @@ async function rpc(name, args, client = supabase) {
 export const chatBootstrap = (client) => rpc("chat_bootstrap_v2", undefined, client);
 export const acceptChatTerms = (client) => rpc("chat_accept_terms_v2", { p_version: CHAT_TERMS_VERSION }, client);
 export const fetchChatContacts = (cursor = null, client) => rpc("chat_contacts_v3", cursor ? { p_after_kind: cursor.kind, p_after_id: cursor.user_id } : {}, client);
-export const fetchChatInbox = (cursor = null, client, search = "") => rpc("chat_inbox_v3", {p_search:normalizeSearchUsername(search),...(cursor ? { p_before_at: cursor.last_message_at, p_before_id: cursor.id } : {})}, client);
-export const fetchChatThread = async (id, client) => (await rpc("chat_inbox_v3", { p_only: id }, client))?.[0] || null;
+// chat_inbox_v4 adds peer_role, the other person's role, so a row never
+// describes the reader with the conversation's kind. v3 is still the answer
+// when the migration is not live yet, so the web build can ship first.
+async function inboxRpc(args, client) {
+  // v6 adds the request state, v5 my read position, v4 the peer role, v3 is what an older server
+  // has. Each step down only happens when the newer function is not there.
+  let lastError;
+  for (const name of ["chat_inbox_v6", "chat_inbox_v5", "chat_inbox_v4", "chat_inbox_v3"]) {
+    try { return await rpc(name, args, client); }
+    catch (error) {
+      lastError = error;
+      const s = `${error?.code ?? ""} ${error?.message ?? ""}`;
+      if (!/PGRST202|42883|42P01|Could not find/i.test(s)) throw error;
+    }
+  }
+  throw lastError;
+}
+export const fetchChatInbox = (cursor = null, client, search = "") => inboxRpc({p_search:normalizeSearchUsername(search),...(cursor ? { p_before_at: cursor.last_message_at, p_before_id: cursor.id } : {})}, client);
+export const fetchChatThread = async (id, client) => (await inboxRpc({ p_only: id }, client))?.[0] || null;
+// One place for the role line under a name: the peer's role when the server
+// sends one, the conversation kind only as the fallback for an older server.
+export function chatRoleLabel(row, isEn = () => false) {
+  const role = row?.peer_role || row?.kind;
+  if (role === "support") return isEn() ? "App developer" : tx("مطور التطبيق");
+  if (role === "direct") return isEn() ? "Member" : tx("عضو");
+  return CHAT_ROLE_LABELS[role] ?? "";
+}
+// Accepting or declining a message request is the recipient's call only.
+export const answerChatRequest = (conversationId, accept, client) => rpc("chat_request_answer_v1", { p_conversation: conversationId, p_accept: !!accept }, client);
 export const startChat = (professionalId, kind, client) => rpc("chat_start_v2", { p_professional_id: professionalId, p_kind: kind }, client);
 export const markChatRead = (id, seq, client) => rpc("chat_mark_read", { p_conversation_id: id, p_through_seq: seq }, client);
 export const fetchOwnerStats = (client) => rpc("chat_owner_stats", {}, client);
@@ -110,6 +137,11 @@ export async function setChatMute(id, muted, client) {
 export async function fetchChatMuteList(client) {
   return (await rpc("chat_mute_list_v1", {}, client)) || [];
 }
+// Delete for both sides: the author removes their own message and the row leaves
+// the server for every client, so the client also writes a cache tombstone.
+export const deleteChatForAll = (conversationId, messageId, client) => rpc("chat_delete_for_all_v1", { p_conversation: conversationId, p_message: messageId }, client);
+// Search across every conversation the caller is in, newest first.
+export const searchMyMessages = (query, beforeSeq = null, client) => rpc("chat_search_mine_v1", { p_query: String(query || "").trim(), p_before_seq: beforeSeq }, client);
 export async function hideChatMessage(id, messageId, hide, client) {
   return rpc("chat_hide_message_v1", { p_conversation: id, p_message: messageId, p_hide: !!hide }, client);
 }

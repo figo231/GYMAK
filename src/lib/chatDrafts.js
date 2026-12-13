@@ -72,3 +72,13 @@ export function clearChatDraft(userId, threadId) {
   delete all[threadId];
   writeAll(userId, all);
 }
+
+/** Every thread with saved text, so the inbox can mark it. Empty text is not a draft. */
+export function listChatDrafts(userId) {
+  const out = {};
+  for (const [threadId, entry] of Object.entries(readAll(userId))) {
+    const body = typeof entry?.body === "string" ? entry.body.trim() : "";
+    if (body) out[threadId] = body;
+  }
+  return out;
+}

@@ -54,8 +54,11 @@ export default defineConfig({
         // individually precached and network-first. This is now a single-page
         // app, so a hard refresh or deep link (e.g. /exercises) while offline
         // needs to fall back to the app shell instead of failing outright.
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/download\//, /^\/ota\//, /^\/api\//, /^\/landing\.html/, /^\/privacy\.html/, /^\/welcome/],
+        // No navigateFallback: a cache-first navigation route registered here would
+        // match every navigation before the network-first rule below ever runs, and
+        // a returning browser would stay on the previous deploy's bundle. The
+        // precache is still the offline answer, through precacheFallback below.
+        navigateFallback: null,
         // Explicit (not just implied by registerType) so this holds regardless
         // of plugin defaults: a new SW takes over immediately instead of
         // sitting "waiting" until every open tab/PWA instance is closed, and
@@ -67,6 +70,24 @@ export default defineConfig({
         // All locally bundled exercise poses are core offline content.
         // Precache them during installation, including never-opened exercises.
         runtimeCaching: [
+          {
+            // Navigations ask the network first: a new deploy is picked up on the
+            // next open while online, and the precached shell answers offline
+            // after a short timeout instead of hanging on a dead connection.
+            // The paths that are not the app shell stay out of it: downloads, OTA
+            // manifests, the API, the landing page and the privacy page.
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" &&
+              ![/^\/download\//, /^\/ota\//, /^\/api\//, /^\/landing\.html/, /^\/privacy\.html/, /^\/welcome/].some((re) => re.test(url.pathname)),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "app-shell-v1",
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [0, 200] },
+              precacheFallback: { fallbackURL: "/index.html" },
+            },
+          },
           {
             urlPattern: /\/exercises\/[\w-]+\/\d\.webp$/,
             handler: "CacheFirst",

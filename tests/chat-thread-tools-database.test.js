@@ -12,10 +12,19 @@ const CHAIN = [
   "0027_ugc_terms_moderation.sql",
   "0033_care_plans.sql",
   "0037_chat_message_edits.sql",
+  "0038_chat_identity_requests.sql",
+  "0039_chat_profiles_receipts.sql",
+  "0041_chat_discovery.sql",
   "0046_chat_push_queue.sql",
+  "0053_chat_username_search.sql",
 ];
 const TOOLS = "0077_chat_thread_tools.sql";
 const REACTIONS = "0078_chat_reactions.sql";
+const INBOX = "0079_chat_inbox_peer_role.sql";
+const INBOX5 = "0080_chat_inbox_read_seq.sql";
+const DELETE_ALL = "0081_chat_delete_for_all.sql";
+const SEARCH = "0082_chat_search_mine.sql";
+const REQUESTS = "0083_chat_message_requests.sql";
 const V1 = "2026-11-22-v1", V2 = "2026-11-23-tou-v1";
 
 let db;
@@ -95,6 +104,11 @@ beforeEach(async () => {
   for (const name of ["client", "doctor", "coach", "owner", "sender", "stranger"]) await rpc(name, "chat_accept_terms_v2", [V2]);
   await db.exec(sql(TOOLS));
   await db.exec(sql(REACTIONS));
+  await db.exec(sql(INBOX));
+  await db.exec(sql(INBOX5));
+  await db.exec(sql(DELETE_ALL));
+  await db.exec(sql(SEARCH));
+  await db.exec(sql(REQUESTS));
 });
 
 describe("reply-quote on an embedded PostgreSQL engine", () => {
@@ -309,5 +323,208 @@ describe("0077 replay", () => {
     const after = await send("client", thread, "بعد الإعادة", 3, first.id);
     expect(after.reply_to).toBe(first.id);
     expect((await query("select count(*)::int n from public.chat_messages where conversation_id=$1", [thread])).at(0).n).toBe(3);
+  });
+});
+
+describe("inbox role line describes the other person", () => {
+  const inboxRow = async (user, thread, fn = "chat_inbox_v4") =>
+    (await actor(ids[user], () => query(`select * from public.${fn}(p_only=>$1)`, [thread])))[0];
+
+  it("gives the client the doctor's role and the doctor the client's role", async () => {
+    const thread = await startConversation("doctor");
+    expect((await inboxRow("client", thread)).peer_role).toBe("doctor");
+    expect((await inboxRow("doctor", thread)).peer_role).toBe("user");
+  });
+
+  it("gives the coach thread the coach's role on both sides", async () => {
+    const thread = await startConversation("coach");
+    expect((await inboxRow("client", thread)).peer_role).toBe("coach");
+    expect((await inboxRow("coach", thread)).peer_role).toBe("user");
+  });
+
+  it("labels the developer as support for the user, and the user as a plain user for the developer", async () => {
+    const thread = await rpc("client", "chat_start_v2", [ids.owner, "support"]);
+    expect((await inboxRow("client", thread)).peer_role).toBe("support");
+    expect((await inboxRow("owner", thread)).peer_role).toBe("user");
+  });
+
+  it("leaves chat_inbox_v3 exactly as it was for an installed APK", async () => {
+    const thread = await startConversation("doctor");
+    const old = await inboxRow("client", thread, "chat_inbox_v3");
+    expect(Object.keys(old)).not.toContain("peer_role");
+    expect(old.kind).toBe("doctor");
+    expect(old.peer_label).toBe("doctor");
+  });
+});
+
+describe("unread divider data", () => {
+  it("returns my own read position and leaves the older functions alone", async () => {
+    const thread = await startConversation("doctor");
+    const first = await send("client", thread, "واحد", 1);
+    await send("doctor", thread, "رد", 2);
+    const row = (await actor(ids.client, () => query("select * from public.chat_inbox_v5(p_only=>$1)", [thread])))[0];
+    expect(Number(row.my_read_seq)).toBe(0);
+    expect(Number(row.unread)).toBe(1);
+    const replySeq = Number((await query("select seq from public.chat_messages where conversation_id=$1 order by seq desc limit 1", [thread]))[0].seq);
+    await rpc("client", "chat_mark_read", [thread, replySeq]);
+    const after = (await actor(ids.client, () => query("select * from public.chat_inbox_v5(p_only=>$1)", [thread])))[0];
+    expect(Number(after.my_read_seq)).toBe(replySeq);
+    expect(Number(after.unread)).toBe(0);
+    const doctorRow = (await actor(ids.doctor, () => query("select * from public.chat_inbox_v5(p_only=>$1)", [thread])))[0];
+    expect(Number(doctorRow.my_read_seq)).toBe(0);
+    const v4 = (await actor(ids.client, () => query("select * from public.chat_inbox_v4(p_only=>$1)", [thread])))[0];
+    expect(Object.keys(v4)).not.toContain("my_read_seq");
+    expect(Object.keys(v4)).toContain("peer_role");
+  });
+});
+
+describe("delete for both sides", () => {
+  it("removes the row for everyone and leaves the quote behind", async () => {
+    const thread = await startConversation("doctor");
+    const first = await send("client", thread, "رسالة هتتشال", 1);
+    const reply = await send("doctor", thread, "رد عليها", 2, first.id);
+    await rpc("client", "chat_delete_for_all_v1", [thread, first.id]);
+    expect(await query("select 1 from public.chat_messages where id=$1", [first.id])).toHaveLength(0);
+    const other = await actor(ids.doctor, () => query("select id,body,reply_to from public.chat_messages where conversation_id=$1 order by seq", [thread]));
+    expect(other.map((r) => r.id)).toEqual([reply.id]);
+    expect(other[0].reply_to).toBeNull();
+  });
+
+  it("refuses someone who is not the author and someone outside the thread", async () => {
+    const thread = await startConversation("doctor");
+    const mine = await send("client", thread, "بتاعتي", 1);
+    await expect(rpc("doctor", "chat_delete_for_all_v1", [thread, mine.id])).rejects.toThrow(/not_author/);
+    await expect(rpc("stranger", "chat_delete_for_all_v1", [thread, mine.id])).rejects.toThrow(/invalid_delete_target/);
+    expect(await query("select 1 from public.chat_messages where id=$1", [mine.id])).toHaveLength(1);
+  });
+
+  it("deletes only the chosen row", async () => {
+    const thread = await startConversation("doctor");
+    const one = await send("client", thread, "واحد", 1);
+    const two = await send("client", thread, "اتنين", 2);
+    await rpc("client", "chat_delete_for_all_v1", [thread, one.id]);
+    const left = await query("select id from public.chat_messages where conversation_id=$1", [thread]);
+    expect(left.map((r) => r.id)).toEqual([two.id]);
+  });
+});
+
+describe("search across my conversations", () => {
+  const search = (user, q, before = null) => actor(ids[user], () => query("select * from public.chat_search_mine_v1($1,$2)", [q, before]));
+  it("finds a word in every thread the caller is in, newest first, with the other person named", async () => {
+    const doctorThread = await startConversation("doctor");
+    const coachThread = await startConversation("coach");
+    await send("client", doctorThread, "البروتين عالي النهارده", 1);
+    await send("client", coachThread, "البروتين ناقص في التمرين", 2);
+    await send("client", doctorThread, "رسالة ملهاش علاقة", 3);
+    const hits = await search("client", "البروتين");
+    expect(hits).toHaveLength(2);
+    expect(hits.map((h) => h.conversation_id)).toEqual([coachThread, doctorThread]);
+    expect(hits[1].peer_label).toBe("doctor");
+    expect(hits[0].kind).toBe("coach");
+  });
+
+  it("never shows a stranger's messages or a thread the caller is not in", async () => {
+    const thread = await startConversation("doctor");
+    await send("client", thread, "سر بيني وبين الدكتور", 1);
+    expect(await search("stranger", "سر بيني")).toHaveLength(0);
+  });
+
+  it("skips a message the caller deleted for themselves, and ignores a one-letter query", async () => {
+    const thread = await startConversation("doctor");
+    const mine = await send("client", thread, "كلمة مخصوصة للبحث", 1);
+    expect(await search("client", "مخصوصة")).toHaveLength(1);
+    await rpc("client", "chat_hide_message_v1", [thread, mine.id, true]);
+    expect(await search("client", "مخصوصة")).toHaveLength(0);
+    expect(await search("client", "م")).toHaveLength(0);
+  });
+});
+
+describe("message requests", () => {
+  const directWith = async (from, to) => {
+    await db.query("insert into public.chat_direct_links(a,b) values(least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid)) on conflict do nothing", [ids[from], ids[to]]);
+    return rpc(from, "chat_start_v2", [ids[to], "direct"]);
+  };
+
+  it("holds a brand new direct thread as a request, with no unread for the recipient", async () => {
+    const thread = await directWith("client", "stranger");
+    await send("client", thread, "أول رسالة", 1);
+    const row = await query("select request_state, requested_by from public.chat_conversations where id=$1", [thread]);
+    expect(row[0].request_state).toBe("pending");
+    expect(row[0].requested_by).toBe(ids.client);
+    const inbox = await actor(ids.stranger, () => query("select * from public.chat_inbox_v6(p_only=>$1)", [thread]));
+    expect(inbox[0].request_state).toBe("pending");
+    expect(Number(inbox[0].unread)).toBe(0);
+  });
+
+  it("leaves coach, doctor and support threads exactly as they were", async () => {
+    const coach = await startConversation("coach");
+    const doctor = await startConversation("doctor");
+    const support = await rpc("client", "chat_start_v2", [ids.owner, "support"]);
+    for (const id of [coach, doctor, support]) {
+      expect((await query("select request_state from public.chat_conversations where id=$1", [id]))[0].request_state).toBe("accepted");
+    }
+  });
+
+  it("answers only as the recipient, and only while pending", async () => {
+    const thread = await directWith("client", "stranger");
+    await expect(rpc("client", "chat_request_answer_v1", [thread, true])).rejects.toThrow(/not_recipient/);
+    expect((await rpc("stranger", "chat_request_answer_v1", [thread, true])).state).toBe("accepted");
+    expect((await query("select request_state from public.chat_conversations where id=$1", [thread]))[0].request_state).toBe("accepted");
+    await expect(rpc("stranger", "chat_request_answer_v1", [thread, true])).rejects.toThrow(/request_not_pending/);
+  });
+
+  it("declining hides it from the recipient and leaves the sender's own thread alone", async () => {
+    const thread = await directWith("client", "stranger");
+    await rpc("stranger", "chat_request_answer_v1", [thread, false]);
+    expect((await query("select request_state from public.chat_conversations where id=$1", [thread]))[0].request_state).toBe("declined");
+    expect(await actor(ids.stranger, () => query("select * from public.chat_inbox_v6(p_only=>$1)", [thread]))).toHaveLength(0);
+    const mine = await actor(ids.client, () => query("select * from public.chat_inbox_v6(p_only=>$1)", [thread]));
+    expect(mine).toHaveLength(1);
+    expect((await query("select count(*)::int n from public.chat_push_queue"))[0].n).toBe(0);
+  });
+
+  it("sends nothing to the phone while the request is pending", async () => {
+    const thread = await directWith("client", "stranger");
+    await db.exec("update chat_push_control set enabled=true");
+    await db.query("insert into push_tokens(user_id,device_id,token,language,platform,is_active,last_seen) values($1,'dev-r','tok-r','ar','android',true,now())", [ids.stranger]);
+    await send("client", thread, "رسالة جوه طلب", 1);
+    expect((await query("select count(*)::int n from public.chat_push_queue"))[0].n).toBe(1);
+    expect(await claim()).toEqual({ skipped: true });
+    expect((await query("select state from public.chat_push_queue"))[0].state).toBe("skipped");
+  });
+});
+
+describe("message request transitions with two accounts", () => {
+  const directWith = async (from, to) => {
+    await db.query("insert into public.chat_direct_links(a,b) values(least($1::uuid,$2::uuid),greatest($1::uuid,$2::uuid)) on conflict do nothing", [ids[from], ids[to]]);
+    return rpc(from, "chat_start_v2", [ids[to], "direct"]);
+  };
+  const token = () => db.query("insert into push_tokens(user_id,device_id,token,language,platform,is_active,last_seen) values($1,'dev-t','tok-t','ar','android',true,now())", [ids.stranger]);
+
+  it("suppresses a row that was queued before the decline, and a later message too", async () => {
+    const thread = await directWith("client", "stranger");
+    await db.exec("update chat_push_control set enabled=true");
+    await token();
+    await send("client", thread, "أول رسالة قبل الرفض", 1);
+    expect((await query("select count(*)::int n from public.chat_push_queue"))[0].n).toBe(1);
+    await rpc("stranger", "chat_request_answer_v1", [thread, false]);
+    expect(await claim()).toEqual({ skipped: true });
+    expect((await query("select state from public.chat_push_queue"))[0].state).toBe("skipped");
+    await send("client", thread, "رسالة بعد الرفض", 2);
+    expect(await query("select id from public.chat_push_queue where state='pending'")).toHaveLength(1);
+    expect(await claim()).toEqual({ skipped: true });
+    expect((await query("select count(*)::int n from public.chat_push_queue where state='pending'"))[0].n).toBe(0);
+  });
+
+  it("pushes normally once the recipient accepts", async () => {
+    const thread = await directWith("client", "stranger");
+    await db.exec("update chat_push_control set enabled=true");
+    await token();
+    await rpc("stranger", "chat_request_answer_v1", [thread, true]);
+    await send("client", thread, "رسالة بعد القبول", 1);
+    const payload = await claim();
+    expect(payload.skipped).toBeUndefined();
+    expect(payload.conversation_id).toBe(thread);
+    expect(payload.delivery_id).toBeTruthy();
   });
 });

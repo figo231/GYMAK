@@ -13,7 +13,10 @@ describe("landing mobile layout", () => {
     expect(mobile).toMatch(/\.phones\{[^}]*width:100%/);
     expect(mobile).toMatch(/\.phones\{[^}]*overflow:hidden/);
   });
-  it("keeps both download buttons on the stable latest APK link", () => {
-    expect(html.match(/href="\/download\/GYMAK.apk"/g)).toHaveLength(2);
+  it("keeps every download button on the stable latest APK link", () => {
+    // Top bar, hero and the closing section: the top bar used to scroll to the
+    // section instead of downloading, which read as a broken button.
+    expect(html.match(/href="\/download\/GYMAK.apk"/g)).toHaveLength(3);
+    expect(html).toContain('id="dl" href="/download/GYMAK.apk"');
   });
 });
