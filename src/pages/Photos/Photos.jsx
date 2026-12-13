@@ -4,7 +4,7 @@ import { useToast } from "../../hooks/useToast";
 import { useConfirm } from "../../hooks/useDialog";
 import { compressImageToBlob } from "../../lib/imageCompress";
 import { drawBeforeAfter, canvasToBlob } from "../../lib/share/shareCard";
-import { POSES, addPhoto, compareSet, deletePhoto, listPhotos } from "../../lib/photos/photos";
+import { POSES, addPhoto, compareSet, countOrphanPhotos, deletePhoto, listPhotos } from "../../lib/photos/photos";
 import { tx, txf } from "../../lib/i18n/tx";
 import { localISO } from "../../lib/dateKey";
 import Store from "../../lib/store/gymakStore";
@@ -35,10 +35,15 @@ export default function Photos() {
   const [view, setView] = useState(null);
   const [busy, setBusy] = useState(false);
   const [nudgeOff, setNudgeOff] = useState(() => { try { return localStorage.getItem(NUDGE_KEY) || ""; } catch { return ""; } });
+  // Photos saved on this phone before they were separated per account.
+  const [orphans, setOrphans] = useState(0);
   const camRef = useRef(null), galRef = useRef(null);
   const urls = useUrls(photos);
 
-  const refresh = useCallback(async () => { try { setPhotos(await listPhotos()); } catch { toast(tx("مقدرناش نفتح الصور على الجهاز ده.")); } }, [toast]);
+  const refresh = useCallback(async () => {
+    try { setPhotos(await listPhotos()); } catch { toast(tx("مقدرناش نفتح الصور على الجهاز ده.")); }
+    try { setOrphans(await countOrphanPhotos()); } catch { setOrphans(0); }
+  }, [toast]);
   useEffect(() => { refresh(); }, [refresh]);
   // Re-arm the one-shot photo nudge whenever the photos change (Android app only).
   useEffect(() => {
@@ -95,6 +100,13 @@ export default function Photos() {
         <div><h1>{tx("صور التقدم")}</h1><p>{photos.length ? txf(`{0} صورة على جهازك`, [photos.length]) : tx("صوّر أول صورة النهاردة")}</p></div>
         <span className="ph-lock">{tx("على جهازك بس")}</span>
       </div>
+
+      {orphans > 0 && (
+        <div className="glass ph-nudge" data-testid="photo-legacy-note">
+          <b>{txf(`فيه {0} صورة قديمة محفوظة على الجهاز`, [orphans])}</b>
+          <span>{tx("اتصورت قبل ما نفصل بيانات كل حساب. محفوظة زي ما هي، ومش ظاهرة لأي حساب، ومش هتتمسح.")}</span>
+        </div>
+      )}
 
       {nudgeDue && (
         <div className="glass ph-nudge" data-testid="photo-nudge">

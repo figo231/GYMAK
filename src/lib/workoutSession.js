@@ -1,11 +1,25 @@
 // Device-local session state. Exercise logs and this state are saved together by Store.
 export const SESSION_SCHEMA = 1;
+// Timed work (cardio) is stored as seconds in the same field as reps, so the
+// ceiling has to allow a real session instead of cutting 20 minutes to 100.
+export const MAX_TIMED_SECONDS = 7200;
+export function maxRepsFor(unit) { return unit === 'sec' ? MAX_TIMED_SECONDS : 500; }
+export function isTimed(unit) { return unit === 'sec'; }
+/** 1230 -> "20:30". Used everywhere a duration is shown or read back. */
+export function formatDuration(totalSeconds) {
+  const s = Math.max(0, Math.round(Number(totalSeconds) || 0));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return `${h ? h + ':' : ''}${mm}:${String(sec).padStart(2, '0')}`;
+}
+export function secondsToMinutes(seconds) { return Math.round(((Number(seconds) || 0) / 60) * 10) / 10; }
+export function minutesToSeconds(minutes) { const n = Number(minutes); return Number.isFinite(n) && n > 0 ? Math.round(n * 60) : 0; }
 export function createWorkoutSession({id, owner, title, exercises, now = Date.now()}) {
   if (!id || !owner || !Array.isArray(exercises) || !exercises.length) throw Error('invalid_workout_session');
   const seen = new Set();
   const rows = exercises.filter(e => e?.id && !seen.has(e.id) && seen.add(e.id)).map(e => ({
     id:e.id, name:String(e.name || e.id), sets:Math.min(20,Math.max(1,Math.floor(Number(e.sets)||3))),
-    reps:Math.min(100,Math.max(1,Math.floor(Number(e.reps)||10))), unit:e.unit||'reps', completed:[]
+    reps:Math.min(maxRepsFor(e.unit),Math.max(1,Math.floor(Number(e.reps)||10))), unit:e.unit||'reps', completed:[]
   }));
   if (!rows.length || rows.length > 40) throw Error('invalid_workout_session');
   return {schema:SESSION_SCHEMA,id,owner,title:String(title||'').slice(0,120),startedAt:now,updatedAt:now,status:'active',cursor:0,exercises:rows,restUntil:null};
@@ -40,7 +54,7 @@ export function swapWorkoutExercise(session, index, replacement, now = Date.now(
     id: replacement.id,
     name: String(replacement.name || replacement.id),
     sets: Math.min(20, Math.max(1, Math.floor(Number(replacement.sets) || row.sets))),
-    reps: Math.min(100, Math.max(1, Math.floor(Number(replacement.reps) || row.reps))),
+    reps: Math.min(maxRepsFor(replacement.unit || row.unit), Math.max(1, Math.floor(Number(replacement.reps) || row.reps))),
     unit: replacement.unit || row.unit || 'reps',
     completed: [],
   };
@@ -56,13 +70,14 @@ export function nextWorkoutSet(session,{exerciseId,requestId,weight,reps,rir=nul
     if(existing.exerciseId!==exerciseId || existing.weight!==weight || existing.reps!==reps || existing.rir!==rir) throw Error('workout_request_changed');
     return {session,duplicate:true};
   }
-  if(!Number.isFinite(weight)||weight<0||weight>1500||!Number.isInteger(reps)||reps<1||reps>500 || (rir!==null&&(!Number.isInteger(rir)||rir<0||rir>5)))throw Error('invalid_workout_set');
   const row=session.exercises[session.cursor];
   if(!row||row.id!==exerciseId||row.completed.length>=row.sets)throw Error('workout_exercise_changed');
+  // Timed work is logged in seconds; reps for everything else.
+  if(!Number.isFinite(weight)||weight<0||weight>1500||!Number.isInteger(reps)||reps<1||reps>maxRepsFor(row.unit) || (rir!==null&&(!Number.isInteger(rir)||rir<0||rir>5)))throw Error('invalid_workout_set');
   const next=JSON.parse(JSON.stringify(session));
   next.exercises[next.cursor].completed.push({requestId,exerciseId,weight,reps,rir,at:now});
   if(next.exercises[next.cursor].completed.length>=row.sets){const n=nextIncompleteIndex(next.exercises,next.cursor);if(n!==-1)next.cursor=n;}
-  const rest=restSeconds===undefined?restSecondsForReps(row.reps):restSeconds;
+  const rest=restSeconds===undefined?(isTimed(row.unit)?60:restSecondsForReps(row.reps)):restSeconds;
   next.updatedAt=now;next.restUntil=now+Math.min(600,Math.max(0,Number(rest)||0))*1000;
   return {session:next,duplicate:false};
 }
@@ -74,4 +89,18 @@ export function finishWorkoutSession(session,now=Date.now()) {
   if(!session||session.status!=='active')throw Error('workout_not_active');
   if(!workoutSummary(session).sets)throw Error('workout_empty');
   return {...session,status:'completed',finishedAt:now,updatedAt:now,restUntil:null};
+}
+
+// "اليوم اللي بعده" is offered only for a workout that was finished today and
+// only when every planned set was logged: a partial session never counts as a
+// finished day, and nothing moves on its own.
+export function nextDayEligible(session, { today, rotation, now = Date.now() } = {}) {
+  if (!session || session.status !== 'completed') return false;
+  if (!rotation || rotation.doneToday) return false;
+  if (!Array.isArray(session.exercises) || !session.exercises.length) return false;
+  if (!workoutSummary(session, now).allDone) return false;
+  if (!today) return true;
+  const d = new Date(session.startedAt);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` === today;
 }

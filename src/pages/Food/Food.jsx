@@ -53,7 +53,9 @@ export default function Food() {
   }
   function add() {
     if (!preview) return;
-    Store.logFoodEntries(preview);
+    const saved = Store.logFoodEntries(preview);
+    // A failed local write must not look like success: keep what was typed.
+    if (!saved) { toast(tx("مقدرناش نحفظ الأكل. اللي كتبته لسه موجود، راجع مساحة الجهاز وجرّب تاني.")); return; }
     setPreview(null); setText("");
     toast(tx("اتسجّل"));
   }
@@ -62,9 +64,12 @@ export default function Food() {
     const v = await prompt({ title: tx("اسم الوجبة"), label: tx("مثال: فطاري المعتاد"), inputType: "text", defaultValue: "" });
     if (v == null || !String(v).trim()) return;
     const m = Store.saveMeal(v, preview);
-    toast(m ? tx("اتحفظت الوجبة.") : tx("معرفناش نحفظ الوجبة (الحد 30 وجبة)."));
+    toast(m ? tx("اتحفظت الوجبة.") : Store.getSavedMeals().length >= 30 ? tx("معرفناش نحفظ الوجبة (الحد 30 وجبة).") : tx("معرفناش نحفظ الوجبة. راجع مساحة الجهاز وجرّب تاني."));
   }
-  function logSaved(m) { Store.logSavedMeal(m.id); toast(txf(`اتسجّل: {0}`, [m.name])); }
+  function logSaved(m) {
+    if (!Store.logSavedMeal(m.id)) { toast(tx("مقدرناش نحفظ الأكل. اللي كتبته لسه موجود، راجع مساحة الجهاز وجرّب تاني.")); return; }
+    toast(txf(`اتسجّل: {0}`, [m.name]));
+  }
   async function delSaved(m) {
     const ok = await confirm({ title: tx("تمسح الوجبة المحفوظة؟"), label: Store.foodDisplayName(m.name), confirmLabel: tx("مسح"), danger: true });
     if (ok) Store.deleteSavedMeal(m.id);
@@ -190,7 +195,7 @@ export default function Food() {
       <p className="food-foot">{tx("القيم تقريبية. اللي جنبه «جدول المعهد» مأخوذ من جداول المعهد القومي للتغذية (نسخة منقولة)، والباقي تقدير من وصفة شائعة.")} <Link to="/history">{tx("كل أيام الأكل في السجل")}</Link></p>
       <div style={{ textAlign: "center" }}><ScienceLink cardId="nni-food-tables-egypt" /></div>
       {showMacros && <MacroCalculator onClose={() => setShowMacros(false)} />}
-      {showBarcode && <BarcodeSheet onClose={() => setShowBarcode(false)} onAdd={(it) => { Store.logFoodEntries([it]); setShowBarcode(false); toast(tx("اتسجّل")); }} />}
+      {showBarcode && <BarcodeSheet onClose={() => setShowBarcode(false)} onAdd={(it) => { if (!Store.logFoodEntries([it])) { toast(tx("مقدرناش نحفظ الأكل. راجع مساحة الجهاز وجرّب تاني.")); return; } setShowBarcode(false); toast(tx("اتسجّل")); }} />}
     </>
   );
 }

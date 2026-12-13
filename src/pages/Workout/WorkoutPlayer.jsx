@@ -1,9 +1,10 @@
 import {progressionSuggestion,stalledNote} from "../../lib/workoutIntelligence";
 import {findAlternatives} from "../../lib/alternatives";
 import {useState,useEffect,useRef} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useNavigate} from 'react-router-dom';
 import Store from '../../lib/store/gymakStore';
-import {workoutSummary} from '../../lib/workoutSession';
+import {workoutSummary,nextDayEligible,isTimed,formatDuration,secondsToMinutes,minutesToSeconds} from '../../lib/workoutSession';
+import {localISO} from '../../lib/dateKey';
 import {useStoreVersion} from '../../hooks/useStoreVersion';
 import {isEn} from '../../lib/i18n/lang';
 import {dayTitleEn,programDisplay} from '../../lib/i18n/programsEn';
@@ -15,15 +16,27 @@ import './workoutPlayer.css';
 import {useWakeLock} from '../../hooks/useWakeLock';
 const text=(ar,en)=>isEn()?en:ar;
 export default function WorkoutPlayer(){
- useStoreVersion();const writing=useRef(false);const session=Store.getWorkoutSession();
+ useStoreVersion();const writing=useRef(false);const navigate=useNavigate();const session=Store.getWorkoutSession();
  const [selected,setSelected]=useState([]),[error,setError]=useState(''),[weight,setWeight]=useState(''),[reps,setReps]=useState('10'),[rir,setRir]=useState(''),[saving,setSaving]=useState(false),[confirmFinish,setConfirmFinish]=useState(false),[swapOpen,setSwapOpen]=useState(false),[now,setNow]=useState(Date.now());
  const active=Store.getActiveProgram(),days=active?Store.getProgramDays(active.id):[];
  useWakeLock(!!session);
  const current=session?.exercises[session.cursor],summary=session?workoutSummary(session,now):null;
+ const rotation=Store.getProgramRotation();
+ const nextDay=nextDayEligible(session,{today:localISO(),rotation,now});
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(t);},[]);
- useEffect(()=>{if(!current)return;const previous=Store.getLastExerciseLog(current.id);setWeight(String(previous?Store.toDisplayWeight(previous.weight):0));setReps(String(previous?.reps||current.reps));setRir('');},[current?.id,session?.id]);
+ useEffect(()=>{if(!current)return;const previous=Store.getLastExerciseLog(current.id);setWeight(String(previous?Store.toDisplayWeight(previous.weight):0));
+  // Timed work is entered in minutes; the session keeps seconds.
+  setReps(String(isTimed(current.unit)?secondsToMinutes(previous?.reps||current.reps):(previous?.reps||current.reps)));setRir('');},[current?.id,session?.id]);
  function start(title,exercises){try{Store.startWorkoutSession(title,exercises);setError('');}catch{setError(text('مقدرناش نبدأ. تأكد إنك داخل بحسابك وفي مساحة على الجهاز.','Could not start. Check your account and device storage.'));}}
- function log(){if(writing.current)return;writing.current=true;setSaving(true);try{const w=Number(weight),r=Number(reps);if(!weight.trim()||!reps.trim())throw Error('empty');Store.logWorkoutSet(session.id,current.id,crypto.randomUUID(),Store.fromDisplayWeight(w),r,rir===''?null:Number(rir));setError('');}catch{setError(text('المجموعة ماتحفظتش. راجع الوزن والعدات والمساحة وجرب تاني.','Set was not saved. Check weight, reps and device storage.'));}finally{setSaving(false);setTimeout(()=>{writing.current=false;},350);}}
+ function log(){if(writing.current)return;writing.current=true;setSaving(true);try{
+  const timed=isTimed(current.unit);
+  const r=timed?minutesToSeconds(reps):Number(reps);
+  if(!String(reps).trim()||!(r>0))throw Error('empty');
+  if(!timed&&!weight.trim())throw Error('empty');
+  const w=timed?0:Number(weight);
+  Store.logWorkoutSet(session.id,current.id,crypto.randomUUID(),Store.fromDisplayWeight(w),r,rir===''?null:Number(rir));setError('');}
+  catch{setError(text('المجموعة ماتحفظتش. راجع الوزن والعدات والمساحة وجرب تاني.','Set was not saved. Check weight, reps and device storage.'));}
+  finally{setSaving(false);setTimeout(()=>{writing.current=false;},350);}}
  function startDeload(){try{Store.startDeloadWeek();setError('');}catch{setError(text('مقدرناش نبدأ الأسبوع الخفيف. جرّب تاني.','Could not start the lighter week. Try again.'));}}
  function endDeload(){try{Store.endDeloadWeek();setError('');}catch{setError(text('مقدرناش نرجّع برنامجك. جرّب تاني.','Could not restore your normal plan. Try again.'));}}
  function finish(){try{Store.finishWorkoutSession(session.id);setConfirmFinish(false);}catch{setError(text('التمرين ماتقفلش. جرّب تاني.','Could not finish. Try again.'));}}
@@ -50,7 +63,9 @@ export default function WorkoutPlayer(){
     <button type="button" onClick={endDeload}>{text('رجّع برنامجي العادي','Back to my normal plan')}</button>
   </section>}
   {!session||session.status!=='active'?<>
-   {session?.status==='completed'&&<section className="wp-summary"><p>{text('تمرينك اتحفظ','Workout saved')}</p><h2>{summary.sets} {text('مجموعة','sets')}</h2><span>{summary.exercises} {text('تمارين','exercises')} · {summary.minutes} {text('دقيقة','minutes')}</span><p>{text('كل مجموعة موجودة في سجلك. شغل كويس.','Every set is in your history. Good work.')}</p><Link to="/history">{text('شوف سجل التمرين','View history')}</Link></section>}
+   {session?.status==='completed'&&<section className="wp-summary"><p>{text('تمرينك اتحفظ','Workout saved')}</p><h2>{summary.sets} {text('مجموعة','sets')}</h2><span>{summary.exercises} {text('تمارين','exercises')} · {summary.minutes} {text('دقيقة','minutes')}</span><p>{text('كل مجموعة موجودة في سجلك. شغل كويس.','Every set is in your history. Good work.')}</p><Link to="/history">{text('شوف سجل التمرين','View history')}</Link>
+    {nextDay?<button type="button" className="wp-primary" onClick={()=>{try{Store.finishProgramDay();navigate('/exercises');}catch{setError(text('مقدرناش ننقل لليوم اللي بعده. جرّب تاني.','Could not move to the next day. Try again.'));}}}>{text('اليوم اللي بعده','Next day')} ←</button>:rotation?.doneToday?<p className="wp-muted">{text('يومك في البرنامج اتحسب خلاص النهارده.','Today’s program day is already marked done.')}</p>:!summary.allDone?<p className="wp-muted">{text('تمرين جزئي: اليوم مش بيتحسب خلص. كمّل المجموعات لو عايز اليوم يتحسب.','Partial session: the day is not counted as done. Finish the sets if you want it counted.')}</p>:<p className="wp-muted">{text('التمرين ده مش بتاع النهارده، فمش بننقلك ليوم تاني لوحدنا.','This session was not today, so nothing moves on its own.')}</p>}
+   </section>}
    <p className="wp-eyebrow">{text('خطوة بخطوة، من غير تشتيت','ONE SET AT A TIME')}</p><h2>{text('يلا نبدأ تمرينك','Start your workout')}</h2><p className="wp-muted">{text('هنمشي تمرين تمرين. كل مجموعة بتتحفظ فورًا، ولو قفلت تقدر تكمل من مكانك.','Follow your exercises. Each set saves right away, and you can resume after closing.')}</p>
    {days.length>0&&<section><h3>{programDisplay(active).name}</h3><div className="wp-day-list">{days.map((d,i)=><button type="button" key={i} onClick={()=>start(d.title,d.exercises)} disabled={!d.exercises.length}><span className="wp-day-number">{i+1}</span><span><b>{dayTitleEn(d.title)}</b><small>{d.exercises.length} {text('تمارين','exercises')}</small></span><span>←</span></button>)}</div></section>}
    <details className="wp-custom"><summary>{text('كوّن تمرينك من المكتبة','Build your own workout')}</summary><div className="wp-selection">{all.map(e=><label key={e.id}><input type="checkbox" checked={selected.includes(e.id)} disabled={!selected.includes(e.id)&&selected.length>=12} onChange={()=>setSelected(a=>a.includes(e.id)?a.filter(x=>x!==e.id):[...a,e.id])}/>{e.name}</label>)}</div><button type="button" className="wp-primary" disabled={!selected.length} onClick={()=>start(text('تمريني','My workout'),all.filter(e=>selected.includes(e.id)))}>{text('ابدأ التمرين','Start workout')} ({selected.length})</button></details>
@@ -76,7 +91,8 @@ export default function WorkoutPlayer(){
       <button type="button" className="wp-primary" onClick={startDeload}>{text('ابدأ أسبوع خفيف','Start a lighter week')}</button>
       <small>{text('نفس التمارين، ومجموعات أقل حوالي 40% لمدة أسبوع، وبعدها ترجع زي ما كنت. تقدر ترجّعه في أي وقت.','Same exercises, about 40% fewer sets for a week, then you go back to where you were. You can undo it any time.')}</small>
     </div>}
-    <div className="wp-fields"><label>{text('الوزن','Weight')} ({Store.unitLabel()})<input inputMode="decimal" type="number" min="0" step="0.5" value={weight} onChange={e=>setWeight(e.target.value)}/></label><label>{current.unit==='sec'?text('ثواني','Seconds'):text('العدات','Reps')}<input inputMode="numeric" type="number" min="1" step="1" value={reps} onChange={e=>setReps(e.target.value)}/></label></div>
+    {isTimed(current.unit)&&<p className="wp-muted">{text('المدة المستهدفة','Target time')} <b dir="ltr">{formatDuration(current.reps)}</b> · {text('اكتب الدقايق، وتقدر تكتب نص دقيقة (0.5).','Enter minutes; halves like 0.5 are fine.')}</p>}
+    <div className="wp-fields">{!isTimed(current.unit)&&<label>{text('الوزن','Weight')} ({Store.unitLabel()})<input inputMode="decimal" type="number" min="0" step="0.5" value={weight} onChange={e=>setWeight(e.target.value)}/></label>}<label>{isTimed(current.unit)?text('الدقايق','Minutes'):text('العدات','Reps')}<input inputMode="decimal" type="number" min={isTimed(current.unit)?'0.5':'1'} step={isTimed(current.unit)?'0.5':'1'} value={reps} onChange={e=>setReps(e.target.value)}/></label></div>
     <label className="wp-rir">{text('كان فاضلك كام عدة؟ (اختياري)','Reps left in reserve? (optional)')}<select value={rir} onChange={e=>setRir(e.target.value)}><option value="">{text('مش متأكد','Not sure')}</option>{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n}{n===5?'+':''}</option>)}</select></label>
     <button type="button" className="wp-primary" disabled={saving} onClick={log}>{text('✓ سجل المجموعة','✓ Log set')} {current.completed.length+1}</button>
    </>}

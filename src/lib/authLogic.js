@@ -20,6 +20,11 @@ export function passwordStrength(pw) {
 
 // Supabase answers a sign-up for an already-registered email with a fake user
 // that has no identities (when email confirmation is on). That is NOT a new account.
+// A signup that already carries a session (email confirmation off) means the
+// person is signed in: go straight to the app instead of the "check your email" screen.
+export function signupLandsIn(res) {
+  return !!(res && !res.error && !res.duplicate && res.data && res.data.session && res.data.session.user);
+}
 export function isDuplicateSignup(data) {
   const u = data && data.user;
   return !!u && Array.isArray(u.identities) && u.identities.length === 0;

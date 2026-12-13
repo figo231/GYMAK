@@ -3,7 +3,7 @@ import {GOAL_MODES,kcalPerKg,applyCalorieFloor} from "../goalModes";
 import {guidedTargetFor,getActiveOwner} from "../guidedTarget";
 import {exerciseLogId,exerciseLogKey,validLogId} from "../sync/exerciseLogIdentity";
 import {LIMITS} from "../sync/validate";
-import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel} from "../workoutSession";
+import {createWorkoutSession,nextWorkoutSet,finishWorkoutSession,selectWorkoutExercise as selectWorkoutExerciseModel,swapWorkoutExercise as swapWorkoutExerciseModel,maxRepsFor} from "../workoutSession";
 import { GYM_EXPANSION_MORE } from "../content/gymExpansionMore";
 import {GYM_EXPANSION} from "../content/gymExpansion";
 /* =========================================================
@@ -1497,7 +1497,7 @@ let ownerView = false;
       if(localStorage.getItem('gymak_local_data_owner_v1')!==owner)throw Error('session_changed');
       const session=payload?.session;
       if(!session||session.owner!==owner||session.schema!==1||!['active','completed'].includes(session.status)||!Array.isArray(session.exercises)||!session.exercises.length||session.exercises.length>40||!Number.isInteger(session.cursor)||session.cursor<0||session.cursor>=session.exercises.length||session.exercises.some(e=>!e||typeof e.id!=='string'||!Number.isInteger(e.sets)||e.sets<1||e.sets>20||!Array.isArray(e.completed)||e.completed.length>e.sets))throw Error('invalid_workout_revision');
-      if(typeof session.id!=='string'||typeof session.title!=='string'||!Number.isFinite(session.startedAt)||!Number.isFinite(session.updatedAt)||!Number.isFinite(session.restUntil??0)||new Set(session.exercises.map(e=>e.id)).size!==session.exercises.length||session.exercises.some(e=>typeof e.name!=='string'||!Number.isInteger(e.reps)||e.reps<1||e.reps>500||e.completed.some(c=>!c||typeof c.requestId!=='string'||c.exerciseId!==e.id||!Number.isFinite(c.at)||!Number.isFinite(c.weight)||c.weight<0||c.weight>1500||!Number.isInteger(c.reps)||c.reps<1||c.reps>500||(c.rir!==null&&(!Number.isInteger(c.rir)||c.rir<0||c.rir>5)))))throw Error('invalid_workout_revision');
+      if(typeof session.id!=='string'||typeof session.title!=='string'||!Number.isFinite(session.startedAt)||!Number.isFinite(session.updatedAt)||!Number.isFinite(session.restUntil??0)||new Set(session.exercises.map(e=>e.id)).size!==session.exercises.length||session.exercises.some(e=>typeof e.name!=='string'||!Number.isInteger(e.reps)||e.reps<1||e.reps>maxRepsFor(e.unit)||e.completed.some(c=>!c||typeof c.requestId!=='string'||c.exerciseId!==e.id||!Number.isFinite(c.at)||!Number.isFinite(c.weight)||c.weight<0||c.weight>1500||!Number.isInteger(c.reps)||c.reps<1||c.reps>maxRepsFor(e.unit)||(c.rir!==null&&(!Number.isInteger(c.rir)||c.rir<0||c.rir>5)))))throw Error('invalid_workout_revision');
       const current=this.getWorkoutSession();if(current?.status==='active'&&JSON.stringify(current)!==JSON.stringify(session))throw Error('active_workout_preserved');
       const s=JSON.parse(JSON.stringify(load()));if(!payload.logs||typeof payload.logs!=='object'||Array.isArray(payload.logs))throw Error('invalid_workout_revision');
       for(const [id,logs] of Object.entries(payload.logs)){
@@ -1754,7 +1754,9 @@ let ownerView = false;
       dayEntry.totalProtein = Math.round((dayEntry.totalProtein + totals.protein) * 10) / 10;
       dayEntry.totalCarbs = Math.round((dayEntry.totalCarbs + totals.carbs) * 10) / 10;
       dayEntry.totalFat = Math.round((dayEntry.totalFat + totals.fat) * 10) / 10;
-      save(s);
+      // Nothing is reported as logged unless the write actually landed: the
+      // caller keeps the user's text and says the save failed instead.
+      if (!save(s)) return null;
       return dayEntry;
     },
 
@@ -1780,7 +1782,7 @@ let ownerView = false;
       if (s.savedMeals.length >= 30) return null;
       const meal = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, items: items.map((it) => ({ name: String(it.name), grams: Number(it.grams) || 0, kcal: Number(it.kcal) || 0, protein: Number(it.protein) || 0, carbs: Number(it.carbs) || 0, fat: Number(it.fat) || 0 })) };
       s.savedMeals.push(meal);
-      save(s);
+      if (!save(s)) return null;
       return meal;
     },
     deleteSavedMeal(id) {
@@ -2127,7 +2129,9 @@ let ownerView = false;
         for (const eid of ids) {
           const p = d?.plan?.[eid];
           if (p && Number.isFinite(Number(p.sets)) && Number.isFinite(Number(p.reps))) {
-            plan[eid] = { sets: Math.max(1, Math.min(20, Math.round(Number(p.sets)))), reps: Math.max(1, Math.min(100, Math.round(Number(p.reps)))) };
+            // Timed exercises keep their duration in seconds, so their ceiling is not 100 reps.
+            const timed = (s.exercises.find((e) => e.id === eid) || {}).unit === "sec";
+            plan[eid] = { sets: Math.max(1, Math.min(20, Math.round(Number(p.sets)))), reps: Math.max(1, Math.min(timed ? 7200 : 100, Math.round(Number(p.reps)))) };
           }
         }
         return { title, exerciseIds: ids, plan };

@@ -13,3 +13,8 @@
 .pb-pick.on{background:var(--accent-soft,rgba(249,115,22,.14))}
 .pb-error{color:#ff6b6b;font-size:12.5px;font-weight:700;margin:8px 0 0}
 .pb-cancel{border:0;background:none;color:var(--text-dim,#9aa);font:inherit;font-weight:700;padding:10px;width:100%;cursor:pointer}
+.pb-ex{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;width:100%;padding:8px;border-radius:12px;border:1px solid var(--border-soft,rgba(120,120,120,.28))}
+.pb-ex-name{flex:1 1 100%;font-size:13px;font-weight:800}
+.pb-ex-num{display:flex;flex-direction:column;gap:2px;font-size:10.5px;font-weight:700;color:var(--text-secondary,#9aa);width:74px}
+.pb-ex-num .pb-input{margin-top:0;padding:6px 8px;text-align:center}
+.pb-x[disabled]{opacity:.35;cursor:default}

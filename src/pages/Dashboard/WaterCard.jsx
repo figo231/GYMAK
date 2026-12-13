@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addWater, getWater, lastDays, setWaterGoal, setWaterTotal, STEP } from "../../lib/water/water";
+import { addWater, dayKey, getWater, lastDays, setWaterGoal, setWaterTotal, STEP } from "../../lib/water/water";
 import { usePrompt } from "../../hooks/useDialog";
 import { buzz } from "../../lib/haptics";
 import { useToast } from "../../hooks/useToast";
@@ -10,7 +10,12 @@ export default function WaterCard() {
   const toast = useToast();
   const [, setTick] = useState(0);
   const refresh = () => setTick((t) => t + 1);
-  const { ml, goal } = getWater();
+  // The card edits the day you pick: today, or yesterday when you forgot to log.
+  const [sel, setSel] = useState("today");
+  const todayKey = dayKey();
+  const yesterdayKey = dayKey(new Date(Date.now() - 86400000));
+  const date = sel === "yesterday" ? yesterdayKey : todayKey;
+  const { ml, goal } = getWater(date);
   const days = lastDays(7);
   const pct = Math.min(100, Math.round((ml / goal) * 100));
   const liters = (v) => String(Number((v / 1000).toFixed(2)));
@@ -23,17 +28,17 @@ export default function WaterCard() {
     persist(()=>setWaterGoal(v));
   }
   async function editTotal() {
-    const v = await promptAsync({ title: tx("إجمالي مياه النهارده (مللي):"), inputType: "number", defaultValue: ml });
+    const v = await promptAsync({ title: sel === "yesterday" ? tx("إجمالي مياه امبارح (مللي):") : tx("إجمالي مياه النهارده (مللي):"), inputType: "number", defaultValue: ml });
     if (v === null || v === undefined || v === "") return;
     if (!(Math.round(Number(v))>=0&&Math.round(Number(v))<=10000)) { toast(tx("اكتب كمية بين 0 و 10000 مل.")); return; }
-    persist(()=>setWaterTotal(v));
+    persist(()=>setWaterTotal(v, date));
   }
   async function addCustom() {
     const v = await promptAsync({ title: tx("كمية المياه (مللي):"), inputType: "number", defaultValue: "" });
     if (v === null || v === undefined || v === "") return;
     const n = Math.round(Number(v));
     if (!(n >= 1 && n <= 5000)) { toast(tx("اكتب كمية بين 1 و 5000 مل.")); return; }
-    if(persist(()=>addWater(n)))buzz(10);
+    if(persist(()=>addWater(n,date)))buzz(10);
   }
   const AR_DAYS = [tx("الأحد"), tx("الاتنين"), tx("التلات"), tx("الأربع"), tx("الخميس"), tx("الجمعة"), tx("السبت")];
   const dayName = (iso) => AR_DAYS[new Date(iso + "T00:00:00").getDay()];
@@ -41,18 +46,23 @@ export default function WaterCard() {
   return (
     <div className="glass" style={{ padding: 16 }} data-testid="water-card">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <div style={{ fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", gap: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#0ea5e9"><path d="M12 2.5c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6.300 6-10.500Z" /></svg>{tx("المياه النهاردة")}</div>
+        <div style={{ fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", gap: 6 }}><svg width="16" height="16" viewBox="0 0 24 24" fill="#0ea5e9"><path d="M12 2.5c3.5 4.2 6 7.3 6 10.5a6 6 0 0 1-12 0c0-3.2 2.5-6.300 6-10.500Z" /></svg>{sel === "yesterday" ? tx("المياه امبارح") : tx("المياه النهاردة")}</div>
         <button type="button" onClick={editGoal} aria-label={txf(`غيّر هدف المياه، حاليًا {0} لتر`, [liters(goal)])} style={{ background: "none", border: "none", color: "inherit", opacity: 0.7, fontSize: 12, cursor: "pointer" }}>
           {liters(ml)} / {liters(goal)} {tx("لتر")}
         </button>
+      </div>
+      <div role="group" aria-label={tx("اختار اليوم")} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+        {[["today", tx("النهارده")], ["yesterday", tx("امبارح")]].map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={sel === k} onClick={() => setSel(k)} style={{ flex: 1, padding: "6px 0", borderRadius: 10, border: "1px solid var(--border-soft)", background: sel === k ? "var(--accent-soft, rgba(249,115,22,.14))" : "none", color: "inherit", fontWeight: 800, fontSize: 12, cursor: "pointer" }}>{label}</button>
+        ))}
       </div>
       <div style={{ height: 10, borderRadius: 10, background: "rgba(128,128,128,.2)", overflow: "hidden" }}>
         <div style={{ width: `${pct}%`, height: "100%", background: "linear-gradient(90deg,#38bdf8,#0ea5e9)", transition: "width .3s" }} />
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-        <button type="button" style={btn} onClick={() => { persist(()=>addWater(-STEP)); }} aria-label={txf(`شيل {0} مل`, [STEP])}>−{STEP} {tx("مل")}</button>
-        <button type="button" style={btn} onClick={() => { if(persist(()=>addWater(STEP)))buzz(10); }}>+{STEP} {tx("مل")}</button>
-        <button type="button" style={btn} onClick={() => { if(persist(()=>addWater(500)))buzz(10); }}>{tx("+500 مل")}</button>
+        <button type="button" style={btn} onClick={() => { persist(()=>addWater(-STEP,date)); }} aria-label={txf(`شيل {0} مل`, [STEP])}>−{STEP} {tx("مل")}</button>
+        <button type="button" style={btn} onClick={() => { if(persist(()=>addWater(STEP,date)))buzz(10); }}>+{STEP} {tx("مل")}</button>
+        <button type="button" style={btn} onClick={() => { if(persist(()=>addWater(500,date)))buzz(10); }}>{tx("+500 مل")}</button>
         <button type="button" style={btn} onClick={addCustom} aria-label={tx("كمية تانية")}>{tx("أكتر")}</button>
         <button type="button" style={btn} onClick={editTotal} aria-label={tx("عدّل إجمالي اليوم")}>✎</button>
       </div>

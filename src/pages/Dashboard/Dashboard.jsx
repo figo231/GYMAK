@@ -125,17 +125,28 @@ export default function Dashboard() {
   const waterPct = Math.min(100, Math.round((water.ml / water.goal) * 100));
   const doneCount = todayList.filter((x) => x.done).length;
   const awayDays = daysSinceLastWorkout(Store.getRawStateForSync().workoutDays);
+  // One tap starts the whole session in workout mode. An open session is
+  // resumed instead of starting a second one, and nothing opens an exercise page.
+  const startSession = (title, exercises) => {
+    try {
+      const open = Store.getWorkoutSession();
+      if (open?.status === "active") { navigate("/workout"); return; }
+      Store.startWorkoutSession(title, exercises);
+      refresh();
+      navigate("/workout");
+    } catch {
+      toast(tx("مقدرناش نبدأ التمرين. راجع مساحة الجهاز وجرّب تاني."));
+    }
+  };
   const startQuick10 = () => {
     const picked = pickQuickWorkout(Store.getExercises(), Store.getTodayKey(), 3);
     if (!picked.length) { toast(tx("ضيف تمارين الأول من صفحة التمارين.")); return; }
     Store.addManyToTodayPlan(picked.map((e) => e.id));
-    refresh();
-    navigate(`/exercise/${encodeURIComponent(picked[0].id)}`);
+    startSession(tx("تمرين سريع"), picked);
   };
   const startSuggested = () => {
     Store.addManyToTodayPlan(hero.exercises.map((e) => e.id));
-    refresh();
-    navigate(`/exercise/${encodeURIComponent(hero.exercises[0].id)}`);
+    startSession(dayTitleEn(hero.title), hero.exercises);
   };
 
   return (

@@ -4,7 +4,7 @@ const m=vi.hoisted(()=>({signup:vi.fn(),resend:vi.fn()}));
 vi.mock('../src/lib/reviewBuild',()=>({REVIEW_BACKEND_GATED:false}));
 vi.mock('../src/hooks/useAuth',()=>({useAuth:()=>({signUp:m.signup,resendConfirmation:m.resend,isConfigured:true})}));
 vi.mock('../src/hooks/useI18n',()=>({useI18n:()=>({lang:'en'})}));
-vi.mock('react-router-dom',()=>({useNavigate:()=>vi.fn(),Link:({children})=>createElement('span',null,children)}));
+vi.mock('react-router-dom',()=>({useNavigate:()=>vi.fn(),useLocation:()=>({pathname:'/auth/register',search:'',hash:'',state:null}),Link:({children})=>createElement('span',null,children)}));
 vi.mock('../src/components/IdentityFields',()=>({default:({onChange})=>createElement('button',{type:'button',id:'fixture',onClick:()=>onChange({name:'Fixture Person',gender:'male',username:'fixture',age:'25'})},'fixture')}));
 import Register from '../src/pages/Auth/Register';
 let el,root;beforeEach(()=>{globalThis.IS_REACT_ACT_ENVIRONMENT=true;m.signup.mockReset();m.resend.mockReset();el=document.createElement('div');document.body.append(el);root=createRoot(el)});afterEach(()=>{act(()=>root.unmount());el.remove()});

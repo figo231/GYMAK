@@ -6,15 +6,18 @@ import { tx, txf } from "../../lib/i18n/tx";
 import {identityText,validateIdentity} from "../../lib/accountIdentity";
 import { useRef, useState } from "react";
 import { markTermsPending } from "../../lib/termsPending";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { translateAuthError, signupFailureMessage } from "../../lib/authErrors";
-import { MIN_PASSWORD, normalizeEmail, validEmail } from "../../lib/authLogic";
+import { MIN_PASSWORD, normalizeEmail, signupLandsIn, validEmail } from "../../lib/authLogic";
 import { AuthField, AuthError, AuthNotice, AuthStatus, PasswordMeter, Spinner, useCooldown } from "./AuthShell";
 
 export default function Register() {
   const { signUp, resendConfirmation, isConfigured } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Where to go back to once there is a real session (the page that sent them here).
+  const from = location.state?.from;
   const {lang}=useI18n();const it=identityText[lang==='en'?'en':'ar'];
   const [identity,setIdentity]=useState({name:"",gender:"",username:"",age:""});
   const [email, setEmail] = useState("");
@@ -49,6 +52,9 @@ export default function Register() {
     if (res.error) { setError(signupFailureMessage(res.error,res.detail)); return; }
     if (res.duplicate) { setDuplicate(true); setError(tx("الإيميل ده مسجل قبل كده.")); return; }
     try { markTermsPending(mail); } catch { /* storage unavailable: acceptance is still asked later where required */ }
+    // With email confirmation off, signup already returns a live session:
+    // go straight in, back to the page that asked for an account.
+    if (signupLandsIn(res)) { navigate(typeof from === "string" && from.startsWith("/") ? from : "/", { replace: true }); return; }
     setEmail(mail);
     setSent(true);
     startWait(60);

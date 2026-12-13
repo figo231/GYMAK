@@ -7,10 +7,13 @@ export const setTrainingUser=id=>{if(activeUser===id)return;activeUser=id;header
 function assertActive(userId){if(activeUser&&activeUser!==userId)throw Error('session_changed');}
 function acceptGeneration(id,generation){localStorage.setItem(GENERATION+id,generation);if(id===activeUser)headerGeneration=generation;}
 export function trainingFetch(input,init={}){const headers=new Headers(init.headers||{});if(activeUser)headers.set('x-gymak-training-generation',headerGeneration);return fetch(input,{...init,headers});}
-async function deletePhotos(){if(typeof indexedDB==='undefined')return;await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase('gymak_photos_v1');r.onsuccess=resolve;r.onerror=()=>reject(Error('photo_cleanup_failed'));r.onblocked=()=>reject(Error('photo_cleanup_blocked'));});}
+async function deletePhotos(owner){if(typeof indexedDB==='undefined')return;
+ // One account's reset never removes another account's photos from the same phone.
+ if(owner){const {clearPhotos}=await import('./photos/photos');await clearPhotos(owner);return;}
+ await new Promise((resolve,reject)=>{const r=indexedDB.deleteDatabase('gymak_photos_v1');r.onsuccess=resolve;r.onerror=()=>reject(Error('photo_cleanup_failed'));r.onblocked=()=>reject(Error('photo_cleanup_blocked'));});}
 export async function clearTrainingLocally(assertUser=()=>{}){
- assertUser();await deletePhotos();assertUser();
  const owner=activeUser||localStorage.getItem('gymak_local_data_owner_v1');
+ assertUser();await deletePhotos(owner);assertUser();
  if(owner){
   const keys=['gymak_meal_planner_v1:','gymak_draft_outbox_v1:','gymak_private_draft_ack_v1:'].map(k=>k+owner);
   const saved=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]).filter(([,v])=>v!==null));

@@ -13,6 +13,8 @@ const listeners=new Set();
 let flow;
 export function getOtaState(){return uiState;}
 export function continueOtaInBackground(){flow?.continueInBackground();}
+// "نزّله بعدين": stop before the bundle download starts.
+export function downloadOtaLater(){flow?.downloadLater();}
 export function subscribeOta(listener){listeners.add(listener);return()=>listeners.delete(listener);}
 function publish(state){uiState=state;listeners.forEach(fn=>fn());}
 let started=false;
