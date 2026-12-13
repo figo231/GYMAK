@@ -241,25 +241,66 @@ export async function pullWorkoutDays(userId,canApply=()=>true,applyRemote=fn=>f
 
 // ---------------------------------------------------------------------------
 // exercise_favorites (one row per user, last-write-wins by updated_ms).
-// Never fatal: if the table is missing or the call fails, the rest of the sync
-// cycle must still succeed, so errors are swallowed here (favourites stay local).
+// The same row also carries hidden_ids: the exercises the user hid from their
+// library (restorable, never a delete). One row means the two lists can never
+// drift apart. Never fatal: if the table is missing or the call fails, the rest
+// of the sync cycle must still succeed, so errors are swallowed here (the
+// lists stay local).
 // ---------------------------------------------------------------------------
+const FAV_COLUMNS = "exercise_ids,hidden_ids,updated_ms";
+const FAV_COLUMNS_LEGACY = "exercise_ids,updated_ms";
+
+// The hidden_ids column ships with migration 0084. Until that migration runs on
+// a database, the queries fall back to the older shape so favourites keep
+// syncing exactly as before.
+function missingHiddenColumn(error) {
+  const code = String(error?.code || "");
+  return code === "42703" || code === "PGRST204" || /hidden_ids/i.test(String(error?.message || ""));
+}
+
+function validHiddenIds(list) {
+  return Array.isArray(list) && list.length <= 500
+    && list.every((x) => typeof x === "string" && x.length > 0 && x.length <= 120);
+}
+
 function validFavRow(r) {
   return r && Array.isArray(r.exercise_ids) && r.exercise_ids.length <= 500
     && r.exercise_ids.every((x) => typeof x === "string" && x.length > 0 && x.length <= 120)
+    && (r.hidden_ids === undefined || r.hidden_ids === null || validHiddenIds(r.hidden_ids))
     && Number.isFinite(Number(r.updated_ms));
+}
+
+// Reads the row with the hidden list, then once more without it on an older
+// database. Returns the row (or null) and whether hidden_ids came back.
+async function readFavRow(userId, columns) {
+  const { data, error } = await supabase.from("exercise_favorites").select(columns).eq("user_id", userId).maybeSingle();
+  return { data, error };
 }
 
 export async function pushFavorites(userId) {
   try {
     const local = Store.getFavoritesMeta();
-    const { data, error } = await supabase.from("exercise_favorites").select("updated_ms").eq("user_id", userId).maybeSingle();
+    const hidden = Store.getHiddenMeta();
+    // One updated_ms for the row: whichever list changed last wins the row.
+    const localMs = Math.max(local.updatedMs || 0, hidden.updatedMs || 0);
+    let { data, error } = await readFavRow(userId, "hidden_ids,updated_ms");
+    let withHidden = true;
+    if (error && missingHiddenColumn(error)) {
+      withHidden = false;
+      ({ data, error } = await readFavRow(userId, "updated_ms"));
+    }
     if (error) throw error;
     const remoteMs = data ? Number(data.updated_ms) : 0;
-    if (local.updatedMs <= remoteMs) return { dropped: 0 }; // remote is same or newer, pull handles it
-    const { error: e2 } = await supabase.from("exercise_favorites").upsert({
-      user_id: userId, exercise_ids: local.ids, updated_ms: local.updatedMs, updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id" });
+    if (localMs <= remoteMs) return { dropped: 0 }; // remote is same or newer, pull handles it
+    const row = {
+      user_id: userId, exercise_ids: local.ids, updated_ms: localMs, updated_at: new Date().toISOString(),
+    };
+    if (withHidden) row.hidden_ids = hidden.ids;
+    let { error: e2 } = await supabase.from("exercise_favorites").upsert(row, { onConflict: "user_id" });
+    if (e2 && withHidden && missingHiddenColumn(e2)) {
+      delete row.hidden_ids;
+      ({ error: e2 } = await supabase.from("exercise_favorites").upsert(row, { onConflict: "user_id" }));
+    }
     if (e2) throw e2;
   } catch (e) {
     console.warn("favorites push skipped", e && e.message);
@@ -269,11 +310,13 @@ export async function pushFavorites(userId) {
 
 export async function pullFavorites(userId,canApply=()=>true,applyRemote=fn=>fn()) {
   try {
-    const { data, error } = await supabase.from("exercise_favorites").select("exercise_ids,updated_ms").eq("user_id", userId).maybeSingle();
+    let { data, error } = await readFavRow(userId, FAV_COLUMNS);
+    if (error && missingHiddenColumn(error)) ({ data, error } = await readFavRow(userId, FAV_COLUMNS_LEGACY));
     if (error) throw error;
     if (!data) return { dropped: 0 };
     if (!validFavRow(data)) return { dropped: 1 };
-    if(canApply())applyRemote(()=>Store.mergeFavoritesFromRemote(data.exercise_ids, Number(data.updated_ms)));
+    const hiddenIds = Array.isArray(data.hidden_ids) ? data.hidden_ids : null;
+    if(canApply())applyRemote(()=>Store.mergeFavoritesFromRemote(data.exercise_ids, Number(data.updated_ms), hiddenIds));
   } catch (e) {
     console.warn("favorites pull skipped", e && e.message);
   }

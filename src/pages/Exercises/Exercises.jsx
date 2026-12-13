@@ -17,24 +17,9 @@ import { equipmentEn, difficultyEn, muscleEn } from "../../lib/i18n/maps";
 import { getFavs, toggleFav } from "../../lib/exerciseFavs";
 import { saveExerciseMedia, deleteExerciseMedia } from "../../lib/exerciseMedia";
 import { tx, txf } from "../../lib/i18n/tx";
-import { isGluteExercise, GLUTES_FILTER, REGION_NOTE } from "../../lib/content/womenRegions43";
+import { isGluteExercise, REGION_NOTE } from "../../lib/content/womenRegions43";
+import { SORTS, muscleFilters } from "./exerciseFilters";
 
-const FILTERS = [
-  { m: "all", label: tx("الكل") },
-  { m: "chest", color: "var(--muscle-chest)", label: tx("صدر") },
-  { m: "back", color: "var(--muscle-back)", label: tx("ظهر") },
-  { m: "shoulders", color: "var(--muscle-shoulders)", label: tx("أكتاف") },
-  { m: "legs", color: "var(--muscle-legs)", label: tx("أرجل") },
-  { m: "arms", color: "var(--muscle-arms)", label: tx("ذراعين") },
-  { m: "core", color: "var(--muscle-core)", label: tx("بطن") },
-  { m: "cardio", color: "#f59e0b", label: isEn() ? "Cardio" : "كارديو" },
-];
-
-const SORTS = [
-  { k: "default", label: tx("الترتيب الأصلي") },
-  { k: "alpha", label: tx("أبجدي") },
-  { k: "recent", label: tx("آخر تمرين") },
-];
 
 function lastDate(id) {
   const l = Store.getLastExerciseLog(id);
@@ -77,13 +62,24 @@ export default function Exercises() {
     () => (activeProgram ? Store.getProgramExerciseIds(activeProgram.id) : null),
     [activeProgram, version]
   );
+  // Hidden exercises: kept out of the library list, but still shown (marked
+  // «مخفي») inside a program that calls for them, and restorable from «المخفي».
+  const hiddenSet = useMemo(() => new Set(Store.getHiddenExerciseIds()), [version]);
+  const hiddenProgramExtras = useMemo(() => {
+    if (!programExerciseIds || !hiddenSet.size) return [];
+    return Store.getHiddenExercises().filter((ex) => programExerciseIds.has(ex.id));
+  }, [programExerciseIds, hiddenSet]);
 
   // With a program active, show only its exercises plus the user's own,
   // unless they ask for the whole library.
   const scopedList = useMemo(() => {
     if (effectiveScope === "all" || !activeProgram || !programExerciseIds) return all;
-    return all.filter((ex) => ex.custom || programExerciseIds.has(ex.id));
-  }, [all, effectiveScope, activeProgram, programExerciseIds]);
+    const own = all.filter((ex) => ex.custom || programExerciseIds.has(ex.id));
+    // A program's own exercise keeps working while hidden: show it here instead
+    // of leaving the program with a gap the user never asked for.
+    const missing = hiddenProgramExtras.filter((ex) => !own.some((o) => o.id === ex.id));
+    return missing.length ? [...own, ...missing] : own;
+  }, [all, effectiveScope, activeProgram, programExerciseIds, hiddenProgramExtras]);
 
   const hays = useMemo(() => {
     const m = new Map();
@@ -226,7 +222,7 @@ export default function Exercises() {
         </div>
 
         {!dayMode && <div className="filters" role="group" aria-label={tx("العضلة")}>
-          {(isFemale ? [...FILTERS.slice(0, 5), { m: GLUTES_FILTER.m, color: GLUTES_FILTER.color, label: isEn() ? GLUTES_FILTER.en : GLUTES_FILTER.ar }, ...FILTERS.slice(5)] : FILTERS).map((f) => (
+          {muscleFilters(isFemale).map((f) => (
             <button
               type="button"
               key={f.m}
@@ -262,6 +258,14 @@ export default function Exercises() {
           <span>{tx("فلاتر وترتيب")}</span>
           {activeFilterCount > 0 && <span className="count-dot">{activeFilterCount}</span>}
         </button>
+        <Link to="/exercises/picker" className="chip chip-btn" style={{ textDecoration: "none" }}>
+          <span>{tx("اختار تمارينك")}</span>
+        </Link>
+        {hiddenSet.size > 0 && (
+          <Link to="/exercises/hidden" className="chip chip-btn" style={{ textDecoration: "none" }}>
+            <span>{tx("المخفي")} ({hiddenSet.size})</span>
+          </Link>
+        )}
         <button type="button" className={"chip chip-btn" + (favOnly ? " active" : "")} aria-pressed={favOnly} onClick={() => setFavOnly((v) => !v)}>
           <span>{tx("⭐ المفضلة")}</span>
         </button>
@@ -350,13 +354,14 @@ export default function Exercises() {
                     onToggleFav={(id) => setFavs(toggleFav(id))}
                     inToday={todayIds.has(ex.id)}
                     onToggleToday={(id) => { Store.toggleTodayPlan(id); refresh(); }}
+                    hidden={hiddenSet.has(ex.id)}
                     onDeleted={refresh}
                   />
                 ))}</div>}
               </section>
             );
           })}
-          <div className="ex-help">{tx("اضغط مطوّل على أي تمرين لحذفه، أو افتحه واحذفه من جوا.")}</div>
+          <div className="ex-help">{tx("اضغط مطوّل على أي تمرين لحذفه، أو افتحه واحذفه من جوا. عايز تشيله من غير حذف؟ اضغط «اختار تمارينك».")}</div>
         </>
       )}
 

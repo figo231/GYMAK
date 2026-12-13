@@ -59,6 +59,9 @@ let ownerView = false;
       workoutDays: [],
       bestStreak: 0,
       exercises: SEED_EXERCISES.slice(),
+      // Exercises this user hid from their own library (restorable, never deleted).
+      // Same shape as `favorites` and synced on the same row.
+      hiddenExercises: { ids: [], updatedMs: 0 },
       prHistory: [], // {exerciseId, exerciseName, weight, prevWeight, date}
       activeProgramId: null,
       cheatDays: [], // ISO dates: free days that don't break the streak
@@ -163,6 +166,8 @@ let ownerView = false;
   // benefit of more sets inside ONE session flattens out, so extra volume is better
   // placed on another day of the week than stacked into one session.
   const PROGRAM_DAY_LIMITS = { maxExercises: 6, maxSets: 22, maxPerMuscleMultiDay: 3, maxLegsExercises: 5 };
+  // Same cap as favourites: one list per user on one row, small enough to sync.
+  const HIDDEN_LIMIT = 500;
 
   const PROGRAMS = [
     ...WOMEN_PROGRAMS,
@@ -951,19 +956,27 @@ let ownerView = false;
     },
 
     // ===== Exercise catalog =====
-    getExercises() {
+    // By default this is the library the user chose to see: hidden exercises are
+    // left out. Pass { includeHidden: true } where a hidden exercise still has to
+    // resolve (a program that calls for it, a running workout, a detail page).
+    getExercises(opts) {
+      const includeHidden = !!(opts && opts.includeHidden);
       const st = load();
       const gender = st.profile && st.profile.gender;
       // Building the visible library means merging, filtering and normalising every
       // exercise, which costs about 20ms. Every screen that lists exercises asked for
       // it again, so the result is memoised per state version and per language, and
       // each caller still gets its own copy of the records, exactly as before.
-      const key = `${stateVersion}|${isEn() ? "en" : "ar"}|${ownerView ? 1 : 0}|${gender || ""}`;
+      const key = `${stateVersion}|${isEn() ? "en" : "ar"}|${ownerView ? 1 : 0}|${gender || ""}|${includeHidden ? 1 : 0}`;
       if (exercisesCache.key === key) return exercisesCache.list.map((e) => ({ ...e }));
+      // The user's own hidden list. Hiding is a preference about what they see,
+      // never a delete: the record stays in state, in programs and in history.
+      const hidden = includeHidden ? null : new Set(this.getHiddenExerciseIds());
       // Gender-tagged built-ins (only: "female") are hidden from everyone else,
       // History remains stored independently of discovery visibility.
       const list = mergeExercises(st.exercises || SEED_EXERCISES.slice())
         .filter((e) => e.custom || ownerView || (gender === "female" ? this.isWomenExercise(e) : e.only !== "female"))
+        .filter((e) => !hidden || !hidden.has(e.id))
         .map(normalizeExercise);
       exercisesCache = { key, list };
       return list.map((e) => ({ ...e }));
@@ -973,8 +986,9 @@ let ownerView = false;
       return e.only === "female" || Object.entries(PROGRAM_TEMPLATES).filter(([id])=>id==="glutes-tone"||WOMEN_PROGRAMS.some(p=>p.id===id)||CARDIO_PROGRAMS_44.some(p=>p.id===id)).some(([,days])=>days.some(d=>d.exerciseIds.includes(e.id)));
     },
 
+    // A hidden exercise still has a page: programs and running workouts link to it.
     getExerciseById(id) {
-      const list = this.getExercises();
+      const list = this.getExercises({ includeHidden: true });
       return list.find((e) => e.id === id) || null;
     },
 
@@ -999,6 +1013,10 @@ let ownerView = false;
         localMedia: localMedia === "image" || localMedia === "video" ? localMedia : null,
       };
       s.exercises.push(ex);
+      // Adding back an exercise they had hidden puts it in view again.
+      if (s.hiddenExercises && Array.isArray(s.hiddenExercises.ids) && s.hiddenExercises.ids.includes(ex.id)) {
+        s.hiddenExercises = { ids: s.hiddenExercises.ids.filter((x) => x !== ex.id), updatedMs: Date.now() };
+      }
       save(s);
       return ex;
     },
@@ -1022,13 +1040,60 @@ let ownerView = false;
       return !has;
     },
     // Remote wins only when it is strictly newer than local.
-    mergeFavoritesFromRemote(ids, updatedMs) {
+    // hiddenIds travels on the same row, so a newer row carries both lists.
+    mergeFavoritesFromRemote(ids, updatedMs, hiddenIds) {
       const s = load();
       const localMs = s.favorites && Number.isFinite(s.favorites.updatedMs) ? s.favorites.updatedMs : 0;
       if (!(updatedMs > localMs)) return false;
       s.favorites = { ids: ids.slice(0, 500), updatedMs };
+      // A row written before the hidden list existed has no hidden_ids: keep
+      // whatever this device already had instead of wiping it.
+      if (Array.isArray(hiddenIds)) s.hiddenExercises = { ids: hiddenIds.slice(0, HIDDEN_LIMIT), updatedMs };
       save(s);
       return true;
+    },
+
+    // ===== Hidden exercises (per user, synced on the favourites row) =====
+    // "Hidden" means "don't show this in my library". It is not a delete: the
+    // exercise stays in state, programs keep working, and «المخفي» restores it.
+    // Keep this apart from deletedExerciseIds, which tombstones a removal.
+    getHiddenExerciseIds() {
+      const h = load().hiddenExercises;
+      return h && Array.isArray(h.ids) ? h.ids.slice() : [];
+    },
+    getHiddenMeta() {
+      const h = load().hiddenExercises;
+      return { ids: h && Array.isArray(h.ids) ? h.ids.slice() : [], updatedMs: h && Number.isFinite(h.updatedMs) ? h.updatedMs : 0 };
+    },
+    isExerciseHidden(id) {
+      return this.getHiddenExerciseIds().includes(id);
+    },
+    setExerciseHidden(id, hidden = true) {
+      if (typeof id !== "string" || !id || id.length > 120) return false;
+      const s = load();
+      const cur = s.hiddenExercises && Array.isArray(s.hiddenExercises.ids) ? s.hiddenExercises.ids : [];
+      const want = !!hidden;
+      if (cur.includes(id) === want) return want;
+      s.hiddenExercises = {
+        ids: want ? cur.concat(id).slice(-HIDDEN_LIMIT) : cur.filter((x) => x !== id),
+        updatedMs: Date.now(),
+      };
+      if (!save(s)) throw Error("hidden_save_failed");
+      return want;
+    },
+    // The hidden exercises as full records, for the «المخفي» screen.
+    getHiddenExercises() {
+      const hidden = new Set(this.getHiddenExerciseIds());
+      if (!hidden.size) return [];
+      return this.getExercises({ includeHidden: true }).filter((e) => hidden.has(e.id));
+    },
+    restoreAllHiddenExercises() {
+      const s = load();
+      if (!s.hiddenExercises || !Array.isArray(s.hiddenExercises.ids) || !s.hiddenExercises.ids.length) return 0;
+      const count = s.hiddenExercises.ids.length;
+      s.hiddenExercises = { ids: [], updatedMs: Date.now() };
+      if (!save(s)) throw Error("hidden_save_failed");
+      return count;
     },
 
     // ===== Today's list (device-local) =====
@@ -1141,6 +1206,10 @@ let ownerView = false;
       deleteExerciseMedia(id); // device-local photo/video of a custom exercise, if any
       if (!s.deletedExerciseIds) s.deletedExerciseIds = [];
       if (!s.deletedExerciseIds.includes(id)) s.deletedExerciseIds.push(id);
+      // A deleted exercise has nothing left to hide; drop the stale hidden entry.
+      if (s.hiddenExercises && Array.isArray(s.hiddenExercises.ids) && s.hiddenExercises.ids.includes(id)) {
+        s.hiddenExercises = { ids: s.hiddenExercises.ids.filter((x) => x !== id), updatedMs: Date.now() };
+      }
       save(s);
     },
 
@@ -1385,7 +1454,7 @@ let ownerView = false;
       if(!owner)throw Error('sign_in_required');
       const s=load();
       if(s.workoutSession?.status==='active')throw Error('workout_already_active');
-      const allowed=new Map(this.getExercises().map(e=>[e.id,e]));
+      const allowed=new Map(this.getExercises({includeHidden:true}).map(e=>[e.id,e]));
       // The day the person tapped is the plan: keep its sets and reps
       // (a program day's own numbers, or a deload week's lighter ones)
       // and only fall back to the library default when it has none.
@@ -1406,7 +1475,7 @@ let ownerView = false;
     },
     swapWorkoutExercise(sessionId,index,exerciseId){
       const current=this.getWorkoutSession();if(!current||current.id!==sessionId||current.status!=='active')throw Error('workout_session_changed');
-      const allowed=new Map(this.getExercises().map(e=>[e.id,e]));
+      const allowed=new Map(this.getExercises({includeHidden:true}).map(e=>[e.id,e]));
       const replacement=allowed.get(exerciseId);
       if(!replacement)throw Error('workout_exercise_unknown');
       const next=swapWorkoutExerciseModel(current,index,replacement);
@@ -2013,7 +2082,7 @@ let ownerView = false;
       // with gender-tagged content filtered the same way the rest of the app filters
       // it. Using the visible list also keeps the answer stable, because applying a
       // program only ever adds exercises that were already visible.
-      const all = this.getExercises();
+      const all = this.getExercises({includeHidden:true});
       return base.map((day) => adaptDay(day, all, equipment));
     },
 
@@ -2491,7 +2560,7 @@ let ownerView = false;
     resetTrainingData() {
       const old=load(), fresh=defaultState();
       fresh.profile={...old.profile,level:1,xp:0,xpNext:500};delete fresh.profile.xpDay;
-      for(const key of ['exercises','favorites','savedMeals','settings','deletedExerciseIds'])if(old[key]!==undefined)fresh[key]=old[key];
+      for(const key of ['exercises','favorites','hiddenExercises','savedMeals','settings','deletedExerciseIds'])if(old[key]!==undefined)fresh[key]=old[key];
       if(!save(fresh))throw Error('local_cleanup_failed');
       return fresh;
     },

@@ -13,6 +13,8 @@ const ChatProfile = lazy(() => import("./pages/Profile/ChatProfile"));
 const Dashboard = lazy(() => import("./pages/Dashboard/Dashboard"));
 
 const Exercises = lazy(() => import("./pages/Exercises/Exercises"));
+const ExercisePicker = lazy(() => import("./pages/Exercises/ExercisePicker"));
+const HiddenExercises = lazy(() => import("./pages/Exercises/HiddenExercises"));
 const Stats = lazy(() => import("./pages/Stats/Stats"));
 const Profile = lazy(() => import("./pages/Profile/Profile"));
 const ExerciseDetail = lazy(() => import("./pages/ExerciseDetail/ExerciseDetail"));
@@ -20,6 +22,7 @@ const Measurements = lazy(() => import("./pages/Measurements/Measurements"));
 const Achievements = lazy(() => import("./pages/Achievements/Achievements"));
 const Photos = lazy(() => import("./pages/Photos/Photos"));
 const Programs = lazy(() => import("./pages/Programs/Programs"));
+const StarterSetup = lazy(() => import("./pages/Programs/StarterSetup"));
 const History = lazy(() => import("./pages/History/History"));
 const AiCoach = lazy(() => import("./pages/AiCoach/AiCoach"));
 
@@ -68,6 +71,8 @@ export const router = createBrowserRouter([
       { path: "/", element: <Dashboard /> },
       { path: "/training", element: <Navigate to="/exercises" replace /> },
       { path: "/exercises", element: <Exercises /> },
+      { path: "/exercises/picker", element: <ExercisePicker /> },
+      { path: "/exercises/hidden", element: <HiddenExercises /> },
       { path: "/stats", element: <Stats /> },
       { path: "/profile", element: <Profile /> },
       { path: "/food", element: <OtaRouteReady><Food /></OtaRouteReady> },
@@ -96,6 +101,7 @@ export const router = createBrowserRouter([
       { path: "/photos", element: <Photos /> },
       { path: "/supersets", element: <Supersets /> },
       { path: "/programs", element: <Programs /> },
+      { path: "/programs/setup", element: <StarterSetup /> },
     ],
   },
   {

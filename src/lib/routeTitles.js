@@ -7,6 +7,7 @@ const TITLES = {
   "/supplements": "المكملات", "/meal-plan": "نظامك الغذائي", "/food-swaps": "بدائل الأكل", "/weekly-check-in": "المتابعة الأسبوعية",
   "/notifications": "الإشعارات", "/backups": "النسخ الاحتياطي", "/contact": "تواصل معانا", "/professionals": "المدربين والدكاترة",
   "/supersets": "السوبرسيت", "/tour": "جولة في التطبيق", "/account": "الحساب",
+  "/exercises/picker": "اختار تمارينك", "/exercises/hidden": "المخفي", "/programs/setup": "برنامج البداية",
 };
 export function titleForPath(pathname) {
   const key = String(pathname || "/").replace(/\/+$/, "") || "/";

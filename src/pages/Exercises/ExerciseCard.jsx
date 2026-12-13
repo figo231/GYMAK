@@ -9,7 +9,7 @@ import { isEn } from "../../lib/i18n/lang";
 import { equipmentEn, difficultyEn } from "../../lib/i18n/maps";
 import { tx, txf } from "../../lib/i18n/tx";
 
-export default function ExerciseCard({ ex, meta, fav, onToggleFav, inToday, onToggleToday, onDeleted }) {
+export default function ExerciseCard({ ex, meta, fav, onToggleFav, inToday, onToggleToday, onDeleted, hidden, onToggleHidden }) {
   const navigate = useNavigate();
   const confirmAsync = useConfirm();
   const { lang } = useI18n();
@@ -70,6 +70,12 @@ export default function ExerciseCard({ ex, meta, fav, onToggleFav, inToday, onTo
     onToggleFav?.(ex.id);
   }
 
+  function onHiddenTap(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    onToggleHidden?.(ex.id, !hidden);
+  }
+
   return (
     <a
       href={`/exercise/${encodeURIComponent(ex.id)}`}
@@ -89,6 +95,7 @@ export default function ExerciseCard({ ex, meta, fav, onToggleFav, inToday, onTo
         <p className="ex-name">{ex.name}</p>
         <div className="ex-tags">
           <span className="badge primary">{ex.muscleLabel}</span>
+          {hidden && <span className="badge secondary">{tx("مخفي")}</span>}
           {ex.venue && <span className="badge secondary">{isEn() ? (ex.venue === "home" ? "Home" : "Gym") : (ex.venue === "home" ? "البيت" : "الجيم")}</span>}
           {ex.equipment && <span className="badge secondary">{isEn() ? equipmentEn(ex.equipment) : ex.equipment}</span>}
           {ex.difficulty && (
@@ -126,6 +133,20 @@ export default function ExerciseCard({ ex, meta, fav, onToggleFav, inToday, onTo
             ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
             : <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>}
         </button>
+        {onToggleHidden && (
+          <button
+            type="button"
+            className={"ex-act-btn ex-hide-btn" + (hidden ? " on" : "")}
+            aria-label={hidden ? txf(`رجّع {0} لمكتبتك`, [ex.name]) : txf(`شيل {0} من مكتبتك من غير حذف`, [ex.name])}
+            aria-pressed={!!hidden}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={onHiddenTap}
+          >
+            {hidden
+              ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="2.6" /></svg>
+              : <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3 3.6M6.3 7.9A16.7 16.7 0 0 0 2 12s3.6 6.5 10 6.5a10 10 0 0 0 4.2-.9" /><path d="M9.9 10a3 3 0 0 0 4.2 4.2" /></svg>}
+          </button>
+        )}
       </div>
     </a>
   );

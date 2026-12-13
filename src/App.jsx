@@ -4,6 +4,7 @@ import PrivateAgePrompt from './components/PrivateAgePrompt';
 import NativeReminderLifecycle from "./components/NativeReminderLifecycle";
 import AnnouncementNotice from "./components/AnnouncementNotice";
 import NotificationAsk from "./components/NotificationAsk";
+import StarterSetupAsk from "./components/StarterSetupAsk";
 import StorageFullNotice from "./components/StorageFullNotice";
 import ForegroundPushBanner from "./components/ForegroundPushBanner";
 import ChatPushRouter from "./components/ChatPushRouter";
@@ -111,6 +112,7 @@ export default function App() {
                 {!showSplash && !locked && onboarded && <><CompleteIdentityPrompt key={"identity"} /><PrivateAgePrompt key={"private-age"}/></>}
                 {!showSplash && !locked && onboarded && <AnnouncementNotice />}
                 {!showSplash && !locked && onboarded && <NotificationAsk />}
+                {!showSplash && !locked && onboarded && <StarterSetupAsk />}
                 <StorageFullNotice />
                 <RestTimer />
                 <Celebration />
