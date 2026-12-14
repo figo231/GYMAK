@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OwnerPushTapPlugin.class);
         registerPlugin(GymakShortcutPlugin.class);
         registerPlugin(GymakWidgetPlugin.class);
+        registerPlugin(VoiceNotePlugin.class);
         super.onCreate(state);
         OwnerPushTapPlugin.record(this,getIntent());
         GymakShortcutPlugin.record(this,getIntent());

@@ -781,4 +781,5 @@ export const EN_EXTRA = {
   "كان {0} قبل كده. الرقم بيتحسب على أعلى وزن شلته في مجموعة.": "It was {0} before. The number counts the heaviest weight you lifted in a set.",
   "أقل عضلة اشتغلت: {0} ({1} مجموعة)": "Least trained muscle: {0} ({1} sets)",
   "الهدف {0} مجموعات أسبوعيًا للعضلة. الفرق {1} مجموعة.": "The target is {0} sets a week per muscle. That is {1} sets off.",
+  "فويس نوت": "Voice note",
 };

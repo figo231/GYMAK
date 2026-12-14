@@ -59,6 +59,7 @@
          permission prompt (PushNotifications.requestPermissions()) to have
          any effect — without this, FCM messages are silently not shown. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Redraw the home-screen widget after a reboot; nothing else uses it. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>
