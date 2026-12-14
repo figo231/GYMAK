@@ -676,6 +676,7 @@ function Thread({ id, userId }) {
         <button role="menuitem" type="button" disabled={blockBusy} onClick={()=>{setHeadMenu(false);void toggleBlock();}}>{blockedByMe?tx("إلغاء الحظر"):tx("حظر")}</button>
         <button role="menuitem" type="button" onClick={()=>{setHeadMenu(false);setReport({kind:"user"});}}>{tx("إبلاغ")}</button>
         <button role="menuitem" type="button" onClick={()=>{setHeadMenu(false);void load();}} disabled={busy}>{tx("تحديث")}</button>
+        <button role="menuitem" type="button" aria-expanded={showTools} onClick={()=>{setHeadMenu(false);setShowTools(x=>!x);}}>{tx("أدوات المحادثة")}</button>
       </div>}
     </header>
     {showTools && <aside className="pc-chat-tools">

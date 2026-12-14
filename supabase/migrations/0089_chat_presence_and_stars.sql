@@ -10,7 +10,7 @@ alter table public.profiles add column if not exists last_seen_at timestamptz;
 -- DEFAULT VISIBILITY - the owner picks one and only this line changes.
 --   variant A (default true):  last seen is visible until a member turns it off.
 --   variant B (default false): nobody's last seen is visible until they turn it on.
--- This file is variant A. Variant B is supabase/migrations/alt/0089_last_seen_default_hidden.sql
+-- This file is variant A. Variant B is supabase/migration-variants/0089_last_seen_default_hidden.sql
 -- (identical file, this one line says false). Apply exactly one of the two.
 alter table public.profiles add column if not exists last_seen_visible boolean not null default true;
 

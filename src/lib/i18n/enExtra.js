@@ -803,4 +803,9 @@ export const EN_EXTRA = {
   "لسه مفيش رسايل مميزة بنجمة.": "No starred messages yet.",
   "اتميزت بنجمة.": "Starred.",
   "النجمة اتشالت.": "Star removed.",
+  "عرض الملف": "View profile",
+  "كتم الإشعارات": "Mute notifications",
+  "ايموجي": "Emoji",
+  "أرفق": "Attach",
+  "الصورة بتتبعت من نفس جهازك، والسيرفر بيشيل نسخته بعد ما الطرف التاني يستلمها. مش E2EE.": "The photo is sent from your own device, and the server copy is deleted after the other person receives it. This is not E2EE.",
 };
