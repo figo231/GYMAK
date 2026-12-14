@@ -807,5 +807,10 @@ export const EN_EXTRA = {
   "كتم الإشعارات": "Mute notifications",
   "ايموجي": "Emoji",
   "أرفق": "Attach",
+  "إغلاق البحث": "Close search",
+  "ابحث في المحادثة": "Search in chat",
+  "النتيجة اللي قبل": "Previous match",
+  "النتيجة اللي بعد": "Next match",
+  "النزول لآخر رسالة": "Jump to latest message",
   "الصورة بتتبعت من نفس جهازك، والسيرفر بيشيل نسخته بعد ما الطرف التاني يستلمها. مش E2EE.": "The photo is sent from your own device, and the server copy is deleted after the other person receives it. This is not E2EE.",
 };

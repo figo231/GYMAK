@@ -335,7 +335,7 @@ function Thread({ id, userId }) {
   const [actionMessage,setActionMessage]=useState(null);
   const [forwarding,setForwarding]=useState(null),[forwardRows,setForwardRows]=useState([]),[forwardBusy,setForwardBusy]=useState(false),[forwardErr,setForwardErr]=useState("");
   const [forwardQuery,setForwardQuery]=useState("");
-  const [headMenu,setHeadMenu]=useState(false),[attachOpen,setAttachOpen]=useState(false),[emojiOpen,setEmojiOpen]=useState(false),[emojiTab,setEmojiTab]=useState("faces"),[peerPresence,setPeerPresence]=useState(null),[starred,setStarred]=useState(()=>new Set()),[starredRows,setStarredRows]=useState([]),[starredOpen,setStarredOpen]=useState(false);
+  const [headMenu,setHeadMenu]=useState(false),[searchOpen,setSearchOpen]=useState(false),[searchQ,setSearchQ]=useState(""),[searchAt,setSearchAt]=useState(0),[atBottom,setAtBottom]=useState(true);const scrollBox=useRef(null),[attachOpen,setAttachOpen]=useState(false),[emojiOpen,setEmojiOpen]=useState(false),[emojiTab,setEmojiTab]=useState("faces"),[peerPresence,setPeerPresence]=useState(null),[starred,setStarred]=useState(()=>new Set()),[starredRows,setStarredRows]=useState([]),[starredOpen,setStarredOpen]=useState(false);
   const [confirmDelete,setConfirmDelete]=useState(null); const [deleteBusy,setDeleteBusy]=useState(false);
   const [receipt,setReceipt]=useState(null);const [identityVersion,setIdentityVersion]=useState(0);
   const [photo,setPhoto]=useState(null),[photoBusy,setPhotoBusy]=useState(false),[photoAgree,setPhotoAgree]=useState(false),[photoError,setPhotoError]=useState("");
@@ -589,6 +589,19 @@ function Thread({ id, userId }) {
     if (Date.now() - seen < 120000) return tx("متصل الآن");
     return `${tx("آخر ظهور")} ${new Date(seen).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`;
   })();
+  // In-chat search: WhatsApp puts the field in the header and steps through
+  // matches. This searches the messages already loaded on the device.
+  const searchNeedle = searchQ.trim().toLowerCase();
+  const searchHits = searchNeedle ? rows.filter((m) => String(m.body || "").toLowerCase().includes(searchNeedle)) : [];
+  const searchHit = searchHits.length ? searchHits[Math.min(searchAt, searchHits.length - 1)] : null;
+  function stepSearch(step) {
+    if (!searchHits.length) return;
+    const next = (Math.min(searchAt, searchHits.length - 1) + step + searchHits.length) % searchHits.length;
+    setSearchAt(next);
+    jumpToMessage(searchHits[next].id);
+  }
+  function openSearch() { setSearchOpen(true); setHeadMenu(false); setSearchAt(0); }
+  function closeSearch() { setSearchOpen(false); setSearchQ(""); setSearchAt(0); }
   const lastSeenAt = (rows.length?rows[rows.length-1].created_at:null)||thread?.last_message_at||null;
   const shownForwardRows = forwardRows.filter((r) => !forwardQuery.trim() || String(r.peer_label||"").toLowerCase().includes(forwardQuery.trim().toLowerCase()));
   async function deleteForAll(m) {
@@ -663,14 +676,21 @@ function Thread({ id, userId }) {
   const dividerAt = newMessagesIndex(shown, thread?.my_read_seq);
   const rendered = dividerAt < 0 ? shown : [...shown.slice(0, dividerAt), { kind: "divider", id: "unread-divider", at: null }, ...shown.slice(dividerAt)];
   return <div className="pc-conversation">
-    <header className="pc-chat-header">
+    <header className={"pc-chat-header"+(searchOpen?" searching":"")}>
+      {searchOpen ? <>
+        <button type="button" className="pc-icon-button pc-chat-back" aria-label={tx("إغلاق البحث")} onClick={closeSearch}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <input className="pc-head-search" autoFocus value={searchQ} onChange={e=>{setSearchQ(e.target.value);setSearchAt(0);}} placeholder={tx("ابحث في المحادثة")} aria-label={tx("ابحث في المحادثة")}/>
+        <span className="pc-head-search-count" dir="ltr">{searchHits.length?`${Math.min(searchAt,searchHits.length-1)+1}/${searchHits.length}`:"0/0"}</span>
+        <button type="button" className="pc-icon-button" aria-label={tx("النتيجة اللي قبل")} disabled={!searchHits.length} onClick={()=>stepSearch(-1)}><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+        <button type="button" className="pc-icon-button" aria-label={tx("النتيجة اللي بعد")} disabled={!searchHits.length} onClick={()=>stepSearch(1)}><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      </> : <>
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
       <Link to={`/chat-profile/${thread?.peer_id}`} aria-label={isEn()?"Open profile":"افتح الملف الشخصي"}><ChatAvatar identityVersion={identityVersion} className="pc-chat-avatar" userId={thread?.peer_id} label={thread?.peer_label} developer={thread?.is_developer}/></Link>
       <button type="button" className="pc-star-open" aria-label={tx("الرسايل المميزة بنجمة")} onClick={()=>setStarredOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{presenceLine&&<span className="pc-last-msg"> · {presenceLine}</span>}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
       <button className="pc-icon-button" type="button" aria-label={tx("خيارات المحادثة")} aria-expanded={headMenu} onClick={()=>setHeadMenu(x=>!x)}><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
       {headMenu&&<div className="pc-head-menu" role="menu">
         <Link role="menuitem" to={`/chat-profile/${thread?.peer_id}`} onClick={()=>setHeadMenu(false)}>{tx("عرض الملف")}</Link>
-        <button role="menuitem" type="button" onClick={()=>{setHeadMenu(false);setShowSearch(true);setShowAppointments(false);setShowPlan(false);setShowHistory(false);}}>{tx("بحث")}</button>
+        <button role="menuitem" type="button" onClick={openSearch}>{tx("بحث")}</button>
         <button role="menuitem" type="button" aria-pressed={muted} disabled={muteBusy} onClick={()=>{setHeadMenu(false);void toggleMute();}}>{muted?tx("إلغاء كتم الإشعارات"):tx("كتم الإشعارات")}</button>
         <button role="menuitem" type="button" onClick={()=>{setHeadMenu(false);setStarredOpen(true);}}>{tx("الرسايل المميزة بنجمة")}</button>
         <button role="menuitem" type="button" disabled={blockBusy} onClick={()=>{setHeadMenu(false);void toggleBlock();}}>{blockedByMe?tx("إلغاء الحظر"):tx("حظر")}</button>
@@ -678,6 +698,7 @@ function Thread({ id, userId }) {
         <button role="menuitem" type="button" onClick={()=>{setHeadMenu(false);void load();}} disabled={busy}>{tx("تحديث")}</button>
         <button role="menuitem" type="button" aria-expanded={showTools} onClick={()=>{setHeadMenu(false);setShowTools(x=>!x);}}>{tx("أدوات المحادثة")}</button>
       </div>}
+      </>}
     </header>
     {showTools && <aside className="pc-chat-tools">
     {thread && <div className="pc-thread-actions">
@@ -691,7 +712,7 @@ function Thread({ id, userId }) {
     </div>}
     <PrivacyNote />
     </aside>}
-    <div className="pc-chat-scroll">
+    <div className="pc-chat-scroll" ref={scrollBox} onScroll={e=>{const el=e.currentTarget;setAtBottom(el.scrollHeight-el.scrollTop-el.clientHeight<120);}}>
     {note && <p className="pc-hint" role="status">{note}</p>}
     {thread?.blocked && <p className="pc-blocked-note" role="status">{blockedByMe ? tx("حظرت المستخدم ده. الرسايل الجديدة متوقفة في الاتجاهين، والسجل القديم ظاهر للقراءة بس.") : tx("المحادثة متوقفة بسبب حظر. الرسايل القديمة ظاهرة للقراءة بس.")}</p>}
     {showHistory && thread?.kind === "coach" && <TrainingHistory key={`history-${id}`} threadId={id} writable={thread.writable} onClose={()=>{setShowHistory(false);setCareTick(x=>x+1);}}/>}
@@ -757,6 +778,7 @@ function Thread({ id, userId }) {
       })}
       <div ref={end} />
     </section>
+    {!atBottom && <button type="button" className="pc-jump-bottom" aria-label={tx("النزول لآخر رسالة")} onClick={()=>{end.current?.scrollIntoView({block:"end",behavior:"smooth"});setAtBottom(true);}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>}
     {thread && !thread.writable && !thread.blocked && <p className="pc-error" role="status">{tx("المحادثة للقراءة بس: المتابعة أو الصفة اتغيّرت. الرسايل القديمة لسه ظاهرة للطرفين.")}</p>}
     </div>
     {thread?.writable && rec && <VoiceRecorderBar startedAt={rec.startedAt} locked={rec.locked} cancelArmed={rec.cancel} onStop={stopVoice} onCancel={dropVoice} onLock={lockVoice} en={isEn()}/>}
