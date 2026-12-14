@@ -64,6 +64,7 @@ export function chatError(error) {
   if (/invalid_reply_target/.test(s)) return tx("الرسالة اللي بترد عليها مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
   if (/invalid_mute/.test(s)) return tx("تغيير الكتم متمش. جرّب تاني.");
   if (/invalid_hide_target|invalid_hide/.test(s)) return tx("الرسالة مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
+  if (/invalid_delete_thread/.test(s)) return tx("المحادثة مش متاحة. حدّث القايمة وجرب تاني.");
   if (/invalid_reaction_target/.test(s)) return tx("الرسالة مش في المحادثة دي. حدّث المحادثة وجرب تاني.");
   if (/invalid_reaction/.test(s)) return tx("الرد ده مش متاح. جرّب رمز تاني.");
   if (/chat_not_allowed|not_authenticated|not_allowed/.test(s) || error?.code === "42501") return tx("المحادثة دي مش متاحة لحسابك. راجع تسجيل الدخول والمتابعة.");
@@ -89,10 +90,11 @@ export const fetchChatContacts = (cursor = null, client) => rpc("chat_contacts_v
 // describes the reader with the conversation's kind. v3 is still the answer
 // when the migration is not live yet, so the web build can ship first.
 async function inboxRpc(args, client) {
-  // v6 adds the request state, v5 my read position, v4 the peer role, v3 is what an older server
-  // has. Each step down only happens when the newer function is not there.
+  // v7 leaves out a thread this account deleted, v6 adds the request state, v5 my read
+  // position, v4 the peer role, v3 is what an older server has. Each step down only
+  // happens when the newer function is not there.
   let lastError;
-  for (const name of ["chat_inbox_v6", "chat_inbox_v5", "chat_inbox_v4", "chat_inbox_v3"]) {
+  for (const name of ["chat_inbox_v7", "chat_inbox_v6", "chat_inbox_v5", "chat_inbox_v4", "chat_inbox_v3"]) {
     try { return await rpc(name, args, client); }
     catch (error) {
       lastError = error;
@@ -142,6 +144,11 @@ export async function fetchChatMuteList(client) {
 export const deleteChatForAll = (conversationId, messageId, client) => rpc("chat_delete_for_all_v1", { p_conversation: conversationId, p_message: messageId }, client);
 // Search across every conversation the caller is in, newest first.
 export const searchMyMessages = (query, beforeSeq = null, client) => rpc("chat_search_mine_v1", { p_query: String(query || "").trim(), p_before_seq: beforeSeq }, client);
+// Delete for me: the thread leaves my inbox only. No message is deleted for
+// either side, and the next new message brings it back on its own.
+export async function deleteChatThread(id, client) {
+  return rpc("chat_thread_delete_v1", { p_conversation: id }, client);
+}
 export async function hideChatMessage(id, messageId, hide, client) {
   return rpc("chat_hide_message_v1", { p_conversation: id, p_message: messageId, p_hide: !!hide }, client);
 }

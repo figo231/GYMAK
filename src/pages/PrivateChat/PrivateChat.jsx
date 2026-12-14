@@ -20,7 +20,7 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useAuth } from "../../hooks/useAuth";
-import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, deleteChatForAll, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
+import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, deleteChatForAll, deleteChatThread, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
 import { TERMS_URL, blockChatUser, fetchMyChatBlocks, reportContent, unblockChatUser } from "../../lib/moderation";
 import ChatSearchPins, { chatToolsRpc } from "./ChatSearchPins";
 import TrainingHistory from "./TrainingHistory";
@@ -34,6 +34,7 @@ import { getNotificationPermission } from "../../lib/push/nativeReminder";
 import { readThreadCache, saveThreadCache, markDeletedForAll } from "../../lib/chatCache";
 import { fetchCareTimeline, mergeThreadItems, careCardPanel } from "../../lib/careTimeline";
 import { groupThreadItems, threadWindow, newMessagesIndex } from "../../lib/chatGroups";
+import { scheduleChatUnread } from "../../lib/chatUnread";
 
 function stamp(value) {
   try { return new Date(value).toLocaleString(appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
@@ -93,6 +94,9 @@ function Inbox() {
   const [msgHits, setMsgHits] = useState([]); const [msgBusy, setMsgBusy] = useState(false);
   const [showFind, setShowFind] = useState(false);
   const [requestBusy, setRequestBusy] = useState("");
+  // Long-press on one row opens a sheet with «امسح المحادثة» and its own confirm step.
+  const [rowSheet, setRowSheet] = useState(null); const [rowConfirm, setRowConfirm] = useState(false); const [rowBusy, setRowBusy] = useState(false);
+  const rowPress = useRef(null); const rowPressedAt = useRef(0);
   // A brand new direct thread from a stranger waits here until it is accepted.
   const requests = rows.filter((r) => r.request_state === "pending" && r.requested_by && r.requested_by !== user?.id);
   const requestIds = new Set(requests.map((r) => r.id));
@@ -103,6 +107,35 @@ function Inbox() {
     try { await answerChatRequest(id, accept); await load(); }
     catch (e) { setErr(chatError(e)); }
     finally { setRequestBusy(""); }
+  }
+  function openRowSheet(row) { setRowSheet(row); setRowConfirm(false); }
+  function closeRowSheet() { setRowSheet(null); setRowConfirm(false); }
+  function startRowPress(row, event) {
+    if (event?.button != null && event.button !== 0) return;
+    const x = event?.clientX || 0, y = event?.clientY || 0;
+    clearTimeout(rowPress.current?.timer);
+    rowPress.current = { x, y, timer: setTimeout(() => { rowPress.current = null; rowPressedAt.current = Date.now(); openRowSheet(row); }, 450) };
+  }
+  function moveRowPress(event) {
+    const current = rowPress.current;
+    if (!current) return;
+    if (Math.abs((event?.clientX || 0) - current.x) > 10 || Math.abs((event?.clientY || 0) - current.y) > 10) { clearTimeout(current.timer); rowPress.current = null; }
+  }
+  function endRowPress() { if (rowPress.current) { clearTimeout(rowPress.current.timer); rowPress.current = null; } }
+  // The tap that ends a long press must not open the thread as well.
+  function rowClick(event) { if (Date.now() - rowPressedAt.current < 700) event.preventDefault(); }
+  // Delete for me: the row leaves this inbox only, and the badge follows it.
+  async function deleteThread(row) {
+    if (rowBusy || !row) return;
+    setRowBusy(true);
+    try {
+      await deleteChatThread(row.id);
+      if (!live.current) return;
+      setRows((old) => old.filter((x) => x.id !== row.id));
+      closeRowSheet(); setErr("");
+      scheduleChatUnread(0);
+    } catch (e) { if (live.current) setErr(chatError(e)); }
+    finally { if (live.current) setRowBusy(false); }
   }
   const contactEpoch = useRef(0);
   const live = useRef(true); const request = useRef(0);
@@ -196,7 +229,9 @@ function Inbox() {
         </span>
       </div>)}
     </div>}
-    <div className="pc-list inbox-list">{listRows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}>
+    <div className="pc-list inbox-list">{listRows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}
+      onPointerDown={(e)=>startRowPress(r,e)} onPointerMove={moveRowPress} onPointerUp={endRowPress} onPointerCancel={endRowPress} onPointerLeave={endRowPress}
+      onClick={rowClick} onContextMenu={(e)=>{e.preventDefault();openRowSheet(r);}}>
       <span className="pc-avatar-wrap"><ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>{Number(r.unread)>0&&<span className="pc-unread-dot" role="img" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}/>}</span>
       <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}{mutes.includes(r.id)&&<span className="pc-muted-mark" role="img" aria-label={tx("مكتوم")} title={tx("مكتوم")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m2 2 20 20"/></svg></span>}</strong><span className="inbox-meta"><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span></span><span className="inbox-preview">{drafts[r.id]?<><strong className="pc-draft-tag">{tx("مسودة")}</strong> {drafts[r.id].slice(0,80)}</>:(r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة"))}</span><small>{chatRoleLabel(r,isEn)}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
     </Link>)}</div>
@@ -216,6 +251,11 @@ function Inbox() {
     {contactsMore && <button type="button" className="pc-small" disabled={busy || contactsBusy} onClick={moreContacts}>{tx("جهات محادثة أكتر")}</button>}
     {!busy && !contacts.length && <p className="pc-empty glass">{tx("مفيش حد متاح تبدأ معاه محادثة دلوقتي. لقبول دعوة مدربك، افتح")} <Link to="/coach">{tx("مدربيني")}</Link>.</p>}
     </details><details className="role-request-fold"><summary>{isEn()?"Apply as a coach or doctor":"طلب الانضمام كمدرب أو دكتور"}</summary><RoleRequestPanel/></details>
+    {rowSheet && <div className="pc-actions-backdrop inbox-actions-backdrop" onClick={(e)=>{if(e.target===e.currentTarget)closeRowSheet();}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات المحادثة")} onKeyDown={(e)=>{if(e.key==='Escape')closeRowSheet();if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{rowSheet.peer_label||tx("محادثة")}</h2><p className="pc-action-preview">{rowSheet.preview||tx("لسه مفيش رسائل")}</p>
+      {rowConfirm
+        ? <div className="pc-role-editor"><p>{tx("هتتشال من محادثاتك إنت بس. الطرف التاني مش هيحصله أي تغيير، ومفيش رسالة هتتمسح. لو وصلك منه رسالة جديدة، المحادثة هترجع تاني زي ما هي.")}</p><button type="button" disabled={rowBusy} onClick={()=>deleteThread(rowSheet)}>{rowBusy?tx("بيتمسح..."):tx("تأكيد")}</button><button type="button" disabled={rowBusy} onClick={()=>setRowConfirm(false)}>{tx("إلغاء")}</button></div>
+        : <button type="button" autoFocus disabled={rowBusy} onClick={()=>setRowConfirm(true)}>{tx("امسح المحادثة")}</button>}
+      {!rowConfirm && <button type="button" className="pc-action-cancel" onClick={closeRowSheet}>{tx("إلغاء")}</button>}</section></div>}
     <PrivacyNote />
   </>;
 }

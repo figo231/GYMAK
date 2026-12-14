@@ -340,14 +340,14 @@ describe("inbox role line", () => {
     expect(chatRoleLabel({}, () => false)).toBe("");
   });
 
-  it("reads the inbox from chat_inbox_v4 and keeps working when the migration is not live yet", async () => {
+  it("reads the inbox from the newest version and keeps working when a newer migration is not live yet", async () => {
     const fresh = client([{ id: "c1", peer_role: "coach" }]);
     expect(await fetchChatInbox(null, fresh)).toEqual([{ id: "c1", peer_role: "coach" }]);
-    expect(fresh.rpc.mock.calls[0][0]).toBe("chat_inbox_v6");
+    expect(fresh.rpc.mock.calls[0][0]).toBe("chat_inbox_v7");
 
-    const older = { rpc: vi.fn().mockResolvedValueOnce({ data: null, error: { code: "PGRST202", message: "Could not find the function public.chat_inbox_v6" } }).mockResolvedValueOnce({ data: [{ id: "c2" }], error: null }) };
+    const older = { rpc: vi.fn().mockResolvedValueOnce({ data: null, error: { code: "PGRST202", message: "Could not find the function public.chat_inbox_v7" } }).mockResolvedValueOnce({ data: [{ id: "c2" }], error: null }) };
     expect(await fetchChatInbox(null, older)).toEqual([{ id: "c2" }]);
-    expect(older.rpc.mock.calls[1][0]).toBe("chat_inbox_v5");
+    expect(older.rpc.mock.calls[1][0]).toBe("chat_inbox_v6");
   });
 });
 
@@ -451,9 +451,9 @@ describe("new messages divider", () => {
 
   it("walks down the inbox versions when a newer one is not deployed", async () => {
     const missing = (name) => ({ data: null, error: { code: "PGRST202", message: `Could not find the function public.${name}` } });
-    const older = { rpc: vi.fn().mockResolvedValueOnce(missing("chat_inbox_v6")).mockResolvedValueOnce(missing("chat_inbox_v5")).mockResolvedValueOnce(missing("chat_inbox_v4")).mockResolvedValueOnce({ data: [{ id: "c3" }], error: null }) };
+    const older = { rpc: vi.fn().mockResolvedValueOnce(missing("chat_inbox_v7")).mockResolvedValueOnce(missing("chat_inbox_v6")).mockResolvedValueOnce(missing("chat_inbox_v5")).mockResolvedValueOnce(missing("chat_inbox_v4")).mockResolvedValueOnce({ data: [{ id: "c3" }], error: null }) };
     expect(await fetchChatInbox(null, older)).toEqual([{ id: "c3" }]);
-    expect(older.rpc.mock.calls.map((c) => c[0])).toEqual(["chat_inbox_v6", "chat_inbox_v5", "chat_inbox_v4", "chat_inbox_v3"]);
+    expect(older.rpc.mock.calls.map((c) => c[0])).toEqual(["chat_inbox_v7", "chat_inbox_v6", "chat_inbox_v5", "chat_inbox_v4", "chat_inbox_v3"]);
   });
 });
 
