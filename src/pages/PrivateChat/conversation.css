@@ -147,10 +147,31 @@
 @keyframes pc-voice-pulse{0%,100%{opacity:.35}50%{opacity:1}}
 .pc-voice-record-time{font-variant-numeric:tabular-nums;font-size:14px}
 .pc-voice-record-left{font-size:12px;color:var(--text-dim);flex:1 1 auto}
-.pc-voice-record-cancel,.pc-voice-record-stop{font-size:13px}
+.pc-voice-record-cancel,.pc-voice-record-stop{flex:0 0 auto;font-size:13px;padding:6px 12px}
 @media (prefers-reduced-motion:reduce){.pc-voice-dot{animation:none}}
 
 /* The two voice buttons wear the composer's own orange, not the theme gradient. */
 .pc-voice-record-stop,.pc-voice-send{background:#ff791b;color:#241105;border:0}
 .pc-voice-record-stop:disabled,.pc-voice-send:disabled{opacity:.55}
 .pc-voice-record-cancel,.pc-voice-send+.pc-small{border-color:rgba(120,110,100,.35)}
+
+/* WhatsApp-style composer: the right-hand button is send with text, mic without. */
+.pc-send.pc-mic{background:#ff791b;color:#241105}
+.pc-send.pc-mic.armed{background:#e5484d;color:#fff;transform:scale(.94)}
+.pc-send.pc-mic.locked{box-shadow:0 0 0 3px rgba(255,121,27,.28)}
+.pc-send.pc-mic svg{width:22px;height:22px}
+
+/* The recording strip: slide left to cancel, lock for hands-free. */
+.pc-voice-record{display:flex;align-items:center;gap:8px;min-height:46px;max-height:52px;margin:0 10px 6px;padding:4px 10px;border-radius:14px;background:rgba(255,121,27,.10)}
+.pc-voice-record.cancel{background:rgba(229,72,77,.14)}
+.pc-voice-record.locked{background:rgba(255,121,27,.16)}
+.pc-voice-lock{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,121,27,.18);color:#8a4a10;display:grid;place-items:center}
+.pc-voice-lock svg{width:17px;height:17px}
+
+/* The player: waveform you can drag, with the duration under it. */
+.pc-voice{display:flex;align-items:center;gap:10px;min-width:210px;max-width:260px}
+.pc-voice-body{flex:1 1 auto;display:flex;flex-direction:column;gap:3px}
+.pc-voice-wave{display:flex;align-items:center;gap:2px;height:30px;cursor:pointer;touch-action:none}
+.pc-voice-wave span{flex:1 1 auto;min-width:2px;border-radius:1px;background:rgba(120,110,100,.35)}
+.pc-voice-wave span.on{background:#ff791b}
+.pc-voice-time{font-size:11px;color:var(--text-dim);font-variant-numeric:tabular-nums}
