@@ -165,5 +165,10 @@ html[lang="en"] .pc-consent, html[lang="en"] .pc-consent * { direction: ltr; }
 /* A pending request reads as its own card above the conversation list. */
 .inbox-requests { display: grid; gap: 8px; margin: 0 0 14px; }
 .inbox-requests .pc-thread { border: 1px solid var(--border-soft); border-radius: 16px; padding: 12px 14px; background: var(--bg-deep-2); display: block; }
+/* a contact request waiting in the chat tab: same row shape as a thread,
+   with the answer buttons and one line saying what accepting does */
+.inbox-pro-req .inbox-preview { font-weight: 600; }
+.inbox-pro-hint { display: block; margin-top: 8px; font-size: 11.5px; font-weight: 400; color: var(--text-dim); line-height: 1.6; }
+.inbox-pro-note { margin: 0; font-size: 12.5px; color: var(--success); }
 .inbox-request-actions { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-start; }
 .inbox-request-actions .btn { min-height: 38px; padding: 0 20px; }

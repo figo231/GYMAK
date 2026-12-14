@@ -29,6 +29,7 @@ import CarePlanPanel from "./CarePlanPanel";
 import ReportDialog from "../../components/ReportDialog";
 import "./privateChat.css";
 import { tx, txf } from "../../lib/i18n/tx";
+import { answerProfessionalRequest, listProfessionalRequests, pendingIncomingRequests, professionalError } from "../../lib/professionals";
 import { readChatDraft, saveChatDraft, clearChatDraft, listChatDrafts } from "../../lib/chatDrafts";
 import { getNotificationPermission } from "../../lib/push/nativeReminder";
 import { readThreadCache, saveThreadCache, markDeletedForAll } from "../../lib/chatCache";
@@ -94,6 +95,10 @@ function Inbox() {
   const [msgHits, setMsgHits] = useState([]); const [msgBusy, setMsgBusy] = useState(false);
   const [showFind, setShowFind] = useState(false);
   const [requestBusy, setRequestBusy] = useState("");
+  // A coach or doctor opens this inbox while someone waits to talk to them and
+  // the list is still empty, because a contact request is not a conversation
+  // yet. The request is shown here, above the threads, with its answer buttons.
+  const [proReqs, setProReqs] = useState([]); const [proBusy, setProBusy] = useState(""); const [proNote, setProNote] = useState("");
   // Long-press on one row opens a sheet with «امسح المحادثة» and its own confirm step.
   const [rowSheet, setRowSheet] = useState(null); const [rowConfirm, setRowConfirm] = useState(false); const [rowBusy, setRowBusy] = useState(false);
   const rowPress = useRef(null); const rowPressedAt = useRef(0);
@@ -101,6 +106,17 @@ function Inbox() {
   const requests = rows.filter((r) => r.request_state === "pending" && r.requested_by && r.requested_by !== user?.id);
   const requestIds = new Set(requests.map((r) => r.id));
   const listRows = rows.filter((r) => !requestIds.has(r.id));
+  async function answerProRequest(req, action) {
+    if (proBusy) return;
+    setProBusy(req.id + action); setProNote("");
+    try {
+      await answerProfessionalRequest(req.id, action);
+      setProReqs((old) => old.filter((x) => x.id !== req.id));
+      setProNote(action === "accept" ? tx("اتفتح التواصل. هتلاقيه في المحادثات.") : tx("اترفض الطلب."));
+      await load();
+    } catch (e) { setErr(professionalError(e)); }
+    finally { setProBusy(""); }
+  }
   async function answerRequest(id, accept) {
     if (requestBusy) return;
     setRequestBusy(id);
@@ -144,6 +160,7 @@ function Inbox() {
     try {
       const [r, c] = await Promise.all([fetchChatInbox(null, undefined, query), fetchChatContacts()]);
       fetchChatMuteList().then((list) => { if (live.current && n === request.current) setMutes(list || []); }).catch(() => {});
+      listProfessionalRequests().then((list) => { if (live.current && n === request.current) setProReqs(pendingIncomingRequests(list)); }).catch(() => {});
       if (!live.current || n !== request.current) return;
       setRows(r || []); setContacts(c || []);setIdentityVersion(x=>x+1); setContactsMore(c?.length === 50); setMore(r?.length === 50); setErr("");
     } catch (e) { if (live.current && n === request.current) setErr(chatError(e)); }
@@ -220,6 +237,20 @@ function Inbox() {
     {contacts.filter(c=>c.is_developer).map(c=><button type="button" className="pc-thread developer-row" key={c.user_id} disabled={!!starting} onClick={()=>open(c)}><span className="developer-icon"><img src="/icon-192.png" alt=""/></span><span className="pc-thread-main"><span className="inbox-title"><strong>{c.label} <VerifiedBadge developer/></strong></span><span className="inbox-preview">{isEn()?"Contact the app developer":"تواصل مع مطور التطبيق"}</span></span><LineIcon name="chat" size={18}/></button>)}
     <ErrorBox text={err} />
     {!busy && !err && listRows.length === 0 && requests.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
+    {(proReqs.length > 0 || proNote) && <div className="inbox-requests inbox-pro-requests" aria-label={tx("طلبات التواصل")}>
+      {proReqs.map((r) => <div className="pc-thread inbox-pro-req" key={r.id}>
+        <span className="pc-thread-main">
+          <span className="inbox-title"><strong>{r.peer_label || tx("عضو")}</strong></span>
+          <span className="inbox-preview">{tx("عايز يتواصل معاك")}{CHAT_ROLE_LABELS[r.kind] ? " · " + CHAT_ROLE_LABELS[r.kind] : ""}</span>
+          <span className="inbox-request-actions">
+            <button type="button" className="btn btn-primary" disabled={!!proBusy} onClick={() => answerProRequest(r, "accept")}>{proBusy === r.id + "accept" ? tx("بيتحفظ...") : tx("قبول")}</button>
+            <button type="button" className="pc-small" disabled={!!proBusy} onClick={() => answerProRequest(r, "decline")}>{tx("رفض")}</button>
+          </span>
+        </span>
+        <small className="inbox-pro-hint">{tx("القبول بيفتح رسائل خاصة بس. متابعة التمرين حاجة تانية، بتتفعّل من مدربيني.")}</small>
+      </div>)}
+      {proNote && <p className="inbox-pro-note" role="status">{proNote}</p>}
+    </div>}
     {requests.length > 0 && <div className="inbox-requests">
       <p className="pc-hint" role="status">{tx("طلبات رسايل من ناس مش في محادثاتك.")}</p>
       {requests.map((r) => <div className="pc-thread" key={r.id}>
