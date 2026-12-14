@@ -794,4 +794,5 @@ export const EN_EXTRA = {
   "اتبعتت": "Sent",
   "اتعدلت": "Edited",
   "واصلة عندك": "Delivered to you",
+  "آخر رسالة": "Last message",
 };
