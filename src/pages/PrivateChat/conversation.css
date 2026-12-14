@@ -133,10 +133,10 @@
 
 /* Voice notes: one row, one play control, the same colours as the thread. */
 .pc-voice{display:flex;align-items:center;gap:8px;min-width:190px;max-width:250px}
-.pc-voice-play{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:0;background:var(--accent,#2f6bff);color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.pc-voice-play{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:0;background:#ff791b;color:#241105;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .pc-voice-play:disabled{opacity:.55;cursor:default}
-.pc-voice-track{flex:1 1 auto;height:4px;border-radius:2px;background:rgba(127,127,127,.35);overflow:hidden}
-.pc-voice-track span{display:block;height:100%;background:var(--accent,#2f6bff);transition:width .15s linear}
+.pc-voice-track{flex:1 1 auto;height:4px;border-radius:2px;background:rgba(120,110,100,.28);overflow:hidden}
+.pc-voice-track span{display:block;height:100%;background:#ff791b;transition:width .15s linear}
 .pc-voice-time{flex:0 0 auto;font-size:12px;color:var(--text-dim);font-variant-numeric:tabular-nums}
 .pc-voice-error{margin:0;font-size:13px;color:var(--danger,#e5484d)}
 .pc-voice-pick{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--text-dim);cursor:pointer}
@@ -149,3 +149,8 @@
 .pc-voice-record-left{font-size:12px;color:var(--text-dim);flex:1 1 auto}
 .pc-voice-record-cancel,.pc-voice-record-stop{font-size:13px}
 @media (prefers-reduced-motion:reduce){.pc-voice-dot{animation:none}}
+
+/* The two voice buttons wear the composer's own orange, not the theme gradient. */
+.pc-voice-record-stop,.pc-voice-send{background:#ff791b;color:#241105;border:0}
+.pc-voice-record-stop:disabled,.pc-voice-send:disabled{opacity:.55}
+.pc-voice-record-cancel,.pc-voice-send+.pc-small{border-color:rgba(120,110,100,.35)}
