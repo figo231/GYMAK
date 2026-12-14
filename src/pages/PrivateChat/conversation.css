@@ -19,7 +19,7 @@
 .pc-message-row:has(.grouped) { margin-top:3px; }
 .pc-day { text-align:center; margin:4px 0 24px; }
 .pc-day span { display:inline-block; padding:5px 11px; font-size:10px; font-weight:500; line-height:1.5; color:var(--text-secondary); background:var(--bg-deep-2); border-radius:20px; }
-.pc-conversation .pc-message { width:fit-content; max-width:84%; min-width:76px; padding:9px 12px 5px; border:0; border-radius:17px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.pc-conversation .pc-message { width:fit-content; max-width:75%; min-width:76px; padding:9px 12px 5px; border:0; border-radius:17px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
 .pc-conversation .pc-message.mine { align-self:flex-start; background:#b64b12; color:#fff8f1; border-bottom-right-radius:5px; border-top-right-radius:17px; }
 .pc-conversation .pc-message.theirs { align-self:flex-end; background:var(--bg-deep-2); border-bottom-left-radius:5px; border-top-left-radius:17px; }
 .pc-conversation .pc-message.grouped { border-top-right-radius:7px; border-top-left-radius:7px; }
@@ -213,3 +213,42 @@
 .pc-starred-body{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pc-starred-row time{flex:0 0 auto;white-space:nowrap;font-size:11px;color:var(--text-dim)}
 .pc-starred-remove{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:50%;background:rgba(120,110,100,.14);color:inherit}
+
+/* WhatsApp-shaped header menu and composer. */
+.pc-chat-header { position:relative; }
+.pc-head-menu { position:absolute; inset-inline-end:10px; top:calc(100% - 4px); z-index:40; min-width:196px; padding:6px; display:flex; flex-direction:column; border-radius:16px; background:var(--bg-deep-2); border:1px solid var(--border-soft); box-shadow:0 18px 44px rgba(0,0,0,.18); }
+.pc-head-menu a, .pc-head-menu button { display:block; width:100%; padding:11px 14px; border:0; border-radius:10px; background:none; color:inherit; font:inherit; font-size:14px; text-align:start; text-decoration:none; }
+.pc-head-menu a:active, .pc-head-menu button:active { background:#ff791b1f; }
+.pc-head-menu button:disabled { opacity:.5; }
+
+.pc-compose { align-items:flex-end; }
+.pc-pill { flex:1 1 auto; min-width:0; display:flex; align-items:flex-end; gap:2px; padding:4px 6px; border-radius:26px; }
+.pc-pill-btn { flex:0 0 auto; width:34px; height:34px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:none; color:var(--text-secondary); }
+.pc-pill-btn svg { width:22px; height:22px; }
+.pc-pill-btn:active { background:#ff791b1f; }
+.pc-pill textarea { flex:1 1 auto; min-width:0; height:40px; min-height:40px; padding:8px 4px; line-height:24px; font-size:15px; border:0; background:none; }
+.pc-pill:focus-within { border-color:rgba(255,120,30,.5); }
+.pc-pill .pc-send { flex:0 0 34px; width:34px; height:34px; padding:7px; }
+.pc-pill .pc-send svg { width:20px; height:20px; }
+
+/* Bottom sheets: attachments and emoji, the way WhatsApp opens them. */
+.pc-sheet-backdrop { position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; background:rgba(24,16,8,.38); }
+.pc-attach-sheet, .pc-emoji-sheet { width:100%; max-width:520px; margin-inline:auto; padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px)); border-radius:22px 22px 0 0; background:var(--bg-deep-2); box-shadow:0 -14px 40px rgba(0,0,0,.18); }
+.pc-sheet-grip { width:44px; height:4px; margin:4px auto 14px; border-radius:99px; background:var(--border-soft); }
+.pc-attach-grid { display:flex; justify-content:space-around; gap:12px; padding:6px 0 14px; }
+.pc-attach-item { display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary); cursor:pointer; }
+.pc-attach-item input { position:absolute; width:1px; height:1px; opacity:0; }
+.pc-attach-icon { width:56px; height:56px; display:grid; place-items:center; border-radius:50%; background:#ff791b; color:#241105; }
+.pc-attach-icon svg { width:26px; height:26px; }
+.pc-sheet-note { margin:0; font-size:11px; line-height:1.6; color:var(--text-secondary); text-align:center; }
+.pc-emoji-tabs { display:flex; gap:6px; padding-bottom:10px; border-bottom:1px solid var(--border-soft); }
+.pc-emoji-tabs button { flex:1 1 auto; padding:8px 0; border:0; border-radius:10px; background:none; color:var(--text-secondary); font:inherit; font-size:13px; }
+.pc-emoji-tabs button.active { background:#ff791b1f; color:#b64b12; font-weight:600; }
+.pc-emoji-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; padding:10px 0 2px; max-height:34vh; overflow:auto; }
+.pc-emoji-grid button { padding:6px 0; border:0; border-radius:10px; background:none; font-size:22px; line-height:1; }
+.pc-emoji-grid button:active { background:#ff791b1f; }
+
+/* WhatsApp order inside the field: mic/send on the right, attach and emoji on the left. */
+.pc-pill .pc-send { order:-1; }
+.pc-pill textarea { order:1; }
+.pc-pill .pc-pill-btn { order:2; }

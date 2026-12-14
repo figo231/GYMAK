@@ -76,8 +76,8 @@ export function VoiceRecorderBar({startedAt,locked=false,cancelArmed=false,onSto
    ? <span className="pc-voice-record-left">{en?'Recording hands-free':'بيسجل من غير ما تمسك'}</span>
    : <span className="pc-voice-record-left">{cancelArmed?(en?'Release to cancel':'سيب عشان تلغي'):`${en?'Slide left to cancel':'اسحب لليسار للإلغاء'} · ${Math.ceil(left/1000)}${en?'s':' ث'}`}</span>}
   {!locked&&<button type="button" className="pc-voice-lock" aria-label={en?'Lock recording':'ثبّت التسجيل'} onClick={onLock}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>}
-  <button type="button" className="pc-voice-record-cancel" onClick={onCancel}>{en?'Cancel':'إلغاء'}</button>
-  <button type="button" className="btn btn-primary pc-voice-record-stop" onClick={onStop}>{en?'Send':'إرسال'}</button>
+  {locked&&<button type="button" className="pc-voice-record-cancel" aria-label={en?'Delete recording':'امسح التسجيل'} onClick={onCancel}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></button>}
+  {locked&&<button type="button" className="pc-voice-record-stop" aria-label={en?'Send voice note':'إرسال الفويس نوت'} onClick={onStop}><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="m21 3-11.3 10.3"/></svg></button>}
  </div>;
 }
 export {clock as voiceClock};
