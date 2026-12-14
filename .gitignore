@@ -31,3 +31,4 @@ yarn-error.log*
 # Misc generated
 *.local
 android/app/google-services.json
+# nudge: rebuild after the failed Vercel deployment on 2026-12-14
