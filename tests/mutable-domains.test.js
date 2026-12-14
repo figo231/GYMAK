@@ -12,3 +12,26 @@ it('does not clear local-only built-in exercise tombstones during cloud reconcil
 it('isolates a malformed local record: it is preserved, remote data does not replace it, and other rows still sync',async()=>{const state=Store.getRawStateForSync();state.weightLogs=[{date:'2026-11-25',weight:'broken'}];state.foodLog=state.foodLog||[];localStorage.setItem('gymak_state_v1',JSON.stringify(state));Store.invalidateCache();const db=client();db.snapshot.weights=[{date:'2026-11-25',weight:80}];const r=await syncMutableDomains(owner,db);expect(r.dropped).toBe(1);expect(Store.getRawStateForSync().weightLogs).toEqual([{date:'2026-11-25',weight:'broken'}]);});
 it('a custom exercise with a now-valid 600 second hold syncs, and an invalid custom exercise does not stop other rows',async()=>{const ex=Store.addExercise({name:'Plank hold',muscle:'core',sets:3,reps:600,unit:'sec'});expect(Store.getExercises().find(e=>e.name==='Plank hold').reps).toBe(600);Store.addWeight(80);const state=Store.getRawStateForSync();state.exercises.push({id:'bad-one',name:'Bad',muscle:'chest',sets:3,reps:9999,custom:true});localStorage.setItem('gymak_state_v1',JSON.stringify(state));Store.invalidateCache();const db=client();const r=await syncMutableDomains(owner,db);expect(r.dropped).toBe(1);expect(db.calls.some(c=>JSON.stringify(c).includes('Plank hold'))).toBe(true);expect(db.calls.some(c=>JSON.stringify(c).includes('bad-one'))).toBe(false);expect(db.calls.some(c=>JSON.stringify(c).includes('80'))).toBe(true);});
 it('acknowledges unchanged values without rewriting the main Store or scheduling reminders',async()=>{const db=client(),spy=vi.spyOn(Store,'applySyncedMutableRow');await syncMutableDomains(owner,db);expect(spy).not.toHaveBeenCalled();spy.mockRestore();});
+
+// A brand-new account has no baseline yet, so any difference used to be kept as a
+// conflict for the user to review. The notification switch differs by design
+// (device default on, server default off) and must never surface as a problem.
+it('treats a notif_enabled-only profile difference as a normal update, never a conflict', async () => {
+  Store.setProfileName('كريم');
+  const db = client();
+  const local = localMutableRows(owner).rows.profiles[0];
+  db.snapshot.profile = { ...local, notif_enabled: !local.notif_enabled };
+  const result = await syncMutableDomains(owner, db);
+  expect(result.conflicts).toBe(0);
+  expect(Object.keys(readMutableJournal(owner).conflicts)).toHaveLength(0);
+  expect(db.snapshot.profile.notif_enabled).toBe(local.notif_enabled);
+});
+
+it('still reports a real profile conflict when another field changed too', async () => {
+  Store.setProfileName('كريم');
+  const db = client();
+  const local = localMutableRows(owner).rows.profiles[0];
+  db.snapshot.profile = { ...local, name: 'اسم تاني', notif_enabled: !local.notif_enabled };
+  const result = await syncMutableDomains(owner, db);
+  expect(result.conflicts).toBe(1);
+});

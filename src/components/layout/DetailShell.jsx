@@ -39,7 +39,7 @@ export default function DetailShell() {
     <>
       <RouteEffects />
       <div className="bg-ambient" />
-      <div className="app" style={{ paddingBottom: 24 }}>
+      <div className="app detail-app">
         <Outlet />
       </div>
     </>

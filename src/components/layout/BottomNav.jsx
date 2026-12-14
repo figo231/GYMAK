@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import { tx, txf } from "../../lib/i18n/tx";
 import useChatUnread from "../../hooks/useChatUnread";
 
@@ -44,8 +45,32 @@ export default function BottomNav() {
   // tab and the list can never disagree, and it refreshes on focus and on the
   // inbox realtime channel.
   const unread = useChatUnread();
+  const ref = useRef(null);
+
+  // Publish the nav's real height so page padding can clear it on every screen
+  // size, including phones where the labels wrap or the safe-area inset is big.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const root = document.documentElement;
+    const apply = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) root.style.setProperty("--nav-h", h + "px");
+    };
+    apply();
+    let ro;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(apply);
+      ro.observe(el);
+    }
+    window.addEventListener("resize", apply);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, []);
   return (
-    <div className="bottom-nav bottom-nav-six">
+    <div className="bottom-nav bottom-nav-six" ref={ref}>
       <div className="bottom-nav-inner">
         {ITEMS.map((item) => {
           const badge = item.to === "/messages" ? unread : 0;

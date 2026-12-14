@@ -16,8 +16,9 @@ export default function PublicUpdates() {
           <span className="pub-eyebrow">{en ? "What's new" : "الجديد في التطبيق"}</span>
           <h1 className="pub-h1">{en ? <>The app keeps <em>moving</em></> : <>التطبيق <em>بيتطور</em> كل أسبوع</>}</h1>
           <p className="pub-sub">{en
-            ? "Every update that shipped, newest first, in plain words. No account needed to read it."
-            : "كل تحديث اتنزل، الأحدث الأول، بكلام واضح. مش محتاج حساب عشان تقرا."}</p>
+            ? "The latest app releases, newest first, in plain words. No account needed to read it."
+            : "أحدث إصدارات التطبيق، الأحدث الأول، بكلام واضح. مش محتاج حساب عشان تقرا."}</p>
+          {releases[0] && <p className="pub-sub" style={{ marginTop: -8, opacity: 0.75, fontSize: 13 }}>{en ? `Last release: ${releases[0].date}` : `آخر إصدار: ${releases[0].date}`}</p>}
           <div className="pub-actions">
             <a className="pub-cta" href={APK_HREF}>{en ? "Get the app" : "حمّل التطبيق"}</a>
             <a className="pub-ghost" href="/library">{en ? "Science Library" : "المكتبة العلمية"}</a>

@@ -302,7 +302,7 @@ export default function Profile({ panel = null }) {
             </button>
           </div>
           <p className="p-name" style={{ cursor: "pointer" }} {...press(() => setShowEdit(true))}>{profile.name || tx("بطل الجيم")} {myIdentity?.verified && <VerifiedBadge developer={myIdentity.is_developer}/>}</p>
-          {profile.username && <p className="p-username">@{profile.username}</p>}
+          {profile.username && <p className="p-username"><bdi dir="ltr">@{profile.username}</bdi></p>}
           {profile.bio && <p className="p-bio">{profile.bio}</p>}
           <Link className="pc-small" to="/chat-profile">{tx("صورتي وخصوصيتي في المحادثات")}</Link>
           <p className="p-role">{tx("عضو منذ")} {arDateFull(profile.memberSince)}</p>
@@ -315,7 +315,9 @@ export default function Profile({ panel = null }) {
             <div className="p-stat"><span>{fmt(Store.getBestStreak())}</span><label>{tx("أفضل سلسلة")}</label></div>
           </div>
 <div className="p-xp-wrap">
-            <div className="p-xp-nums"><span>{fmt(profile.xp)} XP</span><span>{fmt(profile.xpNext)} XP</span></div>
+            <div className="p-xp-nums">
+              <span>{tx("النقاط")} <bdi dir="ltr">{fmt(profile.xp)} / {fmt(profile.xpNext)}</bdi></span>
+            </div>
             <div className="p-xp-track"><div className="p-xp-fill" style={{ width: `${Math.min(100, (profile.xp / profile.xpNext) * 100)}%` }} /></div>
             {(() => { const x = xpToNext(profile); return <div className="xp-next">{x.capped ? tx("وصلت سقف الـXP النهارده. كمّل بكرة.") : txf(`فاضل {0} {1} للمستوى {2}`, [x.exercises, exercisesWord(x.exercises), x.nextLevel])}</div>; })()}
           </div><button className="edit-profile-btn" onClick={() => setShowEdit(true)}>{tx("تعديل الملف الشخصي")}</button>

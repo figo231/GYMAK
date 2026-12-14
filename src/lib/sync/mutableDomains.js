@@ -26,6 +26,23 @@ export function localMutableRows(owner){
 const rowKey=(table,r)=>['weight_logs','food_log'].includes(table)?r.date:r.id;
 const pendingFor=(table,s)=>table==='weight_logs'?s.pendingDeletes.weight:table==='food_log'?s.pendingDeletes.food:table==='exercises'?(s.deletedExerciseIds||[]):[];
 const remoteProperty={profiles:'profile',weight_logs:'weights',food_log:'food',exercises:'exercises'};
+// A notification switch is a per-device setting, not shared data. A brand-new
+// account always starts with the server default (off) while the device default
+// is on, so the two differ before the user has done anything at all. That alone
+// is never worth asking someone to review: keep this device's choice.
+const DEVICE_ONLY_FIELDS=['notif_enabled'];
+export function notifOnlyDifference(table,local,remote){
+ if(table!=='profiles'||!local||!remote)return false;
+ const a=mutableSemantic(table,local),b=mutableSemantic(table,remote);
+ const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+ let differed=false;
+ for(const k of keys){
+  if(rowFingerprint(a[k])===rowFingerprint(b[k]))continue;
+  if(!DEVICE_ONLY_FIELDS.includes(k))return false;
+  differed=true;
+ }
+ return differed;
+}
 export async function syncMutableDomains(owner,client,{canApply=()=>true,applyRemote=fn=>fn()}={}){
  const {data:snapshot,error}=await client.rpc('guest_import_snapshot');if(error)throw error;
  if(!canApply())throw Error('session_changed');
@@ -44,7 +61,10 @@ export async function syncMutableDomains(owner,client,{canApply=()=>true,applyRe
    if(!canApply())throw Error('session_changed');
    if(captured.invalidKeys[table].has(String(key)))continue;
    const local=locals.get(key)||null,remote=remotes.get(key)||null,deleted=pending.has(key);
-   const result=await reconcileMutableRow({journalCache,owner,table,key,local,remote,deleted,semantic:r=>mutableSemantic(table,r),client,canApply,applyRemote:(accepted)=>{
+   // Only the device notification switch differs: keep this device's choice as an
+   // ordinary update instead of asking the user to review it.
+   const notifOnly=notifOnlyDifference(table,local,remote);
+   const result=await reconcileMutableRow({journalCache,owner,table,key,local,remote,deleted,assumeLocalWins:notifOnly,semantic:r=>mutableSemantic(table,r),client,canApply,applyRemote:(accepted)=>{
     const current=localMutableRow(owner,table,key);
     const stillDeleted=pendingFor(table,Store.getRawStateForSync()).includes(key);
     if(rowFingerprint(current)!==rowFingerprint(local)||stillDeleted!==deleted)return false;

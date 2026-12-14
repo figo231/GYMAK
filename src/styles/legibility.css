@@ -1,0 +1,53 @@
+/* Legibility floor.
+   The audit measured helper text at 9 to 12px and some controls 13 to 21px tall.
+   Nothing here changes colour, spacing or hierarchy: the same elements at the
+   same places, only readable. Kept in one file so it can be reviewed or dropped
+   as a unit. */
+
+/* ---- Bottom nav labels: the smallest text that is always on screen ---- */
+.bottom-nav-six .nav-item,
+.nav-item { font-size: 13px; }
+
+/* ---- Helper and secondary text that was under 13px ---- */
+.page-count { font-size: 13px; }
+.p-xp-nums { font-size: 13px; }
+.notif-note { font-size: 13px; }
+.toggle-row .trow-sub { font-size: 13px; }
+.home-fold-toggle small,
+.last-set-row small { font-size: 13px; }
+.xd-chip { font-size: 13px; }
+.pg-meta,
+.pg-desc,
+.pg-chips i { font-size: 13px; }
+.dp-preparation { font-size: 13px; }
+.pc-hint,
+.pc-chat-scroll > .pc-hint { font-size: 13px; }
+.auth-hint,
+.auth-note,
+.auth-legal { font-size: 13px; }
+.dw-hint { font-size: 13px; }
+.dp-disclaimer,
+.fu-muted { font-size: 13px; }
+
+/* ---- Public and dense pages ---- */
+.sc-meta,
+.sc-authors,
+.sc-used,
+.sc-note,
+.sc-src,
+.sc-foot { font-size: 13px; }
+.pub-foot { font-size: 13px; }
+.pub-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ---- Tap targets ---- */
+.section-pill,
+.chip,
+.goal-tab,
+.ex-tab { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.chip-btn { min-height: 44px; }
+.science-link,
+.sc-src { display: inline-flex; align-items: center; min-height: 44px; }
+/* The switch keeps its size; the hit area around it grows to a finger. */
+.switch { position: relative; }
+.switch::after { content: ""; position: absolute; inset: -9px -6px; border-radius: 12px; }
+.toggle-row { min-height: 44px; }

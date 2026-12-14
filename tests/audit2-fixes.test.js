@@ -24,9 +24,12 @@ describe("audit 2 fixes", () => {
     expect(n.schedule.at.getTime()).toBeGreaterThan(Date.now());
   });
 
-  it("unknown paths go home instead of the router error page", () => {
+  it("unknown paths show a real not-found screen instead of pretending to be home", () => {
     const src = readFileSync("src/router.jsx", "utf8");
-    expect(src).toMatch(/path:\s*"\*",\s*element:\s*<Navigate to="\/" replace/);
+    expect(src).toMatch(/path:\s*"\*",\s*element:\s*<NotFound\s*\/>/);
+    expect(src).not.toMatch(/path:\s*"\*",\s*element:\s*<Navigate/);
+    const page = readFileSync("src/pages/NotFound/NotFound.jsx", "utf8");
+    expect(page).toContain("الصفحة دي مش موجودة");
   });
 
   it("the photo nudge is armed only when the master notifications switch is not off", () => {

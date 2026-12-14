@@ -44,7 +44,7 @@ html.ath.pro-ui .gx-top { align-items: center; padding: 6px 2px 14px; gap: 12px;
 html.ath.pro-ui .gx-top .avatar-ring { border: 2px solid var(--gx-o); box-shadow: 0 0 0 4px rgba(255,106,26,.14), 0 0 22px rgba(255,106,26,.28); }
 html.ath.pro-ui .gx-top .level-badge { background: linear-gradient(135deg, var(--gx-o-hi), var(--gx-o-lo)); color: #1A0E05; }
 html.ath.pro-ui .gx-greet { display: flex; flex-direction: column; gap: 0; margin: 0; line-height: 1.1; }
-html.ath.pro-ui .gx-greet small { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+html.ath.pro-ui .gx-greet small { font-size:13px; font-weight: 600; color: var(--text-secondary); }
 html.ath.pro-ui .gx-greet b { font-size: 23px; font-weight: 800; color: var(--text-primary); letter-spacing: -.2px; }
 html.ath.pro-ui .gx-top .xp-track { height: 5px; background: rgba(var(--ink), .09); }
 html.ath.pro-ui .gx-top .xp-fill { background: linear-gradient(90deg, var(--gx-o-lo), var(--gx-o-hi)); box-shadow: 0 0 10px rgba(255,106,26,.6); }
@@ -59,7 +59,7 @@ html.ath.pro-ui .gx-hero::before, html.ath.pro-ui .gx-hero::after { display: non
 .gx-hero-slash { position: absolute; inset-inline-end: 62px; top: -20px; bottom: -20px; width: 46px; transform: skewX(-18deg); background: linear-gradient(180deg, rgba(255,154,82,.0), rgba(255,154,82,.28), rgba(255,154,82,0)); }
 .gx-hero-bg .gx-athlete { position: absolute; inset-inline-end: 6px; top: 12px; height: 182px; width: auto; filter: drop-shadow(0 0 14px rgba(255,106,26,.45)); direction: ltr; }
 .gx-hero-body { position: relative; z-index: 1; max-width: 72%; }
-html.ath.pro-ui .gx-hero .hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .4px; color: var(--gx-o-hi); background: rgba(255,106,26,.14); border: 1px solid rgba(255,138,61,.3); padding: 4px 10px; border-radius: 999px; }
+html.ath.pro-ui .gx-hero .hero-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size:13px; font-weight: 800; letter-spacing: .4px; color: var(--gx-o-hi); background: rgba(255,106,26,.14); border: 1px solid rgba(255,138,61,.3); padding: 4px 10px; border-radius: 999px; }
 html.ath.pro-ui .gx-hero .hero-title { display: flex; align-items: center; gap: 8px; font-size: 28px; line-height: 1.2; font-weight: 800; color: #fff; margin-top: 10px; }
 html.ath.pro-ui .gx-hero .hero-sub { color: rgba(255,255,255,.72); font-weight: 600; font-size: 13px; margin-top: 6px; }
 html.ath.pro-ui .gx-hero .hero-track { background: rgba(255,255,255,.14); height: 7px; margin-top: 14px; border-radius: 7px; overflow: hidden; }
@@ -76,22 +76,22 @@ html.ath.pro-ui .gx-strip { display: grid; grid-template-columns: repeat(3, 1fr)
 html.ath.pro-ui .gx-strip .ts-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 11px 6px; border-radius: 16px; background: rgba(var(--ink), .045); border: 1px solid rgba(var(--ink), .09); color: var(--text-primary); text-decoration: none; font: inherit; }
 html.ath.pro-ui .gx-strip .gx-ic { color: var(--gx-o); }
 html.ath.pro-ui .gx-strip b { font-size: 18px; font-weight: 800; line-height: 1.2; }
-html.ath.pro-ui .gx-strip span { font-size: 11.5px; color: var(--text-secondary); font-weight: 600; }
+html.ath.pro-ui .gx-strip span { font-size:13px; color: var(--text-secondary); font-weight: 600; }
 
 /* feature cards */
 .gx-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 html.ath.pro-ui .gx-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 138px; padding: 14px 14px 13px; border-radius: 22px; text-decoration: none; color: var(--text-primary); background: linear-gradient(160deg, rgba(var(--ink), .075), rgba(var(--ink), .025)); border: 1px solid rgba(var(--ink), .1); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
 html.ath.pro-ui .gx-card::after { content: ""; position: absolute; inset-inline-end: -26px; top: -26px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(255,106,26,.26), transparent 70%); pointer-events: none; }
 .gx-card-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--gx-o); background: rgba(255,106,26,.13); border: 1px solid rgba(255,138,61,.28); margin-bottom: 8px; }
-.gx-card-k { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+.gx-card-k { font-size:13px; font-weight: 700; color: var(--text-secondary); }
 .gx-card-v { font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
-.gx-card-s { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.gx-card-s { font-size:13px; color: var(--text-secondary); font-weight: 600; }
 .gx-card-bar { height: 5px; border-radius: 5px; background: rgba(var(--ink), .1); overflow: hidden; margin-top: auto; }
 .gx-card-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--gx-o-lo), var(--gx-o-hi)); box-shadow: 0 0 8px rgba(255,106,26,.7); }
 html.ath.pro-ui .gx-c-weight { gap: 6px; justify-content: space-between; }
 html.ath.pro-ui .gx-c-weight .weight-top { display: flex; align-items: baseline; gap: 4px; }
 html.ath.pro-ui .gx-c-weight .weight-num { font-size: 30px; font-weight: 800; }
-html.ath.pro-ui .gx-c-weight .weight-meta { margin-top: 4px; font-size: 11.5px; }
+html.ath.pro-ui .gx-c-weight .weight-meta { margin-top: 4px; font-size:13px; }
 html.ath.pro-ui .gx-c-weight .spark { display: block; margin-top: 4px; }
 html.ath.pro-ui .gx-c-prog { grid-column: 1 / -1; min-height: 0; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic k week" "ic v week" "ic s week"; column-gap: 12px; align-items: center; }
 html.ath.pro-ui .gx-c-prog .gx-card-ic { grid-area: ic; margin: 0; width: 46px; height: 46px; }

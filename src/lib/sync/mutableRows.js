@@ -6,7 +6,7 @@ export function stableValue(value){
  return value;
 }
 export const rowFingerprint=value=>JSON.stringify(stableValue(value??null));
-export function planMutableRow({baseline,local,remote,hasBaseline=false,deleted=false}){
+export function planMutableRow({baseline,local,remote,hasBaseline=false,deleted=false,assumeLocalWins=false}){
  const same=(a,b)=>rowFingerprint(a)===rowFingerprint(b);
  if(deleted){
   if(remote===null)return {action:'ack_delete'};
@@ -15,7 +15,7 @@ export function planMutableRow({baseline,local,remote,hasBaseline=false,deleted=
  }
  if(local===null)return {action:remote===null?'none':'pull'};
  if(same(local,remote))return {action:'ack'};
- if(!hasBaseline)return remote===null?{action:'insert'}:{action:'conflict',reason:'unknown_legacy_baseline'};
+ if(!hasBaseline)return remote===null?{action:'insert'}:(assumeLocalWins?{action:'update'}:{action:'conflict',reason:'unknown_legacy_baseline'});
  const localChanged=!same(local,baseline),remoteChanged=!same(remote,baseline);
  if(!localChanged)return {action:'pull'};
  if(remoteChanged)return {action:'conflict',reason:'both_changed'};
@@ -52,12 +52,12 @@ export function preserveMutableConflict(owner,id,{baseline,local,remote,reason},
 }
 // One row at a time so both the captured local edit and server version are
 // explicit. Network failures never advance the acknowledged baseline.
-export async function reconcileMutableRow({journalCache,owner,table,key:rowKey,local,remote,semantic,deleted=false,client,storage=localStorage,canApply=()=>true,applyRemote}){
+export async function reconcileMutableRow({journalCache,owner,table,key:rowKey,local,remote,semantic,deleted=false,client,storage=localStorage,canApply=()=>true,applyRemote,assumeLocalWins=false}){
  const id=table+':'+rowKey,journal=readJournalCached(owner,storage,journalCache),record=journal.rows[id];
  const localValue=deleted?null:semantic(local),remoteValue=remote===null?null:semantic(remote);
  const review=journal.conflicts[id];
  const reviewed=review&&!review.resolvedAt&&rowFingerprint(review.local)===rowFingerprint(localValue)&&rowFingerprint(review.remote)===rowFingerprint(remoteValue);
- const plan=reviewed&&review.choice==='remote'?{action:'pull'}:planMutableRow({baseline:reviewed&&review.choice==='local'?remoteValue:record?.value,local:localValue,remote:remoteValue,hasBaseline:!!record||(reviewed&&review.choice==='local'),deleted});
+ const plan=reviewed&&review.choice==='remote'?{action:'pull'}:planMutableRow({baseline:reviewed&&review.choice==='local'?remoteValue:record?.value,local:localValue,remote:remoteValue,hasBaseline:!!record||(reviewed&&review.choice==='local'),deleted,assumeLocalWins});
  const conflict=(value,reason)=>{preserveMutableConflict(owner,id,{baseline:record?.value,local:localValue,remote:value,reason},storage);return {action:'conflict',id};};
  if(plan.action==='conflict')return conflict(remoteValue,plan.reason);
  if(!canApply())throw Error('session_changed');

@@ -95,9 +95,13 @@ export default function Food() {
       <SectionNav group="food" title={tx("الأكل")} />
 
       <RamadanCard kind="food" />
+      <div className="goal-modes-head">
+        <span>{tx("هدفك")}</span>
+        <b>{mode ? (isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].label : modes[mode].label) : tx("لسه مختارتش هدف")}</b>
+      </div>
       <div className="goal-modes" data-testid="goal-modes" role="group" aria-label={tx("الهدف")}>
         {Object.entries(modes).map(([k, v]) => (
-          <button key={k} type="button" aria-pressed={mode === k} className={"goal-chip" + (mode === k ? " on" : "")} onClick={() => Store.setGoalMode(mode === k ? null : k)}>{isEn() && GOAL_MODE_EN[k] ? GOAL_MODE_EN[k].label : v.label}</button>
+          <button key={k} type="button" aria-pressed={mode === k} className={"goal-chip" + (mode === k ? " on" : "")} onClick={() => Store.setGoalMode(mode === k ? null : k)}>{mode === k ? "✓ " : ""}{isEn() && GOAL_MODE_EN[k] ? GOAL_MODE_EN[k].label : v.label}</button>
         ))}
       </div>
       <button type="button" className={"cheat-toggle" + (cheat ? " on" : "")} aria-pressed={cheat} onClick={toggleCheat}>{cheat ? tx("النهارده يوم حر ✓ (سلسلتك محمية)") : tx("خلّي النهارده يوم حر")}</button>

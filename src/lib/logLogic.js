@@ -46,6 +46,20 @@ export function stepValue(current, dir, field, unitLabel) {
 export function logsWithIndex(logs) { return (logs || []).map((l, i) => ({ ...l, i })); }
 export function logsOnDate(logs, date) { return logsWithIndex(logs).filter((l) => l.date === date); }
 export function bestWeight(logs) { return (logs || []).reduce((m, l) => Math.max(m, l.weight || 0), 0); }
+// The record for an exercise is the heaviest set; when two sets share a weight,
+// the one with more reps wins.
+export function bestSet(logs) {
+  return (logs || []).reduce((m, l) => {
+    const w = l.weight || 0;
+    if (!m || w > m.weight || (w === m.weight && (l.reps || 0) > m.reps)) return { weight: w, reps: l.reps || 0 };
+    return m;
+  }, null);
+}
+export function beatsRecord(prev, weight, reps) {
+  const w = weight || 0, r = reps || 0;
+  if (!prev) return w > 0;
+  return w > prev.weight || (w === prev.weight && r > prev.reps);
+}
 // Most recent session before `date` (all sets of the latest earlier day).
 export function previousSession(logs, date) {
   const before = logsWithIndex(logs).filter((l) => l.date < date);

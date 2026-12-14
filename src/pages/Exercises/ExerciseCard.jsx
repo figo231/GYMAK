@@ -89,7 +89,7 @@ export default function ExerciseCard({ ex, meta, fav, onToggleFav, inToday, onTo
       onContextMenu={(e) => e.preventDefault()}
       onClick={onClick}
     >
-      <ExerciseThumb color={meta.color} muscle={ex.muscle} exerciseId={ex.id} localMedia={ex.localMedia} />
+      <ExerciseThumb color={meta.color} muscle={ex.muscle} exerciseId={ex.id} localMedia={ex.localMedia} name={ex.name} />
       <div className="ex-info">
         {/* JSX escapes ex.name automatically (stored-XSS fix from the Phase 1 audit). */}
         <p className="ex-name">{ex.name}</p>

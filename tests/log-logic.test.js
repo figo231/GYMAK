@@ -61,3 +61,23 @@ describe("1RM", () => {
     expect(percentTable(0)).toEqual([]);
   });
 });
+
+import { bestSet, beatsRecord } from "../src/lib/logLogic";
+
+describe("exercise record", () => {
+  it("a record is the heaviest set, ties going to more reps", () => {
+    const logs = [{ weight: 60, reps: 8 }, { weight: 70, reps: 5 }, { weight: 70, reps: 7 }, { weight: 65, reps: 12 }];
+    expect(bestSet(logs)).toEqual({ weight: 70, reps: 7 });
+  });
+  it("nothing is a record on an empty history", () => {
+    expect(bestSet([])).toBe(null);
+    expect(beatsRecord(null, 40, 8)).toBe(true);
+  });
+  it("only a set that actually beats the best counts", () => {
+    const best = { weight: 70, reps: 7 };
+    expect(beatsRecord(best, 70, 8)).toBe(true);
+    expect(beatsRecord(best, 72.5, 1)).toBe(true);
+    expect(beatsRecord(best, 70, 7)).toBe(false);
+    expect(beatsRecord(best, 65, 12)).toBe(false);
+  });
+});

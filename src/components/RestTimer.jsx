@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { fmtClock, remaining, getRestSettings, getRestSound, setRestSound, adjustEnd, QUICK_REST } from "../lib/rest/restTimer";
+import { fmtClock, remaining, getRestSettings, getRestSound, setRestSound, adjustEnd } from "../lib/rest/restTimer";
 import { tx } from "../lib/i18n/tx";
 import { useWakeLock } from "../hooks/useWakeLock";
 
@@ -51,6 +51,29 @@ export default function RestTimer() {
 
   useWakeLock(endAt > 0);
 
+  // The panel is fixed above the bottom nav, so it would sit on top of the log
+  // button and the "saved" confirmation. Publish its height and let the page
+  // reserve that much room while it is open.
+  const panelRef = useRef(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!endAt) {
+      root.classList.remove("rest-open");
+      root.style.removeProperty("--rest-h");
+      return undefined;
+    }
+    root.classList.add("rest-open");
+    const el = panelRef.current;
+    const apply = () => {
+      const h = el ? Math.round(el.getBoundingClientRect().height) : 0;
+      if (h > 0) root.style.setProperty("--rest-h", h + "px");
+    };
+    apply();
+    let ro;
+    if (el && typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(apply); ro.observe(el); }
+    return () => { ro?.disconnect(); root.classList.remove("rest-open"); root.style.removeProperty("--rest-h"); };
+  }, [endAt]);
+
   useEffect(() => {
     if (!endAt) return undefined;
     const tick = () => {
@@ -70,21 +93,23 @@ export default function RestTimer() {
   }, [endAt]);
 
   if (!endAt) return null;
-  const chip = { background: "none", border: "1px solid rgba(217,184,99,.5)", color: "#f6efdc", borderRadius: 10, padding: "6px 10px", minHeight: 44, minWidth: 44, fontWeight: 700, cursor: "pointer" };
+  const chip = { background: "none", border: "1px solid rgba(217,184,99,.45)", color: "#f6efdc", borderRadius: 10, padding: "4px 10px", minHeight: 36, minWidth: 44, fontWeight: 700, fontSize: 13, cursor: "pointer" };
   const finished = left <= 0;
   const pct = Math.min(100, Math.max(0, ((total - left) / total) * 100));
+  // A slim strip, not a panel: one row that never covers the set the user just
+  // saved. The quick-rest choices live in the sheet that starts the timer.
   return (
-    <div role="status" aria-live="polite" style={{
+    <div ref={panelRef} role="status" aria-live="polite" style={{
       position: "fixed", insetInline: 12, bottom: "calc(84px + env(safe-area-inset-bottom, 0px))", zIndex: 60,
-      background: "rgba(20,18,12,.96)", color: "#f6efdc", border: "1px solid rgba(217,184,99,.35)", borderRadius: 16, padding: "10px 14px",
-      display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, backdropFilter: "blur(12px)", boxShadow: "0 8px 30px rgba(0,0,0,.45)",
+      background: "rgba(20,18,12,.94)", color: "#f6efdc", border: "1px solid rgba(217,184,99,.3)", borderRadius: 12, padding: "6px 10px",
+      display: "flex", alignItems: "center", gap: 8, backdropFilter: "blur(12px)", boxShadow: "0 6px 22px rgba(0,0,0,.4)",
     }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12, opacity: 0.75 }}>{finished ? tx("الراحة خلصت، كمّل المجموعة الجاية 💪") : tx("وقت الراحة")}</div>
-        <div style={{ fontSize: 24, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#e3c06a" }}>{fmtClock(left)}</div>
-        <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.1)", marginTop: 4 }}>
-          <div style={{ width: `${pct}%`, height: "100%", borderRadius: 4, background: "#e3c06a", transition: "width .25s linear" }} />
-        </div>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{ fontSize: 13, opacity: 0.75 }}>{finished ? tx("الراحة خلصت") : tx("وقت الراحة")}</span>
+        <b style={{ fontSize: 18, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#e3c06a" }}>{fmtClock(left)}</b>
+        <span aria-hidden="true" style={{ flex: 1, minWidth: 20, height: 3, borderRadius: 3, background: "rgba(255,255,255,.12)", overflow: "hidden" }}>
+          <i style={{ display: "block", width: `${pct}%`, height: "100%", background: "#e3c06a", transition: "width .25s linear" }} />
+        </span>
       </div>
       {!finished && (
         <>
@@ -94,13 +119,6 @@ export default function RestTimer() {
       )}
       <button type="button" aria-label={sound ? tx("اكتم صوت المنبه") : tx("شغّل صوت المنبه")} aria-pressed={sound} onClick={() => { const n = !sound; setRestSound(n); setSound(n); }} style={{ ...chip, opacity: sound ? 1 : 0.55 }}>{sound ? "🔊" : "🔇"}</button>
       <button type="button" onClick={() => setEndAt(0)} style={chip}>{finished ? tx("تمام") : tx("تخطي")}</button>
-      {!finished && (
-        <div role="group" aria-label={tx("مدة الراحة")} style={{ flexBasis: "100%", display: "flex", gap: 6, marginTop: 2 }}>
-          {QUICK_REST.map((q) => (
-            <button type="button" key={q} aria-pressed={total === q} onClick={() => { done.current = false; setTotal(q); setEndAt(Date.now() + q * 1000); setLeft(q); }} style={{ ...chip, flex: 1, padding: "4px 0", fontSize: 12, background: total === q ? "rgba(227,192,106,.2)" : "none" }}>{fmtClock(q)}</button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

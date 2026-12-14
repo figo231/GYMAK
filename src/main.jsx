@@ -3,6 +3,7 @@ import { installShortcutLaunch } from "./lib/native/shortcutLaunch";
 import { installHomeWidget } from "./lib/native/homeWidget";
 import { router } from "./router";
 import { installA11yEnhance } from "./lib/a11yEnhance";
+import { installNativeValidationMessages } from "./lib/i18n/nativeValidation";
 import { installGlobalErrorBuffer } from "./lib/crashReporting";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -12,6 +13,7 @@ import "./styles/pro.css";
 import "./styles/athletic.css";
 import "./styles/reorganization.css";
 import "./styles/identity.css";
+import "./styles/legibility.css";
 
 document.documentElement.classList.add("pro-ui");
 // Volt (athletic) look. Opt in/out with ?ui=ath or ?ui=classic; the choice is remembered on this device.
@@ -28,6 +30,8 @@ try {
 import("./lib/push/pushService").then((m) => m.initBroadcastPush()).catch(() => {});
 
 installA11yEnhance();
+// Every form's built-in validation speaks Arabic instead of the browser default.
+installNativeValidationMessages();
 // Launcher long-press shortcuts (native only): route the screen the tap asked for.
 installShortcutLaunch({ navigate: (to) => router.navigate(to) });
 // Home-screen widget (native only): push today's numbers, stamped with the time.

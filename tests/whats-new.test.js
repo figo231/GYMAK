@@ -6,8 +6,19 @@ const page = readFileSync("src/pages/WhatsNew/WhatsNew.jsx", "utf8");
 const router = readFileSync("src/router.jsx", "utf8");
 
 describe("what's new page", () => {
-  it("lists every release, newest first", () => {
-    expect(changelog.releases.map((r) => r.version)).toEqual(["web-290027", "web-290026", "web-290025", "web-290024", "web-290023", "web-290022", "web-290021", "web-290020", "web-290019", "web-290018"]);
+  it("lists every release, newest first, with no duplicates", () => {
+    const versions = changelog.releases.map((r) => r.version);
+    expect(new Set(versions).size).toBe(versions.length);
+    for (const v of versions) expect(v).toMatch(/^web-\d{6}( · web-\d{6})?$/);
+    const dates = changelog.releases.map((r) => r.date);
+    expect([...dates].sort().reverse()).toEqual(dates);
+  });
+  it("the newest entry is the newest release we published", () => {
+    // Guards against the page silently drifting: the release list is data, so a
+    // new OTA publish must add its line here in the same change.
+    const newest = changelog.releases[0];
+    expect(newest.version).toContain("web-290041");
+    expect(newest.date).toBe("2026-12-14");
   });
   it("every release has dated Arabic and English lines of the same length", () => {
     for (const r of changelog.releases) {

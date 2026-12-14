@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Store from "../../lib/store/gymakStore";
 import { DetailTopBar } from "../../components/layout/DetailShell";
+import BottomNav from "../../components/layout/BottomNav";
 import { usePrompt } from "../../hooks/useDialog";
 import { answerFor, welcomeMessage, resolveGoalAnswer } from "./answerEngine";
 import { tx } from "../../lib/i18n/tx";
@@ -109,7 +110,7 @@ export default function AiCoach() {
   const isEmpty = messages.length === 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100dvh" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100dvh", paddingBottom: "calc(var(--nav-h, 86px) + env(safe-area-inset-bottom, 0px))" }}>
       <DetailTopBar backTo="/profile" />
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "0 14px 10px" }}>
         <div className="coach-avatar">
@@ -179,6 +180,7 @@ export default function AiCoach() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 14-7-7 14-2-5-5-2Z" /></svg>
         </div>
       </div>
+      <BottomNav />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import OwnerGenderSwitch, { ownerSectionMatches } from "../../components/OwnerGe
 import RamadanCard from "../../components/RamadanCard";
 import { dayTitleEn } from "../../lib/i18n/programsEn";
 import SectionNav from "../../components/layout/SectionNav";
+import GxIcon from "../../components/brand/GxIcon";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Store from "../../lib/store/gymakStore";
@@ -267,13 +268,13 @@ export default function Exercises() {
           </Link>
         )}
         <button type="button" className={"chip chip-btn" + (favOnly ? " active" : "")} aria-pressed={favOnly} onClick={() => setFavOnly((v) => !v)}>
-          <span>{tx("⭐ المفضلة")}</span>
+          <GxIcon name="star" size={15} /> <span>{tx("المفضلة")}</span>
         </button>
         <button type="button" className={"chip chip-btn" + (mineOnly ? " active" : "")} aria-pressed={mineOnly} onClick={() => setMineOnly((v) => !v)}>
-          <span>{tx("🏋️ تماريني (")}{mineCount})</span>
+          <GxIcon name="dumbbell" size={15} /> <span>{tx("تماريني (")}{mineCount})</span>
         </button>
         <button type="button" className={"chip chip-btn" + (homeOnly ? " active" : "")} aria-pressed={homeOnly} onClick={() => { setHomeOnly((v) => !v); setGymOnly(false); }}>
-          <span>{tx("🏠 في البيت")}</span>
+          <GxIcon name="home" size={15} /> <span>{tx("في البيت")}</span>
         </button>
         <button type="button" className={"chip chip-btn" + (gymOnly ? " active" : "")} aria-pressed={gymOnly} onClick={() => { setGymOnly((v) => !v); setHomeOnly(false); }}>
           <span>{isEn() ? "Gym" : "الجيم"}</span>

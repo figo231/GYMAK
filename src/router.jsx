@@ -55,6 +55,7 @@ const Supersets = lazy(() => import("./pages/Programs/Supersets"));
 const FoodSwaps = lazy(() => import("./pages/Food/FoodSwaps"));
 const WeeklyCheckIn = lazy(() => import("./pages/FollowUp/WeeklyCheckIn"));
 const Coach = lazy(() => import("./pages/Coach/Coach"));
+const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
 const RestDay = lazy(() => import("./pages/Rest/RestDay"));
 
 export const router = createBrowserRouter([
@@ -124,7 +125,7 @@ export const router = createBrowserRouter([
       { path: "/ai-coach", element: <AiCoach /> },
     ],
   },
-  { path: "*", element: <Navigate to="/" replace /> },
+  { path: "*", element: <NotFound /> }, // a real "not found" screen, never a silent redirect home
   {
     element: <AuthShell />,
     errorElement: <RouteError />,

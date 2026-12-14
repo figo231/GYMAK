@@ -38,7 +38,7 @@ export default function Preview() {
             const frame = (getExerciseFrames(ex.id) || [])[0];
             return (
               <figure className="pv-ex" key={ex.id}>
-                {frame ? <img src={frame} alt="" loading="lazy" /> : <div className="pv-ex-ph" />}
+                {frame ? <img src={frame} alt={en ? ex.en : ex.ar} loading="lazy" /> : <div className="pv-ex-ph" />}
                 <figcaption>{en ? ex.en : ex.ar}</figcaption>
               </figure>
             );

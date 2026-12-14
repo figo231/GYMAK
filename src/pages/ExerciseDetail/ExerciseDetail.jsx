@@ -16,12 +16,13 @@ import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { useToast } from "../../hooks/useToast";
 import { localISO } from "../../lib/dateKey";
 import { relDayAr } from "../../lib/homeLogic";
-import { initialForm, parseLogForm, stepValue, logsOnDate, bestWeight, previousSession, volume, isBodyweight, best1RM, percentTable } from "../../lib/logLogic";
+import { initialForm, parseLogForm, stepValue, logsOnDate, bestWeight, bestSet, beatsRecord, previousSession, volume, isBodyweight, best1RM, percentTable } from "../../lib/logLogic";
 import MuscleAnatomy from "./MuscleAnatomy";
 import ExerciseAnim, { hasExerciseAnim } from "../../components/ExerciseAnim";
 import { useExerciseMedia } from "../../lib/exerciseMedia";
 import MuscleIllustration from "../Exercises/MuscleIllustration";
 import ExerciseThumb from "../Exercises/ExerciseThumb";
+import TrendChart from "../Stats/TrendChart";
 import { Link } from "react-router-dom";
 import { findAlternatives, equipmentOptions } from "../../lib/alternatives";
 import { tx, txf } from "../../lib/i18n/tx";
@@ -68,6 +69,20 @@ function ExerciseDetail({ id }) {
   const todaySets = logsOnDate(allLogs, today);
   const prevSession = previousSession(allLogs, today);
   const best = bestWeight(allLogs);
+  // One point per session: the heaviest set that day, oldest first, last 12.
+  const sessionPoints = (() => {
+    const byDate = new Map();
+    for (const l of allLogs) {
+      const v = l.weight || 0;
+      if (!byDate.has(l.date) || v > byDate.get(l.date)) byDate.set(l.date, v);
+    }
+    return [...byDate.entries()]
+      .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+      .slice(-12)
+      .map(([date, value]) => ({ date, value: Store.toDisplayWeight(value) }));
+  })();
+  // A real single, not an estimate: the heaviest set actually logged for one rep.
+  const actualSingle = allLogs.filter((l) => (l.reps || 0) === 1 && (l.weight || 0) > 0).reduce((m, l) => Math.max(m, l.weight), 0);
   const orm = exercise?.unit === "sec" ? null : best1RM(allLogs);
   const ormDisplay = orm ? Store.toDisplayWeight(orm.value) : 0;
   const ormStep = unit === "lb" || unit === "رطل" ? 5 : 2.5;
@@ -87,6 +102,9 @@ function ExerciseDetail({ id }) {
   const [reps, setReps] = useState(init.reps);
   const [rir,setRir]=useState("");
   const [error, setError] = useState(null);
+  // Which field the message belongs to, so it shows under that input instead of
+  // under the save button where nobody looks for it.
+  const [errorField, setErrorField] = useState(null);
   const [justSaved, setJustSaved] = useState(null);
   const weightRef = useRef(null);
   const setsRef = useRef(null);
@@ -115,18 +133,33 @@ function ExerciseDetail({ id }) {
     const r = parseLogForm({ weight: exercise?.muscle === "cardio" ? "0" : weight, sets, reps }, (v) => Store.fromDisplayWeight(v), secUnit);
     if (!r.ok) {
       setError(r.error);
+      setErrorField(r.field || null);
       const el = refs[r.field] && refs[r.field].current;
       if (el) el.focus();
       return;
     }
-    if(rir!=="" && r.sets!==1){setError(tx("تقييم المجهود لمجموعة واحدة. خلّي عدد المجموعات1 أو سيب التقييم فاضي."));return;}
+    if(rir!=="" && r.sets!==1){setError(tx("تقييم المجهود لمجموعة واحدة. خلّي عدد المجموعات1 أو سيب التقييم فاضي."));setErrorField("rir");return;}
     setError(null);
+    setErrorField(null);
     const before = Store.getExerciseLogs(exerciseId).length;
+    const prevBest = bestSet(Store.getExerciseLogs(exerciseId));
     Store.logSet(exerciseId, r.kg, r.sets, r.reps, rir===""?null:Number(rir));
     const saved = Store.getExerciseLogs(exerciseId).at(-1);
     buzz(15);
     if (exercise.muscle !== "cardio") startRest();
-    setJustSaved({ index: before, xp: !!(saved && saved.xp) });
+    // A record is the heaviest set for this exercise, ties going to more reps.
+    const record = exercise.muscle !== "cardio" && r.kg > 0 && beatsRecord(prevBest, r.kg, r.reps);
+    setJustSaved({ index: before, xp: !!(saved && saved.xp), record });
+    // The rest timer opens right after this; make sure the confirmation and the
+    // log button are not hidden behind it.
+    requestAnimationFrame(() => {
+      const row = document.querySelector(".log-saved");
+      if (!row) return;
+      const panel = document.querySelector('[role="status"][aria-live="polite"]');
+      const panelTop = panel ? panel.getBoundingClientRect().top : window.innerHeight;
+      const overlap = Math.round(row.getBoundingClientRect().bottom - Math.min(panelTop, window.innerHeight) + 12);
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: "smooth" });
+    });
   }
 
   function undoLast() {
@@ -179,7 +212,10 @@ function ExerciseDetail({ id }) {
             )}
           </div>
         </div>
-        {exercise && exercise.muscle !== "cardio" && <div className="xd-art" aria-hidden="true"><MuscleIllustration muscle={exercise.muscle} color={meta.color} size={150} /></div>}
+        {exercise && hasExerciseAnim(exercise.id) && (
+          <div className="xd-photo"><ExerciseAnim exerciseId={exercise.id} still alt={exercise.name} /></div>
+        )}
+        {exercise && exercise.muscle !== "cardio" && !hasExerciseAnim(exercise.id) && <div className="xd-art" aria-hidden="true"><MuscleIllustration muscle={exercise.muscle} color={meta.color} size={150} /></div>}
         <div className="xd-meta">
           <span className="xd-kicker">{exercise ? exercise.muscleLabel + (exercise.secondary ? " + " + exercise.secondary : "") : ""}</span>
           <h1 className="xd-title">{exercise ? exercise.name : tx("تمرين غير موجود")}</h1>
@@ -237,6 +273,7 @@ function ExerciseDetail({ id }) {
                   onChange={(e) => { setError(null); setWeight(e.target.value); }} aria-invalid={error && error.includes("الوزن") ? true : undefined} />
                 <button type="button" className="step-btn" aria-label={tx("أكتر الوزن")} disabled={exercise?.muscle === "cardio"} onClick={() => bump("weight", 1)}>+</button>
               </div>
+              {error && errorField === "weight" && <p className="log-error" role="alert">{error}</p>}
             </div>}
             <div className="log-field">
               <label className="log-label" htmlFor="log-sets">{tx("مجموعات")}</label>
@@ -246,6 +283,7 @@ function ExerciseDetail({ id }) {
                   onChange={(e) => { setError(null); setSets(e.target.value); }} aria-invalid={error && error.includes("المجموعات") ? true : undefined} />
                 <button type="button" className="step-btn" aria-label={tx("أكتر المجموعات")} onClick={() => bump("sets", 1)}>+</button>
               </div>
+              {error && errorField === "sets" && <p className="log-error" role="alert">{error}</p>}
             </div>
             <div className="log-field">
               <label className="log-label" htmlFor="log-reps">{secUnit ? tx("ثواني") : tx("تكرارات")}</label>
@@ -255,16 +293,18 @@ function ExerciseDetail({ id }) {
                   onChange={(e) => { setError(null); setReps(e.target.value); }} aria-invalid={error && error.includes("التكرارات") ? true : undefined} />
                 <button type="button" className="step-btn" aria-label={tx("أكتر التكرارات")} onClick={() => bump("reps", 1)}>+</button>
               </div>
+              {error && errorField === "reps" && <p className="log-error" role="alert">{error}</p>}
             </div>
         </div>
         {exercise?.muscle === "cardio" && <p className="log-hint">{isEn()?"Log duration in seconds. Keep weight at 0, machine resistance is not kilograms.":"سجّل المدة بالثواني وسيب الوزن 0. مقاومة الجهاز مش وزن بالكيلو."}</p>}
         {exercise?.muscle !== "cardio" && isBodyweight(exercise) && <p className="log-hint">{tx("الوزن 0 معناه وزن الجسم بس.")}</p>}
         {!secUnit && <div className="rir-field"><label htmlFor="log-rir">{tx("كان فاضلك كام عدة؟")} <small>{tx("اختياري · لكل مجموعة لوحدها")}</small></label><select id="log-rir" value={rir} onChange={e=>{setRir(e.target.value);setError(null);}}><option value="">{tx("من غير تقييم")}</option>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n===0?tx("0 · مكنش فاضل عدة بنفس الأداء"):n===5?tx("5+ · كان فاضل5 عدات أو أكتر"):`${n} ${tx('عدات بنفس الأداء')}`}</option>)}</select><p className="log-hint">{tx("تقديرك الشخصي، مش اختبار لازم توصل فيه للفشل. لو في ألم وقف. التقييم محفوظ على الجهاز وداخل النسخة الاحتياطية.")}</p></div>}
-        {error && <p className="log-error" role="alert">{error}</p>}
+        {error && errorField === "rir" && <p className="log-error" role="alert">{error}</p>}
+        {error && !errorField && <p className="log-error" role="alert">{error}</p>}
         <button type="button" className="log-btn" onClick={handleSave}>{tx("تسجيل المجموعة")}</button>
         {justSaved && (
           <div className="log-saved" role="status">
-            <span>{tx("تم الحفظ ✓")}{justSaved.xp ? " +25 XP" : ""}</span>
+            <span>{tx("تم الحفظ ✓")}{justSaved.xp ? " +25 XP" : ""}{justSaved.record && <b className="log-record">{tx("رقم قياسي جديد")}</b>}</span>
             <button type="button" onClick={undoLast}>{tx("تراجع")}</button>
           </div>
         )}
@@ -291,15 +331,40 @@ function ExerciseDetail({ id }) {
           </div>
         )}
         {!secUnit && exercise?.muscle !== "cardio" && !isBodyweight(exercise) && <LoadTools weight={weight} unit={unit} barbell={exercise?.equipment === "بار"} />}
+        {exercise.muscle !== "cardio" && allLogs.length > 0 && (
+          <section className="glass" style={{ padding: 16, marginTop: 14 }} aria-label={tx("تطور التمرين")}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
+              <h2 style={{ fontSize: 16, margin: 0 }}>{tx("تطور التمرين")}</h2>
+              <span style={{ fontSize: 13, color: "var(--text-dim)" }}>{sessionPoints.length} {tx("جلسة")}</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12 }}>
+              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{best > 0 ? Store.formatWeight(best) : "—"}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("أفضل وزن")}</span></div>
+              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{actualSingle > 0 ? Store.formatWeight(actualSingle) : "—"}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("أفضل تكرار واحد")}</span></div>
+              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{orm ? Store.formatWeight(orm.value) : "—"}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("1RM مقدّر")}</span></div>
+            </div>
+            <TrendChart points={sessionPoints} unit={unit} label={exercise.name} />
+          </section>
+        )}
         {todaySets.length > 0 && (
           <div className="log-today">
             <div className="log-today-head"><span>{tx("النهارده ·")} {todaySets.length} {todaySets.length === 1 ? tx("تسجيلة") : tx("تسجيلات")}</span>{!secUnit && <span dir="ltr">{Store.formatWeight(volume(todaySets))}</span>}</div>
-            {todaySets.map((l) => (
+            {todaySets.map((l, idx) => {
+              // Same set number in the last session, so the column reads as a
+              // comparison rather than a second list.
+              const prev = prevSession?.sets?.[idx] || null;
+              const diff = prev ? Math.round(((l.weight || 0) - (prev.weight || 0)) * 100) / 100 : null;
+              return (
               <div className="log-today-row" key={l.i}>
                 <span>{fmtSet(l)}{l.rir!=null&&<small className="rir-tag">{tx("فاضل")} {l.rir===5?"5+":l.rir} {tx("عدة")}</small>}</span>
+                {prev && <small className="log-prev-col">
+                  <span>{tx("السابق")}</span>
+                  <bdi dir="ltr">{Store.toDisplayWeight(prev.weight || 0)}×{prev.sets}×{prev.reps}</bdi>
+                  {diff !== null && diff !== 0 && <i dir="ltr" className={diff > 0 ? "up" : "down"}>{diff > 0 ? "+" : ""}{diff}</i>}
+                </small>}
                 <button type="button" aria-label={tx("مسح المجموعة")} onClick={() => removeSet(l)}>{tx("مسح")}</button>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -420,7 +485,7 @@ function ExerciseDetail({ id }) {
           </div>
           {altShown.map((a) => (
             <Link key={a.id} to={`/exercise/${encodeURIComponent(a.id)}`} className="glass alt-row">
-              <ExerciseThumb color={Store.getMuscleMeta(a.muscle).color} muscle={a.muscle} exerciseId={a.id} localMedia={a.localMedia} />
+              <ExerciseThumb color={Store.getMuscleMeta(a.muscle).color} muscle={a.muscle} exerciseId={a.id} localMedia={a.localMedia} name={a.name} />
               <div className="alt-main">
                 <div className="alt-name">{a.name}</div>
                 <div className="alt-meta">{[a.equipment, a.difficulty, a.sets && a.reps ? `${a.sets}×${a.reps}` : null].filter(Boolean).join(" · ")}</div>

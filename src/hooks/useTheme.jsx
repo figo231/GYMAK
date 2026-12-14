@@ -38,21 +38,32 @@ export function ThemeProvider({ children }) {
   const resolved = pref === "system" ? (systemDark ? "dark" : "light") : pref;
 
   // Apply to <html data-theme="..."> — tokens.css keys off this attribute.
-  useEffect(() => {
+  // Called from the effect below and, synchronously, from setTheme so a tap in
+  // the appearance sheet repaints the whole app at once instead of waiting for
+  // the next render or a reopen of the sheet.
+  function applyTheme(nextPref, nextResolved) {
     const root = document.documentElement;
-    if (pref === "system") {
+    if (nextPref === "system") {
       root.removeAttribute("data-theme");
     } else {
-      root.setAttribute("data-theme", pref);
+      root.setAttribute("data-theme", nextPref);
     }
+    // Native widgets (selects, scrollbars, form controls) follow the same mode.
+    root.style.colorScheme = nextResolved === "dark" ? "dark" : "light";
 
     // Keep the PWA status-bar / task-switcher color in sync with the
     // resolved theme (mobile browsers read this on each change).
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", resolved === "dark" ? "#0B0E13" : "#F5F5F7");
+    if (meta) meta.setAttribute("content", nextResolved === "dark" ? "#0B0E13" : "#F5F5F7");
+  }
+
+  useEffect(() => {
+    applyTheme(pref, resolved);
   }, [pref, resolved]);
 
   const setTheme = (next) => {
+    const nextResolved = next === "system" ? (systemDark ? "dark" : "light") : next;
+    applyTheme(next, nextResolved);
     setPref(next);
     try {
       if (next === "system") localStorage.removeItem(STORAGE_KEY);

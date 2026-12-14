@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getNotificationPermission, requestNotificationPermission } from "../lib/push/nativeReminder";
 import { tx } from "../lib/i18n/tx";
 import { isEn } from "../lib/i18n/lang";
+import { canTakeFirstRun, markFirstRunDone, releaseFirstRun, subscribeFirstRun, takeFirstRun } from "../lib/firstRun";
 import "./notificationAsk.css";
 
 const KEY = "gymak_notif_ask_v1";
@@ -33,22 +34,28 @@ export default function NotificationAsk() {
 
   useEffect(() => {
     let live = true, tries = 0, timer;
+    const retry = () => { if (++tries < 24) timer = setTimeout(check, 3000); };
     const check = async () => {
       if (!live) return;
-      if (!shouldAskAgain(localStorage.getItem(KEY))) return;
-      const busy = location.pathname.startsWith("/auth") || document.querySelector('[role="dialog"],[role="alertdialog"]');
-      if (busy) { if (++tries < 12) timer = setTimeout(check, 5000); return; }
+      if (!shouldAskAgain(localStorage.getItem(KEY))) { markFirstRunDone("notify"); return; }
+      // Another first-run step (the device-data transfer) may still be on screen.
+      if (!canTakeFirstRun("notify")) { retry(); return; }
+      const busy = location.pathname.startsWith("/auth") || document.querySelector('[role="dialog"],[role="alertdialog"],.guest-import-review');
+      if (busy) { retry(); return; }
       const perm = await getNotificationPermission();
       if (!live) return;
-      if (perm !== "prompt") { if (perm === "granted") remember({ done: true }); return; }
+      if (perm !== "prompt") { if (perm === "granted") remember({ done: true }); markFirstRunDone("notify"); return; }
+      if (!takeFirstRun("notify")) { retry(); return; }
       setOpen(true);
     };
     timer = setTimeout(check, 4000);
-    return () => { live = false; clearTimeout(timer); };
+    // The step ahead of this one just finished: try again straight away.
+    const off = subscribeFirstRun(() => { if (live) { clearTimeout(timer); timer = setTimeout(check, 600); } });
+    return () => { live = false; clearTimeout(timer); off(); };
   }, []);
 
   if (!open) return null;
-  const close = () => setOpen(false);
+  const close = () => { setOpen(false); releaseFirstRun("notify"); markFirstRunDone("notify"); };
   async function allow() {
     const r = await requestNotificationPermission();
     remember({ done: true, result: r });

@@ -1,9 +1,12 @@
 import {conflictSummary} from '../lib/conflictSummary';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
+import {markFirstRunDone,releaseFirstRun,takeFirstRun} from '../lib/firstRun';
 import {useAuth} from '../hooks/useAuth';
 import {useI18n} from '../hooks/useI18n';
 export default function GuestImportGate(){
  const {guestImport,completeGuestImport,signOut,continueFreshOnDevice}=useAuth(),{lang}=useI18n(),en=lang==='en';const [choices,setChoices]=useState({}),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ // This screen owns the first run until the transfer is answered.
+ useEffect(()=>{takeFirstRun('import');return ()=>{markFirstRunDone('import');releaseFirstRun('import');};},[]);
  function continueFresh(){setError('');try{continueFreshOnDevice();try{window.location.reload();}catch{}}catch{setError(en?'Could not switch safely. Nothing was changed. Try again, or sign in with the original account.':'مقدرناش نبدل بأمان. مفيش حاجة اتغيرت. جرب تاني أو سجل بالحساب الأصلي.');}}
  async function accept(){setBusy(true);setError('');try{await completeGuestImport(choices);}catch{setError(en?'Import paused. Your original device copy is safe. Reopen online for a fresh review.':'النقل اتوقف. النسخة الأصلية محفوظة على جهازك. افتح تاني بالنت عشان نراجع من جديد.');}finally{setBusy(false);}}
  const review=guestImport.review;

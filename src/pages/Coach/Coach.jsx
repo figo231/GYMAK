@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { DetailTopBar } from "../../components/layout/DetailShell";
+import BottomNav from "../../components/layout/BottomNav";
 import { useToast } from "../../hooks/useToast";
 import { useConfirm } from "../../hooks/useDialog";
 import { userFacingError } from "../../lib/coach/errors";
@@ -249,6 +250,7 @@ export default function Coach() {
         </>
       )}
       {open && <Detail trainee={open} onClose={() => setOpen(null)} />}
+      <BottomNav />
     </>
   );
 }

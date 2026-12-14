@@ -1,6 +1,80 @@
 {
  "releases": [
   {
+   "version": "web-290041 · web-290042",
+   "date": "2026-12-14",
+   "ar": [
+    "مسح محادثة من صندوقك انت بس: محادثة الطرف التاني ما بتتغيرش، وأول رسالة جديدة بترجعها."
+   ],
+   "en": [
+    "Delete a conversation from your own inbox only: the other person's thread is untouched, and a new message brings it back."
+   ]
+  },
+  {
+   "version": "web-290039 · web-290040",
+   "date": "2026-12-14",
+   "ar": [
+    "12 إصلاح وتحسين من مراجعة شاملة: تسجيل الدخول بيرجعك لنفس الصفحة اللي كنت فيها، صورك ونسخك الاحتياطية بقت لكل حساب لوحده، تسجيل الأكل ما بيضيعش لو الحفظ فشل، تمارين الكارديو بتحفظ المدة بالثواني، نسخ قايمة الأكل بياخد الأصناف والكميات، ونسخة احتياطية للصور لو حبيت.",
+    "وكمان: تمرين سريع بيفتح التمرين كله، زرار لليوم اللي بعده في ملخص التمرين، مجموعات وتكرارات لكل تمرين في برنامجك، تعديل المية لامبارح، إيقاف تنزيل التحديث قبل ما يبدأ، وملاحظة خاصة في قسم البنات."
+   ],
+   "en": [
+    "12 fixes and improvements from a full review: sign-in returns you to the page that asked for it, your photos and backups are scoped per account, a failed food save keeps what you typed, cardio keeps its duration in seconds, the list copy carries the food names and amounts, and an optional photos backup.",
+    "Also: quick workout opens the whole session, a next-day button on the workout summary, sets and reps per exercise in your own program, water edits for yesterday, stopping an update before the download starts, and a private note in the women's section."
+   ]
+  },
+  {
+   "version": "web-290037 · web-290038",
+   "date": "2026-12-13",
+   "ar": [
+    "الشات: علامات القراءة بتتحدث، إشعار واحد لكل محادثة على أندرويد، تنبيه لو الإشعارات مقفولة، علامة مسودة في الصندوق، المحادثات الطويلة بقت أخف، حفظ مؤقت للمحادثة على الجهاز وبيتمسح مع الحساب، طلبات الرسايل، مسح للطرفين، بحث في محادثاتك، وفاصل للرسايل الجديدة.",
+    "وفي الصندوق بقى مكتوب دور الطرف التاني، والتطبيق بيفتح أسرع مع الشبكة."
+   ],
+   "en": [
+    "Chat: read ticks refresh, one Android notification per conversation, a notice when notifications are off, a draft marker in the inbox, long threads stay light, an on-device thread cache that is cleared with the account, message requests, delete for both sides, search across your conversations, and a new-messages divider.",
+    "The inbox now describes the other person's role, and the app opens faster online."
+   ]
+  },
+  {
+   "version": "web-290035 · web-290036",
+   "date": "2026-12-13",
+   "ar": [
+    "مكتبة تمارينك الخاصة: ضيف تمارينك بصورها وفيديوهاتها، وأول إعداد للبرنامج بقى أبسط."
+   ],
+   "en": [
+    "Your own exercise library: add exercises with your own photos and videos, and a simpler first program setup."
+   ]
+  },
+  {
+   "version": "web-290033 · web-290034",
+   "date": "2026-12-12",
+   "ar": [
+    "الشات: تفاعل وردود على الرسايل، الصور جنب بعض، توقيت آخر رسالة، علامة غير مقروء، رد باقتباس، كتم المحادثة، نسخ ومسح ليك لوحدك، مسودات، وبطاقات خطة جوه المحادثة."
+   ],
+   "en": [
+    "Chat: reactions and replies, photos side by side, the last message time, an unread dot, quote-reply, mute, copy and delete for you, drafts, and plan cards inside the thread."
+   ]
+  },
+  {
+   "version": "web-290031 · web-290032",
+   "date": "2026-12-10",
+   "ar": [
+    "التطبيق بيفتح من غير نت: بيدخل بالحساب المحفوظ على الموبايل بدل شاشة فاضية."
+   ],
+   "en": [
+    "The app opens with no internet: it signs in with the account saved on the phone instead of a blank screen."
+   ]
+  },
+  {
+   "version": "web-290029 · web-290030",
+   "date": "2026-12-10",
+   "ar": [
+    "تسجيل نشاط يومي افتراضيًا عشان الإحصائيات تبقى أدق، وفيه مفتاح لإيقافه، والبيانات بتتمسح بعد 90 يوم."
+   ],
+   "en": [
+    "A daily activity record is on by default for more accurate stats, with an off switch, and it is deleted after 90 days."
+   ]
+  },
+  {
    "version": "web-290027",
    "date": "2026-12-09",
    "ar": [
