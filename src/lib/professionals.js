@@ -13,6 +13,12 @@ export const saveProfessionalCard = (id, name, bio, published, client) => rpc('p
 export const requestProfessional = (id, kind, client) => rpc('professional_request_send', { p_professional_id: id, p_kind: kind }, client);
 export const listProfessionalRequests = (cursor = null, client) => rpc('professional_request_list', { p_after_at: cursor?.created_at || null, p_after_id: cursor?.id || null }, client);
 export const answerProfessionalRequest = (id, action, client) => rpc('professional_request_answer', { p_id: id, p_action: action }, client);
+// The chat tab shows only what needs an answer: a request someone sent me
+// that is still pending. Outgoing requests and settled ones stay on
+// /professionals, so the inbox never turns into a second list to read.
+export function pendingIncomingRequests(rows) {
+  return (Array.isArray(rows) ? rows : []).filter((r) => r && r.incoming === true && r.status === 'pending');
+}
 export function professionalError(error) {
   const s = String(error?.message || error || '');
   if (/card_no_email/.test(s)) return tx('مينفعش تحط بريد إلكتروني في البطاقة الظاهرة للناس.');
