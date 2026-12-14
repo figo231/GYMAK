@@ -176,3 +176,19 @@
 .pc-voice-wave span.on{background:#ff791b}
 .pc-voice-time{font-size:11px;color:var(--text-dim);font-variant-numeric:tabular-nums}
 .pc-msg-info{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(120,110,100,.08);font-size:12px;color:var(--text-dim)}
+
+/* WhatsApp-style bubble geometry: a tail on the last bubble of a run, and a
+   tighter gap between messages that came from the same person. */
+.pc-message{position:relative}
+.pc-message.grouped{margin-top:2px}
+.pc-message.mine.last::after,.pc-message.theirs.last::after{content:"";position:absolute;bottom:0;width:9px;height:11px;background:inherit}
+.pc-message.mine.last::after{inset-inline-start:-7px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.pc-message.theirs.last::after{inset-inline-end:-7px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.pc-bubble-footer{display:flex;justify-content:flex-end;gap:4px;margin-top:2px;font-size:11px;opacity:.85}
+
+/* Forward picker */
+.pc-forward-dialog{max-height:70vh;display:flex;flex-direction:column}
+.pc-forward-list{overflow:auto;display:flex;flex-direction:column;gap:2px;margin:6px 0}
+.pc-forward-list button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:transparent;font:inherit;text-align:start}
+.pc-forward-list button:active{background:rgba(255,121,27,.12)}
+.pc-forward-empty{margin:8px 0;font-size:13px;color:var(--text-dim)}
