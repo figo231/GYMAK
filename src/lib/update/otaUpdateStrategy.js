@@ -8,6 +8,7 @@ import {createOtaFlow} from './otaFlow';
 import {hasActiveWorkout} from './workoutUpdateGuard';
 import {validateOtaManifest} from './otaPolicy';
 import {stageOta,activateStagedOta} from './otaPolicy';
+import {applyStagedOtaInSession,reloadBlocked} from './otaSessionApply';
 let uiState={phase:'idle'};
 const listeners=new Set();
 let flow;
@@ -29,6 +30,21 @@ export async function activateOtaBeforeRender(canCommit=()=>true){
  const info=await App.getInfo();return activateStagedOta({plugin,storage:localStorage,nativeBuild:Number(info.build),canCommit:()=>!hasActiveWorkout()&&canCommit()});
 }
 
+function foregroundSubscribe(cb){
+ const onVis=()=>{if(document.visibilityState==='visible')cb();};
+ document.addEventListener('visibilitychange',onVis);
+ const handle=App.addListener('resume',()=>cb());
+ return()=>{document.removeEventListener('visibilitychange',onVis);Promise.resolve(handle).then(h=>h&&h.remove&&h.remove()).catch(()=>{});};
+}
+// The cold-start path above stays authoritative; this only shortens the wait so
+// a release lands on the open that downloaded it instead of a later cold start.
+function activateStagedInSession(plugin,nativeBuild){
+ return applyStagedOtaInSession({
+  activate:canCommit=>activateStagedOta({plugin,storage:localStorage,nativeBuild,canCommit}),
+  blocked:()=>reloadBlocked({isTraining:hasActiveWorkout}),
+  subscribe:foregroundSubscribe,
+ });
+}
 export async function initializeOta(){
  if(started||!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('CapacitorUpdater'))return;
  started=true;
@@ -66,4 +82,5 @@ export async function initializeOta(){
   activate:canCommit=>activateStagedOta({plugin,storage:localStorage,nativeBuild:identity.nativeBuild,canCommit})
  });
  await flow.start();
+ if(flow.getState().phase==='deferred')await activateStagedInSession(plugin,identity.nativeBuild);
 }
