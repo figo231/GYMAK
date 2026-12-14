@@ -9,6 +9,8 @@ import { PERIODS, arDate, capPct, fmtLoggedWeight, signed, weightTone } from "..
 import WeightChart from "./WeightChart";
 import GoalCard, { goalTrajectory } from "./GoalCard";
 import MuscleHeatmap from "./MuscleHeatmap";
+import MuscleWeeklyTargets from "./MuscleWeeklyTargets";
+import { isEn } from "../../lib/i18n/lang";
 import WeeklyCard from "./WeeklyCard";
 import TrendChart from "./TrendChart";
 import { loadMeasures, FIELDS } from "../../lib/measure/measure";
@@ -66,6 +68,8 @@ export default function Stats() {
   const prs = useMemo(() => Store.getRecentPRs(5), [version]);
   const muscles = useMemo(() => Store.getMuscleSetsInRange(periodDays).slice(0, 6), [periodDays, version]);
   const muscleKeys = useMemo(() => Store.getMuscleKeySetsInRange(periodDays), [periodDays, version]);
+  // The weekly target is always the last 7 days, whatever period the page shows.
+  const weekMuscleKeys = useMemo(() => Store.getMuscleKeySetsInRange(7), [version]);
   const prevMuscles = useMemo(() => new Map(Store.getMuscleSetsInRange(periodDays, periodDays).map((m) => [m.label, m.sets])), [periodDays, version]);
   const bodyFat = useMemo(() => {
     const from = windowStart(localISO(), periodDays);
@@ -276,6 +280,11 @@ export default function Stats() {
           <SectionTitle title={tx("خريطة العضلات")} sub={period.long} />
           <div className="glass chart-card" style={{ padding: "16px 14px" }}>
             <MuscleHeatmap sets={muscleKeys} />
+          </div>
+
+          <SectionTitle title={tx("مجموعاتك الأسبوعية لكل عضلة")} sub={tx("آخر 7 أيام مقابل هدف البرامج")} />
+          <div className="glass chart-card" style={{ padding: "16px 14px" }}>
+            <MuscleWeeklyTargets sets={weekMuscleKeys} en={isEn()} />
           </div>
 
           <SectionTitle title={tx("توزيع المجموعات على العضلات")} sub={tx("مقارنة بالفترة اللي قبلها")} />

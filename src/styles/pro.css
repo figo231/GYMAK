@@ -415,3 +415,12 @@ button.p-tab:focus-visible, .hist-btn:focus-visible, .hist-more:focus-visible, .
 .log-prev-col i.down { color: var(--danger); }
 /* New record, shown only when the saved set actually beat the previous best. */
 .log-record { display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 8px; background: rgba(var(--acc-rgb), .18); color: var(--accent-text); font-size: 13px; font-weight: 800; }
+
+/* Weekly review: what changed, and what it means. */
+.weekly-review { margin: 12px 0 4px; display: grid; gap: 10px; }
+.weekly-review-title { font-size: 13px; font-weight: 800; color: var(--text-dim); }
+.weekly-review-row { border-inline-start: 3px solid var(--border-soft); padding-inline-start: 10px; display: grid; gap: 2px; }
+.weekly-review-row.up { border-inline-start-color: var(--success); }
+.weekly-review-row.down { border-inline-start-color: var(--warn-text); }
+.weekly-review-row b { font-size: 14px; font-weight: 800; }
+.weekly-review-row span { font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
