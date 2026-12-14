@@ -44,6 +44,12 @@ describe("the chat tab shows a contact request that is waiting for an answer", (
     expect(page).toContain("disabled={!!proBusy}");
   });
 
+  it("only asks for contact requests when the loaded role is a coach or a doctor", () => {
+    expect(page).toContain('const isProfessional = role === "coach" || role === "doctor";');
+    expect(page).toContain("if (isProfessional) listProfessionalRequests()");
+    expect(page).toContain("<Inbox role={boot.role} />");
+  });
+
   it("shows nothing when there is no waiting request", () => {
     expect(page).toContain("{(proReqs.length > 0 || proNote) &&");
   });

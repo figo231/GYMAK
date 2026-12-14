@@ -76,7 +76,7 @@ export function Consent({ onAccept }) {
   </section>;
 }
 
-function Inbox() {
+function Inbox({ role }) {
   const { user } = useAuth();
   const developerSelf = isDeveloperContentUser(user?.id);
   const [identityVersion,setIdentityVersion]=useState(0);
@@ -99,6 +99,9 @@ function Inbox() {
   // the list is still empty, because a contact request is not a conversation
   // yet. The request is shown here, above the threads, with its answer buttons.
   const [proReqs, setProReqs] = useState([]); const [proBusy, setProBusy] = useState(""); const [proNote, setProNote] = useState("");
+  // The chat bootstrap already carries this account's role, so asking for
+  // contact requests costs nothing extra and is skipped for everyone else.
+  const isProfessional = role === "coach" || role === "doctor";
   // Long-press on one row opens a sheet with «امسح المحادثة» and its own confirm step.
   const [rowSheet, setRowSheet] = useState(null); const [rowConfirm, setRowConfirm] = useState(false); const [rowBusy, setRowBusy] = useState(false);
   const rowPress = useRef(null); const rowPressedAt = useRef(0);
@@ -160,12 +163,12 @@ function Inbox() {
     try {
       const [r, c] = await Promise.all([fetchChatInbox(null, undefined, query), fetchChatContacts()]);
       fetchChatMuteList().then((list) => { if (live.current && n === request.current) setMutes(list || []); }).catch(() => {});
-      listProfessionalRequests().then((list) => { if (live.current && n === request.current) setProReqs(pendingIncomingRequests(list)); }).catch(() => {});
+      if (isProfessional) listProfessionalRequests().then((list) => { if (live.current && n === request.current) setProReqs(pendingIncomingRequests(list)); }).catch(() => {});
       if (!live.current || n !== request.current) return;
       setRows(r || []); setContacts(c || []);setIdentityVersion(x=>x+1); setContactsMore(c?.length === 50); setMore(r?.length === 50); setErr("");
     } catch (e) { if (live.current && n === request.current) setErr(chatError(e)); }
     finally { if (live.current && n === request.current) setBusy(false); }
-  }, [query]);
+  }, [query, isProfessional]);
   useEffect(() => {
     if (!user?.id) return;
     const sync = () => setDrafts(listChatDrafts(user.id));
@@ -709,7 +712,7 @@ function ChatSession({ userId }) {
   const [reload, setReload] = useState(0);
   useEffect(() => { let active = true; setBoot(null); setErr(""); chatBootstrap().then((b) => { if (active) setBoot(b); }).catch((e) => { if (active) setErr(chatError(e)); }); return () => { active = false; }; }, [userId, reload]);
   return <div className="pc-page" dir={isEn()?"ltr":"rtl"}>
-    {err ? <><ErrorBox text={err} /><button type="button" className="pc-small" onClick={() => setReload((n) => n + 1)}>{tx("جرّب تاني")}</button><Link to="/profile" className="pc-small">{tx("حسابي")}</Link></> : !boot ? <p role="status" className="pc-hint">{tx("بنجهّز الرسائل...")}</p> : !boot.consent ? <Consent onAccept={() => setReload((n) => n + 1)} /> : threadId ? <Thread key={threadId} id={threadId} userId={userId} /> : <Inbox />}
+    {err ? <><ErrorBox text={err} /><button type="button" className="pc-small" onClick={() => setReload((n) => n + 1)}>{tx("جرّب تاني")}</button><Link to="/profile" className="pc-small">{tx("حسابي")}</Link></> : !boot ? <p role="status" className="pc-hint">{tx("بنجهّز الرسائل...")}</p> : !boot.consent ? <Consent onAccept={() => setReload((n) => n + 1)} /> : threadId ? <Thread key={threadId} id={threadId} userId={userId} /> : <Inbox role={boot.role} />}
   </div>;
 }
 export default function PrivateChat() {
