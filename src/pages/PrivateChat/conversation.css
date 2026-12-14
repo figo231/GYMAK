@@ -175,3 +175,4 @@
 .pc-voice-wave span{flex:1 1 auto;min-width:2px;border-radius:1px;background:rgba(120,110,100,.35)}
 .pc-voice-wave span.on{background:#ff791b}
 .pc-voice-time{font-size:11px;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.pc-msg-info{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(120,110,100,.08);font-size:12px;color:var(--text-dim)}

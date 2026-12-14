@@ -701,6 +701,11 @@ function Thread({ id, userId }) {
           <div className="pc-react-bar" role="group" aria-label={tx("رد سريع")}>{CHAT_REACTIONS.map((emoji)=><button type="button" key={emoji} aria-label={emoji} onClick={()=>{const target=actionMessage;setActionMessage(null);react(target,emoji);}}>{emoji}</button>)}</div>
           {thread?.writable && <button type="button" onClick={()=>{const target=actionMessage;setActionMessage(null);setReplyTo(target);setNote("");}}>{tx("رد على الرسالة دي")}</button>}
           <button type="button" onClick={()=>hideForMe(actionMessage)}>{tx("احذفها من عندي")}</button>
+          <div className="pc-msg-info" role="group" aria-label={tx("معلومات الرسالة")}>
+            <span>{tx("اتبعتت")} <time dir="ltr">{new Date(actionMessage.created_at).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time></span>
+            {actionMessage.edited_at&&<span>{tx("اتعدلت")} <time dir="ltr">{new Date(actionMessage.edited_at).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time></span>}
+            <span>{actionMessage.author_id===userId?tx(receipt==="read"?"الطرف التاني قراها":"اتبعتت، لسه مقروتش"):tx("واصلة عندك")}</span>
+          </div>
           {actionMessage.author_id === userId && (confirmDelete === actionMessage.id
             ? <div className="pc-role-editor"><p>{tx("تأكيد حذف الرسالة للطرفين؟ مش هترجع تاني عند حد.")}</p><button type="button" disabled={deleteBusy} onClick={()=>deleteForAll(actionMessage)}>{tx("تأكيد")}</button><button type="button" onClick={()=>setConfirmDelete(null)}>{tx("إلغاء")}</button></div>
             : <button type="button" disabled={!online || deleteBusy} onClick={()=>setConfirmDelete(actionMessage.id)}>{tx("احذفها للطرفين")}</button>)}
