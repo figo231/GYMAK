@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CHAT_PRIVACY, CHAT_HEALTH_NOTE, validateChatMessage, safeChatUrl, splitChatLinks, newChatNonce, mergeChatMessages, fetchChatMessages, fetchOwnerUsers, setOwnerUserRole, fetchChatContacts, sendChatMessage, chatError, CHAT_TERMS_VERSION, acceptChatTerms, editChatMessage } from "../src/lib/privateChat";
+import { CHAT_PRIVACY, CHAT_HEALTH_NOTE, validateChatMessage, safeChatUrl, splitChatLinks, newChatNonce, mergeChatMessages, fetchChatMessages, fetchOwnerUsers, setOwnerUserRole, fetchChatContacts, sendChatMessage, chatError, CHAT_TERMS_VERSION, acceptChatTerms, editChatMessage, touchChatPresence, fetchPeerPresence, setChatLastSeenVisible, starChatMessage, fetchStarredMessages } from "../src/lib/privateChat";
 const client=(data,error=null)=>({rpc:vi.fn().mockResolvedValue({data,error})});
 describe("private chat helpers",()=>{
  it("checks trimmed message length and accepts Unicode safely",()=>{expect(validateChatMessage("  ").ok).toBe(false);expect(validateChatMessage(" hi ").body).toBe("hi");expect(validateChatMessage("x".repeat(2001)).ok).toBe(false);expect(validateChatMessage("💪".repeat(2000)).ok).toBe(true);});
@@ -19,3 +19,13 @@ describe("private chat helpers",()=>{
 it("edits only a selected message with expected revision and validates the text",async()=>{const c=client([{id:"m",revision:3}]);expect(await editChatMessage("t",{id:"m",revision:2}," revised ",c)).toEqual({id:"m",revision:3});expect(c.rpc).toHaveBeenCalledWith("chat_edit_message",{p_conversation_id:"t",p_message_id:"m",p_body:"revised",p_expected_revision:2});await expect(editChatMessage("t",{id:"m"}," ",c)).rejects.toThrow();expect(chatError({message:"message_edit_conflict"})).toContain("جهاز تاني");});
 
 it("never lets a delayed stale refresh overwrite a newer revision",()=>{const current={id:"m",seq:1,body:"new",revision:2};expect(mergeChatMessages([current],[{id:"m",seq:1,body:"old",revision:1}])).toEqual([current]);});
+
+describe("presence and starring",()=>{
+ const client=(data,error=null)=>({rpc:vi.fn().mockResolvedValue({data,error})});
+ it("touches presence with no arguments so the server can throttle it",async()=>{const c=client({last_seen_at:"2026-12-14T20:00:00Z",visible:true});expect(await touchChatPresence(c)).toMatchObject({visible:true});expect(c.rpc).toHaveBeenCalledWith("chat_touch_presence",{});});
+ it("reads the peer presence for one thread only",async()=>{const c=client({visible:false});await fetchPeerPresence("thread-1",c);expect(c.rpc).toHaveBeenCalledWith("chat_peer_presence",{p_thread:"thread-1"});});
+ it("saves the last-seen choice as a boolean",async()=>{const c=client(null);await setChatLastSeenVisible(0,c);await setChatLastSeenVisible(1,c);expect(c.rpc.mock.calls.map(x=>x[1].p_visible)).toEqual([false,true]);});
+ it("stars and unstars exactly one message",async()=>{const c=client({starred:true});expect(await starChatMessage("msg-9",true,c)).toEqual({starred:true});await starChatMessage("msg-9",false,c);expect(c.rpc.mock.calls.map(x=>x[1])).toEqual([{p_message:"msg-9",p_star:true},{p_message:"msg-9",p_star:false}]);});
+ it("lists starred messages with a bounded limit",async()=>{const c=client([]);await fetchStarredMessages(undefined,c);await fetchStarredMessages(10,c);expect(c.rpc.mock.calls.map(x=>x[1].p_limit)).toEqual([50,10]);});
+ it("surfaces server errors instead of an empty list",async()=>{await expect(fetchStarredMessages(50,client(null,{message:"not_authenticated"}))).rejects.toMatchObject({message:"not_authenticated"});});
+});

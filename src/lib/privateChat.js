@@ -118,6 +118,13 @@ export function chatRoleLabel(row, isEn = () => false) {
 export const answerChatRequest = (conversationId, accept, client) => rpc("chat_request_answer_v1", { p_conversation: conversationId, p_accept: !!accept }, client);
 export const startChat = (professionalId, kind, client) => rpc("chat_start_v2", { p_professional_id: professionalId, p_kind: kind }, client);
 export const markChatRead = (id, seq, client) => rpc("chat_mark_read", { p_conversation_id: id, p_through_seq: seq }, client);
+// Presence and stars (migration 0089). Presence is written at most once a
+// minute by the server itself, so the app can call this on a slow timer.
+export const touchChatPresence = (client) => rpc("chat_touch_presence", {}, client);
+export const fetchPeerPresence = (id, client) => rpc("chat_peer_presence", { p_thread: id }, client);
+export const setChatLastSeenVisible = (visible, client) => rpc("chat_set_last_seen_visible", { p_visible: !!visible }, client);
+export const starChatMessage = (messageId, star, client) => rpc("chat_star_message", { p_message: messageId, p_star: !!star }, client);
+export const fetchStarredMessages = (limit = 50, client) => rpc("chat_starred_messages", { p_limit: limit }, client);
 export const fetchOwnerStats = (client) => rpc("chat_owner_stats", {}, client);
 export const fetchOwnerUsers = (search = "", role = "all", cursor = null, client) => rpc("chat_users", { p_search: search, p_role: role, ...(cursor ? { p_before_at: cursor.created_at, p_before_id: cursor.user_id } : {}) }, client);
 export const fetchLegacyCoaches = (after = null, client) => rpc("chat_legacy_coaches", { p_after_email: after }, client);

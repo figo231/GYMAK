@@ -22,7 +22,7 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useAuth } from "../../hooks/useAuth";
-import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, deleteChatForAll, deleteChatThread, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
+import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, touchChatPresence, fetchPeerPresence, starChatMessage, fetchStarredMessages, hideChatMessage, deleteChatForAll, deleteChatThread, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
 import { TERMS_URL, blockChatUser, fetchMyChatBlocks, reportContent, unblockChatUser } from "../../lib/moderation";
 import ChatSearchPins, { chatToolsRpc } from "./ChatSearchPins";
 import TrainingHistory from "./TrainingHistory";
@@ -335,6 +335,7 @@ function Thread({ id, userId }) {
   const [actionMessage,setActionMessage]=useState(null);
   const [forwarding,setForwarding]=useState(null),[forwardRows,setForwardRows]=useState([]),[forwardBusy,setForwardBusy]=useState(false),[forwardErr,setForwardErr]=useState("");
   const [forwardQuery,setForwardQuery]=useState("");
+  const [peerPresence,setPeerPresence]=useState(null),[starred,setStarred]=useState(()=>new Set()),[starredRows,setStarredRows]=useState([]),[starredOpen,setStarredOpen]=useState(false);
   const [confirmDelete,setConfirmDelete]=useState(null); const [deleteBusy,setDeleteBusy]=useState(false);
   const [receipt,setReceipt]=useState(null);const [identityVersion,setIdentityVersion]=useState(0);
   const [photo,setPhoto]=useState(null),[photoBusy,setPhotoBusy]=useState(false),[photoAgree,setPhotoAgree]=useState(false),[photoError,setPhotoError]=useState("");
@@ -547,8 +548,48 @@ function Thread({ id, userId }) {
     } catch (e) { setForwardErr(chatError(e)); }
     finally { setForwardBusy(false); }
   }
+  // Presence: tell the server I am here at most once a minute, and read the
+  // other side's at the same slow cadence. Nothing here runs in the background
+  // or while the tab is hidden.
+  useEffect(()=>{
+    if(!id||!online)return;
+    let alive=true;
+    const beat=async()=>{
+      if(document.visibilityState!=='visible')return;
+      try{await touchChatPresence();}catch{}
+      try{const peer=await fetchPeerPresence(id);if(alive)setPeerPresence(peer||null);}catch{}
+    };
+    void beat();
+    const timer=setInterval(()=>{void beat();},60000);
+    return()=>{alive=false;clearInterval(timer);};
+  },[id,online]);
+
+  useEffect(()=>{
+    if(!starredOpen)return;
+    let alive=true;
+    (async()=>{try{const list=await fetchStarredMessages(80);if(alive)setStarredRows(Array.isArray(list)?list:[]);}catch{if(alive)setStarredRows([]);}})();
+    return()=>{alive=false;};
+  },[starredOpen]);
+
+  async function toggleStar(m){
+    if(!m)return;
+    const on=!starred.has(m.id);
+    setStarred(old=>{const next=new Set(old);if(on)next.add(m.id);else next.delete(m.id);return next;});
+    try{await starChatMessage(m.id,on);setNote(tx(on?"اتميزت بنجمة.":"النجمة اتشالت."));}
+    catch(e){setStarred(old=>{const next=new Set(old);if(on)next.delete(m.id);else next.add(m.id);return next;});setNote(chatError(e));}
+  }
+
   // The app stores no presence, so the header names what it actually has: the
   // time of the last message in this thread.
+  // "متصل الآن" inside two minutes, otherwise the stored last-seen time; nothing
+  // at all when the other side hid it.
+  const presenceLine = (() => {
+    if (!peerPresence?.visible || !peerPresence?.last_seen_at) return "";
+    const seen = Date.parse(peerPresence.last_seen_at);
+    if (!Number.isFinite(seen)) return "";
+    if (Date.now() - seen < 120000) return tx("متصل الآن");
+    return `${tx("آخر ظهور")} ${new Date(seen).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}`;
+  })();
   const lastSeenAt = (rows.length?rows[rows.length-1].created_at:null)||thread?.last_message_at||null;
   const shownForwardRows = forwardRows.filter((r) => !forwardQuery.trim() || String(r.peer_label||"").toLowerCase().includes(forwardQuery.trim().toLowerCase()));
   async function deleteForAll(m) {
@@ -626,7 +667,7 @@ function Thread({ id, userId }) {
     <header className="pc-chat-header">
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
       <Link to={`/chat-profile/${thread?.peer_id}`} aria-label={isEn()?"Open profile":"افتح الملف الشخصي"}><ChatAvatar identityVersion={identityVersion} className="pc-chat-avatar" userId={thread?.peer_id} label={thread?.peer_label} developer={thread?.is_developer}/></Link>
-      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{lastSeenAt&&<span className="pc-last-msg"> · {tx("آخر رسالة")} <time dir="ltr">{new Date(lastSeenAt).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time></span>}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
+      <button type="button" className="pc-star-open" aria-label={tx("الرسايل المميزة بنجمة")} onClick={()=>setStarredOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{presenceLine&&<span className="pc-last-msg"> · {presenceLine}</span>}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
       <button className="pc-icon-button" type="button" aria-label={tx("تحديث")} disabled={busy} onClick={load}><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
       <button className={`pc-icon-button ${showTools?"active":""}`} type="button" aria-label={tx("أدوات المحادثة")} aria-expanded={showTools} onClick={()=>setShowTools(x=>!x)}><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
     </header>
@@ -717,6 +758,18 @@ function Thread({ id, userId }) {
       
     </form><ErrorBox text={sendErr}/><ErrorBox text={photoError}/><ErrorBox text={voiceErr}/></div>}
     {voice&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog photo-preview" role="dialog" aria-modal="true" aria-label={isEn()?"Send voice note":"إرسال فويس نوت"}><h2>{isEn()?"Send a voice note":"إرسال فويس نوت"}</h2><audio src={voice.url} controls preload="metadata"/><p>{isEn()?"The recipient saves it on one device. The server copy is deleted after that device confirms saving, or expires after 7 days. Clearing app data or reinstalling can lose your copy. This is not E2EE.":"الطرف التاني بيحفظها على جهاز واحد. نسخة السيرفر بتتمسح بعد تأكيد الحفظ أو بتنتهي بعد 7 أيام. مسح بيانات التطبيق أو تثبيته من جديد ممكن يضيّع نسختك. ده مش E2EE."}</p><label className="pc-check"><input type="checkbox" checked={voiceAgree} disabled={voiceBusy} onChange={ev=>setVoiceAgree(ev.target.checked)}/>{isEn()?"I listened to this note and agree to share it with this person.":"سمعت التسجيل وموافق أشاركه مع الشخص ده."}</label><ErrorBox text={voiceErr}/><div className="pc-edit-buttons"><button className="btn btn-primary pc-voice-send" disabled={voiceBusy||!voiceAgree||!online} onClick={deliverVoice}>{voiceBusy?"…":isEn()?"Send voice note":"إرسال الفويس نوت"}</button><button className="pc-small" disabled={voiceBusy} onClick={()=>{URL.revokeObjectURL(voice.url);setVoice(null);setVoiceErr("");setVoiceAgree(false);}}>{isEn()?"Cancel":"إلغاء"}</button></div></section></div>}
+    {starredOpen&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog pc-starred-dialog" role="dialog" aria-modal="true" aria-label={tx("الرسايل المميزة بنجمة")}>
+      <header className="pc-forward-head"><h2>{tx("الرسايل المميزة بنجمة")}</h2>
+        <button type="button" className="pc-forward-close" aria-label={isEn()?"Close":"إغلاق"} onClick={()=>setStarredOpen(false)}>✕</button></header>
+      {!starredRows.length&&<p className="pc-forward-empty">{tx("لسه مفيش رسايل مميزة بنجمة.")}</p>}
+      <div className="pc-forward-list">
+        {starredRows.map((r)=><div key={r.message_id} className="pc-starred-row">
+          <span className="pc-starred-body">{r.body||(r.voice_id?tx("فويس نوت"):tx("صورة"))}</span>
+          <time dir="ltr">{new Date(r.created_at).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time>
+          <button type="button" className="pc-starred-remove" aria-label={tx("شيل النجمة")} onClick={()=>{void starChatMessage(r.message_id,false);setStarredRows(old=>old.filter(x=>x.message_id!==r.message_id));}}>✕</button>
+        </div>)}
+      </div>
+    </section></div>}
     {forwarding&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog pc-forward-dialog" role="dialog" aria-modal="true" aria-label={tx("إعادة توجيه الرسالة")}>
       <header className="pc-forward-head">
         <h2>{tx("إعادة توجيه الرسالة")}</h2>
@@ -746,6 +799,7 @@ function Thread({ id, userId }) {
           {thread?.writable && <button type="button" onClick={()=>{const target=actionMessage;setActionMessage(null);setReplyTo(target);setNote("");}}>{tx("رد على الرسالة دي")}</button>}
           <button type="button" onClick={()=>hideForMe(actionMessage)}>{tx("احذفها من عندي")}</button>
           {!actionMessage.photo_id && !actionMessage.voice_id && <button type="button" onClick={()=>openForward(actionMessage)}>{tx("إعادة توجيه")}</button>}
+          <button type="button" onClick={()=>{const target=actionMessage;setActionMessage(null);void toggleStar(target);}}>{starred.has(actionMessage.id)?tx("شيل النجمة"):tx("تمييز بنجمة")}</button>
           <div className="pc-msg-info" role="group" aria-label={tx("معلومات الرسالة")}>
             <span>{tx("اتبعتت")} <time dir="ltr">{new Date(actionMessage.created_at).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time></span>
             {actionMessage.edited_at&&<span>{tx("اتعدلت")} <time dir="ltr">{new Date(actionMessage.edited_at).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time></span>}

@@ -795,4 +795,12 @@ export const EN_EXTRA = {
   "اتعدلت": "Edited",
   "واصلة عندك": "Delivered to you",
   "آخر رسالة": "Last message",
+  "متصل الآن": "Online now",
+  "آخر ظهور": "Last seen",
+  "تمييز بنجمة": "Star message",
+  "شيل النجمة": "Remove star",
+  "الرسايل المميزة بنجمة": "Starred messages",
+  "لسه مفيش رسايل مميزة بنجمة.": "No starred messages yet.",
+  "اتميزت بنجمة.": "Starred.",
+  "النجمة اتشالت.": "Star removed.",
 };
