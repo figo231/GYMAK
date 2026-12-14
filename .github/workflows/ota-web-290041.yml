@@ -32,7 +32,8 @@ jobs:
           set -euo pipefail
           git checkout --detach 19690e8b2061d6c713a29b971621db528c193b8b
           test "$(git rev-parse HEAD^{tree})" = "e9539ae8e402aade0d012dbad85876b53ed140a1"
-          grep -q "chat_thread_deletes" src/lib/privateChat.js
+          grep -q "chat_thread_delete" src/lib/privateChat.js
+          grep -q "chat_inbox_v7" src/lib/privateChat.js
           grep -qF 'امسح المحادثة' src/lib/i18n/enExtra.js
           test -f supabase/migrations/0087_chat_thread_delete.sql
       - uses: actions/setup-node@v4
