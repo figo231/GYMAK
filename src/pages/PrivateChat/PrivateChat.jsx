@@ -334,6 +334,7 @@ const RENDER_STEP = 80;
 function Thread({ id, userId }) {
   const [actionMessage,setActionMessage]=useState(null);
   const [forwarding,setForwarding]=useState(null),[forwardRows,setForwardRows]=useState([]),[forwardBusy,setForwardBusy]=useState(false),[forwardErr,setForwardErr]=useState("");
+  const [forwardQuery,setForwardQuery]=useState("");
   const [confirmDelete,setConfirmDelete]=useState(null); const [deleteBusy,setDeleteBusy]=useState(false);
   const [receipt,setReceipt]=useState(null);const [identityVersion,setIdentityVersion]=useState(0);
   const [photo,setPhoto]=useState(null),[photoBusy,setPhotoBusy]=useState(false),[photoAgree,setPhotoAgree]=useState(false),[photoError,setPhotoError]=useState("");
@@ -533,7 +534,7 @@ function Thread({ id, userId }) {
   // photos and voice notes would need their bytes re-uploaded, so they are not
   // offered here rather than half-working.
   async function openForward(m) {
-    setActionMessage(null); setForwarding(m); setForwardErr(""); setForwardRows([]);
+    setActionMessage(null); setForwarding(m); setForwardErr(""); setForwardRows([]); setForwardQuery("");
     try { const list = await fetchChatInbox(null); setForwardRows((list?.rows || list || []).filter((r) => r.id !== id && r.writable !== false)); }
     catch (e) { setForwardErr(chatError(e)); }
   }
@@ -546,6 +547,10 @@ function Thread({ id, userId }) {
     } catch (e) { setForwardErr(chatError(e)); }
     finally { setForwardBusy(false); }
   }
+  // The app stores no presence, so the header names what it actually has: the
+  // time of the last message in this thread.
+  const lastSeenAt = (rows.length?rows[rows.length-1].created_at:null)||thread?.last_message_at||null;
+  const shownForwardRows = forwardRows.filter((r) => !forwardQuery.trim() || String(r.peer_label||"").toLowerCase().includes(forwardQuery.trim().toLowerCase()));
   async function deleteForAll(m) {
     if (!m || deleteBusy) return;
     setDeleteBusy(true); setNote("");
@@ -621,7 +626,7 @@ function Thread({ id, userId }) {
     <header className="pc-chat-header">
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
       <Link to={`/chat-profile/${thread?.peer_id}`} aria-label={isEn()?"Open profile":"افتح الملف الشخصي"}><ChatAvatar identityVersion={identityVersion} className="pc-chat-avatar" userId={thread?.peer_id} label={thread?.peer_label} developer={thread?.is_developer}/></Link>
-      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
+      <div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{lastSeenAt&&<span className="pc-last-msg"> · {tx("آخر رسالة")} <time dir="ltr">{new Date(lastSeenAt).toLocaleString(isEn()?"en-GB":appLocale(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</time></span>}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
       <button className="pc-icon-button" type="button" aria-label={tx("تحديث")} disabled={busy} onClick={load}><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg></button>
       <button className={`pc-icon-button ${showTools?"active":""}`} type="button" aria-label={tx("أدوات المحادثة")} aria-expanded={showTools} onClick={()=>setShowTools(x=>!x)}><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
     </header>
@@ -713,17 +718,25 @@ function Thread({ id, userId }) {
     </form><ErrorBox text={sendErr}/><ErrorBox text={photoError}/><ErrorBox text={voiceErr}/></div>}
     {voice&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog photo-preview" role="dialog" aria-modal="true" aria-label={isEn()?"Send voice note":"إرسال فويس نوت"}><h2>{isEn()?"Send a voice note":"إرسال فويس نوت"}</h2><audio src={voice.url} controls preload="metadata"/><p>{isEn()?"The recipient saves it on one device. The server copy is deleted after that device confirms saving, or expires after 7 days. Clearing app data or reinstalling can lose your copy. This is not E2EE.":"الطرف التاني بيحفظها على جهاز واحد. نسخة السيرفر بتتمسح بعد تأكيد الحفظ أو بتنتهي بعد 7 أيام. مسح بيانات التطبيق أو تثبيته من جديد ممكن يضيّع نسختك. ده مش E2EE."}</p><label className="pc-check"><input type="checkbox" checked={voiceAgree} disabled={voiceBusy} onChange={ev=>setVoiceAgree(ev.target.checked)}/>{isEn()?"I listened to this note and agree to share it with this person.":"سمعت التسجيل وموافق أشاركه مع الشخص ده."}</label><ErrorBox text={voiceErr}/><div className="pc-edit-buttons"><button className="btn btn-primary pc-voice-send" disabled={voiceBusy||!voiceAgree||!online} onClick={deliverVoice}>{voiceBusy?"…":isEn()?"Send voice note":"إرسال الفويس نوت"}</button><button className="pc-small" disabled={voiceBusy} onClick={()=>{URL.revokeObjectURL(voice.url);setVoice(null);setVoiceErr("");setVoiceAgree(false);}}>{isEn()?"Cancel":"إلغاء"}</button></div></section></div>}
     {forwarding&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog pc-forward-dialog" role="dialog" aria-modal="true" aria-label={tx("إعادة توجيه الرسالة")}>
-      <h2>{tx("إعادة توجيه الرسالة")}</h2>
+      <header className="pc-forward-head">
+        <h2>{tx("إعادة توجيه الرسالة")}</h2>
+        <button type="button" className="pc-forward-close" aria-label={isEn()?"Cancel":"إلغاء"} disabled={forwardBusy} onClick={()=>{setForwarding(null);setForwardErr("");}}>✕</button>
+      </header>
       <p className="pc-action-preview">{forwarding.body}</p>
+      <label className="pc-forward-search">
+        <span className="pc-visually-hidden">{isEn()?"Search chats":"ابحث في المحادثات"}</span>
+        <input type="search" value={forwardQuery} onChange={e=>setForwardQuery(e.target.value)} placeholder={isEn()?"Search chats":"ابحث في المحادثات"}/>
+      </label>
       {forwardErr&&<p className="pc-error" role="alert">{forwardErr}</p>}
       {!forwardRows.length&&!forwardErr&&<p className="pc-forward-empty">{tx("بتجيب محادثاتك…")}</p>}
+      {!!forwardRows.length&&!shownForwardRows.length&&<p className="pc-forward-empty">{isEn()?"No chat matches that name.":"مفيش محادثة بالاسم ده."}</p>}
       <div className="pc-forward-list">
-        {forwardRows.map((r)=><button type="button" key={r.id} disabled={forwardBusy} onClick={()=>doForward(r)}>
+        {shownForwardRows.map((r)=><button type="button" key={r.id} disabled={forwardBusy} onClick={()=>doForward(r)}>
           <ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>
-          <span>{r.peer_label||tx("محادثة")}</span>
+          <span className="pc-forward-name">{r.peer_label||tx("محادثة")}{r.verified&&<VerifiedBadge developer={r.is_developer}/>}</span>
+          <small>{chatRoleLabel(r,isEn)||""}</small>
         </button>)}
       </div>
-      <div className="pc-edit-buttons"><button className="pc-small" disabled={forwardBusy} onClick={()=>{setForwarding(null);setForwardErr("");}}>{isEn()?"Cancel":"إلغاء"}</button></div>
     </section></div>}
     {photo&&<div className="pc-edit-backdrop"><section className="pc-edit-dialog photo-preview" role="dialog" aria-modal="true" aria-label={isEn()?"Send photo":"إرسال صورة"}><h2>{isEn()?"Send a photo":"إرسال صورة"}</h2><img src={photo.url} alt={isEn()?"Photo preview":"معاينة الصورة"}/><p>{isEn()?"The recipient saves it on one device. The server copy is deleted after that device confirms saving, or expires after 7 days. Clearing app data or reinstalling can lose your copy. This is not E2EE.":"الطرف التاني بيحفظها على جهاز واحد. نسخة السيرفر بتتمسح بعد تأكيد الحفظ أو بتنتهي بعد 7 أيام. مسح بيانات التطبيق أو تثبيته من جديد ممكن يضيّع نسختك. ده مش E2EE."}</p>{thread?.kind==='doctor'&&<p className="pc-error">{isEn()?"Avoid faces, IDs, prescriptions and medical records unless necessary. This is not a medical-record service or emergency care.":"متبعتش وشوش أو بطايق أو وصفات وتقارير طبية إلا لو ضروري. دي مش خدمة حفظ سجلات طبية ولا للطوارئ."}</p>}<label className="pc-check"><input type="checkbox" checked={photoAgree} disabled={photoBusy} onChange={e=>setPhotoAgree(e.target.checked)}/>{isEn()?"I reviewed this photo and agree to share it with this person.":"راجعت الصورة وموافق أشاركها مع الشخص ده."}</label><ErrorBox text={photoError}/><div className="pc-edit-buttons"><button className="btn btn-primary" disabled={photoBusy||!photoAgree||!online} onClick={deliverPhoto}>{photoBusy?'…':isEn()?'Send photo':'إرسال الصورة'}</button><button className="pc-small" disabled={photoBusy} onClick={()=>{URL.revokeObjectURL(photo.url);setPhoto(null);setPhotoError("");}}>{isEn()?'Cancel':'إلغاء'}</button></div></section></div>}
     {actionMessage&&<div className="pc-actions-backdrop" onClick={e=>{if(e.target===e.currentTarget)setActionMessage(null);}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات الرسالة")} onKeyDown={e=>{if(e.key==='Escape')setActionMessage(null);if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{tx("خيارات الرسالة")}</h2><p className="pc-action-preview">{actionMessage.body}</p>
