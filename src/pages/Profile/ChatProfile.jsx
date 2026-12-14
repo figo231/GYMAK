@@ -7,12 +7,13 @@ import {useAuth} from '../../hooks/useAuth';
 import {DetailTopBar} from '../../components/layout/DetailShell';
 import VerifiedBadge from '../../components/VerifiedBadge';
 import {getChatProfile,saveChatProfile,chatAvatarUrl,uploadChatAvatar,discoveryStatus,saveDiscovery} from '../../lib/chatIdentity';
-import {setChatLastSeenVisible} from '../../lib/privateChat';
+import {setChatLastSeenVisible,touchChatPresence} from '../../lib/privateChat';
 import {compressImageToBlob} from '../../lib/imageCompress';
 import {isEn} from '../../lib/i18n/lang';
 import './chatProfile.css';
 const empty={display_name:'',bio:'',avatar_path:null,visible:true,read_receipts:true};
 export default function ChatProfile(){const {id}=useParams(),{user}=useAuth(),me=!id||id===user?.id,target=id||user?.id,en=isEn(),t=(ar,x)=>en?x:ar;const [p,setP]=useState(null),[url,setUrl]=useState(null),[busy,setBusy]=useState(false),[lastSeenVisible,setLastSeenVisible]=useState(true),[err,setErr]=useState(''),[done,setDone]=useState('');const [identityEpoch,setIdentityEpoch]=useState(0);useEffect(()=>{if(me)return;return subscribeIdentity(target,()=>setIdentityEpoch(x=>x+1));},[target,me]);const [discovery,setDiscovery]=useState({enabled:false,username:''});const [discoveryReady,setDiscoveryReady]=useState(false);
+ useEffect(()=>{if(me)touchChatPresence().then(x=>{if(x&&typeof x.visible==='boolean')setLastSeenVisible(x.visible);}).catch(()=>{});},[me]);
  useEffect(()=>{if(me)discoveryStatus().then(x=>{setDiscovery(x||{enabled:false,username:''});setDiscoveryReady(true);}).catch(()=>{});},[me]);
  useEffect(()=>{let live=true;setP(null);setUrl(null);setErr('');getChatProfile(target).then(async x=>{const next=x||empty;if(live)setP(next);if(next.avatar_path){const u=await chatAvatarUrl(next.avatar_path);if(live)setUrl(u);}}).catch(()=>{if(live)setErr(t('الملف مش متاح دلوقتي.','This profile is not available.'));});return()=>{live=false;};},[target,identityEpoch]);
  async function photo(e){const f=e.target.files?.[0];e.target.value='';if(!f||busy)return;if(f.size>5*1024*1024){setErr(t('اختار صورة أصغر من 5 ميجا.','Choose a photo smaller than 5 MB.'));return;}setBusy(true);setErr('');try{let blob=await compressImageToBlob(f,320,.72);if(blob.size>102400)blob=await compressImageToBlob(f,240,.55);const path=await uploadChatAvatar(user.id,blob);setP(x=>({...x,avatar_path:path}));setUrl(URL.createObjectURL(blob));setDone(t('الصورة اترفعت. احفظ اختيارات الظهور عشان تظهر.','Photo uploaded. Save your visibility choice to display it.'));}catch{setErr(t('الصورة مرفعتش. اختار JPEG أو PNG أصغر وجرب تاني.','Photo upload failed. Try a smaller JPEG or PNG.'));}finally{setBusy(false);}}
