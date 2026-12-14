@@ -238,6 +238,7 @@ function Inbox() {
     <ErrorBox text={err} />
     {!busy && !err && listRows.length === 0 && requests.length === 0 && <p className="pc-empty glass">{tx("لسه مفيش محادثات. افتح المدربين المقترحين لطلب تواصل، أو اختار جهة مقبولة من تحت.")}</p>}
     {(proReqs.length > 0 || proNote) && <div className="inbox-requests inbox-pro-requests" aria-label={tx("طلبات التواصل")}>
+      <div className="inbox-pro-title">{tx("طلبات تواصل مستنية ردك")}</div>
       {proReqs.map((r) => <div className="pc-thread inbox-pro-req" key={r.id}>
         <span className="pc-thread-main">
           <span className="inbox-title"><strong>{r.peer_label || tx("عضو")}</strong></span>
@@ -247,7 +248,7 @@ function Inbox() {
             <button type="button" className="pc-small" disabled={!!proBusy} onClick={() => answerProRequest(r, "decline")}>{tx("رفض")}</button>
           </span>
         </span>
-        <small className="inbox-pro-hint">{tx("القبول بيفتح رسائل خاصة بس. متابعة التمرين حاجة تانية، بتتفعّل من مدربيني.")}</small>
+        <small className="inbox-pro-hint">{tx("القبول بيفتح رسائل خاصة بس، مش متابعة تمرين.")}</small>
       </div>)}
       {proNote && <p className="inbox-pro-note" role="status">{proNote}</p>}
     </div>}

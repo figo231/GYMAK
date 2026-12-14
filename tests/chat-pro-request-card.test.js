@@ -39,7 +39,7 @@ describe("the chat tab shows a contact request that is waiting for an answer", (
     expect(page).toContain('onClick={() => answerProRequest(r, "accept")}');
     expect(page).toContain('onClick={() => answerProRequest(r, "decline")}');
     expect(page).toContain("{r.peer_label || tx(\"عضو\")}");
-    expect(page).toContain("القبول بيفتح رسائل خاصة بس");
+    expect(page).toContain("القبول بيفتح رسائل خاصة بس، مش متابعة تمرين.");
     // the buttons are disabled while one answer is in flight, so nothing double-sends
     expect(page).toContain("disabled={!!proBusy}");
   });
