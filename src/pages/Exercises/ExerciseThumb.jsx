@@ -10,7 +10,7 @@ export default function ExerciseThumb({ exerciseId, localMedia, name = "" }) {
       {local.url
         ? (local.kind === "video"
           ? <video className="ex-thumb-media" src={local.url + "#t=0.1"} muted playsInline preload="metadata" />
-          : <img className="ex-thumb-media" src={local.url} alt={name} />)
+          : <img className="ex-thumb-media" src={local.url} alt={name} loading="lazy" decoding="async" />)
         : exerciseId && hasExerciseAnim(exerciseId)
           ? <ExerciseAnim exerciseId={exerciseId} still={!WOMEN_IDS.has(exerciseId)} alt={name} />
           : <span className="ex-thumb-placeholder" aria-hidden="true">🏋️</span>}

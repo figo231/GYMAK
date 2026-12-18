@@ -11,6 +11,7 @@ import Store from "../../lib/store/gymakStore";
 import { photoReminderDue } from "../../lib/photos/photoReminder";
 import { isNative, syncPhotoReminder } from "../../lib/push/nativeReminder";
 import "./photoNudge.css";
+import {SkeletonBlock} from '../../components/Skeleton';
 
 const NUDGE_KEY = "gymak_photo_nudge_v1";
 
@@ -128,7 +129,7 @@ export default function Photos() {
           <div className="ph-cmp-grid">
             {[[tx("قبل"), cmp.before], [tx("بعد"), cmp.after]].map(([lab, p]) => (
               <div key={p.id} className={txf(`ph-cmp-img {0}`, [lab === tx("قبل") ? "" : "after"])}>
-                <img src={urls[p.id]} alt={lab} />
+                <img src={urls[p.id]} alt={lab} loading="lazy" decoding="async" />
                 <span className="ph-tag">{lab}</span>
                 <span className="ph-date" dir="ltr">{p.date}</span>
               </div>
@@ -161,7 +162,7 @@ export default function Photos() {
           <div className="ph-grid">
             {photos.map((p) => (
               <button key={p.id} type="button" className="ph-thumb" onClick={() => setView(p)}>
-                <img src={urls[p.id]} alt={p.date} loading="lazy" />
+                {urls[p.id] ? <img src={urls[p.id]} alt={p.date} loading="lazy" decoding="async" /> : <SkeletonBlock />}
                 <span dir="ltr">{p.date}</span>
               </button>
             ))}
