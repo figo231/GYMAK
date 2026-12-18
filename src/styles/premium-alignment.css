@@ -395,46 +395,46 @@ html.ath.pro-ui .ex-card .ex-thumb { background-color: #14161b; }
 html.ath.pro-ui .ex-card .ex-thumb .ex-thumb-media { object-fit: cover; }
 html.ath.pro-ui .ex-card .ex-thumb:empty { background-color: #14161b; }
 
-/* Exercise list: compact rows with a small side thumbnail (photos have white backgrounds,
-   so a full-width band reads as a bright strip inside a dark card). */
+/* Exercise list: compact rows, 64px group art on the inline start, name beside it. */
+html.ath.pro-ui .exg { max-width: 1120px; margin-inline: auto; }
 html.ath.pro-ui .exg .ex-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 88px;
-  grid-template-rows: auto auto auto;
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   align-items: center;
-  column-gap: 10px;
+  column-gap: 12px; row-gap: 2px;
   padding: 10px 12px;
+  height: auto !important; min-height: 0 !important;
+  overflow: visible !important;
 }
 html.ath.pro-ui .exg .ex-card .ex-thumb {
-  width: 88px !important; height: 68px !important; border-radius: 12px !important;
-  grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center;
+  width: 64px !important; height: 64px !important; border-radius: 14px !important;
+  grid-column: 1; grid-row: 1 / span 2; margin: 0; align-self: center;
 }
-html.ath.pro-ui .exg .ex-card .ex-info { grid-column: 1; grid-row: 1; }
-html.ath.pro-ui .exg .ex-card .ex-meta { grid-column: 1; grid-row: 2; }
-html.ath.pro-ui .exg .ex-card .ex-actions { grid-column: 1; grid-row: 3; justify-content: flex-start; }
-
-/* Compact exercise rows: keep the action buttons inside the row. */
-html.ath.pro-ui .exg .ex-card { height: auto !important; min-height: 0 !important; row-gap: 2px; }
-html.ath.pro-ui .exg .ex-card .ex-actions { grid-row: 3; align-self: end; }
-
-/* Muscle tiles: the supplied art carries its own caption bar, so crop it and keep our label. */
-html.ath.pro-ui .ex-muscle { overflow: hidden; }
-html.ath.pro-ui .ex-muscle img { object-fit: cover; object-position: center top; width: 100%; height: 100%; }
-
-/* Row thumbnails: group art cropped to the torso, no white rectangle. */
-html.ath.pro-ui .ex-card .ex-thumb .ex-thumb-group { object-fit: cover; object-position: center 22%; }
-/* Row actions stay inside the row instead of hanging off its bottom edge. */
+html.ath.pro-ui .exg .ex-card .ex-thumb .ex-thumb-group { object-fit: cover; object-position: center 40%; }
+html.ath.pro-ui .exg .ex-card .ex-info { grid-column: 2; grid-row: 1; padding: 0 !important; }
+html.ath.pro-ui .exg .ex-card .ex-name { min-height: 0 !important; -webkit-line-clamp: 2; margin: 0 0 2px !important; }
+html.ath.pro-ui .exg .ex-card .ex-meta { grid-column: 2; grid-row: 2; padding: 0 !important; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+html.ath.pro-ui .exg .ex-card .ex-last { width: auto; }
 html.ath.pro-ui .exg .ex-card .ex-actions {
-  position: static !important; grid-column: 1; grid-row: 2;
-  justify-self: end; align-self: center; margin: 0; inset: auto;
+  position: static !important; inset: auto; margin: 0;
+  grid-column: 3; grid-row: 1 / span 2;
+  justify-self: end; align-self: center;
+  display: flex; flex-direction: row; gap: 6px;
 }
-html.ath.pro-ui .exg .ex-card { overflow: visible; }
-/* Muscle tiles: one caption, the one below the art. */
-html.ath.pro-ui .ex-muscle img { clip-path: inset(0 0 15% 0); }
-html.ath.pro-ui .ex-card .ex-thumb .ex-thumb-group { clip-path: inset(0 0 15% 0); }
+html.ath.pro-ui .exg .ex-act-btn { width: 34px; height: 34px; }
 
-/* Muscle tiles on wide screens: fixed 4:3 crop instead of a giant portrait. */
+/* Muscle tiles: the supplied art is pre-cropped, so nothing is clipped in CSS. */
+html.ath.pro-ui .ex-muscle { overflow: hidden; background-color: #0b0c10; }
+html.ath.pro-ui .ex-muscle img { object-fit: cover; object-position: center; width: 100%; height: 100%; }
+
 @media (min-width: 900px) {
-  html.ath.pro-ui .ex-muscle img { height: 170px !important; max-height: 170px; object-fit: cover; object-position: center 20%; }
+  /* Wide rows: sets and actions sit beside the name so the row has no dead middle. */
+  html.ath.pro-ui .exg .ex-card { grid-template-columns: 64px minmax(0, 1fr) auto auto; grid-template-rows: auto; }
+  html.ath.pro-ui .exg .ex-card .ex-thumb { grid-row: 1; }
+  html.ath.pro-ui .exg .ex-card .ex-info { grid-column: 2; grid-row: 1; }
+  html.ath.pro-ui .exg .ex-card .ex-meta { grid-column: 3; grid-row: 1; justify-self: end; text-align: end; }
+  html.ath.pro-ui .exg .ex-card .ex-actions { grid-column: 4; grid-row: 1; }
+  html.ath.pro-ui .ex-muscle img { height: 150px !important; max-height: 150px; }
   html.ath.pro-ui .ex-muscles { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 }
