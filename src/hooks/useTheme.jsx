@@ -8,11 +8,12 @@ const STORAGE_KEY = "gymak_theme_pref"; // "light" | "dark" | "system"
 const ThemeContext = createContext(null);
 
 function getStoredPref() {
+  // Dark is the app's default look; "system" stays available as an explicit choice.
   try {
     const v = localStorage.getItem(STORAGE_KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    return v === "light" || v === "dark" || v === "system" ? v : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 

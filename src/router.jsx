@@ -57,10 +57,13 @@ const WeeklyCheckIn = lazy(() => import("./pages/FollowUp/WeeklyCheckIn"));
 const Coach = lazy(() => import("./pages/Coach/Coach"));
 const NotFound = lazy(() => import("./pages/NotFound/NotFound"));
 const RestDay = lazy(() => import("./pages/Rest/RestDay"));
+const UiKit = lazy(() => import("./pages/UiKit/UiKit"));
 
 export const router = createBrowserRouter([
   { path: "/sign-in", element: <Navigate to="/auth/login" replace /> },
   { path: "/login", element: <Navigate to="/auth/login" replace /> },
+  // design-system reference screen: development only, production visitors go home
+  { path: "/_ui-kit", element: import.meta.env.DEV ? <UiKit /> : <Navigate to="/" replace /> },
   { path: "/preview", element: <Preview /> }, // public, read-only: no account needed
   { path: "/library", element: <PublicLibrary /> }, // public, read-only promo page
   { path: "/updates", element: <PublicUpdates /> }, // public, read-only promo page

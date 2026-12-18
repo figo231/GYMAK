@@ -12,11 +12,11 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { margin: 0; padding: 0; background: var(--bg-deep); min-height: 100vh; min-height: 100dvh; }
 body {
-  font-family: 'Tajawal', 'Cairo', sans-serif;
+  font-family: var(--font-arabic);
   color: var(--text-primary);
   overflow-x: hidden;
 }
-h1, h2, h3, .cairo { font-family: 'Cairo', 'Tajawal', sans-serif; }
+h1, h2, h3, .cairo { font-family: var(--font-arabic); }
 a { color: inherit; }
 
 /* ===== Ambient background glow ===== */
