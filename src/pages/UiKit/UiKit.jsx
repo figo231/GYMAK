@@ -29,6 +29,8 @@ const GROUPS = [
   ["chest", "الصدر"], ["back", "الظهر"], ["shoulders", "الكتفين"],
   ["arms", "الذراعين"], ["legs", "الأرجل"], ["core", "البطن"],
 ];
+const EXTHUMB = { "بنش برس بالبار": "chest", "سكوات بالبار": "legs", "سحب علوي بالبار": "back", "ضغط كتف بالدمبل": "shoulders" };
+const GLOW = { chest: "34%", back: "40%", shoulders: "28%", arms: "42%", legs: "46%", core: "44%" };
 const FILTERS = [{ key: "all", label: "الكل" }, { key: "chest", label: "الصدر" }, { key: "back", label: "الظهر" },
   { key: "legs", label: "الأرجل" }, { key: "arms", label: "الذراعين" }, { key: "core", label: "البطن" }];
 
@@ -48,14 +50,17 @@ function ExercisesSection() {
         badge="برنامج التدريب" badgeIcon="trophy"
         title="Arnold Split" line="برنامج احترافي لبناء العضلات"
         cta="ابدأ الآن"
-        media={<MuscleFigure group="back" size={120} />}
+        media={<img src="/media/banner-program.jpg" alt="" />}
       />
       <SectionHeader title="تمارين حسب العضلة" action="عرض الكل" />
       <div className="kit-muscles">
         {GROUPS.map(([g, label]) => (
-          <Card key={g} pad tap className="kit-muscle">
-            <MuscleFigure group={g} size={78} />
-            <span>{label}</span>
+          <Card key={g} tap className="kit-muscle">
+            <span className="kit-muscle__art">
+              <img src={`/media/muscle-${g}.jpg`} alt="" />
+              <span className="kit-muscle__glow" style={{ "--gy": GLOW[g] }} />
+            </span>
+            <span className="kit-muscle__label">{label}</span>
           </Card>
         ))}
       </div>
@@ -64,7 +69,7 @@ function ExercisesSection() {
         {[["بنش برس بالبار", "عضلات الصدر", "3-4", "8-12"], ["سكوات بالبار", "الأرجل", "3-4", "8-12"],
           ["سحب علوي بالبار", "الظهر", "3-4", "10-12"], ["ضغط كتف بالدمبل", "الكتفين", "3-4", "8-12"]].map(([n, m, s2, r]) => (
           <ExerciseCard key={n} name={n} muscle={m} sets={s2} reps={r}
-            media={<span style={{ color: "var(--text-dim)" }}><Icon name="dumbbell" size={26} /></span>} />
+            media={<img src={`/media/muscle-${EXTHUMB[n] || "chest"}.jpg`} alt="" />} />
         ))}
       </div>
     </>
@@ -96,13 +101,19 @@ export default function UiKit() {
         </button>
       </header>
 
-      {!onlyExercises && <div className="kit-hero">
-        <div className="kit-hero__text">
-          <h1 className="kit-hi">مرحبًا كريم محمد 👋</h1>
-          <p className="kit-sub">لنحقق أهدافك بأفضل شكل</p>
+      {!onlyExercises && <Card className="kit-photohero">
+        <img className="kit-photohero__img" src="/media/hero-dashboard.jpg" alt="" />
+        <div className="kit-photohero__veil" />
+        <div className="kit-photohero__body">
+          <div>
+            <h1 className="kit-hi">مرحبًا كريم محمد</h1>
+            <p className="kit-sub">لنحقق أهدافك بأفضل شكل</p>
+          </div>
+          <Avatar name="كريم محمد" ring size={52} />
         </div>
-        <Avatar name="كريم محمد" ring size={52} />
-      </div>}
+      </Card>}
+
+
 
       {onlyExercises ? (
         <ExercisesSection />
