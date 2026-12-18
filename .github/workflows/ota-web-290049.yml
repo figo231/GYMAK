@@ -1,0 +1,101 @@
+# One-shot: sign and publish OTA web-290049 for native build 30 (APK 30 line, push enabled).
+# Kareem approved publishing the WhatsApp-shaped chat and the "talk to a coach" card on
+# 18 Dec 2026, relayed by Main, in his words "نزل". Voice notes are NOT part of this
+# release: the recorder stays hidden because VITE_CHAT_VOICE is not set here and the
+# upload function is still undeployed. Only ota/stable-30.json changes; the 29 line stays.
+name: Publish signed OTA web-290049 for APK 30
+on:
+  push:
+    branches: [stage/ota-290049-publish]
+    paths: [.github/workflows/ota-web-290049.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-production-ota-web-290049
+  cancel-in-progress: false
+jobs:
+  ota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "30"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Build from exactly the approved source commit
+        run: |
+          set -euo pipefail
+          git checkout --detach 89335aef5a4a8cd463557d563d71ab2b4234d1e6
+          test "$(git rev-parse HEAD^{tree})" = "8cc67bb43f9ae1ab01afde3cb1a36f7f58b2c882"
+          # the chat UI of this release is present ...
+          grep -qF "الرسايل المميزة بنجمة" src/pages/PrivateChat/PrivateChat.jsx
+          grep -qF "أظهر آخر ظهور ليا في المحادثات" src/pages/Profile/ChatProfile.jsx
+          grep -qF "pc-pill" src/pages/PrivateChat/PrivateChat.jsx
+          # ... and the recorder is gated off, so no mic can appear on APK 30
+          grep -qF 'const CHAT_VOICE_ENABLED = import.meta.env.VITE_CHAT_VOICE === "true"' src/pages/PrivateChat/PrivateChat.jsx
+          grep -qF ':!CHAT_VOICE_ENABLED?null:' src/pages/PrivateChat/PrivateChat.jsx
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Public trust anchor and full tests
+        env: { GYMAK_OTA_PUBLIC_KEY: "${{ vars.GYMAK_OTA_PUBLIC_KEY }}" }
+        run: |
+          set -euo pipefail
+          node scripts/ota/write-native-trust.mjs
+          git diff --exit-code src/lib/update/otaTrust.js
+          npx vitest run --maxWorkers=2 --minWorkers=2
+          npm run build
+          if grep -rqE 'sb_secret_[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' dist; then echo "secret-like text in bundle" >&2; exit 1; fi
+      - name: Sign the native-30 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290049 30 sideload https://github.com/figo231/GYMAK/releases/download/web-290049/bundle.zip
+          sha256sum "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" | tee "$RUNNER_TEMP/rel/sums.txt"
+      - name: Publish the native-30 web bundle (manifest pointer not changed yet)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290049 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290049 (native 30)"
+          gh release view web-290049 -R figo231/GYMAK --json assets --jq '.assets[]|"\(.name) \(.digest)"'
+      - name: Point ota/stable-30.json at web-290049
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          # web-production is the approved source commit itself here.
+          test -z "$(git diff --name-only 89335aef5a4a8cd463557d563d71ab2b4234d1e6 HEAD)"
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-30.json
+          git add public/ota/stable-30.json
+          test "$(git diff --cached --name-only)" = "public/ota/stable-30.json"
+          git commit -m "Publish OTA web-290049 for native 30 (WhatsApp-shaped chat and coach card)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+      - name: Verify the served manifests (stop on mismatch)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/check"
+          gh release download web-290049 -R figo231/GYMAK -p stable.json -D "$RUNNER_TEMP/check" --clobber
+          mv "$RUNNER_TEMP/check/stable.json" "$RUNNER_TEMP/check/released-30.json"
+          gh release download web-290047 -R figo231/GYMAK -p stable.json -D "$RUNNER_TEMP/check" --clobber
+          mv "$RUNNER_TEMP/check/stable.json" "$RUNNER_TEMP/check/released-29.json"
+          for n in $(seq 1 40); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable.json -o "$RUNNER_TEMP/check/served-29.json" || true
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json -o "$RUNNER_TEMP/check/served-30.json" || true
+            cmp -s "$RUNNER_TEMP/check/served-29.json" "$RUNNER_TEMP/check/released-29.json" && cmp -s "$RUNNER_TEMP/check/served-30.json" "$RUNNER_TEMP/check/released-30.json" && break
+            sleep 15
+          done
+          sha256sum "$RUNNER_TEMP/check/"*.json
+          cmp "$RUNNER_TEMP/check/served-30.json" "$RUNNER_TEMP/check/released-30.json" || { echo "SERVED 30 MANIFEST MISMATCH" >&2; exit 1; }
+          cmp "$RUNNER_TEMP/check/served-29.json" "$RUNNER_TEMP/check/released-29.json" || { echo "29 LINE CHANGED UNEXPECTEDLY" >&2; exit 1; }
+          echo "served manifests match the releases"
