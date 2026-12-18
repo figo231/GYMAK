@@ -206,3 +206,59 @@ html.ath.pro-ui .gx-hero .gx-hero-body { max-width: 60%; margin-inline-start: au
   html.ath.pro-ui .home .gx-hero .btn,
   html.ath.pro-ui .home .gx-hero a.btn.hero-cta { max-width: none; width: 100%; }
 }
+
+/* ---------- Desktop pass 2: header, hero column, compact metrics ---------- */
+@media (min-width: 900px) {
+  /* Header: avatar + name at the inline start, bell at the far end, XP under the name. */
+  html.ath.pro-ui .home .header.gx-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    width: 100%; padding-inline: 0;
+  }
+  html.ath.pro-ui .home .header-info { max-width: 340px; flex: 0 1 340px; }
+  html.ath.pro-ui .home .xp-track { width: 100%; }
+
+  /* Hero: copy starts at the card's inline start with 32px padding, CTA right under it. */
+  html.ath.pro-ui .home .gx-hero { padding: 32px; }
+  html.ath.pro-ui .home .gx-hero .gx-hero-body {
+    max-width: 56%; margin-inline-start: 0; margin-inline-end: auto;
+    align-items: flex-start; text-align: right;
+  }
+  html.ath.pro-ui[dir="ltr"] .home .gx-hero .gx-hero-body { text-align: left; }
+  html.ath.pro-ui .home .gx-hero .hero-title,
+  html.ath.pro-ui .home .gx-hero .hero-sub { justify-content: flex-start; text-align: inherit; }
+  html.ath.pro-ui .home .gx-hero .hero-track { width: 100%; max-width: 100%; }
+  html.ath.pro-ui .home .gx-hero .hero-cta { align-self: flex-start; }
+
+  /* Metrics: a compact row of numbers, not five empty boxes. */
+  html.ath.pro-ui .home .gx-card { min-height: 110px; padding: 14px 16px; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight,
+  html.ath.pro-ui .home .gx-cards > .gx-c-prog { min-height: 110px; }
+  html.ath.pro-ui .home .gx-card-v { font-size: 26px; }
+  html.ath.pro-ui .home .gx-card-ic { width: 32px; height: 32px; border-radius: 10px; margin-bottom: 6px; }
+
+  /* Quick actions need room for their labels. */
+  html.ath.pro-ui .home .gx-cards > .gx-actions { max-width: none; grid-column: 1 / -1; }
+  html.ath.pro-ui .home .gx-act { min-height: 44px; padding: 0 18px; white-space: nowrap; }
+}
+
+@media (min-width: 900px) {
+  /* Avatar and name stay together at the inline start; the bell takes the far end. */
+  html.ath.pro-ui .home .header.gx-top { justify-content: flex-start; gap: 14px; }
+  html.ath.pro-ui .home .header.gx-top .header-icon-btn { margin-inline-start: auto; }
+  html.ath.pro-ui .home .header-info { flex: 0 1 320px; max-width: 320px; }
+  /* Quick actions: one row, labels never clipped. */
+  html.ath.pro-ui .home .gx-actions {
+    grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 240px));
+    gap: 12px; justify-content: flex-start; max-width: none;
+  }
+  html.ath.pro-ui .home .gx-act { white-space: nowrap; padding: 0 16px; }
+}
+
+@media (min-width: 900px) {
+  html.ath.pro-ui .home .gx-actions { grid-template-columns: repeat(2, minmax(200px, 1fr)); max-width: 520px; }
+  html.ath.pro-ui .home .gx-act {
+    justify-content: flex-start; gap: 10px; padding: 0 18px;
+    font-size: 13px; overflow: visible;
+  }
+  html.ath.pro-ui .home .gx-act > span:last-child { white-space: nowrap; }
+}
