@@ -1,0 +1,114 @@
+/* =========================================================
+   Premium redesign — alignment layer.
+   Loaded after the kit (src/styles/gymak-premium-redesign.css) and after
+   every page sheet, so it is the last word on the few places where the
+   older identity (identity.css / athletic.css, "Forge": hexagon lattice,
+   diagonal slash, heavy glow, orange rim) fights the kit direction:
+   calm surfaces, accent as accent, no gradient on every card.
+
+   Presentation only: no selector here hides functionality.
+   ========================================================= */
+
+/* ---------- Home hero: a card, not a poster ---------- */
+html.ath.pro-ui .gx-hero {
+  min-height: 0;
+  padding: 20px;
+  gap: 10px;
+  justify-content: flex-start;
+  box-shadow: var(--glass-shadow);
+}
+html.ath.pro-ui .gx-hero .gx-hero-lattice,
+html.ath.pro-ui .gx-hero .gx-hero-slash { display: none; }
+html.ath.pro-ui .gx-hero .gx-hero-orb {
+  width: 200px; height: 200px; inset-inline-end: -60px; top: -90px;
+  background: radial-gradient(circle, rgba(255, 105, 36, .16), transparent 70%);
+}
+html.ath.pro-ui .gx-home::before {
+  background: radial-gradient(70% 100% at 85% 0%, rgba(255, 105, 36, .06), transparent 70%);
+}
+html.ath.pro-ui .gx-hero .hero-eyebrow {
+  background: none; border: 0; padding: 0;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  color: var(--text-secondary);
+}
+html.ath.pro-ui .gx-hero .hero-title { font-size: 23px; margin-top: 2px; }
+html.ath.pro-ui .gx-hero .hero-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+html.ath.pro-ui .gx-hero .hero-track { height: 6px; background: var(--track-bg); margin-top: 10px; }
+html.ath.pro-ui .gx-hero .hero-track > div { background: var(--ember); box-shadow: none; }
+html.ath.pro-ui .gx-hero .btn,
+html.ath.pro-ui .gx-hero a.btn.hero-cta,
+html.ath.pro-ui .gx-hero button.hero-cta {
+  margin-top: 10px; min-height: 46px; border-radius: 14px;
+  background: var(--ember); color: #1b100a;
+  box-shadow: 0 7px 20px rgba(255, 105, 36, .18); border: 0;
+}
+html.ath.pro-ui .gx-hero.is-done .btn { background: var(--card-glass-strong); color: var(--text-primary); border: 1px solid var(--border-soft); box-shadow: none; }
+
+/* ---------- Header: quiet chrome ---------- */
+html.ath.pro-ui .avatar-ring {
+  border: 1px solid var(--border-soft);
+  box-shadow: none;
+  background: var(--ember);
+  padding: 2px;
+}
+html.ath.pro-ui .level-badge {
+  background: var(--card-glass-strong);
+  color: var(--accent-text);
+  border: 1px solid var(--border-soft);
+  font-size: 10px; font-weight: 700; letter-spacing: 0;
+  padding: 1px 6px;
+}
+html.ath.pro-ui .xp-fill { background: var(--ember); box-shadow: none; }
+
+/* ---------- Status text instead of orange pills ---------- */
+html.ath.pro-ui .weight-diff,
+html.ath.pro-ui .weight-diff.tone-good,
+html.ath.pro-ui .weight-diff.tone-bad,
+html.ath.pro-ui .weight-diff.down,
+html.ath.pro-ui .weight-diff.up {
+  background: none; padding: 0; border-radius: 0;
+  font-weight: 700; white-space: nowrap;
+}
+html.ath.pro-ui .weight-diff.tone-good,
+html.ath.pro-ui .weight-diff.down { color: var(--success); }
+html.ath.pro-ui .weight-diff.tone-bad,
+html.ath.pro-ui .weight-diff.up { color: var(--danger); }
+html.ath.pro-ui .weight-diff.tone-neutral { color: var(--text-secondary); }
+
+/* ---------- Metric cards: flat surface, one accent ---------- */
+html.ath.pro-ui .gx-card::after { display: none; }
+html.ath.pro-ui .gx-card-bar i { background: var(--ember); box-shadow: none; }
+html.ath.pro-ui .gx-week i.on { background: var(--ember); }
+html.ath.pro-ui .gx-hero .btn,
+html.ath.pro-ui .gx-hero a.btn.hero-cta,
+html.ath.pro-ui .gx-hero button.hero-cta { width: auto; max-width: 220px; align-self: flex-start; }
+
+/* Weight is the one metric that needs a full row: number, change and trend. */
+html.ath.pro-ui .home .gx-cards > .gx-c-weight {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 4px 12px;
+  min-height: 0;
+}
+html.ath.pro-ui .home .gx-cards > .gx-c-weight > .gx-card-ic { margin-bottom: 0; }
+html.ath.pro-ui .home .gx-cards > .gx-c-weight > div { min-width: 0; }
+html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark { grid-column: 1 / -1; width: 100%; }
+html.ath.pro-ui .home .gx-cards > .gx-c-weight .weight-meta {
+  grid-column: 1 / -1; display: flex; gap: 16px; justify-content: flex-start;
+  padding-top: 8px; border-top: 1px solid var(--border-soft); margin-top: 4px;
+}
+
+/* Numbers keep LTR order but sit on the card's inline start in Arabic. */
+html.ath.pro-ui[dir="rtl"] .home .gx-card-v,
+html.ath.pro-ui[dir="rtl"] .home .gx-card-s,
+html.ath.pro-ui[dir="rtl"] .home .gx-card-k { text-align: right; }
+html.ath.pro-ui[dir="ltr"] .home .gx-card-v,
+html.ath.pro-ui[dir="ltr"] .home .gx-card-s,
+html.ath.pro-ui[dir="ltr"] .home .gx-card-k { text-align: left; }
+html.ath.pro-ui .home .gx-card { align-items: stretch; }
+html.ath.pro-ui .home .gx-card-v { display: block; width: 100%; }
+html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark {
+  width: 132px; height: 26px; margin-inline-start: auto; flex: none;
+}
