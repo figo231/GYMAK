@@ -1,6 +1,7 @@
 // English dictionary: Arabic source string -> English translation
 // Generated from en_master.json - do not edit by hand
 export const EN = {
+"ملخص اليوم": "Today's summary",
 " (النهارده)": " (today)",
 " (تلقائي)": " (auto)",
 " (كان {*})": " (was {*})",
