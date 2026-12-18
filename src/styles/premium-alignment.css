@@ -351,3 +351,41 @@ html.ath.pro-ui .food-hero .food-macros > div {
 }
 html.ath.pro-ui .food-hero .food-macros > div b,
 html.ath.pro-ui .food-hero .food-macros > div span { color: var(--text-primary); }
+
+/* --- Reusable desktop pattern for every tab page (kit §1) --- */
+@media (min-width: 900px) {
+  html.ath.pro-ui .app { max-width: 1120px; }
+  html.ath.pro-ui .tab-grid {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 16px; align-items: start;
+  }
+  html.ath.pro-ui .tab-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  html.ath.pro-ui .tab-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  /* Inner cards keep their own natural width instead of stretching to the shell. */
+  html.ath.pro-ui .tab-main > *, html.ath.pro-ui .tab-side > * { width: 100%; max-width: 100%; }
+  /* Small indicator rows: equal columns, compact height. */
+  html.ath.pro-ui .food-hero .food-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  html.ath.pro-ui .food-hero .food-macros > div { min-height: 90px; justify-content: center; align-items: center; text-align: center; }
+  /* Inputs take their column width, never the whole viewport. */
+  html.ath.pro-ui .food-add .food-input, html.ath.pro-ui .food-add textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+  html.ath.pro-ui .food-add .btn { max-width: 100%; }
+}
+
+@media (min-width: 900px) {
+  /* The "what did you eat" field was a thin strip in a wide card. */
+  html.ath.pro-ui .food-add textarea.food-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; }
+  /* Side column headers read top-down, not spread to the far edges. */
+  html.ath.pro-ui .tab-side .goal-modes-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+  html.ath.pro-ui .tab-side .goal-modes-head b { color: var(--text-primary); }
+  html.ath.pro-ui .tab-side .goal-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  html.ath.pro-ui .tab-side .goal-chip { width: 100%; text-align: center; }
+  html.ath.pro-ui .tab-side .cheat-toggle { width: 100%; }
+}
+
+/* Plan month grid: 6 columns crushed the day tiles (vertical "تم" labels). */
+@media (max-width: 899px) {
+  html.ath.pro-ui .dp-month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+}
+@media (min-width: 900px) {
+  html.ath.pro-ui .dp-month-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+}

@@ -92,6 +92,8 @@ export default function Food() {
 
   return (
     <>
+      <div className="tab-grid">
+        <div className="tab-main">
       <SectionNav group="food" title={tx("الأكل")} />
 
       <RamadanCard kind="food" />
@@ -155,6 +157,8 @@ export default function Food() {
           <button type="button" className="hist-btn danger" aria-label={txf(`مسح {0}`, [it.name])} onClick={() => del(i, it)}>✕</button>
         </div>
       ))}
+        </div>
+        <aside className="tab-side">
       {saved.length > 0 && (
         <div className="saved-meals" data-testid="saved-meals">
           <div className="section-sub">{tx("وجباتك المحفوظة")}</div>
@@ -198,6 +202,8 @@ export default function Food() {
       <button type="button" className="mc-open" onClick={() => setShowMacros(true)}>{tx("حاسبة ماكروز سريعة")}</button>
 
       {editing && <EditFoodSheet item={editing.it} onClose={() => setEditing(null)} onSave={saveEdit} />}
+        </aside>
+      </div>
       <p className="food-foot">{tx("القيم تقريبية. اللي جنبه «جدول المعهد» مأخوذ من جداول المعهد القومي للتغذية (نسخة منقولة)، والباقي تقدير من وصفة شائعة.")} <Link to="/history">{tx("كل أيام الأكل في السجل")}</Link></p>
       <div style={{ textAlign: "center" }}><ScienceLink cardId="nni-food-tables-egypt" /></div>
       {showMacros && <MacroCalculator onClose={() => setShowMacros(false)} />}
