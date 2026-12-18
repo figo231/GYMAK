@@ -302,3 +302,27 @@ html.ath.pro-ui .bottom-nav {
   html.ath.pro-ui .home .gx-cards > .gx-c-prog { grid-column: 1 / -1; }
   html.ath.pro-ui .home .header-sub > span:nth-child(2) { display: none; }
 }
+
+/* Desktop: the 3-steps card uses the full width instead of one narrow column. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .home .start-card {
+    display: grid; grid-template-columns: 200px repeat(3, minmax(0, 1fr));
+    align-items: center; padding: 12px 18px; gap: 0;
+  }
+  html.ath.pro-ui .home .start-card .start-title { margin: 0; font-size: 14px; }
+  html.ath.pro-ui .home .start-step {
+    border-top: none; border-inline-start: 1px solid rgba(var(--ink), .08);
+    padding: 8px 14px; min-height: 52px;
+  }
+  html.ath.pro-ui .home .start-step:first-of-type { border-inline-start: none; }
+}
+
+/* Nav clearance: measured nav height is 88px (87 at 1440); desktop was padded only 36px. */
+html.ath.pro-ui .app { padding-bottom: calc(88px + 24px); }
+
+/* Start card hugs its steps on mobile too. */
+@media (max-width: 899px) {
+  html.ath.pro-ui .home .start-card { padding: 12px 14px 4px; }
+  html.ath.pro-ui .home .start-card .start-title { margin: 0 4px 4px; }
+  html.ath.pro-ui .home .start-step { padding: 8px 4px; min-height: 44px; }
+}
