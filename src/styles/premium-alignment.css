@@ -420,3 +420,21 @@ html.ath.pro-ui .exg .ex-card .ex-actions { grid-row: 3; align-self: end; }
 /* Muscle tiles: the supplied art carries its own caption bar, so crop it and keep our label. */
 html.ath.pro-ui .ex-muscle { overflow: hidden; }
 html.ath.pro-ui .ex-muscle img { object-fit: cover; object-position: center top; width: 100%; height: 100%; }
+
+/* Row thumbnails: group art cropped to the torso, no white rectangle. */
+html.ath.pro-ui .ex-card .ex-thumb .ex-thumb-group { object-fit: cover; object-position: center 22%; }
+/* Row actions stay inside the row instead of hanging off its bottom edge. */
+html.ath.pro-ui .exg .ex-card .ex-actions {
+  position: static !important; grid-column: 1; grid-row: 2;
+  justify-self: end; align-self: center; margin: 0; inset: auto;
+}
+html.ath.pro-ui .exg .ex-card { overflow: visible; }
+/* Muscle tiles: one caption, the one below the art. */
+html.ath.pro-ui .ex-muscle img { clip-path: inset(0 0 15% 0); }
+html.ath.pro-ui .ex-card .ex-thumb .ex-thumb-group { clip-path: inset(0 0 15% 0); }
+
+/* Muscle tiles on wide screens: fixed 4:3 crop instead of a giant portrait. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .ex-muscle img { height: 170px !important; max-height: 170px; object-fit: cover; object-position: center 20%; }
+  html.ath.pro-ui .ex-muscles { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+}
