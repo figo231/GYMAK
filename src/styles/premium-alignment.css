@@ -389,3 +389,8 @@ html.ath.pro-ui .food-hero .food-macros > div span { color: var(--text-primary);
 @media (min-width: 900px) {
   html.ath.pro-ui .dp-month-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
 }
+
+/* Exercise thumbnails: the photo band was a bright strip on a dark card. */
+html.ath.pro-ui .ex-card .ex-thumb { background-color: #14161b; }
+html.ath.pro-ui .ex-card .ex-thumb .ex-thumb-media { object-fit: cover; }
+html.ath.pro-ui .ex-card .ex-thumb:empty { background-color: #14161b; }
