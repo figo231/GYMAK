@@ -1,11 +1,141 @@
-.verified-badge{display:inline-flex;vertical-align:middle;align-items:center;color:var(--accent-text);margin-inline-start:3px;flex-shrink:0}.inbox-search{display:flex;gap:10px;align-items:center;border:1px solid var(--border-soft);background:rgba(var(--ink),.035);border-radius:14px;padding:0 14px;color:var(--text-secondary);margin:16px 0}.inbox-search input{width:100%;min-width:0;border:0;background:transparent;color:var(--text-primary);font:inherit;padding:13px 0;outline-offset:4px}.inbox-list{gap:6px}.inbox-list .pc-thread{border:1px solid var(--border-soft);border-radius:16px;padding:10px 12px;background:var(--bg-deep-2);box-shadow:none;min-height:64px}.inbox-list .pc-avatar{border-radius:50%;width:48px;height:48px;flex-basis:48px;font-size:18px}.pc-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.inbox-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.inbox-title strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inbox-title time{font-size:10px;flex-shrink:0}.inbox-preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);font-size:13px;max-width:100%}.developer-contact{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(249,115,22,.22);border-radius:18px;background:rgba(249,115,22,.06);padding:14px;color:inherit;font:inherit;text-align:start;margin:16px 0}.developer-contact>span:nth-child(2){flex:1}.developer-contact strong{display:flex;align-items:center;font-size:14px}.developer-contact small{display:block;margin-top:6px;font-size:13px;color:var(--text-secondary)}.developer-icon{width:44px;height:44px;border-radius:14px;overflow:hidden}.developer-icon img{width:100%;height:100%}.developer-contact>svg{color:var(--accent-text)}.role-request-fold{border:1px solid var(--border-soft);border-radius:14px;padding:14px;font-size:13px;margin-top:18px}.role-request-fold summary{cursor:pointer;font-weight:700}.role-request-panel{padding:18px;margin:12px 0}.role-request-panel form{display:grid;gap:9px}.role-request-panel label{font-size:13px}.role-request-panel textarea,.role-request-panel select{border:1px solid var(--border-soft);background:var(--bg-deep-2);color:var(--text-primary);border-radius:10px;padding:10px;font:inherit;width:100%}.role-request-panel small{display:block;font-size:13px;color:var(--text-secondary)}.role-request-item{padding:14px 0;border-bottom:1px solid var(--border-soft)}.role-request-item strong{font-size:13px}.role-request-item small{margin:6px 0}.role-request-item p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.pc-chat-person h1 .verified-badge{display:inline-flex}.pc-role-panel .verified-badge{vertical-align:middle}
-.inbox-profile-link{display:block;padding:12px 0;font-size:13px;color:var(--text-secondary)}.username-find{margin-bottom:16px}.username-open{display:flex;gap:8px;align-items:center}.username-panel{padding:14px 0}.username-panel form{display:flex;gap:8px}.username-panel input{min-width:0;flex:1;border:1px solid var(--border-soft);background:var(--bg-deep-2);color:var(--text-primary);border-radius:12px;padding:12px;font:inherit}.username-result{margin-top:14px;padding:16px;border:1px solid var(--border-soft);border-radius:14px}.username-result small{display:block;margin:8px 0;color:var(--text-secondary)}
-.inbox-masthead{display:flex;justify-content:space-between;align-items:center;padding:24px 2px 20px}.inbox-masthead h1{font-size:32px;margin:6px 0 8px;letter-spacing:-1px}.inbox-eyebrow{font-size:9px;letter-spacing:2px;color:var(--accent-text);direction:ltr;display:block}.inbox-masthead p{font-size:13px;color:var(--text-secondary);margin:0}.inbox-settings{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border-soft);border-radius:50%;color:var(--text-secondary)}.inbox-quicklinks{display:flex;align-items:flex-start;gap:10px;margin:0 0 18px;flex-wrap:wrap}.inbox-quicklinks>.username-find{margin:0}.inbox-quicklinks>a,.inbox-quicklinks>button{display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--border-soft);border-radius:12px;background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;text-decoration:none}.inbox-quicklinks .username-open{font-size:13px;padding:10px}.inbox-quicklinks .username-panel{flex-basis:100%;width:100%}.inbox-quicklinks .username-find:has(.username-panel){width:100%}.inbox-list .pc-thread{padding:10px 12px;border-radius:16px}.inbox-list{gap:0}.inbox-start-fold{margin:24px 0 12px;border-top:1px solid var(--border-soft);padding:18px 0}.inbox-start-fold>summary{font-size:13px;color:var(--text-secondary);cursor:pointer}.inbox-start-fold>.pc-hint{margin-top:16px}.developer-contacts{margin-top:14px;margin-bottom:12px}.inbox-preview{margin-top:6px}.inbox-title time{font-size:9px}.role-request-fold{margin-bottom:14px}
-.role-request-panel .pc-check{display:flex;align-items:center;gap:9px;flex-wrap:wrap;line-height:1.8}.role-request-panel .pc-check input{width:18px;min-width:18px;height:18px;min-height:18px;padding:0;display:inline-block;accent-color:#ff791b}.role-request-panel .pc-role-editor>button{margin-top:9px;margin-inline-end:6px}
-.developer-self-preview{margin:10px 0;text-decoration:none;color:inherit}
-/* «امسح المحادثة» sheet: same sheet, anchored to the screen. The inbox renders
-   inside .pc-page, which is not a positioning context, so the shared
-   .pc-actions-backdrop would otherwise sit against the app shell. */
+/* Inbox — design system v2.
+   The conversation list, its header tools, the find-people panel and the role
+   request surfaces. Token-driven so the deep-black theme is the default and
+   light mode still resolves. */
+
+.verified-badge { display: inline-flex; vertical-align: middle; align-items: center; flex-shrink: 0; margin-inline-start: 3px; color: var(--accent-text); }
+.pc-chat-person h1 .verified-badge { display: inline-flex; }
+.pc-role-panel .verified-badge { vertical-align: middle; }
+
+/* ---------- search field ---------- */
+.inbox-search {
+  display: flex; align-items: center; gap: 10px; margin: var(--sp-4) 0; padding: 0 var(--sp-3);
+  border: 1px solid var(--border-soft); border-radius: var(--r-pill);
+  background: var(--card-glass-strong); color: var(--text-secondary);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: border-color var(--m-fast) var(--ease), box-shadow var(--m-fast) var(--ease);
+}
+.inbox-search:focus-within { border-color: var(--accent-ring); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .12); }
+.inbox-search input { width: 100%; min-width: 0; padding: 13px 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; outline-offset: 4px; }
+
+/* ---------- masthead ---------- */
+.inbox-masthead { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-6) 2px var(--sp-5); }
+.inbox-masthead h1 { margin: 6px 0 8px; font-size: 30px; font-weight: var(--fw-bold); letter-spacing: -1px; line-height: var(--lh-tight); }
+.inbox-eyebrow { display: block; font-size: 9px; letter-spacing: 2px; color: var(--accent-text); direction: ltr; }
+.inbox-masthead p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.inbox-settings {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid var(--border-soft); border-radius: 50%;
+  background: var(--card-glass); color: var(--text-secondary);
+}
+.inbox-profile-link { display: block; padding: 12px 0; font-size: 13px; color: var(--text-secondary); }
+
+/* ---------- quick links ---------- */
+.inbox-quicklinks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin: 0 0 18px; }
+.inbox-quicklinks > .username-find { margin: 0; }
+.inbox-quicklinks > a, .inbox-quicklinks > button {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-sm);
+  background: var(--card-glass); color: var(--text-secondary);
+  font: inherit; font-size: 13px; text-decoration: none; cursor: pointer;
+  transition: color var(--m-fast) var(--ease), border-color var(--m-fast) var(--ease);
+}
+.inbox-quicklinks > a:active, .inbox-quicklinks > button:active { color: var(--accent-text); border-color: rgba(var(--acc-rgb), .4); }
+.inbox-quicklinks .username-open { font-size: 13px; padding: 10px; }
+.inbox-quicklinks .username-panel { flex-basis: 100%; width: 100%; }
+.inbox-quicklinks .username-find:has(.username-panel) { width: 100%; }
+
+/* ---------- rows ---------- */
+.inbox-list { display: flex; flex-direction: column; gap: 6px; }
+.inbox-list .pc-thread {
+  min-height: 68px; padding: 11px 13px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-md);
+  background: var(--card-glass); box-shadow: none;
+  transition: background var(--m-fast) var(--ease), border-color var(--m-fast) var(--ease), transform var(--m-fast) var(--ease);
+}
+.inbox-list .pc-thread:active { transform: scale(.995); border-color: rgba(var(--acc-rgb), .32); }
+.inbox-list .pc-avatar {
+  width: 48px; height: 48px; flex-basis: 48px; border-radius: 50%;
+  font-size: 18px; font-weight: var(--fw-bold);
+  box-shadow: 0 0 0 1px var(--border-soft);
+}
+.pc-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.inbox-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inbox-title strong { font-size: 14.5px; font-weight: var(--fw-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-title time { flex-shrink: 0; font-size: 9.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.inbox-preview { margin-top: 6px; max-width: 100%; font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- developer card ---------- */
+.developer-contact {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; margin: var(--sp-4) 0; padding: 14px;
+  border: 1px solid rgba(var(--acc-rgb), .22); border-radius: var(--r-md);
+  background: rgba(var(--acc-rgb), .07); color: inherit; font: inherit; text-align: start;
+}
+.developer-contact > span:nth-child(2) { flex: 1; }
+.developer-contact strong { display: flex; align-items: center; font-size: 14px; }
+.developer-contact small { display: block; margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
+.developer-contact > svg { color: var(--accent-text); }
+.developer-icon { width: 44px; height: 44px; border-radius: var(--r-sm); overflow: hidden; }
+.developer-icon img { width: 100%; height: 100%; object-fit: cover; }
+.developer-contacts { margin-top: 14px; margin-bottom: 12px; }
+.developer-self-preview { margin: 10px 0; text-decoration: none; color: inherit; }
+
+/* ---------- find people ---------- */
+.username-find { margin-bottom: var(--sp-4); }
+.username-open { display: flex; align-items: center; gap: 8px; }
+.username-panel { padding: 14px 0; }
+.username-panel form { display: flex; gap: 8px; }
+.username-panel input {
+  flex: 1; min-width: 0; padding: 12px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-sm);
+  background: var(--bg-deep-2); color: var(--text-primary); font: inherit;
+}
+.username-panel input:focus { outline: 0; border-color: var(--accent-ring); }
+.username-result { margin-top: 14px; padding: 16px; border: 1px solid var(--border-soft); border-radius: var(--r-md); background: var(--card-glass-strong); }
+.username-result small { display: block; margin: 8px 0; color: var(--text-secondary); }
+
+/* ---------- start-a-chat fold ---------- */
+.inbox-start-fold { margin: var(--sp-6) 0 var(--sp-3); padding: 18px 0; border-top: 1px solid var(--border-soft); }
+.inbox-start-fold > summary { font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.inbox-start-fold > .pc-hint { margin-top: var(--sp-4); }
+
+/* ---------- role request ---------- */
+.role-request-fold { margin-top: 18px; margin-bottom: 14px; padding: 14px; border: 1px solid var(--border-soft); border-radius: var(--r-md); background: var(--card-glass); font-size: 13px; }
+.role-request-fold summary { font-weight: var(--fw-bold); cursor: pointer; }
+.role-request-panel { margin: 12px 0; padding: 18px; }
+.role-request-panel form { display: grid; gap: 9px; }
+.role-request-panel label { font-size: 13px; }
+.role-request-panel textarea, .role-request-panel select {
+  width: 100%; padding: 10px;
+  border: 1px solid var(--border-soft); border-radius: var(--r-sm);
+  background: var(--bg-deep-2); color: var(--text-primary); font: inherit;
+}
+.role-request-panel small { display: block; font-size: 13px; color: var(--text-secondary); }
+.role-request-item { padding: 14px 0; border-bottom: 1px solid var(--border-soft); }
+.role-request-item strong { font-size: 13px; }
+.role-request-item small { margin: 6px 0; }
+.role-request-item p { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.role-request-panel .pc-check { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; line-height: 1.8; }
+.role-request-panel .pc-check input { display: inline-block; width: 18px; min-width: 18px; height: 18px; min-height: 18px; padding: 0; accent-color: var(--accent-solid); }
+.role-request-panel .pc-role-editor > button { margin-top: 9px; margin-inline-end: 6px; }
+
+/* «امسح المحادثة» sheet: the inbox renders inside .pc-page, which is not a
+   positioning context, so the shared backdrop is pinned to the screen. */
 .inbox-actions-backdrop{position:fixed}
+
+/* ---------- unread badge, mute mark, row internals ---------- */
+.pc-unread {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: var(--r-pill); background: var(--accent-grad); color: var(--on-acc);
+  font-size: 11px; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px rgba(var(--acc-rgb), .28);
+}
+.pc-muted-mark { display: inline-flex; align-items: center; margin-inline-start: 6px; color: var(--text-dim); }
+.pc-muted-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.inbox-list .pc-thread-main { min-width: 0; }
+.inbox-list .pc-avatar-wrap { flex: 0 0 auto; }
+.inbox-list .inbox-title { min-width: 0; }
+.inbox-list .inbox-title strong { display: flex; align-items: center; min-width: 0; }
+
 /* A long press on a row must not start a text selection instead. */
 .inbox-list .pc-thread{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
