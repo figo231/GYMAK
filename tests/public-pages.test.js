@@ -92,3 +92,21 @@ describe("instagram follow link", () => {
     expect(css).not.toMatch(/#(?:833ab4|fd1d1d|fcb045|e1306c)/i);
   });
 });
+
+describe("instagram on the shared landing page", () => {
+  const landing = readFileSync("public/landing.html", "utf8");
+  it("is the page a promo link actually opens, and it carries the follow link", () => {
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+    expect(vercel.rewrites.some((r) => r.source === "/welcome" && r.destination === "/landing.html")).toBe(true);
+    expect(landing).toContain('https://instagram.com/gymak_app');
+    expect(landing).toContain('target="_blank"');
+    expect(landing).toContain('rel="noopener noreferrer"');
+  });
+  it("keeps the link outside the desktop-only nav block so phones still see it", () => {
+    const navLinksStart = landing.indexOf('<div class="navlinks">');
+    const navLinksEnd = landing.indexOf('</div>', navLinksStart);
+    const insideLinks = landing.slice(navLinksStart, navLinksEnd);
+    expect(insideLinks).not.toContain('instagram.com/gymak_app');
+    expect(landing).toContain('class="nav-ig"');
+  });
+});

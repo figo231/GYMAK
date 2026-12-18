@@ -88,13 +88,9 @@ export default function PublicLibrary() {
           ))}
         </div>
 
-        <section className="pub-follow">
-          <div>
-            <b>{en ? "New on Instagram" : "جديدنا على انستجرام"}</b>
-            <small>{en ? "Tips, plans and training clips" : "نصايح وخطط وكليبات تمرين"}</small>
-          </div>
-          <InstagramLink en={en} withText />
-        </section>
+        <p className="pub-follow">
+          <InstagramLink en={en} withText arrow />
+        </p>
         <PublicCta en={en} />
         <PublicFoot en={en} />
       </main>

@@ -11,10 +11,11 @@ export function InstagramIcon({ size = 20 }) {
 
 // A follow link that always opens in a new tab and never sends the visitor away
 // from the page they are reading.
-export default function InstagramLink({ en, withText = false, className = "" }) {
+export default function InstagramLink({ en, withText = false, arrow = false, className = "" }) {
   return <a className={"pub-ig " + className} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
     aria-label={en ? "GYMAK on Instagram" : "جيمك على انستجرام"}>
     <InstagramIcon />
     {withText && <span>{en ? "Follow us on Instagram" : "تابعنا على انستجرام"}</span>}
+    {arrow && <span aria-hidden="true">←</span>}
   </a>;
 }

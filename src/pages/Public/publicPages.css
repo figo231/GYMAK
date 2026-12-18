@@ -78,19 +78,12 @@
   .pub-hero{padding:56px 0 26px}
 }
 
-/* Instagram: one icon, the page's own orange on hover, no brand gradient. */
-.pub-ig{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;
-  border:1px solid var(--pub-line);background:rgba(255,255,255,.04);color:var(--pub-ink);
-  font-size:13px;font-weight:700;transition:border-color .15s ease,color .15s ease}
-.pub-ig:hover,.pub-ig:focus-visible{color:var(--pub-hot);border-color:var(--pub-hot)}
-.pub-ig svg{flex:0 0 auto;display:block}
+/* Instagram: a quiet part of the page, not a banner. Orange only on hover. */
+.pub-ig{display:inline-flex;align-items:center;gap:7px;padding:6px 4px;border:0;background:none;
+  color:var(--pub-dim);font-size:13px;font-weight:700;border-radius:8px;transition:color .15s ease}
+.pub-ig:hover,.pub-ig:focus-visible{color:var(--pub-hot)}
+.pub-ig svg{flex:0 0 auto;display:block;width:18px;height:18px}
 .pub-ig span{white-space:nowrap}
-.pub-follow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  margin:18px auto;max-width:860px;padding:14px 16px;border-radius:16px;
-  background:var(--pub-panel);border:1px solid var(--pub-line)}
-.pub-follow b{display:block;font-size:15px}
-.pub-follow small{display:block;margin-top:3px;font-size:12px;color:var(--pub-dim)}
-@media (max-width:420px){
-  .pub-follow{padding:12px}
-  .pub-follow .pub-ig{width:100%;justify-content:center}
-}
+.pub-follow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin:14px auto;max-width:860px;padding:0 16px;font-size:13px;color:var(--pub-dim)}
+@media (max-width:420px){ .pub-follow{padding:0 12px} }

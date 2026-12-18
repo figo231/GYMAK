@@ -39,13 +39,9 @@ export default function PublicUpdates() {
           ))}
         </div>
 
-        <section className="pub-follow">
-          <div>
-            <b>{en ? "New on Instagram" : "جديدنا على انستجرام"}</b>
-            <small>{en ? "Tips, plans and training clips" : "نصايح وخطط وكليبات تمرين"}</small>
-          </div>
-          <InstagramLink en={en} withText />
-        </section>
+        <p className="pub-follow">
+          <InstagramLink en={en} withText arrow />
+        </p>
         <PublicCta en={en} title={en ? "Everything above is in the app" : "كل اللي فوق ده جوه التطبيق"} sub={en ? "Free on Android. Install it and try it with your own numbers." : "مجاني على أندرويد. نزّله وجربه بأرقامك."} />
         <PublicFoot en={en} />
       </main>
