@@ -872,10 +872,16 @@ function Thread({ id, userId }) {
 
 function ChatSession({ userId }) {
   const { threadId } = useParams(); const [boot, setBoot] = useState(null); const [err, setErr] = useState("");
+  // Desktop shows the conversation list beside the open thread. Phones keep one column.
+  const [wide, setWide] = useState(() => { try { return window.matchMedia("(min-width: 900px)").matches; } catch { return false; } });
+  useEffect(() => { let mq = null; try { mq = window.matchMedia("(min-width: 900px)"); } catch { return undefined; }
+    const on = (e) => setWide(e.matches);
+    if (mq.addEventListener) mq.addEventListener("change", on); else mq.addListener(on);
+    return () => { if (mq.removeEventListener) mq.removeEventListener("change", on); else mq.removeListener(on); }; }, []);
   const [reload, setReload] = useState(0);
   useEffect(() => { let active = true; setBoot(null); setErr(""); chatBootstrap().then((b) => { if (active) setBoot(b); }).catch((e) => { if (active) setErr(chatError(e)); }); return () => { active = false; }; }, [userId, reload]);
   return <div className="pc-page" dir={isEn()?"ltr":"rtl"}>
-    {err ? <><ErrorBox text={err} /><button type="button" className="pc-small" onClick={() => setReload((n) => n + 1)}>{tx("جرّب تاني")}</button><Link to="/profile" className="pc-small">{tx("حسابي")}</Link></> : !boot ? <p role="status" className="pc-hint">{tx("بنجهّز الرسائل...")}</p> : !boot.consent ? <Consent onAccept={() => setReload((n) => n + 1)} /> : threadId ? <Thread key={threadId} id={threadId} userId={userId} /> : <Inbox role={boot.role} />}
+    {err ? <><ErrorBox text={err} /><button type="button" className="pc-small" onClick={() => setReload((n) => n + 1)}>{tx("جرّب تاني")}</button><Link to="/profile" className="pc-small">{tx("حسابي")}</Link></> : !boot ? <p role="status" className="pc-hint">{tx("بنجهّز الرسائل...")}</p> : !boot.consent ? <Consent onAccept={() => setReload((n) => n + 1)} /> : threadId ? (wide ? <div className="pc-split"><aside className="pc-split-rail" aria-label={tx("محادثاتك")}><Inbox role={boot.role} /></aside><div className="pc-split-main"><Thread key={threadId} id={threadId} userId={userId} /></div></div> : <Thread key={threadId} id={threadId} userId={userId} />) : <Inbox role={boot.role} />}
   </div>;
 }
 const CHAT_VOICE_ENABLED = import.meta.env.VITE_CHAT_VOICE === "true";
