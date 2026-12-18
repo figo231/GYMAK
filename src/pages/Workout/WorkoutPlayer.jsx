@@ -15,6 +15,8 @@ import {fmtClock,remaining} from '../../lib/rest/restTimer';
 import './workoutPlayer.css';
 import {useWakeLock} from '../../hooks/useWakeLock';
 const text=(ar,en)=>isEn()?en:ar;
+// Arabic counts: 1 and 2 have their own words, 3-10 take the plural, 11+ the singular again.
+function count(n,one,two,few,many){const v=Number(n)||0;if(isEn())return String(v);if(v===1)return one;if(v===2)return two;if(v>=3&&v<=10)return v+' '+few;return v+' '+many;}
 export default function WorkoutPlayer(){
  useStoreVersion();const writing=useRef(false);const navigate=useNavigate();const session=Store.getWorkoutSession();
  const [selected,setSelected]=useState([]),[error,setError]=useState(''),[weight,setWeight]=useState(''),[reps,setReps]=useState('10'),[rir,setRir]=useState(''),[saving,setSaving]=useState(false),[confirmFinish,setConfirmFinish]=useState(false),[swapOpen,setSwapOpen]=useState(false),[now,setNow]=useState(Date.now());
@@ -63,7 +65,7 @@ export default function WorkoutPlayer(){
     <button type="button" onClick={endDeload}>{text('رجّع برنامجي العادي','Back to my normal plan')}</button>
   </section>}
   {!session||session.status!=='active'?<>
-   {session?.status==='completed'&&<section className="wp-summary"><p>{text('تمرينك اتحفظ','Workout saved')}</p><h2>{summary.sets} {text('مجموعة','sets')}</h2><span>{summary.exercises} {text('تمارين','exercises')} · {summary.minutes} {text('دقيقة','minutes')}</span><p>{text('كل مجموعة موجودة في سجلك. شغل كويس.','Every set is in your history. Good work.')}</p><Link to="/history">{text('شوف سجل التمرين','View history')}</Link>
+   {session?.status==='completed'&&<section className="wp-summary"><p>{text('تمرينك اتحفظ','Workout saved')}</p><h2>{count(summary.sets,'مجموعة واحدة','مجموعتين','مجموعات','مجموعة')}</h2><span>{count(summary.exercises,'تمرين واحد','تمرينين','تمارين','تمرين')} · {isEn()?count(summary.minutes,'1 minute','2 minutes','minutes','minutes'):summary.minutes<1?'أقل من دقيقة':count(summary.minutes,'دقيقة واحدة','دقيقتين','دقايق','دقيقة')}</span><p>{text('كل مجموعة موجودة في سجلك. شغل كويس.','Every set is in your history. Good work.')}</p><Link to="/history">{text('شوف سجل التمرين','View history')}</Link>
     {nextDay?<button type="button" className="wp-primary" onClick={()=>{try{Store.finishProgramDay();navigate('/exercises');}catch{setError(text('مقدرناش ننقل لليوم اللي بعده. جرّب تاني.','Could not move to the next day. Try again.'));}}}>{text('اليوم اللي بعده','Next day')} ←</button>:rotation?.doneToday?<p className="wp-muted">{text('يومك في البرنامج اتحسب خلاص النهارده.','Today’s program day is already marked done.')}</p>:!summary.allDone?<p className="wp-muted">{text('تمرين جزئي: اليوم مش بيتحسب خلص. كمّل المجموعات لو عايز اليوم يتحسب.','Partial session: the day is not counted as done. Finish the sets if you want it counted.')}</p>:<p className="wp-muted">{text('التمرين ده مش بتاع النهارده، فمش بننقلك ليوم تاني لوحدنا.','This session was not today, so nothing moves on its own.')}</p>}
    </section>}
    <p className="wp-eyebrow">{text('خطوة بخطوة، من غير تشتيت','ONE SET AT A TIME')}</p><h2>{text('يلا نبدأ تمرينك','Start your workout')}</h2><p className="wp-muted">{text('هنمشي تمرين تمرين. كل مجموعة بتتحفظ فورًا، ولو قفلت تقدر تكمل من مكانك.','Follow your exercises. Each set saves right away, and you can resume after closing.')}</p>
