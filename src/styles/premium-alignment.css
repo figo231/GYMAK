@@ -527,3 +527,51 @@ html.ath.pro-ui .wp-session-head > span:last-child { direction: ltr; unicode-bid
   html.ath.pro-ui .workout-player > * { max-width: 760px; margin-inline: auto; width: 100%; }
   html.ath.pro-ui .workout-player .wp-demo { max-height: 260px; }
 }
+
+/* Confirm sheet: "keep going" is a dismiss action, so give it a real tap target. */
+html.ath.pro-ui .wp-confirm .wp-finish {
+  display: block; width: 100%; margin: 12px 0 0; padding: 14px;
+  border: 1px solid var(--border-soft, #8883); border-radius: 16px;
+  background: transparent; color: var(--text-primary, #f4f6f8);
+  font-size: 15px; font-weight: 800;
+}
+
+/* Post-workout summary: it is a report, not the focus screen, so it takes the
+   full shell on desktop with the stats on one side and the actions on the other.
+   The kit keeps orange as an accent, so the card loses the glow. */
+html.ath.pro-ui .wp-summary {
+  background: rgba(255, 120, 27, .04);
+  border-color: rgba(255, 120, 27, .22);
+  box-shadow: none;
+}
+@media (min-width: 900px) {
+  html.ath.pro-ui .workout-player > .wp-summary--report { max-width: 1120px; }
+  html.ath.pro-ui .wp-summary--report {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto auto auto auto;
+    column-gap: 40px; row-gap: 6px;
+    align-items: center; text-align: start;
+    padding: 34px 38px;
+  }
+  html.ath.pro-ui .wp-summary--report > p:first-child { grid-area: 1 / 1; }
+  html.ath.pro-ui .wp-summary--report > h2 { grid-area: 2 / 1; margin: 0; font-size: 40px; }
+  html.ath.pro-ui .wp-summary--report > span { grid-area: 3 / 1; }
+  html.ath.pro-ui .wp-summary--report > p:nth-of-type(2) { grid-area: 4 / 1; margin: 6px 0 0; }
+  html.ath.pro-ui .wp-summary--report > a { grid-area: 2 / 2; justify-self: start; font-size: 15px; font-weight: 700; }
+  html.ath.pro-ui .wp-summary--report > button { grid-area: 3 / 2; justify-self: start; width: auto; min-width: 240px; padding: 15px 26px; }
+  html.ath.pro-ui .wp-summary--report > p:last-child { grid-area: 3 / 2; margin: 0; }
+}
+
+/* "All sets complete" is a checkpoint, not the report: title and line on one
+   side, the single action on the other, no floating button. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .workout-player > .wp-summary--done { max-width: 1120px; }
+  html.ath.pro-ui .wp-summary--done {
+    display: grid; grid-template-columns: 1fr auto; align-items: center;
+    column-gap: 40px; text-align: start; padding: 30px 38px;
+  }
+  html.ath.pro-ui .wp-summary--done > h2 { grid-area: 1 / 1; margin: 0; font-size: 34px; }
+  html.ath.pro-ui .wp-summary--done > p { grid-area: 2 / 1; margin: 6px 0 0; }
+  html.ath.pro-ui .wp-summary--done > button { grid-area: 1 / 2 / 3 / 3; width: auto; min-width: 260px; padding: 16px 26px; }
+}
