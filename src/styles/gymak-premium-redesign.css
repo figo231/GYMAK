@@ -1,0 +1,326 @@
+/*
+ * GYMAK Premium Redesign Layer
+ * Add this file LAST in src/main.jsx after all existing style imports.
+ * Presentation only. No selectors here should be used to hide functionality.
+ */
+
+html.ath.pro-ui {
+  --bg-deep: #08090c;
+  --bg-deep-2: #0d1015;
+  --bg-deep-rgb: 8, 9, 12;
+  --media-bg: #171b22;
+  --card-glass: #11151b;
+  --card-glass-strong: #171c24;
+  --sheet-bg: rgba(14, 17, 22, .97);
+  --nav-pill-bg: rgba(14, 17, 22, .94);
+  --nav-inner-bg: rgba(19, 23, 30, .96);
+  --track-bg: #272d36;
+  --border-soft: rgba(255,255,255,.085);
+  --glass-shadow: 0 12px 34px rgba(0,0,0,.22);
+  --glass-sheen: transparent;
+  --ink: 255,255,255;
+  --text-primary: #f7f8fa;
+  --text-secondary: #a4adba;
+  --text-dim: #727d8c;
+  --acc-rgb: 255, 105, 36;
+  --acc2-rgb: 255, 151, 78;
+  --on-acc: #17100c;
+  --glow-blue: #ff6b24;
+  --glow-purple: #ff9b5b;
+  --accent-text: #ff9a61;
+  --accent-text-soft: #ffb17e;
+  --ember: linear-gradient(135deg,#ff9a55 0%,#ff6b24 52%,#e94c19 100%);
+  --volt: var(--ember);
+  --acc-hi: #ff9a55;
+  --acc-lo: #e94c19;
+  --lime: #ff792f;
+  --lime-bg: rgba(255,121,47,.12);
+  --success: #45c98a;
+  --danger: #ff5967;
+  --warn-text: #ffbd69;
+  --info-text: #79baff;
+  --toast-bg: rgba(18,21,27,.98);
+  color-scheme: dark;
+}
+
+html.ath.pro-ui[data-theme="light"] {
+  --bg-deep: #f4f5f7;
+  --bg-deep-2: #ffffff;
+  --bg-deep-rgb: 244,245,247;
+  --media-bg: #e9edf2;
+  --card-glass: #ffffff;
+  --card-glass-strong: #ffffff;
+  --sheet-bg: rgba(255,255,255,.98);
+  --nav-pill-bg: rgba(255,255,255,.94);
+  --nav-inner-bg: rgba(255,255,255,.97);
+  --track-bg: #e3e7ed;
+  --border-soft: rgba(22,30,42,.09);
+  --glass-shadow: 0 12px 34px rgba(20,30,45,.08);
+  --ink: 22,30,42;
+  --text-primary: #171c24;
+  --text-secondary: #5d6877;
+  --text-dim: #8792a1;
+  --on-acc: #1c1009;
+  color-scheme: light;
+}
+
+html.ath.pro-ui body {
+  background: var(--bg-deep) !important;
+  color: var(--text-primary);
+  font-family: "GymakSans", "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: 0;
+}
+html.ath.pro-ui .bg-ambient {
+  background:
+    radial-gradient(ellipse 75% 32% at 100% 0%, rgba(255,105,36,.075), transparent 68%),
+    radial-gradient(ellipse 55% 24% at 0% 40%, rgba(255,105,36,.025), transparent 70%),
+    var(--bg-deep) !important;
+}
+html.ath.pro-ui .app {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding-inline: clamp(14px, 2.8vw, 28px);
+}
+
+/* Shared surfaces */
+html.ath.pro-ui .glass,
+html.ath.pro-ui .fu-card,
+html.ath.pro-ui .chart-card,
+html.ath.pro-ui .ms-card,
+html.ath.pro-ui .tp-card,
+html.ath.pro-ui .inbody-card,
+html.ath.pro-ui .coach-card,
+html.ath.pro-ui .pro-card,
+html.ath.pro-ui .gx-card,
+html.ath.pro-ui .badge-card,
+html.ath.pro-ui .sk-card {
+  background: var(--card-glass) !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+html.ath.pro-ui .glass::before,
+html.ath.pro-ui .glass::after { box-shadow: none; }
+html.ath.pro-ui .section-title,
+html.ath.pro-ui .fu-section-title,
+html.ath.pro-ui .ms-card-title,
+html.ath.pro-ui .coach-title {
+  color: var(--text-primary);
+  font-size: clamp(16px, 2vw, 19px);
+  font-weight: 800;
+  letter-spacing: -.35px;
+}
+html.ath.pro-ui .section-head { margin-block: 22px 12px; }
+html.ath.pro-ui .section-sub,
+html.ath.pro-ui .pc-hint,
+html.ath.pro-ui .pc-small,
+html.ath.pro-ui .fu-muted,
+html.ath.pro-ui .wp-muted,
+html.ath.pro-ui .dw-hint { color: var(--text-secondary) !important; }
+
+/* Buttons and controls */
+html.ath.pro-ui .btn,
+html.ath.pro-ui button.btn,
+html.ath.pro-ui .auth-submit,
+html.ath.pro-ui .hero-cta,
+html.ath.pro-ui .pub-cta {
+  min-height: 46px;
+  border-radius: 14px !important;
+  font-weight: 800;
+  box-shadow: none;
+  transition: transform .16s ease, filter .16s ease, background .16s ease;
+}
+html.ath.pro-ui .btn-primary,
+html.ath.pro-ui .auth-submit,
+html.ath.pro-ui .hero-cta,
+html.ath.pro-ui .pub-cta {
+  background: var(--ember) !important;
+  color: #1b100a !important;
+  border: 0 !important;
+  box-shadow: 0 7px 20px rgba(255,105,36,.18) !important;
+}
+html.ath.pro-ui .btn-secondary,
+html.ath.pro-ui .fu-outline,
+html.ath.pro-ui .pub-ghost {
+  background: var(--card-glass-strong) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-soft) !important;
+}
+html.ath.pro-ui .btn:active,
+html.ath.pro-ui button:active { transform: scale(.985); }
+html.ath.pro-ui input:not([type="checkbox"]):not([type="radio"]),
+html.ath.pro-ui textarea,
+html.ath.pro-ui select,
+html.ath.pro-ui .edit-field,
+html.ath.pro-ui .food-input,
+html.ath.pro-ui .pb-input,
+html.ath.pro-ui .search-bar {
+  color: var(--text-primary) !important;
+  background: var(--bg-deep-2) !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 13px !important;
+  min-height: 46px;
+  outline-color: rgba(255,121,47,.45);
+}
+html.ath.pro-ui input::placeholder,
+html.ath.pro-ui textarea::placeholder { color: var(--text-dim) !important; }
+html.ath.pro-ui :focus-visible {
+  outline: 2px solid rgba(255,133,67,.72);
+  outline-offset: 2px;
+}
+
+/* Chips, tabs, filters */
+html.ath.pro-ui .chip,
+html.ath.pro-ui .chip-btn,
+html.ath.pro-ui .xd-chip,
+html.ath.pro-ui .badge,
+html.ath.pro-ui .media-tag {
+  border-radius: 999px !important;
+  border: 1px solid var(--border-soft);
+  background: var(--card-glass-strong);
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+html.ath.pro-ui .chip.active,
+html.ath.pro-ui .chip-btn.active,
+html.ath.pro-ui .xd-chip.active,
+html.ath.pro-ui .seg-control .active,
+html.ath.pro-ui .goal-tabs .active {
+  color: #1b100a !important;
+  background: var(--ember) !important;
+  border-color: transparent !important;
+}
+
+/* Page headers and dashboard */
+html.ath.pro-ui .header { gap: 14px; padding: 8px 2px 18px; }
+html.ath.pro-ui .header-name { font-size: 21px; font-weight: 850; }
+html.ath.pro-ui .header-sub { font-size: 12px; color: var(--text-secondary); }
+html.ath.pro-ui .avatar-ring { background: linear-gradient(145deg,#ffb17e,#ff6b24); box-shadow: 0 0 0 4px rgba(255,105,36,.09); }
+html.ath.pro-ui .level-badge { background: var(--ember); color: #1b100a; border-color: var(--bg-deep); }
+html.ath.pro-ui .xp-track { height: 6px; background: var(--track-bg); }
+html.ath.pro-ui .xp-fill { background: var(--ember); box-shadow: 0 0 12px rgba(255,105,36,.24); }
+html.ath.pro-ui .hero {
+  border: 1px solid rgba(255,147,88,.22) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(115deg,rgba(255,105,36,.16),rgba(20,22,28,.96) 58%,rgba(255,105,36,.07)) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 16px 38px rgba(0,0,0,.2) !important;
+}
+html.ath.pro-ui .hero-title { font-weight: 900; line-height: 1.25; }
+html.ath.pro-ui .hero-sub { color: var(--text-secondary) !important; }
+html.ath.pro-ui .hero .hero-cta { background: var(--ember) !important; }
+html.ath.pro-ui .streak-card { border: 1px solid rgba(255,121,47,.2); border-radius: 18px; }
+html.ath.pro-ui .gx-card { padding: 18px !important; }
+html.ath.pro-ui .gx-card-ic { background: rgba(255,121,47,.1) !important; color: #ff8a4b !important; border: 1px solid rgba(255,121,47,.22); border-radius: 14px !important; }
+
+/* Lists, exercise/food cards, progress charts */
+html.ath.pro-ui .ex-filter-row,
+html.ath.pro-ui .filters,
+html.ath.pro-ui .xd-tabs { gap: 8px; }
+html.ath.pro-ui .hist-row,
+html.ath.pro-ui .settings-row,
+html.ath.pro-ui .notif-row,
+html.ath.pro-ui .fu-row,
+html.ath.pro-ui .inbody-row,
+html.ath.pro-ui .trow-label {
+  border-color: var(--border-soft) !important;
+}
+html.ath.pro-ui .settings-row { min-height: 62px; padding: 12px 14px; border-radius: 15px; background: var(--card-glass); margin-block: 7px; }
+html.ath.pro-ui .settings-ic { border-radius: 12px; background: rgba(255,121,47,.1); color: #ff8a4b; }
+html.ath.pro-ui .settings-name { color: var(--text-primary); font-weight: 750; }
+html.ath.pro-ui .chart-card { padding: 16px !important; }
+html.ath.pro-ui .chart-head { color: var(--text-primary); }
+html.ath.pro-ui .badge-card { text-align: center; }
+html.ath.pro-ui .media-frame { border-radius: 17px; overflow: hidden; background: var(--media-bg); }
+
+/* Bottom navigation */
+html.ath.pro-ui .bottom-nav {
+  background: rgba(10,12,16,.88) !important;
+  border: 1px solid rgba(255,255,255,.075) !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 -12px 34px rgba(0,0,0,.28) !important;
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border-radius: 24px 24px 0 0 !important;
+}
+html.ath.pro-ui[data-theme="light"] .bottom-nav { background: rgba(255,255,255,.92) !important; }
+html.ath.pro-ui .bottom-nav-inner { gap: 3px; }
+html.ath.pro-ui .nav-item { color: var(--text-dim) !important; border-radius: 15px !important; font-weight: 700; }
+html.ath.pro-ui .nav-item.active { color: #ff8a4b !important; background: rgba(255,121,47,.10) !important; }
+html.ath.pro-ui .nav-icon-chip { border-radius: 12px; }
+html.ath.pro-ui .nav-item.active .nav-icon-chip { color: #ff8a4b !important; }
+
+/* Dialogs, sheets, overlays */
+html.ath.pro-ui .modal-backdrop,
+html.ath.pro-ui .sheet-overlay,
+html.ath.pro-ui .pc-edit-backdrop,
+html.ath.pro-ui .report-sheet-backdrop { background: rgba(0,0,0,.68) !important; backdrop-filter: blur(7px); }
+html.ath.pro-ui .edit-sheet,
+html.ath.pro-ui .sheet-panel,
+html.ath.pro-ui .pc-edit-dialog,
+html.ath.pro-ui .report-sheet {
+  background: var(--sheet-bg) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-soft) !important;
+  border-radius: 24px 24px 0 0 !important;
+  box-shadow: 0 -18px 60px rgba(0,0,0,.35) !important;
+}
+html.ath.pro-ui .edit-sheet-handle,
+html.ath.pro-ui .sheet-grip { background: var(--text-dim) !important; opacity: .45; }
+
+/* Authentication / onboarding */
+html.ath.pro-ui .auth-title { color: var(--text-primary); font-weight: 900; letter-spacing: -.5px; }
+html.ath.pro-ui .auth-sub,
+html.ath.pro-ui .auth-text-btn { color: var(--text-secondary); }
+html.ath.pro-ui .auth-field { border-radius: 14px; }
+html.ath.pro-ui .splash-screen { background: var(--bg-deep) !important; }
+
+/* Private chat — styling only; message actions and realtime logic remain untouched */
+html.ath.pro-ui .pc-page { color: var(--text-primary); }
+html.ath.pro-ui .pc-thread,
+html.ath.pro-ui .pc-role-panel,
+html.ath.pro-ui .pc-action-preview,
+html.ath.pro-ui .pc-forward-empty { background: var(--card-glass) !important; border-color: var(--border-soft) !important; border-radius: 18px !important; }
+html.ath.pro-ui .pc-thread { padding: 12px !important; }
+html.ath.pro-ui .pc-avatar { border: 1px solid rgba(255,121,47,.22); }
+html.ath.pro-ui .pc-message-row .msg-bubble,
+html.ath.pro-ui .msg-bubble { border-radius: 18px 18px 5px 18px !important; }
+html.ath.pro-ui .pc-message-row.mine .msg-bubble,
+html.ath.pro-ui .msg-bubble.mine { background: linear-gradient(135deg,rgba(255,121,47,.2),rgba(255,121,47,.1)) !important; border: 1px solid rgba(255,121,47,.22); }
+html.ath.pro-ui .pc-message-row:not(.mine) .msg-bubble { background: var(--card-glass-strong) !important; border: 1px solid var(--border-soft); }
+html.ath.pro-ui .pc-icon-button { border-radius: 13px; background: var(--card-glass-strong); border: 1px solid var(--border-soft); }
+html.ath.pro-ui .typing-dot { background: #ff8a4b; }
+
+/* Public pages and responsive behavior */
+html.ath.pro-ui .page-head,
+html.ath.pro-ui .inbox-title { color: var(--text-primary); }
+html.ath.pro-ui .page-title { font-weight: 900; letter-spacing: -.45px; }
+html.ath.pro-ui .pub-stat { background: var(--card-glass); border: 1px solid var(--border-soft); border-radius: 16px; }
+html.ath.pro-ui .empty-state,
+html.ath.pro-ui .pc-empty { color: var(--text-secondary); }
+html.ath.pro-ui .danger,
+html.ath.pro-ui .fu-delete { color: var(--danger) !important; }
+
+@media (min-width: 760px) {
+  html.ath.pro-ui .app { padding-block: 22px 36px; }
+  html.ath.pro-ui .bottom-nav { width: min(720px, calc(100% - 40px)); left: 50%; transform: translateX(-50%); border-radius: 22px !important; border: 1px solid var(--border-soft) !important; bottom: 14px; }
+  html.ath.pro-ui .bottom-nav-inner { justify-content: space-around; }
+}
+@media (max-width: 430px) {
+  html.ath.pro-ui .app { padding-inline: 14px; }
+  html.ath.pro-ui .glass,
+  html.ath.pro-ui .fu-card,
+  html.ath.pro-ui .chart-card,
+  html.ath.pro-ui .ms-card,
+  html.ath.pro-ui .tp-card,
+  html.ath.pro-ui .gx-card { border-radius: 18px !important; }
+  html.ath.pro-ui .section-head { margin-block: 18px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ath.pro-ui *, html.ath.pro-ui *::before, html.ath.pro-ui *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
