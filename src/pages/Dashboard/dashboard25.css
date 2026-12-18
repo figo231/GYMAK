@@ -91,21 +91,39 @@
 }
 
 /* ---------- today strip ---------- */
-.home .today-strip.gx-strip {
-  display: flex; align-items: center; gap: var(--sp-2);
+html.ath.pro-ui .home .today-strip.gx-strip {
+  display: flex; align-items: center; gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-3);
   border: 1px solid var(--border-soft); border-radius: var(--r-md);
   background: var(--card-glass); overflow-x: auto; scrollbar-width: none;
 }
-.home .today-strip::-webkit-scrollbar { display: none; }
-.home .ts-item {
-  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: var(--sp-1) 2px; border: 0; border-radius: var(--r-sm); background: none;
-  color: var(--text-secondary); font: inherit; font-size: 11px; cursor: pointer;
+html.ath.pro-ui .home .today-strip::-webkit-scrollbar { display: none; }
+html.ath.pro-ui .home .gx-strip .ts-item {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; align-items: center;
+  justify-content: flex-start; gap: var(--sp-2); padding: 2px;
+  border: 0; border-radius: var(--r-sm); background: none; text-align: start;
+  color: var(--text-secondary); font: inherit; font-size: var(--fs-caption); cursor: pointer;
 }
-.home .ts-item b, .home .today-check { font-size: 13px; font-weight: var(--fw-bold); color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.home .ts-item.on, .home .ts-item .on { color: var(--accent-text); }
-.home .gx-strip-bar { flex: 0 0 auto; width: 1px; height: 22px; background: var(--border-soft); }
+html.ath.pro-ui .home .gx-strip .ts-item > svg { flex: 0 0 auto; color: var(--accent-text); }
+html.ath.pro-ui .home .gx-strip .ts-item b,
+html.ath.pro-ui .home .gx-strip .today-check {
+  flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-bold); line-height: 1.2; letter-spacing: 0;
+  color: var(--text-primary); font-variant-numeric: tabular-nums;
+}
+html.ath.pro-ui .home .gx-strip .ts-item > span {
+  flex: 0 0 auto; margin: 0; white-space: nowrap;
+  font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--text-secondary);
+}
+html.ath.pro-ui .home .gx-strip .ts-item.on,
+html.ath.pro-ui .home .gx-strip .ts-item .on { color: var(--accent-text); }
+html.ath.pro-ui .home .gx-strip .gx-strip-bar {
+  flex: 1 1 auto; min-width: 28px; display: block; height: 6px; border-radius: var(--r-pill);
+  background: rgba(var(--ink), .12); overflow: hidden;
+}
+html.ath.pro-ui .home .gx-strip .gx-strip-bar > u {
+  display: block; height: 100%; border-radius: inherit; background: var(--accent-grad);
+  text-decoration: none; transition: width var(--m-slow) var(--ease);
+}
 
 /* ---------- start card ---------- */
 .home .start-card {
