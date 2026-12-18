@@ -1,6 +1,9 @@
 // English dictionary: Arabic source string -> English translation
 // Generated from en_master.json - do not edit by hand
-export const EN = {
+export const EN = {"التزام بالأكل": "Diet adherence",
+"تمرين في نفس المجموعة": "Exercise in the same superset",
+"الافتراضي: مجموعات × عدات": "Default: sets × reps",
+
 "ملخص اليوم": "Today's summary",
 " (النهارده)": " (today)",
 " (تلقائي)": " (auto)",
