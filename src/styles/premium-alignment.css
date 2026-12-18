@@ -469,3 +469,19 @@ html.ath.pro-ui .log-field { background: rgba(255, 255, 255, 0.035); border: 1px
   html.ath.pro-ui .log-grid3 .log-field { padding: 12px 14px; }
   html.ath.pro-ui .log-btn { max-width: none; }
 }
+
+/* The anatomy figure was light grey next to carbon cards: dark silhouette, orange target. */
+html.ath.pro-ui .muscle-figure-pair svg [fill*="mfSkin"] { fill: #2a303b !important; }
+html.ath.pro-ui .muscle-figure-pair svg [fill*="mfMuscle"] { fill: #343b47 !important; }
+html.ath.pro-ui .muscle-figure-pair svg [fill*="mfShorts"] { fill: #12151b !important; }
+html.ath.pro-ui .muscle-figure-pair svg { filter: none; }
+
+/* Panel filler: real numbers about the group instead of empty space. */
+html.ath.pro-ui .muscle-figure-stats { display: flex; gap: 28px; margin-top: 16px; flex-wrap: wrap; }
+html.ath.pro-ui .muscle-figure-stats > div { display: flex; flex-direction: column; gap: 2px; }
+html.ath.pro-ui .muscle-figure-stats b { font-size: 22px; font-weight: 800; color: var(--accent-text); }
+html.ath.pro-ui .muscle-figure-stats span { font-size: 13px; color: var(--text-dim); }
+@media (min-width: 900px) {
+  html.ath.pro-ui .muscle-figure-panel { grid-template-columns: minmax(0, 30ch) auto; justify-content: center; column-gap: 40px; max-width: 820px; padding: 22px 28px; }
+  html.ath.pro-ui .muscle-figure-stats { grid-column: 1; grid-row: 3; }
+}

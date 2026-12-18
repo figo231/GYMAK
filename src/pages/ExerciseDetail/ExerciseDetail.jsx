@@ -85,6 +85,8 @@ function ExerciseDetail({ id }) {
   const actualSingle = allLogs.filter((l) => (l.reps || 0) === 1 && (l.weight || 0) > 0).reduce((m, l) => Math.max(m, l.weight), 0);
   const orm = exercise?.unit === "sec" ? null : best1RM(allLogs);
   const ormDisplay = orm ? Store.toDisplayWeight(orm.value) : 0;
+  // How many exercises share this muscle group, for the panel's second column.
+  const groupCount = exercise ? Store.getExercises({ includeHidden: true }).filter((e) => e.muscle === exercise.muscle).length : 0;
   const ormStep = unit === "lb" || unit === "رطل" ? 5 : 2.5;
   const ormTable = orm ? percentTable(ormDisplay, ormStep) : [];
   const [showOrm, setShowOrm] = useState(false);
@@ -231,7 +233,7 @@ function ExerciseDetail({ id }) {
       {exercise && exercise.muscle !== "cardio" && <section className="glass muscle-figure-panel" aria-label={tx("العضلات المستهدفة")}>
         <h2>{tx("العضلات المستهدفة")}</h2><p>{tx("اللون الذهبي بيوضح مجموعة")} {exercise.muscleLabel}{tx(". الرسم للتوضيح، مش لقياس نشاط العضلة.")}</p>
         <div className="muscle-figure-pair"><div><MuscleFigure view="front" highlight={exercise.muscle} width={110} label={txf(`العضلات من الأمام: {0}`, [exercise.muscleLabel])} /><small>{tx("أمام")}</small></div><div><MuscleFigure view="back" highlight={exercise.muscle} width={110} label={txf(`العضلات من الخلف: {0}`, [exercise.muscleLabel])} /><small>{tx("خلف")}</small></div></div>
-      </section>}
+      <div className="muscle-figure-stats"><div><b>{groupCount}</b><span>{tx("تمرين في نفس المجموعة")}</span></div><div><b dir="ltr">{exercise.sets}×{exercise.reps}</b><span>{tx("الافتراضي: مجموعات × عدات")}</span></div></div></section>}
 
 
       {exercise && (
