@@ -31,8 +31,8 @@ jobs:
       - name: Build from exactly the approved source commit
         run: |
           set -euo pipefail
-          git checkout --detach 89335aef5a4a8cd463557d563d71ab2b4234d1e6
-          test "$(git rev-parse HEAD^{tree})" = "8cc67bb43f9ae1ab01afde3cb1a36f7f58b2c882"
+          git checkout --detach 837566500e69935938a00afe422a5e4f87d6f665
+          test "$(git rev-parse HEAD^{tree})" = "73c3c0b66a4a0bdd55db0b05c4ca69b9d1c99f11"
           # the chat UI of this release is present ...
           grep -qF "الرسايل المميزة بنجمة" src/pages/PrivateChat/PrivateChat.jsx
           grep -qF "أظهر آخر ظهور ليا في المحادثات" src/pages/Profile/ChatProfile.jsx
@@ -74,7 +74,7 @@ jobs:
           git fetch origin web-production
           git checkout -B ota-publish origin/web-production
           # web-production is the approved source commit itself here.
-          test -z "$(git diff --name-only 89335aef5a4a8cd463557d563d71ab2b4234d1e6 HEAD)"
+          test -z "$(git diff --name-only 837566500e69935938a00afe422a5e4f87d6f665 HEAD)"
           cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-30.json
           git add public/ota/stable-30.json
           test "$(git diff --cached --name-only)" = "public/ota/stable-30.json"
