@@ -575,3 +575,99 @@ html.ath.pro-ui .wp-summary {
   html.ath.pro-ui .wp-summary--done > p { grid-area: 2 / 1; margin: 6px 0 0; }
   html.ath.pro-ui .wp-summary--done > button { grid-area: 1 / 2 / 3 / 3; width: auto; min-width: 260px; padding: 16px 26px; }
 }
+
+/* --- Stats (progress) -------------------------------------------------------
+   The weight card is a report, not a billboard: the kit keeps orange for the
+   number and the accent, not for a full-bleed block. */
+html.ath.pro-ui .sx-hero {
+  background: var(--card-glass, #18191d);
+  background-image: none;
+  color: var(--text-primary, #f4f6f8);
+  border: 1px solid var(--border-soft, #2a2b30);
+  border-radius: 22px; padding: 22px; box-shadow: none;
+}
+html.ath.pro-ui .sx-hero-cap { color: var(--text-secondary); opacity: 1; font-size: 12px; }
+html.ath.pro-ui .sx-hero-num { color: var(--text-primary, #f4f6f8); font-size: 54px; }
+html.ath.pro-ui .sx-hero-num small { color: var(--text-secondary); opacity: 1; font-size: 16px; }
+html.ath.pro-ui .sx-hero-row div {
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--border-soft, #2a2b30);
+  border-radius: 14px;
+}
+html.ath.pro-ui .sx-hero-row b { color: var(--accent, #ff741b); }
+html.ath.pro-ui .sx-hero-row span { color: var(--text-secondary); opacity: 1; }
+
+/* Primary buttons are one flat accent, not an orange-to-pink gradient. */
+html.ath.pro-ui .btn-primary {
+  background: var(--accent, #ff741b);
+  background-image: none;
+  color: #15100b;
+  box-shadow: none;
+}
+
+@media (min-width: 900px) {
+  html.ath.pro-ui .period-tabs,
+  html.ath.pro-ui .xd-tabs.sx-tabs { max-width: 560px; }
+  html.ath.pro-ui .sx-hero {
+    display: grid; grid-template-columns: minmax(0, .9fr) 1.1fr;
+    align-items: center; column-gap: 32px; padding: 26px 30px;
+  }
+  html.ath.pro-ui .sx-hero-num { margin: 6px 0 0; }
+  html.ath.pro-ui .sx-hero-row { margin: 0; }
+  html.ath.pro-ui .app { padding-bottom: calc(120px + 24px); }
+}
+
+/* "ملخص أسبوعك": three columns of equal height, and the long peak-weight
+   label stays on one line instead of pushing its column taller. */
+html.ath.pro-ui .weekly-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1.45fr;
+  gap: 6px; align-items: start;
+}
+html.ath.pro-ui .weekly-grid > div { min-height: 58px; }
+html.ath.pro-ui .weekly-grid b { font-size: 19px; line-height: 1.25; }
+html.ath.pro-ui .weekly-grid span { font-size: 11px; line-height: 1.45; white-space: nowrap; }
+
+/* Chip rows: a chip cut in half at the screen edge reads as a broken layout,
+   so these rows wrap instead of scrolling sideways. */
+html.ath.pro-ui .section-nav { flex-wrap: wrap; overflow-x: visible; row-gap: 8px; }
+html.ath.pro-ui .ms-card .filters { flex-wrap: wrap; overflow-x: visible; }
+
+/* One row, no clipped chip: the section nav's chips tighten on narrow screens
+   instead of scrolling sideways or dropping an orphan chip onto a second row. */
+@media (max-width: 899px) {
+  html.ath.pro-ui .section-nav { flex-wrap: nowrap; gap: 6px; overflow-x: visible; }
+  html.ath.pro-ui .section-nav > * { padding-inline: 10px; font-size: 11.5px; white-space: nowrap; }
+  html.ath.pro-ui .ms-card .filters { gap: 6px; }
+  html.ath.pro-ui .ms-card .filters .chip-btn { padding-inline: 9px; font-size: 11.5px; }
+}
+@media (max-width: 899px) {
+  html.ath.pro-ui .ms-card .filters { gap: 5px; }
+  html.ath.pro-ui .ms-card .filters .chip-btn { padding-inline: 7px; font-size: 11px; }
+}
+
+/* Weekly summary on desktop: a stat band, not three numbers pinned to the
+   far edges of a 950px card. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .weekly-grid { max-width: 820px; margin-inline: auto; }
+  html.ath.pro-ui .weekly-grid b { font-size: 24px; }
+  html.ath.pro-ui .weekly-grid span { font-size: 12px; }
+}
+/* "شارك أسبوعك" is a secondary action: an outlined button, not a grey slab. */
+html.ath.pro-ui .weekly-card > button.btn {
+  background: transparent;
+  border: 1px solid var(--border-soft, #2a2b30);
+  color: var(--text-primary, #f4f6f8);
+  font-weight: 800;
+}
+
+/* Strength tab on desktop: the nav, the segmented tabs and the PR rows share
+   one readable width instead of the rows stretching name and weight apart. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .wu-page > .section-nav,
+  html.ath.pro-ui .wu-page > .mp-tabs,
+  html.ath.pro-ui .wu-page .pr-card,
+  html.ath.pro-ui .wu-page .sr-share { max-width: 820px; margin-inline: auto; }
+}
+@media (min-width: 900px) {
+  html.ath.pro-ui .section-nav { max-width: 820px; margin-inline: auto; }
+}
