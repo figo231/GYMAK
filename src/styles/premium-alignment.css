@@ -112,3 +112,28 @@ html.ath.pro-ui .home .gx-card-v { display: block; width: 100%; }
 html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark {
   width: 132px; height: 26px; margin-inline-start: auto; flex: none;
 }
+
+/* The kit widens the shell to 1120px on desktop, but global.css caps .app at
+   480px, which would keep every wide screen in a phone column. Let the kit
+   width through (still one column on phones). */
+html.ath.pro-ui .app { max-width: 1120px; }
+
+/* ---------- Home on a wide screen: two readable columns, not stretched phone cards ---------- */
+@media (min-width: 900px) {
+  html.ath.pro-ui .home .gx-hero { padding: 28px 30px; min-height: 230px; }
+  html.ath.pro-ui .home .gx-hero .gx-hero-body { max-width: 56%; }
+  html.ath.pro-ui .home .gx-hero .hero-title { font-size: 30px; }
+  html.ath.pro-ui .home .gx-hero .hero-sub { font-size: 14px; }
+  html.ath.pro-ui .home .today-strip.gx-strip { max-width: 560px; }
+  html.ath.pro-ui .home .gx-cards { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight { grid-column: 1 / -1; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark { width: 180px; }
+  html.ath.pro-ui .home .gx-card { min-height: 132px; padding: 18px; }
+  html.ath.pro-ui .home .gx-card-v { font-size: 30px; }
+}
+@media (min-width: 900px) {
+  /* weight keeps one cell so the metric row stays a row */
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight { grid-column: auto; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark { width: 100%; margin-inline-start: 0; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight .weight-meta { gap: 12px; }
+}
