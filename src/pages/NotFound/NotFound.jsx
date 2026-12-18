@@ -1,6 +1,10 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { tx } from "../../lib/i18n/tx";
 import BottomNav from "../../components/layout/BottomNav";
+import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
+import Icon from "../../components/ui/Icons";
+import "./notFound.css";
 
 /* A mistyped or dead link used to land on the home screen with no explanation,
    which is how a stale link stays unnoticed. Say what happened and offer the way
@@ -12,18 +16,17 @@ export default function NotFound() {
     <>
       <div className="bg-ambient" />
       <div className="app not-found" data-testid="not-found">
-        <div className="glass" style={{ padding: 24, textAlign: "center", marginTop: 40 }}>
+        <Card pad className="nf-card">
+          <span className="nf-illo"><Icon name="search" size={30} /></span>
           <div className="nf-code" dir="ltr">404</div>
-          <h1 style={{ fontSize: 20, margin: "10px 0 8px" }}>{tx("الصفحة دي مش موجودة")}</h1>
-          <p style={{ fontSize: 13.5, lineHeight: 1.9, color: "var(--text-secondary)", margin: "0 0 6px" }}>
-            {tx("يمكن اللينك قديم أو فيه غلطة في الكتابة.")}
-          </p>
-          <p dir="ltr" style={{ fontSize: 12, color: "var(--text-dim)", margin: "0 0 20px", overflowWrap: "anywhere" }}>{pathname}</p>
-          <div style={{ display: "grid", gap: 10 }}>
-            <Link className="btn btn-primary" to="/" style={{ textAlign: "center" }}>{tx("الرئيسية")}</Link>
-            <button type="button" className="btn" onClick={() => navigate(-1)}>{tx("رجوع للصفحة اللي قبلها")}</button>
+          <h1 className="nf-title">{tx("الصفحة دي مش موجودة")}</h1>
+          <p className="nf-text">{tx("يمكن اللينك قديم أو فيه غلطة في الكتابة.")}</p>
+          <p className="nf-path" dir="ltr">{pathname}</p>
+          <div className="nf-actions">
+            <Button block onClick={() => navigate("/")}>{tx("الرئيسية")}</Button>
+            <Button variant="ghost" block onClick={() => navigate(-1)}>{tx("رجوع للصفحة اللي قبلها")}</Button>
           </div>
-        </div>
+        </Card>
       </div>
       <BottomNav />
     </>

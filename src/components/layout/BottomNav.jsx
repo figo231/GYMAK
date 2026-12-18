@@ -2,36 +2,15 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { tx, txf } from "../../lib/i18n/tx";
 import useChatUnread from "../../hooks/useChatUnread";
+import Icon from "../ui/Icons";
 
 const ITEMS = [
-  { to: "/", end: true, key: "nav_home", fallback: "الرئيسية", match: ["/"], icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9.5 12 3l9 6.5" /><path d="M5 10v10h14V10" />
-      </svg>
-    ) },
-  { to: "/exercises", key: "nav_train", fallback: "تدريب", match: ["/exercises", "/programs", "/exercise/", "/warmup"], icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
-      </svg>
-    ) },
-  { to: "/food", key: "nav_food", fallback: "أكل", match: ["/food", "/meal-plan"], icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M5 3v5M16 21V3c-2 1-3 4-3 8h3" />
-      </svg>
-    ) },
-  { to: "/stats", key: "nav_progress", fallback: "تقدم", match: ["/stats", "/history", "/measurements", "/photos"], icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 19V5M10 19v-8M16 19V9M22 19V3" />
-      </svg>
-    ) },
-  { to: "/messages", key: "nav_chat", fallback: "دردشة", match: ["/messages", "/professionals"], icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /></svg>
-    ) },
-  { to: "/profile", key: "nav_profile", fallback: "حسابي", match: ["/profile", "/account", "/coach", "/owner"], icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" />
-      </svg>
-    ) },
+  { to: "/", end: true, key: "nav_home", fallback: "الرئيسية", match: ["/"], icon: <Icon name="home" size={21} /> },
+  { to: "/exercises", key: "nav_train", fallback: "تدريب", match: ["/exercises", "/programs", "/exercise/", "/warmup"], icon: <Icon name="dumbbell" size={21} /> },
+  { to: "/food", key: "nav_food", fallback: "أكل", match: ["/food", "/meal-plan"], icon: <Icon name="food" size={21} /> },
+  { to: "/stats", key: "nav_progress", fallback: "تقدم", match: ["/stats", "/history", "/measurements", "/photos"], icon: <Icon name="chart" size={21} /> },
+  { to: "/messages", key: "nav_chat", fallback: "دردشة", match: ["/messages", "/professionals"], icon: <Icon name="chat" size={21} /> },
+  { to: "/profile", key: "nav_profile", fallback: "حسابي", match: ["/profile", "/account", "/coach", "/owner"], icon: <Icon name="user" size={21} /> },
 ];
 
 function isOn(item, path) {

@@ -21,6 +21,7 @@ import FilterChips from "../../components/ui/FilterChips";
 import Banner from "../../components/ui/Banner";
 import ExerciseCard from "../../components/ui/ExerciseCard";
 import MuscleFigure from "../../components/ui/MuscleFigure";
+import BottomNav from "../../components/layout/BottomNav";
 import { useEffect, useState } from "react";
 import "./uiKit.css";
 
@@ -227,14 +228,8 @@ export default function UiKit() {
       </>
       )}
 
-      <nav className="kit-nav">
-        {[["user", "حسابي"], ["trophy", "إنجازاتي"], ["home", "الرئيسية"], ["chart", "التقارير"], ["settings", "الإعدادات"]].map(([icon, label]) => (
-          <span key={label} className={label === "الرئيسية" ? "on" : ""}>
-            <Icon name={icon} size={22} />
-            <em>{label}</em>
-          </span>
-        ))}
-      </nav>
+      <BottomNav />
+
     </div>
   );
 }

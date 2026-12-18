@@ -1,0 +1,32 @@
+/* =========================================================
+   m1 - app chrome: bottom navigation, section pills, page box,
+   top bar, skeletons. Loaded after the legacy stylesheets so it
+   wins for equal specificity. Markup and behaviour unchanged.
+   ========================================================= */
+
+.app { padding-bottom: calc(var(--nav-h, 74px) + var(--sp-4)); }
+
+.bottom-nav { padding: var(--sp-2) var(--sp-3) calc(var(--sp-2) + var(--sab, 0px)); background: linear-gradient(to top, rgba(var(--bg-deep-rgb), .97) 55%, rgba(var(--bg-deep-rgb), 0)); }
+.bottom-nav-inner { border-radius: var(--r-xl); background: var(--sheet-bg); border: 1px solid var(--card-border); box-shadow: var(--shadow-float); padding: var(--sp-2); gap: var(--sp-1); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.nav-item { color: var(--text-dim); font-size: 10px; font-weight: var(--fw-semibold); font-family: var(--font-arabic); gap: 3px; padding: var(--sp-1) 2px; border-radius: var(--r-md); background: none; transform: none; transition: color var(--m-base) var(--ease); }
+.nav-item svg { width: 21px; height: 21px; }
+.nav-item span { white-space: nowrap; }
+.nav-icon-chip { width: 40px; height: 26px; border-radius: var(--r-pill); transition: background var(--m-base) var(--ease), color var(--m-base) var(--ease), box-shadow var(--m-base) var(--ease); }
+.nav-item.active { color: var(--accent-solid); background: none; transform: none; }
+.nav-item.active::before { display: none; }
+.nav-item.active svg { transform: none; }
+.nav-item.active .nav-icon-chip { background: var(--accent-grad); color: var(--on-acc); box-shadow: var(--glow-accent); }
+.nav-item:not(.active):active { transform: scale(.94); }
+.nav-badge { background: var(--accent-solid); color: var(--on-acc); }
+
+.section-nav { gap: var(--sp-2); padding-block: var(--sp-1); }
+.section-pill { padding: var(--sp-2) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--card-border); background: var(--card-glass); color: var(--text-secondary); font-family: var(--font-arabic); font-size: var(--fs-caption); font-weight: var(--fw-semibold); min-height: 0; transition: background var(--m-base) var(--ease), color var(--m-base) var(--ease), border-color var(--m-base) var(--ease); }
+.section-pill.active { background: var(--accent-grad); border-color: transparent; color: var(--on-acc); box-shadow: var(--glow-accent); }
+
+.top-bar h1 { font-size: var(--fs-section) !important; font-weight: var(--fw-bold) !important; }
+.back-btn { width: 38px; height: 38px; border-radius: var(--r-pill); background: var(--card-glass); border: 1px solid var(--card-border); display: grid; place-items: center; transition: background var(--m-fast) var(--ease); }
+.back-btn:active { background: rgba(var(--ink), .08); }
+
+.sk, .skeleton, .sk-line, .sk-row, .sk-card { background: linear-gradient(90deg, rgba(var(--ink), .06) 25%, rgba(var(--ink), .12) 37%, rgba(var(--ink), .06) 63%); background-size: 400% 100%; animation: sk-shimmer 1.4s ease infinite; border-radius: var(--r-sm); }
+@keyframes sk-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sk, .skeleton, .sk-line, .sk-row, .sk-card { animation: none; } }

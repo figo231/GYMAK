@@ -14,6 +14,7 @@ import "./styles/athletic.css";
 import "./styles/reorganization.css";
 import "./styles/identity.css";
 import "./styles/legibility.css";
+import "./styles/layout.css";
 
 document.documentElement.classList.add("pro-ui");
 // Volt (athletic) look. Opt in/out with ?ui=ath or ?ui=classic; the choice is remembered on this device.

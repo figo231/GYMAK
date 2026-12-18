@@ -1,0 +1,8 @@
+.not-found { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: var(--sp-5) var(--sp-4); }
+.nf-card { width: 100%; max-width: 380px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-6) var(--sp-5); }
+.nf-illo { width: 58px; height: 58px; border-radius: var(--r-pill); display: grid; place-items: center; background: rgba(var(--acc-rgb), .12); color: var(--accent-solid); }
+.nf-code { font-size: 34px; font-weight: var(--fw-bold); color: var(--text-primary); letter-spacing: .04em; line-height: 1; }
+.nf-title { font-size: var(--fs-section); font-weight: var(--fw-bold); margin: 0; color: var(--text-primary); }
+.nf-text { font-size: var(--fs-body); color: var(--text-secondary); margin: 0; line-height: var(--lh-normal); }
+.nf-path { font-size: var(--fs-caption); color: var(--text-dim); margin: 0; overflow-wrap: anywhere; }
+.nf-actions { display: grid; gap: var(--sp-2); width: 100%; margin-top: var(--sp-3); }
