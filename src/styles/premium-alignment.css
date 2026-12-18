@@ -810,3 +810,54 @@ html.ath.pro-ui .pc-conversation .pc-empty {
   html.ath.pro-ui .pc-split .pc-composer,
   html.ath.pro-ui .pc-split .pc-composer-wrap { position: sticky; bottom: 0; max-width: none; }
 }
+
+/* Profile header: a dark surface with a warm hint, not a solid orange band.
+   A user's own cover photo is left alone. */
+html.ath.pro-ui .cover-wrap:not([style*="url"]) {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 116, 27, .20), transparent 62%),
+    #14161a !important;
+}
+
+/* One flat accent for every primary action; no orange-to-red gradient anywhere. */
+html.ath.pro-ui .btn.btn-primary,
+html.ath.pro-ui button.btn-primary,
+html.ath.pro-ui a.btn-primary,
+html.ath.pro-ui .btn-apply {
+  background-image: none !important;
+  background-color: var(--accent, #ff741b) !important;
+  color: #15100b !important;
+  box-shadow: none !important;
+}
+
+/* Account and sync cards stop at a readable width instead of 1120px of empty space. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .app:has(.inbody-row) > .glass,
+  html.ath.pro-ui .app:has(.ib-label) > .glass { max-width: 820px; margin-inline: auto; }
+}
+html.ath.pro-ui .ib-val,
+html.ath.pro-ui .ib-label,
+html.ath.pro-ui .settings-hint { unicode-bidi: isolate; }
+
+/* Account rows: tighter, and the secondary actions read as buttons not slabs. */
+html.ath.pro-ui .inbody-row { padding: 6px 0 !important; }
+html.ath.pro-ui .app:has(.ib-label) .btn:not(.btn-primary) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 1px solid var(--border-soft, rgba(255,255,255,.18)) !important;
+  color: var(--text-primary, #f4f6f8) !important;
+  box-shadow: none !important;
+}
+
+/* Auth: a dark shell with a soft mark, not a glowing orange badge and a
+   solid orange warning block. */
+html.ath.pro-ui .auth-hero-glow { display: none; }
+html.ath.pro-ui .auth-logo-ring { box-shadow: none; border-color: rgba(255, 116, 27, .35); }
+html.ath.pro-ui .auth-notice {
+  background: rgba(255, 116, 27, .10);
+  background-image: none;
+  border: 1px solid rgba(255, 116, 27, .30);
+  color: var(--text-primary, #f4f6f8);
+  border-radius: 14px;
+  line-height: 1.9;
+}
