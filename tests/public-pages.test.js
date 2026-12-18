@@ -72,3 +72,23 @@ describe("public promo pages", () => {
     expect(app).toContain("<Onboarding onFinish={finishOnboarding} />");
   });
 });
+
+describe("instagram follow link", () => {
+  const ig = readFileSync("src/pages/Public/InstagramLink.jsx", "utf8");
+  it("points at the app account and opens in a new tab without leaking the opener", () => {
+    expect(ig).toContain('https://instagram.com/gymak_app');
+    expect(ig).toContain('target="_blank"');
+    expect(ig).toContain('rel="noopener noreferrer"');
+  });
+  it("is reachable from the shared chrome, the library and the updates page", () => {
+    expect(shell).toContain("import InstagramLink");
+    expect(lib).toContain("<InstagramLink");
+    expect(upd).toContain("<InstagramLink");
+  });
+  it("draws the mark in currentColor instead of the Instagram gradient", () => {
+    const css = readFileSync("src/pages/Public/publicPages.css", "utf8");
+    expect(ig).toContain('stroke="currentColor"');
+    expect(css).toContain(".pub-ig:hover");
+    expect(css).not.toMatch(/#(?:833ab4|fd1d1d|fcb045|e1306c)/i);
+  });
+});

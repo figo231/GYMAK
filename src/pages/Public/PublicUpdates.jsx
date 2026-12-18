@@ -1,6 +1,7 @@
 import changelog from "../../data/changelog.json";
 import { isEn } from "../../lib/i18n/lang";
 import { PublicTop, PublicDock, PublicFoot, PublicCta, APK_HREF } from "./PublicShell";
+import InstagramLink from "./InstagramLink";
 
 // Public, read-only "what's new". Built from the same changelog file the in-app
 // page uses, so the two can never tell different stories.
@@ -38,6 +39,13 @@ export default function PublicUpdates() {
           ))}
         </div>
 
+        <section className="pub-follow">
+          <div>
+            <b>{en ? "New on Instagram" : "جديدنا على انستجرام"}</b>
+            <small>{en ? "Tips, plans and training clips" : "نصايح وخطط وكليبات تمرين"}</small>
+          </div>
+          <InstagramLink en={en} withText />
+        </section>
         <PublicCta en={en} title={en ? "Everything above is in the app" : "كل اللي فوق ده جوه التطبيق"} sub={en ? "Free on Android. Install it and try it with your own numbers." : "مجاني على أندرويد. نزّله وجربه بأرقامك."} />
         <PublicFoot en={en} />
       </main>

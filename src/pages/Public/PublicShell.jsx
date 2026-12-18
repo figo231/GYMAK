@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import "./publicPages.css";
+import InstagramLink from "./InstagramLink";
 
 // Shared chrome for the signed-out promo pages. Read only: no store, no auth,
 // no writes, and every link here works without a session.
@@ -19,6 +20,7 @@ export function PublicTop({ en }) {
         <Link to="/preview">{en ? "Preview" : "معاينة"}</Link>
       </nav>
       <Link to="/welcome" className="pub-home">{en ? "Home" : "الرئيسية"}</Link>
+      <InstagramLink en={en} />
       <a className="pub-cta" href={APK_HREF}>{en ? "Get the app" : "حمّل التطبيق"}</a>
     </header>
   );
@@ -46,6 +48,7 @@ export function PublicFoot({ en }) {
         <Link to="/updates">{en ? "What's new" : "الجديد"}</Link>
         <Link to="/auth/register">{en ? "Create account" : "حساب جديد"}</Link>
         <Link to="/auth/login">{en ? "Sign in" : "دخول"}</Link>
+        <InstagramLink en={en} withText />
       </div>
     </footer>
   );

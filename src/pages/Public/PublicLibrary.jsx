@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import cards from "../../data/scienceCards.json";
 import { isEn } from "../../lib/i18n/lang";
 import { PublicTop, PublicDock, PublicFoot, PublicCta, APK_HREF } from "./PublicShell";
+import InstagramLink from "./InstagramLink";
 
 // Public, read-only Science Library. Same cards as the app, bundled in,
 // so it opens offline and needs no account.
@@ -87,6 +88,13 @@ export default function PublicLibrary() {
           ))}
         </div>
 
+        <section className="pub-follow">
+          <div>
+            <b>{en ? "New on Instagram" : "جديدنا على انستجرام"}</b>
+            <small>{en ? "Tips, plans and training clips" : "نصايح وخطط وكليبات تمرين"}</small>
+          </div>
+          <InstagramLink en={en} withText />
+        </section>
         <PublicCta en={en} />
         <PublicFoot en={en} />
       </main>
