@@ -12,3 +12,11 @@ describe('messaging conversation layout',()=>{
   expect(jsx).not.toContain('className="pc-compose glass"');
  });
 });
+
+it('keeps the voice recorder hidden until the upload function is deployed',()=>{
+  // The mic must not look available on a build where recording cannot finish.
+  const src=readFileSync('src/pages/PrivateChat/PrivateChat.jsx','utf8');
+  expect(src).toContain('const CHAT_VOICE_ENABLED = import.meta.env.VITE_CHAT_VOICE === "true"');
+  expect(src).toContain('{CHAT_VOICE_ENABLED && thread?.writable && rec && <VoiceRecorderBar');
+  expect(src).toContain(':!CHAT_VOICE_ENABLED?null:');
+});
