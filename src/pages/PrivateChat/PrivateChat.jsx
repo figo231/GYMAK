@@ -286,6 +286,7 @@ function Inbox({ role }) {
       <span><strong>{c.label} {c.verified&&<VerifiedBadge/>}</strong><small>{CHAT_ROLE_LABELS[c.kind]}</small></span><span>{starting === c.user_id ? tx("بيفتح...") : tx("افتح المحادثة ←")}</span>
     </button>)}</div>
     {contactsMore && <button type="button" className="pc-small" disabled={busy || contactsBusy} onClick={moreContacts}>{tx("جهات محادثة أكتر")}</button>}
+    {busy && !rows.length && !contacts.length && <Skeleton rows={4} label={tx("بنحمّل المحادثات")}/>}
     {!busy && !contacts.length && <p className="pc-empty glass">{tx("مفيش حد متاح تبدأ معاه محادثة دلوقتي. لقبول دعوة مدربك، افتح")} <Link to="/coach">{tx("مدربيني")}</Link>.</p>}
     </details><details className="role-request-fold"><summary>{isEn()?"Apply as a coach or doctor":"طلب الانضمام كمدرب أو دكتور"}</summary><RoleRequestPanel/></details>
     {rowSheet && <div className="pc-actions-backdrop inbox-actions-backdrop" onClick={(e)=>{if(e.target===e.currentTarget)closeRowSheet();}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات المحادثة")} onKeyDown={(e)=>{if(e.key==='Escape')closeRowSheet();if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{rowSheet.peer_label||tx("محادثة")}</h2><p className="pc-action-preview">{rowSheet.preview||tx("لسه مفيش رسائل")}</p>
@@ -891,3 +892,4 @@ export default function PrivateChat() {
 }
 
 import "./conversation.css";
+import Skeleton from '../../components/Skeleton';
