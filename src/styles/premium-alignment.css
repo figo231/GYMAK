@@ -489,3 +489,16 @@ html.ath.pro-ui .muscle-figure-stats span { font-size: 13px; color: var(--text-d
 /* Alternatives filter chips: wrap instead of clipping the first chip at the edge. */
 html.ath.pro-ui .alts .goal-tabs { flex-wrap: wrap; overflow: visible; padding-inline: 0; row-gap: 8px; justify-content: flex-start; }
 html.ath.pro-ui .alts .goal-tab { flex: 0 0 auto; }
+
+/* Anatomy map: same language as the silhouette panel (dark body, orange target). */
+html.ath.pro-ui .anatomy-frame .anatomy-diagram [fill-opacity="0.95"] { fill: var(--accent-solid) !important; }
+html.ath.pro-ui .anatomy-frame .anatomy-diagram [fill-opacity="0.55"] { fill: #8a4a1e !important; }
+html.ath.pro-ui .anatomy-frame { background: #0e1015; }
+
+/* Muscle card: legend and tags had no breathing room on 390. */
+html.ath.pro-ui .muscle-card { padding: 14px 16px; }
+html.ath.pro-ui .muscle-card-row { display: flex; align-items: center; gap: 14px; }
+html.ath.pro-ui .muscle-legend { gap: 16px; margin-bottom: 10px; flex-wrap: wrap; row-gap: 6px; }
+html.ath.pro-ui .muscle-legend .legend-item { gap: 8px; white-space: nowrap; }
+html.ath.pro-ui .muscle-legend .legend-dot { flex: 0 0 auto; }
+html.ath.pro-ui .muscle-tags { display: flex; gap: 8px; flex-wrap: wrap; }

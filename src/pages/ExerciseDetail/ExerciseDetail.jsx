@@ -375,12 +375,6 @@ function ExerciseDetail({ id }) {
       </>)}
 
       {tab === "how" && (<>
-      {exercise && hasExerciseAnim(exercise.id) && (
-        <div className="media-frame media-frame-lg">
-          <span className="media-tag">{tx("طريقة الأداء")}</span>
-          <ExerciseAnim exerciseId={exercise.id} alt={exercise.name} />
-        </div>
-      )}
 
       {exercise?.muscle !== "cardio" && <div className="media-frame media-frame-lg anatomy-frame">
         <span className="media-tag">{tx("خريطة العضلات")}</span>
