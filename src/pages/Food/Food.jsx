@@ -95,20 +95,7 @@ export default function Food() {
       <SectionNav group="food" title={tx("الأكل")} />
 
       <RamadanCard kind="food" />
-      <div className="goal-modes-head">
-        <span>{tx("هدفك")}</span>
-        <b>{mode ? (isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].label : modes[mode].label) : tx("لسه مختارتش هدف")}</b>
-      </div>
-      <div className="goal-modes" data-testid="goal-modes" role="group" aria-label={tx("الهدف")}>
-        {Object.entries(modes).map(([k, v]) => (
-          <button key={k} type="button" aria-pressed={mode === k} className={"goal-chip" + (mode === k ? " on" : "")} onClick={() => Store.setGoalMode(mode === k ? null : k)}>{mode === k ? "✓ " : ""}{isEn() && GOAL_MODE_EN[k] ? GOAL_MODE_EN[k].label : v.label}</button>
-        ))}
-      </div>
-      <button type="button" className={"cheat-toggle" + (cheat ? " on" : "")} aria-pressed={cheat} onClick={toggleCheat}>{cheat ? tx("النهارده يوم حر ✓ (سلسلتك محمية)") : tx("خلّي النهارده يوم حر")}</button>
-      {mode && <div className="goal-tip">{isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].tip : modes[mode].tip}{proteinTarget ? txf(` هدف البروتين: {0} جم.`, [proteinTarget]) : ""}</div>}
-      {proteinTarget ? <ScienceLink cardId="issn-protein-2017" /> : null}
-      <button type="button" className="mc-open" onClick={() => setShowMacros(true)}>{tx("حاسبة ماكروز سريعة")}</button>
-
+      <div className="section-sub">{tx("ملخص اليوم")}</div>
       <div className="food-hero" data-testid="food-hero">
         <div className="food-hero-top">
           <div>
@@ -136,33 +123,6 @@ export default function Food() {
           <div><b dir="ltr">{m.f}</b><span>{tx("دهون جم")}</span></div>
         </div>
       </div>
-
-      {saved.length > 0 && (
-        <div className="saved-meals" data-testid="saved-meals">
-          <div className="section-sub">{tx("وجباتك المحفوظة")}</div>
-          {saved.map((m) => (
-            <div key={m.id} className="glass saved-meal">
-              <button type="button" className="saved-meal-main" onClick={() => logSaved(m)}>
-                <b>{Store.foodDisplayName(m.name)}</b><small dir="ltr">{m.items.reduce((a, x) => a + x.kcal, 0)} kcal</small>
-              </button>
-              <button type="button" className="hist-btn danger" aria-label={txf(`مسح {0}`, [m.name])} onClick={() => delSaved(m)}>✕</button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {recent.length > 0 && (
-        <div className="saved-meals recent-foods" data-testid="recent-foods">
-          <div className="section-sub">{tx("أكلت مؤخرًا")}</div>
-          <div className="food-chips">
-            {recent.map((it, i) => (
-              <button type="button" key={i} className="section-pill" onClick={() => { Store.logFoodEntries([{ ...it }]); toast(txf(`اتسجّل: {0}`, [Store.foodDisplayName(it.name)])); }}>
-                {Store.foodDisplayName(it.name)} <small dir="ltr">{it.kcal}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="glass food-add">
         <div className="food-add-title">{tx("كلت إيه؟")}</div>
@@ -195,6 +155,48 @@ export default function Food() {
           <button type="button" className="hist-btn danger" aria-label={txf(`مسح {0}`, [it.name])} onClick={() => del(i, it)}>✕</button>
         </div>
       ))}
+      {saved.length > 0 && (
+        <div className="saved-meals" data-testid="saved-meals">
+          <div className="section-sub">{tx("وجباتك المحفوظة")}</div>
+          {saved.map((m) => (
+            <div key={m.id} className="glass saved-meal">
+              <button type="button" className="saved-meal-main" onClick={() => logSaved(m)}>
+                <b>{Store.foodDisplayName(m.name)}</b><small dir="ltr">{m.items.reduce((a, x) => a + x.kcal, 0)} kcal</small>
+              </button>
+              <button type="button" className="hist-btn danger" aria-label={txf(`مسح {0}`, [m.name])} onClick={() => delSaved(m)}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {recent.length > 0 && (
+        <div className="saved-meals recent-foods" data-testid="recent-foods">
+          <div className="section-sub">{tx("أكلت مؤخرًا")}</div>
+          <div className="food-chips">
+            {recent.map((it, i) => (
+              <button type="button" key={i} className="section-pill" onClick={() => { Store.logFoodEntries([{ ...it }]); toast(txf(`اتسجّل: {0}`, [Store.foodDisplayName(it.name)])); }}>
+                {Store.foodDisplayName(it.name)} <small dir="ltr">{it.kcal}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section-sub">{tx("هدفك")}</div>
+      <div className="goal-modes-head">
+        <span>{tx("هدفك")}</span>
+        <b>{mode ? (isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].label : modes[mode].label) : tx("لسه مختارتش هدف")}</b>
+      </div>
+      <div className="goal-modes" data-testid="goal-modes" role="group" aria-label={tx("الهدف")}>
+        {Object.entries(modes).map(([k, v]) => (
+          <button key={k} type="button" aria-pressed={mode === k} className={"goal-chip" + (mode === k ? " on" : "")} onClick={() => Store.setGoalMode(mode === k ? null : k)}>{mode === k ? "✓ " : ""}{isEn() && GOAL_MODE_EN[k] ? GOAL_MODE_EN[k].label : v.label}</button>
+        ))}
+      </div>
+      <button type="button" className={"cheat-toggle" + (cheat ? " on" : "")} aria-pressed={cheat} onClick={toggleCheat}>{cheat ? tx("النهارده يوم حر ✓ (سلسلتك محمية)") : tx("خلّي النهارده يوم حر")}</button>
+      {mode && <div className="goal-tip">{isEn() && GOAL_MODE_EN[mode] ? GOAL_MODE_EN[mode].tip : modes[mode].tip}{proteinTarget ? txf(` هدف البروتين: {0} جم.`, [proteinTarget]) : ""}</div>}
+      {proteinTarget ? <ScienceLink cardId="issn-protein-2017" /> : null}
+      <button type="button" className="mc-open" onClick={() => setShowMacros(true)}>{tx("حاسبة ماكروز سريعة")}</button>
+
       {editing && <EditFoodSheet item={editing.it} onClose={() => setEditing(null)} onSave={saveEdit} />}
       <p className="food-foot">{tx("القيم تقريبية. اللي جنبه «جدول المعهد» مأخوذ من جداول المعهد القومي للتغذية (نسخة منقولة)، والباقي تقدير من وصفة شائعة.")} <Link to="/history">{tx("كل أيام الأكل في السجل")}</Link></p>
       <div style={{ textAlign: "center" }}><ScienceLink cardId="nni-food-tables-egypt" /></div>

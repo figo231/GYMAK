@@ -326,3 +326,28 @@ html.ath.pro-ui .app { padding-bottom: calc(88px + 24px); }
   html.ath.pro-ui .home .start-card .start-title { margin: 0 4px 4px; }
   html.ath.pro-ui .home .start-step { padding: 8px 4px; min-height: 44px; }
 }
+
+/* --- Wide screens: one centred shell for every tab page (home already did this) --- */
+@media (min-width: 900px) {
+  html.ath.pro-ui .app { max-width: 1180px; margin-inline: auto; }
+}
+
+/* --- Nutrition summary: quiet surface, orange only as accent (kit §4) --- */
+html.ath.pro-ui .food-hero {
+  background: linear-gradient(160deg, rgba(255, 106, 26, .10), rgba(var(--ink), .03) 62%);
+  border: 1px solid rgba(255, 138, 61, .22);
+  color: var(--text-primary);
+}
+html.ath.pro-ui .food-hero .food-big,
+html.ath.pro-ui .food-hero .food-cap,
+html.ath.pro-ui .food-hero .food-left b,
+html.ath.pro-ui .food-hero .food-left span { color: var(--text-primary); }
+html.ath.pro-ui .food-hero .food-left.over b { color: var(--danger, #ff6b6b); }
+html.ath.pro-ui .food-hero .food-note,
+html.ath.pro-ui .food-hero .food-note-dim { color: var(--text-dim); font-weight: 500; }
+html.ath.pro-ui .food-hero .food-macros > div {
+  background: rgba(var(--ink), .05);
+  border: 1px solid rgba(var(--ink), .07);
+}
+html.ath.pro-ui .food-hero .food-macros > div b,
+html.ath.pro-ui .food-hero .food-macros > div span { color: var(--text-primary); }
