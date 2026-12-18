@@ -814,4 +814,5 @@ export const EN_EXTRA = {
   "النزول لآخر رسالة": "Jump to latest message",
   "بنحمّل المحادثات": "Loading your chats",
   "الصورة بتتبعت من نفس جهازك، والسيرفر بيشيل نسخته بعد ما الطرف التاني يستلمها. مش E2EE.": "The photo is sent from your own device, and the server copy is deleted after the other person receives it. This is not E2EE.",
+  "تمارين حسب العضلة": "Exercises by muscle",
 };

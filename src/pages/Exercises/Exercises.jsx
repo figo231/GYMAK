@@ -4,7 +4,7 @@ import { dayTitleEn } from "../../lib/i18n/programsEn";
 import SectionNav from "../../components/layout/SectionNav";
 import GxIcon from "../../components/brand/GxIcon";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Store from "../../lib/store/gymakStore";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import ExerciseCard from "./ExerciseCard";
@@ -20,6 +20,8 @@ import { saveExerciseMedia, deleteExerciseMedia } from "../../lib/exerciseMedia"
 import { tx, txf } from "../../lib/i18n/tx";
 import { isGluteExercise, REGION_NOTE } from "../../lib/content/womenRegions43";
 import { SORTS, muscleFilters } from "./exerciseFilters";
+import Icon from "../../components/ui/Icons";
+import "./exercises25.css";
 
 
 function lastDate(id) {
@@ -28,6 +30,7 @@ function lastDate(id) {
 }
 
 export default function Exercises() {
+  const navigate = useNavigate();
   const [version, refresh] = useStoreVersion(); // bumped locally after mutations, and remotely after a sync pull
   const [activeMuscle, setActiveMuscle] = useState("all");
   const [search, setSearch] = useState("");
@@ -172,32 +175,31 @@ export default function Exercises() {
 
       <RamadanCard kind="train" />
       {!dayMode && <Link to="/workout" className="btn-apply" style={{display:"block",textAlign:"center",padding:14,marginBottom:16}}>{isEn()?"Start / resume workout":"ابدأ أو كمّل تمرينك"} ←</Link>}
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">{tx("التمارين")}</h1>
-          <div className="page-count">{scopedList.length} {tx("تمرين ·")} {muscleCount} {tx("مجموعات عضلية")}</div>
+      <div className={dayMode ? "page-head" : "ex-hero"}>
+        {!dayMode && <img className="ex-hero__img" src="/media/hero-dashboard.jpg" alt="" loading="lazy" decoding="async" />}
+        {!dayMode && <span className="ex-hero__veil" />}
+        <div className="ex-hero__body">
+          <div>
+            <h1 className="page-title">{tx("التمارين")}</h1>
+            <div className="page-count">{scopedList.length} {tx("تمرين ·")} {muscleCount} {tx("مجموعات عضلية")}</div>
+          </div>
+          <button type="button" className="add-btn" aria-label={tx("إضافة تمرين جديد")} onClick={() => openAdd()}>
+            <Icon name="plus" size={20} stroke={2.4} style={{ color: "var(--on-acc)" }} />
+          </button>
         </div>
-        <button type="button" className="add-btn" aria-label={tx("إضافة تمرين جديد")} onClick={() => openAdd()}>
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-        </button>
       </div>
 
       {activeProgram && !dayMode && (
-        <div className="glass" style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", marginBottom: 10 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg,var(--glow-blue),var(--glow-purple))" }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 10.5, color: "var(--text-dim)", fontWeight: 700 }}>{tx("البرنامج الحالي")}</div>
-            <div style={{ fontSize: 13, fontWeight: 800 }}>{activeProgram.name}</div>
-            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 5 }}>
-              {activeProgram.dayChips.map((c) => (
-                <span key={c} style={{ fontSize: 9.5, fontWeight: 700, padding: "3px 8px", borderRadius: 20, background: "rgba(17,24,39,0.055)", color: "var(--text-secondary)" }}>{dayTitleEn(c)}</span>
-              ))}
-            </div>
-          </div>
-          <Link to="/programs" style={{ textDecoration: "none", fontSize: 11, fontWeight: 800, color: "var(--accent-text)", background: "rgba(147,197,253,0.12)", padding: "6px 10px", borderRadius: 12, flexShrink: 0 }}>{tx("تغيير")}</Link>
-        </div>
+        <Banner
+          badge={tx("البرنامج الحالي")}
+          badgeIcon="trophy"
+          title={activeProgram.name}
+          line={activeProgram.dayChips.slice(0, 3).map((c) => dayTitleEn(c)).join(" · ")}
+          cta={tx("تغيير")}
+          onCta={() => navigate("/programs")}
+          media={<img src="/media/banner-program.jpg" alt="" loading="lazy" decoding="async" />}
+          className="ex-progbanner"
+        />
       )}
 
       {activeProgram && (
@@ -252,6 +254,25 @@ export default function Exercises() {
           onToggleToday={(id) => { Store.toggleTodayPlan(id); refresh(); }}
           refresh={refresh}
         />
+      )}
+
+      {!dayMode && !search.trim() && (
+        <div className="ex-muscles" role="group" aria-label={tx("تمارين حسب العضلة")}>
+          {muscleFilters(isFemale)
+            .filter((f) => ["chest", "back", "shoulders", "arms", "legs", "core"].includes(f.m))
+            .map((f) => (
+              <button
+                key={f.m}
+                type="button"
+                className={"ex-muscle" + (activeMuscle === f.m ? " on" : "")}
+                aria-pressed={activeMuscle === f.m}
+                onClick={() => setActiveMuscle(activeMuscle === f.m ? "all" : f.m)}
+              >
+                <img src={`/media/muscle-${f.m}.jpg`} alt="" loading="lazy" decoding="async" />
+                <span>{f.label}</span>
+              </button>
+            ))}
+        </div>
       )}
 
       {!dayMode && <div className="ex-toolbar">
