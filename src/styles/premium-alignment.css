@@ -438,3 +438,34 @@ html.ath.pro-ui .ex-muscle img { object-fit: cover; object-position: center; wid
   html.ath.pro-ui .ex-muscle img { height: 150px !important; max-height: 150px; }
   html.ath.pro-ui .ex-muscles { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 }
+
+/* ---------- Exercise detail (/exercise/:id) ---------- */
+html.ath.pro-ui .xd-hero,
+html.ath.pro-ui .muscle-figure-panel,
+html.ath.pro-ui .xd-tabs,
+html.ath.pro-ui .log-card { max-width: 1120px; margin-inline: auto; }
+
+/* Hero photo: fill the band instead of sitting as a stamp in the middle. */
+html.ath.pro-ui .xd-photo .ex-anim { background: #0d0f13; }
+html.ath.pro-ui .xd-photo .ex-anim img,
+html.ath.pro-ui .xd-photo .ex-anim.generated-art img { object-fit: cover; object-position: center 50%; animation: none; }
+
+/* The weight field rendered as a light box; keep every stepper field on the same surface. */
+html.ath.pro-ui .stepper input { background: transparent !important; box-shadow: none !important; color: var(--text-primary); }
+html.ath.pro-ui .stepper input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #14161b inset !important; -webkit-text-fill-color: var(--text-primary) !important; }
+html.ath.pro-ui .log-field { background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border-soft); }
+
+/* Muscle panel: a wide band on desktop instead of a tall empty box. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .muscle-figure-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 40px; padding: 20px 24px; }
+  html.ath.pro-ui .muscle-figure-panel h2 { grid-column: 1; grid-row: 1; align-self: end; }
+  html.ath.pro-ui .muscle-figure-panel p { grid-column: 1; grid-row: 2; align-self: start; }
+  html.ath.pro-ui .muscle-figure-panel .muscle-figure-pair { grid-column: 2; grid-row: 1 / span 2; }
+  html.ath.pro-ui .muscle-figure-panel h2 { font-size: 18px; }
+  html.ath.pro-ui .muscle-figure-panel p { margin: 0; max-width: 46ch; }
+  html.ath.pro-ui .muscle-figure-panel .muscle-figure-pair { gap: 32px; }
+  html.ath.pro-ui .log-card { padding: 20px 24px; max-width: 760px; }
+  html.ath.pro-ui .log-grid3 { max-width: none; }
+  html.ath.pro-ui .log-grid3 .log-field { padding: 12px 14px; }
+  html.ath.pro-ui .log-btn { max-width: none; }
+}
