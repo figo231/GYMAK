@@ -485,3 +485,7 @@ html.ath.pro-ui .muscle-figure-stats span { font-size: 13px; color: var(--text-d
   html.ath.pro-ui .muscle-figure-panel { grid-template-columns: minmax(0, 30ch) auto; justify-content: center; column-gap: 40px; max-width: 820px; padding: 22px 28px; }
   html.ath.pro-ui .muscle-figure-stats { grid-column: 1; grid-row: 3; }
 }
+
+/* Alternatives filter chips: wrap instead of clipping the first chip at the edge. */
+html.ath.pro-ui .alts .goal-tabs { flex-wrap: wrap; overflow: visible; padding-inline: 0; row-gap: 8px; }
+html.ath.pro-ui .alts .goal-tab { flex: 0 0 auto; }
