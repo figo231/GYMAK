@@ -861,3 +861,32 @@ html.ath.pro-ui .auth-notice {
   border-radius: 14px;
   line-height: 1.9;
 }
+
+/* Profile on desktop: one readable column, and icon tiles that tint rather than
+   flood a solid orange square. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .app:has(.p-stats-row) > .glass,
+  html.ath.pro-ui .app:has(.p-stats-row) .ux-group,
+  html.ath.pro-ui .app:has(.p-stats-row) .settings-row { max-width: 820px; margin-inline: auto; }
+}
+html.ath.pro-ui .settings-ic,
+html.ath.pro-ui .coach-ic {
+  background: rgba(255, 116, 27, .12) !important;
+  border: 1px solid rgba(255, 116, 27, .28) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .settings-ic svg,
+html.ath.pro-ui .coach-ic svg { stroke: var(--accent, #ff741b) !important; color: var(--accent, #ff741b) !important; }
+
+/* Every block on the profile page shares one column width on desktop. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .ux-profile > * { width: 100%; max-width: 820px; margin-inline: auto; }
+}
+
+/* A hint that starts with a number range inside an LTR field block must read
+   right-to-left like the sentence around it. */
+html.ath.pro-ui .notif-note { unicode-bidi: plaintext; text-align: start; }
+
+/* Any page that scrolls behind the fixed nav keeps clearance at the bottom. */
+html.ath.pro-ui .detail-app { padding-bottom: calc(var(--nav-h, 74px) + 40px + var(--sab, 0px)); }
