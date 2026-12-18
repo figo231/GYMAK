@@ -671,3 +671,53 @@ html.ath.pro-ui .weekly-card > button.btn {
 @media (min-width: 900px) {
   html.ath.pro-ui .section-nav { max-width: 820px; margin-inline: auto; }
 }
+
+/* Measurements on desktop: a readable column instead of two 600px tiles with a
+   spark line lost in the corner, and a chart that does not run the full width. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .ms-tiles,
+  html.ath.pro-ui .ms-card,
+  html.ath.pro-ui .ms-grid { max-width: 820px; margin-inline: auto; }
+  html.ath.pro-ui .ms-card > svg { max-height: 260px; }
+}
+
+/* The bottom nav is fixed, so every page has to leave room for it. This is the
+   one global rule; individual pages must not re-declare their own bottom gap. */
+html.ath.pro-ui .app,
+html.ath.pro-ui .app.detail-app,
+html.ath.pro-ui .app:has(.bottom-nav) {
+  padding-bottom: calc(var(--nav-h, 74px) + 40px + var(--sab, 0px));
+}
+html.rest-open.ath.pro-ui .app {
+  padding-bottom: calc(var(--nav-h, 74px) + 40px + var(--rest-h, 0px) + var(--sab, 0px));
+}
+
+/* Numbers keep their minus sign on the left in an RTL line. */
+html.ath.pro-ui .sx-hero-num,
+html.ath.pro-ui .weekly-grid b,
+html.ath.pro-ui [dir="ltr"] { unicode-bidi: isolate; }
+
+/* A month of squares is a glance, not a wall: the heat grid keeps square cells
+   and stops stretching across the 1120px shell. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .heat-grid { max-width: 420px; margin-inline: auto; }
+}
+
+/* Secondary buttons are outlined and legible, never a grey slab that reads as disabled. */
+html.ath.pro-ui .btn.btn-secondary {
+  background: transparent; background-image: none;
+  border: 1px solid var(--border-soft, rgba(255,255,255,.16));
+  color: var(--text-primary, #f4f6f8); box-shadow: none;
+}
+
+html.ath.pro-ui button.btn.btn-secondary,
+html.ath.pro-ui a.btn.btn-secondary {
+  background: transparent !important; background-image: none !important;
+  border: 1px solid var(--border-soft, rgba(255,255,255,.18)) !important;
+  color: var(--text-primary, #f4f6f8) !important;
+}
+/* The 28-day heat card is a small square board; it should not be a 1120px tray. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .heat-grid { max-width: 100%; }
+  html.ath.pro-ui .glass:has(> .heat-grid) { max-width: 520px; margin-inline: auto; }
+}

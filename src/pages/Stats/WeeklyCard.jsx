@@ -44,8 +44,8 @@ export default function WeeklyCard() {
         </div>
       )}
       <p className="weekly-volume-note">{tx("أعلى وزن سجلته في مجموعة واحدة الأسبوع ده، من غير ضربه في التكرارات أو عدد المجموعات. مش وزن جسمك، وتمارين الثواني مش محسوبة.")}</p>
-      {w.foodDays != null && <div className="weekly-water">{tx("🍎 التزام بالأكل")} {w.foodDays} {tx("من 7 أيام")}</div>}
-      {w.weightDiff != null && <div className="weekly-water">{tx("⚖️ الوزن")} {w.weightDiff > 0 ? tx("زاد") : tx("نزل")} <bdi dir="ltr">{Math.abs(conv(w.weightDiff)).toFixed(1)}</bdi> {unit} {tx("الأسبوع ده")}</div>}
+      {w.foodDays != null && <div className="weekly-water">{tx("التزام بالأكل")} {w.foodDays} {tx("من 7 أيام")}</div>}
+      {w.weightDiff != null && <div className="weekly-water">{tx("الوزن")} {w.weightDiff > 0 ? tx("زاد") : tx("نزل")} <bdi dir="ltr">{Math.abs(conv(w.weightDiff)).toFixed(1)}</bdi> {unit} {tx("الأسبوع ده")}</div>}
       {w.waterAvg > 0 && <div className="weekly-water">{tx("متوسط المياه")} {Math.round(w.waterAvg / 100) / 10} {tx("لتر/يوم · هدفك اتحقق")} {w.waterGoalDays} {tx("من 7 أيام")}</div>}
       {w.empty && <Link to="/" className="btn" style={{ marginTop: 10, display: "block", textAlign: "center" }}>{tx("شوف خطة النهارده")}</Link>}
       {!w.empty && (
