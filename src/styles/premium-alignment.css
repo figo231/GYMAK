@@ -118,22 +118,91 @@ html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark {
    width through (still one column on phones). */
 html.ath.pro-ui .app { max-width: 1120px; }
 
-/* ---------- Home on a wide screen: two readable columns, not stretched phone cards ---------- */
+/* ---------- Home on a wide screen ----------
+   One centred container, equal columns, no half-empty rows, and nothing that
+   takes its width from its content next to something else. */
+html.ath.pro-ui .app { margin-inline: auto; }
+
 @media (min-width: 900px) {
-  html.ath.pro-ui .home .gx-hero { padding: 28px 30px; min-height: 230px; }
-  html.ath.pro-ui .home .gx-hero .gx-hero-body { max-width: 56%; }
+  html.ath.pro-ui .home .header.gx-top { gap: 16px; align-items: center; }
+  html.ath.pro-ui .home .header-info { max-width: 420px; }
+
+  /* Hero: 40/60 — figure left, copy right, equal inner padding. */
+  html.ath.pro-ui .home .gx-hero {
+    min-height: 240px; padding: 28px 30px;
+    display: block;
+  }
+  html.ath.pro-ui .home .gx-hero .gx-hero-bg .gx-figure {
+    height: 100%; max-width: 40%; left: 0; bottom: 0;
+    object-fit: cover; object-position: 50% 8%;
+  }
+  html.ath.pro-ui .home .gx-hero .gx-hero-body {
+    position: relative; z-index: 1;
+    max-width: 58%; margin-inline-start: auto;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  }
   html.ath.pro-ui .home .gx-hero .hero-title { font-size: 30px; }
   html.ath.pro-ui .home .gx-hero .hero-sub { font-size: 14px; }
-  html.ath.pro-ui .home .today-strip.gx-strip { max-width: 560px; }
-  html.ath.pro-ui .home .gx-cards { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px; }
-  html.ath.pro-ui .home .gx-cards > .gx-c-weight { grid-column: 1 / -1; }
-  html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark { width: 180px; }
+  html.ath.pro-ui .home .gx-hero .hero-track { width: 100%; }
+
+  /* Quick metrics: one full-width card, then five equal cards in one row. */
+  html.ath.pro-ui .home .today-strip.gx-strip { max-width: none; width: 100%; }
+  /* Progress card keeps the same internal rhythm as its neighbours. */
+  html.ath.pro-ui .home .gx-cards > .gx-c-prog {
+    grid-column: auto; display: flex; flex-direction: column;
+    align-items: stretch; gap: 2px; min-height: 132px;
+  }
+  html.ath.pro-ui .home .gx-cards > .gx-c-prog .gx-card-ic { margin-bottom: 6px; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-prog .gx-week { margin-top: auto; height: 5px; }
+  /* Quick actions span the row instead of squeezing into one cell. */
+  html.ath.pro-ui .home .gx-cards > .gx-actions { grid-column: 1 / -1; max-width: 420px; margin-inline-start: auto; }
+  html.ath.pro-ui .home .gx-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 14px; align-items: stretch;
+  }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight {
+    grid-column: auto; display: flex; flex-direction: column;
+    align-items: stretch; gap: 4px; min-height: 132px;
+  }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark { display: none; }
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight .weight-meta {
+    display: flex; flex-direction: column; gap: 2px;
+    border-top: 1px solid var(--border-soft); padding-top: 6px; margin-top: auto;
+  }
   html.ath.pro-ui .home .gx-card { min-height: 132px; padding: 18px; }
-  html.ath.pro-ui .home .gx-card-v { font-size: 30px; }
+  html.ath.pro-ui .home .gx-card-v { font-size: 28px; }
 }
+
+/* Quick metrics stay one row at every width. */
+html.ath.pro-ui .home .today-strip.gx-strip {
+  display: flex !important; flex-direction: row !important;
+  align-items: center; gap: 12px;
+}
+html.ath.pro-ui .home .today-strip.gx-strip > .ts-item { flex: 1 1 0; min-width: 0; }
+html.ath.pro-ui .home .today-strip.gx-strip > .ts-item > span { font-size: 11px; }
+
+/* Hero figure never sits under the copy. */
+html.ath.pro-ui .gx-hero .gx-hero-bg .gx-figure { max-width: 46%; }
+html.ath.pro-ui .gx-hero .gx-hero-body { max-width: 60%; margin-inline-start: auto; }
 @media (min-width: 900px) {
-  /* weight keeps one cell so the metric row stays a row */
-  html.ath.pro-ui .home .gx-cards > .gx-c-weight { grid-column: auto; }
-  html.ath.pro-ui .home .gx-cards > .gx-c-weight .spark { width: 100%; margin-inline-start: 0; }
-  html.ath.pro-ui .home .gx-cards > .gx-c-weight .weight-meta { gap: 12px; }
+  html.ath.pro-ui .gx-hero .gx-hero-bg .gx-figure { max-width: 40%; }
+  html.ath.pro-ui .gx-hero .gx-hero-body { max-width: 58%; }
+}
+
+/* Phones: the quick metrics read as three compact stats, no bar fighting the text. */
+@media (max-width: 899px) {
+  html.ath.pro-ui .home .today-strip.gx-strip { gap: 6px; padding: 12px 14px; }
+  html.ath.pro-ui .home .today-strip.gx-strip > .ts-item {
+    flex-direction: column; align-items: center; gap: 2px; text-align: center;
+  }
+  html.ath.pro-ui .home .today-strip.gx-strip > .ts-item > .gx-strip-bar { display: none; }
+  html.ath.pro-ui .home .gx-hero .gx-hero-bg .gx-figure { max-width: 42%; }
+}
+
+/* On a phone the hero figure would sit under the copy, so it steps aside. */
+@media (max-width: 640px) {
+  html.ath.pro-ui .gx-hero .gx-hero-bg .gx-figure { display: none; }
+  html.ath.pro-ui .gx-hero .gx-hero-body { max-width: 100%; }
+  html.ath.pro-ui .home .gx-hero .btn,
+  html.ath.pro-ui .home .gx-hero a.btn.hero-cta { max-width: none; width: 100%; }
 }

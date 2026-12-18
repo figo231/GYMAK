@@ -223,6 +223,8 @@ export default function Dashboard() {
 
       <div className="today-strip gx-strip" data-testid="today-strip">
         <button type="button" className="ts-item" onClick={() => {const b=document.querySelector('[aria-controls="home-section-daily"]');if(b?.getAttribute('aria-expanded')==='false')b.click();setTimeout(()=>document.querySelector('[data-testid="water-card"]')?.scrollIntoView({behavior:'smooth',block:'center'}),50);}}><GxIcon name="drop" size={16} /><b dir="ltr">{waterPct}%</b><span>{tx("مياه")}</span><i className="gx-strip-bar"><u style={{ width: `${waterPct}%` }} /></i></button>
+        <Link to="/food" className="ts-item"><GxIcon name="fork" size={16} /><b dir="ltr">{kcalToday}</b><span>{tx("سعرة")}</span><i className="gx-strip-bar"><u style={{ width: `${Math.min(100, kcalTarget ? (kcalToday / kcalTarget) * 100 : 0)}%` }} /></i></Link>
+        <Link to="/exercises" className="ts-item"><GxIcon name="dumbbell" size={16} /><b dir="ltr">{todayList.length ? `${doneCount}/${todayList.length}` : "—"}</b><span>{tx("تمارين")}</span><i className="gx-strip-bar"><u style={{ width: `${todayList.length ? (doneCount / todayList.length) * 100 : 0}%` }} /></i></Link>
       </div>
 
       {recent.length === 0 && (
