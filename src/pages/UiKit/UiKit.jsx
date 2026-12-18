@@ -59,7 +59,6 @@ function ExercisesSection() {
           <Card key={g} tap className="kit-muscle">
             <span className="kit-muscle__art">
               <img src={`/media/muscle-${g}.jpg`} alt="" />
-              <span className="kit-muscle__glow" style={{ "--gy": GLOW[g] }} />
             </span>
             <span className="kit-muscle__label">{label}</span>
           </Card>
@@ -143,8 +142,8 @@ export default function UiKit() {
 
       <div className="kit-stats">
         <StatTile icon="water" tone="water" label="الماء" value="2.0" unit="لتر" progress={2} max={3} hint="من 3 لتر" />
-        <StatTile icon="flame" label="السعرات الحرارية" value="1850" unit="/ 2500" progress={1850} max={2500} />
-        <StatTile icon="scale" tone="weight" label="الوزن الحالي" value="85" unit="كجم" />
+        <StatTile icon="flame" label="السعرات" value="1850" unit="/ 2500" progress={1850} max={2500} />
+        <StatTile icon="scale" tone="weight" label="الوزن" value="85" unit="كجم" />
       </div>
 
       <Card pad className="kit-session">
@@ -217,7 +216,7 @@ export default function UiKit() {
         </Card>
         <Button variant="ghost" block onClick={() => setSheet(true)}>افتح شيت</Button>
         <Sheet open={sheet} onClose={() => setSheet(false)} title="سجل وزنك" footer={<Button block onClick={() => setSheet(false)}>حفظ</Button>}>
-          <Field label="الوزن الحالي" defaultValue="85" inputMode="decimal" hint="كجم" />
+          <Field label="الوزن" defaultValue="85" inputMode="decimal" hint="كجم" />
         </Sheet>
       </div>
 

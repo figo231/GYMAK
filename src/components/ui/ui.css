@@ -277,11 +277,20 @@
 .ui-ex__name { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-body); font-weight: var(--fw-semibold); color: var(--text-primary); }
 .ui-ex__name svg { color: var(--accent-solid); flex: 0 0 auto; }
 .ui-ex__muscle { font-size: var(--fs-caption); color: var(--text-secondary); }
-.ui-ex__meta { display: flex; gap: var(--sp-3); font-size: 11px; color: var(--text-dim); }
+.ui-ex__meta { display: flex; flex-wrap: wrap; gap: 2px var(--sp-2); font-size: 11px; color: var(--text-dim); }
+.ui-ex__meta span { white-space: nowrap; }
 .ui-ex__meta span { display: inline-flex; align-items: center; gap: 4px; }
 
 /* ---------- Motion: honour the user's system setting ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ui-btn, .ui-card--tap, .ui-bar__fill, .ui-ring__value, .ui-sheet, .ui-modal, .ui-scrim, .ui-row { transition: none !important; animation: none !important; }
   .ui-sk { animation: none; }
+}
+
+/* Narrow phones: keep the three stat tiles on one row and their labels compact */
+@media (max-width: 430px) {
+  .ui-stat { padding: var(--sp-2); }
+  .ui-stat__label { font-size: 10.5px; line-height: 1.2; letter-spacing: -0.01em; }
+  .ui-stat__value { font-size: var(--fs-section); }
+  .ui-stat__unit { font-size: 10.5px; }
 }
