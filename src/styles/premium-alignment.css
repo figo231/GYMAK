@@ -270,3 +270,35 @@ html.ath.pro-ui .gx-hero .gx-hero-body { max-width: 60%; margin-inline-start: au
 }
 html.ath.pro-ui .home .gx-act { display: flex; flex-direction: row; align-items: center; }
 html.ath.pro-ui .home .gx-act > span:last-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+
+/* --- Round 2: real-DOM defects (measured on the built app, 390 + 1440) --- */
+
+/* Header sub-line: wrap only between facts, never inside one, so no orphaned number. */
+html.ath.pro-ui .home .header-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+html.ath.pro-ui .home .header-sub > span { white-space: nowrap; }
+
+/* Mobile: the 5th card must not sit alone in a half-empty row. */
+@media (max-width: 899px) {
+  html.ath.pro-ui .home .gx-cards > .gx-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Desktop: the 3-steps card had dead space above the list. */
+@media (min-width: 900px) {
+  html.ath.pro-ui .home .start-card { min-height: 0; padding-block: 16px; }
+  html.ath.pro-ui .home .start-card .start-title { margin-bottom: 8px; }
+}
+
+/* Bottom nav reads as a bar, not a window over the content. */
+html.ath.pro-ui .bottom-nav {
+  background: linear-gradient(to top, rgba(11, 12, 15, .99) 60%, rgba(11, 12, 15, .92));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Mobile rows are deliberate: paired cards pair, the rest are full-width. No lone half card. */
+@media (max-width: 899px) {
+  html.ath.pro-ui .home .gx-cards > .gx-c-weight,
+  html.ath.pro-ui .home .gx-cards > .gx-c-meas,
+  html.ath.pro-ui .home .gx-cards > .gx-c-prog { grid-column: 1 / -1; }
+  html.ath.pro-ui .home .header-sub > span:nth-child(2) { display: none; }
+}
