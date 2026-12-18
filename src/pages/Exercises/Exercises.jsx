@@ -268,7 +268,7 @@ export default function Exercises() {
                 aria-pressed={activeMuscle === f.m}
                 onClick={() => setActiveMuscle(activeMuscle === f.m ? "all" : f.m)}
               >
-                <img src={`/media/muscle-${f.m}.jpg`} alt="" loading="lazy" decoding="async" />
+                <img src={`/media/muscle-${f.m}.png`} alt="" loading="lazy" decoding="async" />
                 <span>{f.label}</span>
               </button>
             ))}
