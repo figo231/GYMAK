@@ -255,10 +255,18 @@ html.ath.pro-ui .gx-hero .gx-hero-body { max-width: 60%; margin-inline-start: au
 }
 
 @media (min-width: 900px) {
-  html.ath.pro-ui .home .gx-actions { grid-template-columns: repeat(2, minmax(200px, 1fr)); max-width: 520px; }
+  html.ath.pro-ui .home .gx-actions { grid-template-columns: repeat(2, minmax(220px, 1fr)); max-width: 560px; }
   html.ath.pro-ui .home .gx-act {
-    justify-content: flex-start; gap: 10px; padding: 0 18px;
-    font-size: 13px; overflow: visible;
+    flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0 18px;
+    font-size: 13px; overflow: visible; min-width: 0;
   }
   html.ath.pro-ui .home .gx-act > span:last-child { white-space: nowrap; }
 }
+
+@media (min-width: 900px) {
+  html.ath.pro-ui .home .gx-act { min-width: 220px; flex-direction: row; }
+  html.ath.pro-ui .home .gx-act > .gx-act-ic { flex: 0 0 auto; }
+  html.ath.pro-ui .home .gx-act > span:last-child { overflow: visible; text-overflow: clip; }
+}
+html.ath.pro-ui .home .gx-act { display: flex; flex-direction: row; align-items: center; }
+html.ath.pro-ui .home .gx-act > span:last-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; }

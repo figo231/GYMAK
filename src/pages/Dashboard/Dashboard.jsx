@@ -324,6 +324,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <HomeSection id="insights" title={tx("نظرة على تقدمك")} subtitle={tx("تقرير الأسبوع ونصيحة اليوم")}><WeeklyReportCard /><TipCard /></HomeSection>
       <HomeSection id="daily" title={tx("متابعة يومك")} subtitle={tx("المياه، التحديات والسلاسل")}>
       <WaterCard />
       <ChallengeCard version={version} />
@@ -378,7 +379,6 @@ export default function Dashboard() {
       </div>
 
       </HomeSection>
-      <HomeSection id="insights" title={tx("نظرة على تقدمك")} subtitle={tx("تقرير الأسبوع ونصيحة اليوم")}><WeeklyReportCard /><TipCard /></HomeSection>
       <div className="home-body">
       <div className="section-title">
         <h2>{tx("مؤشرات الجسم")}</h2>
