@@ -17,6 +17,8 @@ import "./styles/legibility.css";
 import "./styles/layout.css";
 import "./styles/gymak-premium-redesign.css";
 import "./styles/premium-alignment.css";
+import "./styles/gymak-complete-redesign.css";
+import "./styles/premium-integration-fixes.css";
 
 document.documentElement.classList.add("pro-ui");
 // Volt (athletic) look. Opt in/out with ?ui=ath or ?ui=classic; the choice is remembered on this device.

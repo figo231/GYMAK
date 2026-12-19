@@ -1,0 +1,26 @@
+/* Integration layer for the merged GYMAK premium redesign stylesheet.
+   gymak-complete-redesign.css is loaded just before this file; everything here
+   exists because that sheet, or a kit rule, needs correcting. */
+
+/* 1. Nav clearance. The merged sheet sets `padding-block` on .app at >=760px,
+   which silently removed the space the fixed bottom nav needs. */
+html.ath.pro-ui .app { padding-bottom: calc(88px + 24px); }
+@media (min-width: 760px) {
+  html.ath.pro-ui .app { padding-bottom: calc(120px + 24px); }
+}
+
+/* 2. Contrast. The kit requires 4.5:1 for body text. The dim token measured
+   4.4:1 on cards in dark and 3.1:1 on white in light. These selectors repeat
+   athletic.css's own specificity, which is what actually wins on the app. */
+@media (prefers-color-scheme: dark) {
+  html.ath.pro-ui:not([data-theme="light"]) { --text-dim: #7c8794; }
+}
+html.ath.pro-ui[data-theme="dark"] { --text-dim: #7c8794; }
+html.ath.pro-ui[data-theme="light"] { --text-dim: #5f6a78; }
+@media (prefers-color-scheme: light) {
+  html.ath.pro-ui:not([data-theme="dark"]) { --text-dim: #5f6a78; }
+}
+
+/* 3. The dashboard's decorative ::before is 402px wide on a 390px screen and
+   makes the page scroll sideways by 6px. */
+html.ath.pro-ui .home { overflow-x: clip; }

@@ -1,0 +1,101 @@
+/* GYMAK Complete Premium UI — presentation layer only.
+   Loaded after existing styles. No DOM, routes, state, API or data behavior changes. */
+html.ath.pro-ui {
+  color-scheme: dark;
+  --bg-deep:#08090C; --bg-deep-2:#101217; --bg-deep-rgb:8,9,12;
+  --media-bg:#171A20; --card-glass:#12151B; --card-glass-strong:#191E26;
+  --sheet-bg:rgba(15,18,24,.98); --nav-pill-bg:rgba(12,14,18,.96);
+  --nav-inner-bg:rgba(18,21,27,.98); --track-bg:#292E37;
+  --border-soft:rgba(255,255,255,.085); --card-border:rgba(255,255,255,.09);
+  --glass-shadow:0 16px 42px rgba(0,0,0,.24); --glass-sheen:transparent;
+  --ink:255,255,255; --text-primary:#F7F8FA; --text-secondary:#A5ADBA; --text-dim:#737D8B;
+  --acc-rgb:255,112,42; --acc2-rgb:255,157,91; --on-acc:#1A100A;
+  --glow-blue:#FF702A; --glow-purple:#FF9D5B; --accent-text:#FF9A60;
+  --accent-text-soft:#FFB17D; --lime:#FF792F; --lime-bg:rgba(255,121,47,.13);
+  --acc-hi:#FFA15E; --acc-lo:#EA4D18;
+  --ember:linear-gradient(135deg,#FFA15E 0%,#FF702A 52%,#E94D19 100%);
+  --volt:var(--ember); --accent-solid:#FF792F;
+  --accent-grad:linear-gradient(135deg,#FFA15E,#F45A1B);
+  --success:#42C98A; --danger:#FF5A68; --warn-text:#FFC06C; --info-text:#7DBBFF;
+  --font-arabic:'IBM Plex Sans Arabic','GymakSans','Tajawal',sans-serif;
+  background:var(--bg-deep); color:var(--text-primary);
+}
+html.ath.pro-ui[data-theme="light"] {
+  color-scheme:light;
+  --bg-deep:#F3F4F6; --bg-deep-2:#FFFFFF; --bg-deep-rgb:243,244,246;
+  --media-bg:#E9EDF2; --card-glass:#FFFFFF; --card-glass-strong:#F8F9FB;
+  --sheet-bg:rgba(255,255,255,.98); --nav-pill-bg:rgba(255,255,255,.96);
+  --nav-inner-bg:rgba(255,255,255,.98); --track-bg:#E2E6EC;
+  --border-soft:rgba(22,30,42,.09); --card-border:rgba(22,30,42,.09);
+  --glass-shadow:0 12px 32px rgba(20,30,45,.07); --ink:22,30,42;
+  --text-primary:#171C24; --text-secondary:#5D6877; --text-dim:#8792A1;
+  --on-acc:#1A100A;
+}
+html.ath.pro-ui body {font-family:var(--font-arabic); background:var(--bg-deep); color:var(--text-primary);}
+html.ath.pro-ui :is(button,input,textarea,select) {font:inherit;}
+html.ath.pro-ui .app {width:min(100%,1120px); margin-inline:auto; padding-inline:clamp(14px,3vw,30px);}
+html.ath.pro-ui .bg-ambient {background:radial-gradient(ellipse 78% 34% at 100% 0%,rgba(255,112,42,.09),transparent 68%),radial-gradient(ellipse 52% 26% at 0% 42%,rgba(255,112,42,.035),transparent 72%),var(--bg-deep)!important;}
+
+/* Unified surfaces across dashboard, training, food, stats, profile and settings. */
+html.ath.pro-ui :is(.glass,.fu-card,.chart-card,.ms-card,.tp-card,.inbody-card,.coach-card,.pro-card,.gx-card,.badge-card,.sk-card,.pc-thread,.settings-row,.qa-tile,.ts-item,.stat-tile,.stat-card,.meal-card,.food-card,.exercise-card,.program-card,.achievement-card,.history-card,.measurement-card,.profile-card,.notification-card) {
+  background:var(--card-glass)!important; border:1px solid var(--border-soft)!important;
+  border-radius:20px!important; box-shadow:var(--glass-shadow)!important;
+}
+html.ath.pro-ui :is(.section-title,.fu-section-title,.ms-card-title,.coach-title,.page-title,.inbox-title,.chart-head) {color:var(--text-primary);font-weight:850;letter-spacing:-.25px;}
+html.ath.pro-ui :is(.section-sub,.pc-hint,.pc-small,.fu-muted,.wp-muted,.dw-hint,.muted,.hint-text) {color:var(--text-secondary)!important;}
+html.ath.pro-ui .section-head {margin-block:22px 12px;}
+html.ath.pro-ui :is(.header-name,.page-title,.auth-title) {font-weight:900;}
+html.ath.pro-ui .avatar-ring {background:var(--ember);box-shadow:0 0 0 4px rgba(255,112,42,.11);}
+
+/* Hero and featured content. */
+html.ath.pro-ui :is(.hero,.gx-hero) {border:1px solid rgba(255,145,85,.24)!important;border-radius:25px!important;background:linear-gradient(115deg,rgba(255,112,42,.17),rgba(19,22,28,.97) 58%,rgba(255,112,42,.07))!important;color:var(--text-primary)!important;box-shadow:0 18px 44px rgba(0,0,0,.24)!important;overflow:hidden;}
+html.ath.pro-ui :is(.hero-title,.gx-hero-title) {font-weight:900;line-height:1.22;color:var(--text-primary);}
+html.ath.pro-ui :is(.hero-sub,.gx-hero-sub) {color:var(--text-secondary)!important;}
+html.ath.pro-ui :is(.hero-cta,.auth-submit,.pub-cta,.btn-primary,.primary-btn) {background:var(--ember)!important;color:#1A100A!important;border:0!important;border-radius:15px!important;font-weight:900;box-shadow:0 8px 22px rgba(255,105,36,.19)!important;}
+
+/* Buttons, inputs, tabs, filters. */
+html.ath.pro-ui :is(.btn,button.btn,.auth-submit,.hero-cta,.pub-cta,.pc-icon-button,.icon-btn,.back-btn) {border-radius:14px;transition:transform .16s ease,filter .16s ease,background .16s ease;}
+html.ath.pro-ui :is(.btn-primary,.auth-submit,.hero-cta,.pub-cta,.primary-btn) {min-height:46px;}
+html.ath.pro-ui :is(.btn-secondary,.fu-outline,.pub-ghost,.pc-icon-button,.icon-btn) {background:var(--card-glass-strong)!important;color:var(--text-primary)!important;border:1px solid var(--border-soft)!important;}
+html.ath.pro-ui :is(button,.btn):active {transform:scale(.985);}
+html.ath.pro-ui :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,.edit-field,.food-input,.pb-input,.search-bar) {color:var(--text-primary)!important;background:var(--bg-deep-2)!important;border:1px solid var(--border-soft)!important;border-radius:13px!important;min-height:44px;}
+html.ath.pro-ui :is(input,textarea)::placeholder {color:var(--text-dim)!important;}
+html.ath.pro-ui :is(.chip,.chip-btn,.xd-chip,.badge,.media-tag,.section-pill,.filter-chip) {border-radius:999px!important;border:1px solid var(--border-soft);background:var(--card-glass-strong);color:var(--text-secondary);font-weight:750;}
+html.ath.pro-ui :is(.chip.active,.chip-btn.active,.xd-chip.active,.seg-control .active,.goal-tabs .active,.section-pill.active,.filter-chip.active) {color:#1A100A!important;background:var(--ember)!important;border-color:transparent!important;}
+html.ath.pro-ui :focus-visible {outline:2px solid rgba(255,139,75,.78);outline-offset:2px;}
+
+/* Metrics, progress and charts. */
+html.ath.pro-ui :is(.xp-fill,.progress-fill,.progress-bar-fill,.hero-track>div) {background:var(--ember)!important;box-shadow:0 0 14px rgba(255,112,42,.2);}
+html.ath.pro-ui :is(.xp-track,.progress-track,.progress-bar,.macro-track) {background:var(--track-bg)!important;border-radius:999px;}
+html.ath.pro-ui :is(.chart-card,.weight-card,.inbody-card,.ms-card) {padding:16px!important;}
+html.ath.pro-ui :is(.stat-value,.weight-num,.ts-item b,.metric-value) {font-weight:900;letter-spacing:-.5px;color:var(--text-primary);}
+html.ath.pro-ui .settings-row {min-height:60px;padding:12px 14px;margin-block:7px;}
+html.ath.pro-ui .settings-ic {border-radius:12px;background:rgba(255,121,47,.12);color:#FF8A4B;}
+html.ath.pro-ui .settings-name {color:var(--text-primary);font-weight:800;}
+
+/* Chat and messaging — visuals only; existing message actions/realtime remain intact. */
+html.ath.pro-ui :is(.pc-page,.pc-inbox,.pc-conversation) {color:var(--text-primary);}
+html.ath.pro-ui :is(.pc-thread,.pc-role-panel,.pc-action-preview,.pc-forward-empty) {background:var(--card-glass)!important;border-color:var(--border-soft)!important;border-radius:19px!important;}
+html.ath.pro-ui .pc-thread {padding:12px!important;}
+html.ath.pro-ui .pc-avatar {border:1px solid rgba(255,121,47,.24);}
+html.ath.pro-ui :is(.pc-message-row.mine .msg-bubble,.msg-bubble.mine) {background:linear-gradient(135deg,rgba(255,121,47,.24),rgba(255,121,47,.12))!important;border:1px solid rgba(255,121,47,.24)!important;border-radius:18px 18px 5px 18px!important;}
+html.ath.pro-ui :is(.pc-message-row:not(.mine) .msg-bubble,.msg-bubble:not(.mine)) {background:var(--card-glass-strong)!important;border:1px solid var(--border-soft)!important;border-radius:18px 18px 18px 5px!important;}
+html.ath.pro-ui :is(.pc-chat-header,.pc-composer-dock) {background:rgba(10,12,16,.92)!important;border-color:var(--border-soft)!important;backdrop-filter:blur(18px);}
+html.ath.pro-ui .typing-dot {background:#FF8A4B;}
+
+/* Bottom navigation, sheets and overlays. */
+html.ath.pro-ui .bottom-nav {background:rgba(10,12,16,.91)!important;border:1px solid rgba(255,255,255,.08)!important;border-bottom:0!important;box-shadow:0 -12px 36px rgba(0,0,0,.3)!important;backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);border-radius:24px 24px 0 0!important;}
+html.ath.pro-ui[data-theme="light"] .bottom-nav {background:rgba(255,255,255,.94)!important;}
+html.ath.pro-ui .nav-item {color:var(--text-dim)!important;border-radius:15px!important;font-weight:750;}
+html.ath.pro-ui .nav-item.active {color:#FF914F!important;background:rgba(255,121,47,.11)!important;}
+html.ath.pro-ui .nav-item.active .nav-icon-chip {color:#FF914F!important;background:rgba(255,121,47,.12)!important;}
+html.ath.pro-ui :is(.modal-backdrop,.sheet-overlay,.pc-edit-backdrop,.report-sheet-backdrop) {background:rgba(0,0,0,.7)!important;backdrop-filter:blur(8px);}
+html.ath.pro-ui :is(.edit-sheet,.sheet-panel,.pc-edit-dialog,.report-sheet) {background:var(--sheet-bg)!important;color:var(--text-primary)!important;border:1px solid var(--border-soft)!important;border-radius:24px 24px 0 0!important;box-shadow:0 -18px 60px rgba(0,0,0,.35)!important;}
+html.ath.pro-ui :is(.edit-sheet-handle,.sheet-grip) {background:var(--text-dim)!important;opacity:.5;}
+html.ath.pro-ui .splash-screen {background:var(--bg-deep)!important;}
+html.ath.pro-ui :is(.media-frame,.exercise-thumb,.food-thumb) {border-radius:17px;overflow:hidden;background:var(--media-bg);}
+
+/* Admin application shares the same visual language via gymak-admin/src/styles/gymak-admin-premium.css. */
+@media (min-width:760px) {html.ath.pro-ui .app{padding-block:20px 36px;}html.ath.pro-ui .bottom-nav{width:min(720px,calc(100% - 40px));left:50%;transform:translateX(-50%);border-radius:22px!important;border:1px solid var(--border-soft)!important;bottom:14px;}}
+@media (max-width:430px) {html.ath.pro-ui .app{padding-inline:14px;}html.ath.pro-ui :is(.glass,.fu-card,.chart-card,.ms-card,.tp-card,.gx-card){border-radius:18px!important;}}
+@media (prefers-reduced-motion:reduce) {html.ath.pro-ui *,html.ath.pro-ui *::before,html.ath.pro-ui *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}}
