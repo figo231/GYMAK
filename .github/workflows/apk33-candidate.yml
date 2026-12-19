@@ -117,23 +117,23 @@ jobs:
             sleep 8
             adb logcat -d | grep -iE "FATAL EXCEPTION|AndroidRuntime" | head -5 > verification/crash.txt || true
             test ! -s verification/crash.txt
-      - name: Encrypt APK for the one receiver (clear APK never leaves the runner)
+      - name: Collect the signed APK and build info (artifact only, no publish)
         run: |
           set -euo pipefail
           mkdir -p private-out
           sha256sum "$APK"
           "$AS"apksigner verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)" || true
-          node scripts/encrypt-private-apk.mjs "$APK" private-out/apk33.enc.json
           sha256sum "$APK" | cut -d' ' -f1 > private-out/apk.sha256
           cp "$RUNNER_TEMP/build-info.txt" private-out/build-info.txt
           cp -r verification private-out/ || true
-          if find private-out -type f \( -iname '*.apk' -o -iname '*.jks' -o -iname '*.keystore' \) | grep -q .; then echo "forbidden file" >&2; exit 1; fi
+          cp "$APK" private-out/GYMAK.apk
+          if find private-out -type f \( -iname '*.jks' -o -iname '*.keystore' \) | grep -q .; then echo "forbidden file" >&2; exit 1; fi
       - name: Remove signing material
         if: always()
         run: rm -f "$RUNNER_TEMP/gymak.jks" android/app/google-services.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: apk33-candidate-encrypted
+          name: apk33-candidate-apk
           path: private-out/
           if-no-files-found: error
           retention-days: 2
