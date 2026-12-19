@@ -24,3 +24,16 @@ html.ath.pro-ui[data-theme="light"] { --text-dim: #5f6a78; }
 /* 3. The dashboard's decorative ::before is 402px wide on a 390px screen and
    makes the page scroll sideways by 6px. */
 html.ath.pro-ui .home { overflow-x: clip; }
+
+/* 4. Light theme. The merged hero gradient and the chat chrome hard-code a dark
+   stop, which turns them into dark blocks on a white page. */
+html.ath.pro-ui[data-theme="light"] :is(.hero, .gx-hero) {
+  background: linear-gradient(115deg, rgba(255, 112, 42, .13), #ffffff 58%, rgba(255, 112, 42, .05)) !important;
+  border-color: rgba(255, 112, 42, .26) !important;
+  color: var(--text-primary) !important;
+}
+html.ath.pro-ui[data-theme="light"] :is(.hero-title, .gx-hero-title, .hero-sub, .gx-hero-sub) { color: var(--text-primary) !important; }
+html.ath.pro-ui[data-theme="light"] :is(.hero-sub, .gx-hero-sub) { color: var(--text-secondary) !important; }
+html.ath.pro-ui[data-theme="light"] :is(.pc-chat-header, .pc-composer-dock) {
+  background: rgba(255, 255, 255, .94) !important;
+}
