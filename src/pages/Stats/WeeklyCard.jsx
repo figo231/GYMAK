@@ -9,6 +9,14 @@ import { fmtLoggedWeight } from "../../lib/stats/format";
 import { tx } from "../../lib/i18n/tx";
 import { localISO, windowStart } from "../../lib/dateKey";
 
+/* Numbers and signed changes inside an Arabic sentence get their own LTR run,
+   so a minus stays on the left of its digits instead of jumping to the end. */
+const NUM_PARTS = /([+\-\u2212]?\d[\d.,]*(?:\s?[\u2013-]\s?[+\-\u2212]?\d[\d.,]*)?%?)/g;
+function withIsolatedNumbers(text) {
+  const parts = String(text == null ? "" : text).split(NUM_PARTS);
+  return parts.map((p, i) => (i % 2 ? <n key={i} dir="ltr">{p}</n> : p));
+}
+
 export default function WeeklyCard() {
   const [version] = useStoreVersion();
   const [card, setCard] = useState(null);
@@ -37,8 +45,8 @@ export default function WeeklyCard() {
           <div className="weekly-review-title">{tx("إيه اللي اتغير وليه")}</div>
           {review.map((r) => (
             <div key={r.key} className={"weekly-review-row " + (r.tone || "")}>
-              <b>{r.change}</b>
-              <span>{r.why}</span>
+              <b>{withIsolatedNumbers(r.change)}</b>
+              <span>{withIsolatedNumbers(r.why)}</span>
             </div>
           ))}
         </div>
