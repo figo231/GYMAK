@@ -85,7 +85,7 @@ jobs:
           new=$("$AS"apksigner verify --print-certs "$APK" | grep 'certificate SHA-256 digest' | head -1)
           test -n "$old"; test "$old" = "$new" || { echo "SIGNING CERT MISMATCH" >&2; exit 1; }
           B=$("$AS"aapt dump badging "$APK")
-          echo "$B" | grep -q "^package: name='com.gymak.app' versionCode='29' versionName='1.29'"
+          echo "$B" | grep -q "^package: name='com.gymak.app' versionCode='33' versionName='1.33'"
           { echo "$B" | grep -E "^package:|uses-permission: name='android.permission.POST_NOTIFICATIONS'"; echo "$new"; sha256sum "$APK"; } | tee "$RUNNER_TEMP/build-info.txt"
           echo "APK=$APK" >> "$GITHUB_ENV"
       - name: Enable emulator acceleration
