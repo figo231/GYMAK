@@ -1,6 +1,68 @@
 {
  "releases": [
   {
+   "version": "web-290052",
+   "date": "2026-12-23",
+   "ar": [
+    "خط النص بقى Tajawal بدل IBM Plex Sans Arabic: Plex كان بيحط نقطة الباء تحت الوصلة بدل سنّتها، فكلمات زي «بيه» كانت بتتقرا «ييه».",
+    "مفيش أي تغيير في البنية أو الميزات، والنصوص كلها زي ما هي."
+   ],
+   "en": [
+    "Body text now uses Tajawal instead of IBM Plex Sans Arabic: Plex dropped the dot of a joined ba under the wrong part of the letter, so words like «بيه» read as «ييه».",
+    "Nothing else changed: same features, same text."
+   ]
+  },
+  {
+   "version": "web-290050 · web-290051",
+   "date": "2026-12-23",
+   "ar": [
+    "الصور بقت تتحمّل لما تظهر بس، وقايمة المحادثات وصفحة الصور بقى فيهم هيكل تحميل بدل ما يفضلوا فاضيين.",
+    "21 نص عربي كانوا بيظهروا في وضع الإنجليزي اتصلحوا، وقاموس الترجمة بقى يتحمّل عند الحاجة.",
+    "صفحة الأكل بقت تفتح أسرع، وحماية CSP اتحطت في وضع المراقبة."
+   ],
+   "en": [
+    "Images load only when they appear, and the chat list and photos page show a loading skeleton instead of staying empty.",
+    "21 Arabic strings that leaked into English mode are fixed, and the translation dictionary loads on demand.",
+    "The food page opens faster, and a Content-Security-Policy now runs in report-only mode."
+   ]
+  },
+  {
+   "version": "web-290049",
+   "date": "2026-12-18",
+   "ar": [
+    "الشات بقى بشكل واتساب: قايمة من الشعار، مربع كتابة جديد، لوحة إيموجي ومرفقات، وسحب للرد.",
+    "كارت «كلّم مدرّب» جوه الشات، ومعلومات الرسالة، وتحويل الرسائل، وآخر ظهور ونجوم الرسائل (مقفولين افتراضيًا).",
+    "تسجيل الصوت لسه مش مفتوح — محتاج نزلة تطبيق جديدة."
+   ],
+   "en": [
+    "Chat now looks like WhatsApp: a menu from the header, a new composer, emoji and attachment panels, swipe to reply.",
+    "A «message your coach» card inside the chat, message info, forwarding, last seen and starred messages (off by default).",
+    "Voice recording is still closed: it needs a new app build."
+   ]
+  },
+  {
+   "version": "web-290047 · web-290048",
+   "date": "2026-12-14",
+   "ar": [
+    "هدف أسبوعي لكل عضلة، وملخص أسبوعك: أيام التمرين، المجموعات مقابل الأسبوع اللي فات، أعلى وزن، والرقم القياسي، وأقل عضلة اشتغلت."
+   ],
+   "en": [
+    "A weekly set target per muscle, and your week in review: training days, sets against last week, top set, the PR, and the least-trained muscle."
+   ]
+  },
+  {
+   "version": "web-290045 · web-290046",
+   "date": "2026-12-14",
+   "ar": [
+    "29 خطأ من مراجعة التطبيق اتصلحوا: أيقونات، خطوط أصغر من 13px، ترتيب شاشات أول فتح، عمود «السابق» لكل مجموعة، شارة الرقم القياسي، ورسم تطور كل تمرين.",
+    "12 نص إنجليزي كانوا ناقصين اتضافوا."
+   ],
+   "en": [
+    "29 defects from the app review fixed: icons, text under 13px, first-run screen order, a «previous» column for every set, the record badge, and a progress chart per exercise.",
+    "12 missing English strings added."
+   ]
+  },
+  {
    "version": "web-290041 · web-290042",
    "date": "2026-12-14",
    "ar": [
