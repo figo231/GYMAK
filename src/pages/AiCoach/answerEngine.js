@@ -200,7 +200,7 @@ export function answerFor(q) {
   const foundEx = findExerciseByName(text);
   if (foundEx && (text.includes("ازاي") || text.includes("طريقة") || text.includes("إزاي") || text.includes("اداء") || text.includes("أداء"))) {
     const last = Store.getLastExerciseLog(foundEx.id);
-    let msg = txf(`{0} بيستهدف {1}{2}. الرينج المقترح {3}.`, [foundEx.name, foundEx.muscleLabel, foundEx.secondary ? " ومعاه " + foundEx.secondary : "", setsRepsFull(foundEx)]);
+    let msg = txf(`{0} بيستهدف {1}{2}. الرينج المقترح {3}.`, [foundEx.name, foundEx.muscleLabel, foundEx.secondary ? tx(" ومعاه ") + foundEx.secondary : "", setsRepsFull(foundEx)]);
     if (last) msg += txf(` آخر مرة سجلت {0} كجم بـ {1}.`, [last.weight, setsRepsFull(foundEx, last.sets, last.reps)]);
     msg += tx(" تقدر تشوف خطوات الأداء بالتفصيل في صفحة التمرين نفسه.");
     return msg;
