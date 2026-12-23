@@ -151,7 +151,7 @@ export default function Stats() {
           <div className="sx-hero" data-testid="stats-hero">
             <div className="sx-hero-main">
               <span className="sx-hero-cap">{tx("تغيّر الوزن ·")} {period.long}</span>
-              <b className="sx-hero-num" dir="ltr">{summary.diffDisp != null ? signed(summary.diffDisp) : "—"}<small>{unit}</small></b>
+              <b className="sx-hero-num" dir="ltr">{summary.diffDisp != null ? <>{signed(summary.diffDisp)}<small>{unit}</small></> : "—"}</b>
             </div>
             <div className="sx-hero-row">
               <div><b>{summary.days}</b><span>{tx("يوم تمرين")}</span></div>

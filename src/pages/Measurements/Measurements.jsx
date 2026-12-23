@@ -127,7 +127,7 @@ export default function Measurements() {
         <div className="ms-card-title">{tx("قياس جديد (سم)")}</div>
         <div className="edit-field">
           <label htmlFor="ms-date">{tx("التاريخ")}</label>
-          <input id="ms-date" type="date" dir="ltr" value={date} max={today} onChange={(e) => setDate(e.target.value || today)} />
+          <input id="ms-date" type="date" dir="ltr" lang="ar-EG" value={date} max={today} onChange={(e) => setDate(e.target.value || today)} />
         </div>
         <div className="ms-grid">
           {FIELDS.map(([k, label]) => (

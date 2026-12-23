@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CONTACT_EMAIL, CONTACT_HREF, INSTAGRAM_URL, INSTAGRAM_HANDLE } from "../../lib/siteLinks";
 import "./publicPages.css";
 
 // Shared chrome for the signed-out promo pages. Read only: no store, no auth,
@@ -46,6 +47,22 @@ export function PublicFoot({ en }) {
         <Link to="/updates">{en ? "What's new" : "الجديد"}</Link>
         <Link to="/auth/register">{en ? "Create account" : "حساب جديد"}</Link>
         <Link to="/auth/login">{en ? "Sign in" : "دخول"}</Link>
+        {CONTACT_HREF ? (
+          <a href={CONTACT_HREF}>
+            {en ? "Contact us" : "تواصل معانا"}
+            <span className="pub-mail" dir="ltr">{CONTACT_EMAIL}</span>
+          </a>
+        ) : null}
+        {INSTAGRAM_URL ? (
+          <a className="pub-ig" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={en ? "Follow us on Instagram" : "تابعنا على انستجرام"}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" />
+            </svg>
+            <span dir="ltr">{INSTAGRAM_HANDLE}</span>
+          </a>
+        ) : null}
       </div>
     </footer>
   );

@@ -153,10 +153,16 @@ html.rest-open .app.detail-app { padding-bottom: calc(24px + var(--rest-h, 0px) 
 }
 .sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
 .btn {
-  flex: 1; padding: 13px; border-radius: 14px; border: none; font-weight: 800; font-size: 13.5px;
+  flex: 1; padding: 13px; border-radius: 14px; font-weight: 800; font-size: 13.5px;
   cursor: pointer; font-family: inherit;
+  /* secondary look: a dark surface with a soft border. Without an explicit
+     background the browser painted its own default button, which read as
+     disabled next to the orange primary actions. */
+  background: rgba(var(--ink), 0.06);
+  color: var(--text-primary);
+  border: 1px solid var(--border-soft);
 }
-.btn-primary { background: linear-gradient(135deg, var(--glow-blue), var(--glow-purple)); color: var(--on-acc, #fff); }
+.btn-primary { background: linear-gradient(135deg, var(--glow-blue), var(--glow-purple)); color: var(--on-acc, #fff); border-color: transparent; }
 .btn-secondary { background: rgba(var(--ink),0.06); color: var(--text-primary); }
 
 /* ===== Toast (replaces alert()) ===== */
