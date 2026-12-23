@@ -186,7 +186,7 @@ export default function Programs() {
         ))}
       </div>
 
-      <button type="button" className="btn pg-build" onClick={() => setBuilding({})}>{tx("+ اعمل برنامجك")}</button>
+      <button type="button" className="btn btn-primary pg-build" onClick={() => setBuilding({})}>{tx("+ اعمل برنامجك")}</button>
 
       {shown.length === 0 && <div className="glass" style={{ padding: 20, textAlign: "center", color: "var(--text-dim)", fontWeight: 700, fontSize: 13 }}>{tx("مفيش برامج بالهدف ده دلوقتي.")}</div>}
       {shown.map((pRaw) => {
