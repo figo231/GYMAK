@@ -36,6 +36,10 @@
 .inbox-list .inbox-title time, .pc-list .inbox-title time { font-size: 10px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .inbox-list .pc-unread { min-width: 22px; height: 22px; font-size:13px; align-self: center; }
 .developer-row { width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+/* the pinned developer card sits outside .inbox-list, so it needs the card surface explicitly
+   or it falls back to the browser default <button> grey */
+.pc-page > .pc-thread.developer-row { background: var(--bg-deep-2); border: 1px solid var(--border-soft); border-radius: 16px; padding: 10px 12px; }
+:root[data-theme="light"] .pc-page > .pc-thread.developer-row { background: #fff; }
 .developer-row .developer-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; overflow: hidden; }
 .developer-row .developer-icon img { width: 100%; height: 100%; object-fit: cover; }
 .developer-row > svg { color: var(--text-secondary); flex-shrink: 0; }
