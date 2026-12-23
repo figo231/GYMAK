@@ -1,0 +1,31 @@
+/* Laptop/desktop layout.
+   The app is mobile-first: below 900px nothing here applies, so the phone
+   layout is byte-for-byte the same. Above 900px the shell stops being a
+   480px strip in the middle of the screen and the existing grids get more
+   columns. No element is moved, reordered or hidden. */
+
+@media (min-width: 900px) {
+  .app {
+    max-width: 880px;
+    padding-left: calc(28px + var(--sal));
+    padding-right: calc(28px + var(--sar));
+  }
+
+  .bottom-nav-inner { max-width: 880px; }
+
+  /* grids that already exist get the extra columns */
+  .exg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .badge-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .log-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coach-suggest-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ms-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* long text lines stay readable at the wider shell */
+  .glass p, .card p, .qa-a p { max-width: 68ch; }
+}
+
+@media (min-width: 1200px) {
+  .app { max-width: 1040px; }
+  .bottom-nav-inner { max-width: 1040px; }
+}
