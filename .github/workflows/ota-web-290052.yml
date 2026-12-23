@@ -1,0 +1,87 @@
+name: Publish OTA web-290052 (native build 30)
+# Signs and publishes one web bundle for the native-30 OTA line and points
+# public/ota/stable-30.json at it. Nothing is signed until the full test suite and
+# the production build pass. The 29 line (public/ota/stable.json) is untouched.
+# Source: the web-production tip that carries the Tajawal font fix, plus this file.
+on:
+  push:
+    branches: [stage/ota-web-290052]
+    paths: [.github/workflows/ota-web-290052.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-ota-290052
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/stage/ota-web-290052'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "30"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      GYMAK_VERSION_CODE: "30"
+      GYMAK_VERSION_NAME: "1.30"
+      OTA_VERSION: web-290052
+      SOURCE: 27588e1bc81cad9148d14dd34becd09ae48a7254
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Source must be the font-fix merge commit plus only this workflow
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE" || { echo "HEAD $(git rev-parse HEAD) is not the pinned source $SOURCE" >&2; exit 1; }
+          test "$(git diff --name-only "$SOURCE"~1 "$SOURCE" | tr '\n' ' ')" = ".github/workflows/ota-web-290052.yml " || { echo "unexpected source diff" >&2; exit 1; }
+          echo "source ok: $(git rev-parse HEAD)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Full test suite
+        run: npm test
+      - name: Build the web bundle
+        run: npm run build
+      - name: Sign the native-30 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" "$OTA_VERSION" 30 sideload "https://github.com/figo231/GYMAK/releases/download/$OTA_VERSION/bundle.zip"
+          ls -la "$RUNNER_TEMP/rel"
+      - name: Publish the signed bundle as a release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create "$OTA_VERSION" -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290052 (native 30)" --notes "Tajawal replaces IBM Plex Sans Arabic: Plex misplaced the dot of connected ba/ta/tha/noon, so any ni/bi word read wrong. No native change; applies to APK 30 installs."
+      - name: Point stable-30 at the new bundle
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          test "$(git rev-parse HEAD)" = "$SOURCE" || { echo "web-production moved; not publishing" >&2; exit 1; }
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-30.json
+          git add public/ota/stable-30.json
+          git commit -m "Publish signed OTA $OTA_VERSION for native build 30"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+      - name: Verify live
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 40); do
+            M=$(curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json || true)
+            echo "$M" | grep -q "$OTA_VERSION" && break
+            sleep 15
+          done
+          echo "$M" | head -c 120
+          echo "$M" | grep -q "$OTA_VERSION"
