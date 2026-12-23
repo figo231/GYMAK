@@ -1404,7 +1404,7 @@ let ownerView = false;
         const w0 = Number(weight), s0 = Number(sets), r0 = Number(reps);
         if (!Number.isFinite(w0) || w0 < 0 || w0 > LIMITS.logWeight || !Number.isInteger(s0) || s0 < 1 || s0 > LIMITS.logSets || !Number.isInteger(r0) || r0 < 1 || r0 > LIMITS.logReps) throw Error("بيانات المجموعة مش صحيحة: الوزن من 0 لـ 2000، المجموعات من 1 لـ 100، التكرارات من 1 لـ 10000.");
       }
-      if(effort !== null && (!Number.isInteger(effort) || effort<0 || effort>5 || Number(sets)!==1))throw Error("تقييم المجهود لمجموعة واحدة، من0 لحد5.");
+      if(effort !== null && (!Number.isInteger(effort) || effort<0 || effort>5 || Number(sets)!==1))throw Error("تقييم المجهود لمجموعة واحدة، من 0 لحد 5.");
       const s = load();
       let sessionNext=null;
       if(sessionUpdate){
