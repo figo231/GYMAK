@@ -17,8 +17,8 @@ describe("what's new page", () => {
     // Guards against the page silently drifting: the release list is data, so a
     // new OTA publish must add its line here in the same change.
     const newest = changelog.releases[0];
-    expect(newest.version).toContain("web-290041");
-    expect(newest.date).toBe("2026-12-14");
+    expect(newest.version).toContain("web-290052");
+    expect(newest.date).toBe("2026-12-23");
   });
   it("every release has dated Arabic and English lines of the same length", () => {
     for (const r of changelog.releases) {
