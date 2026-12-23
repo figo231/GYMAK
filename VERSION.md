@@ -1,62 +1,30 @@
 # GYMAK — Version Information
 
-> Note: this file describes the original beta (v1.0.0-beta.1). The app has since
-> moved on (Android APK 29, OTA web releases); see `CHANGELOG.md` and
-> `RELEASE_NOTES.md` for the current state. `package.json` still says 0.1.0 and
-> is sent as `app_version` with push tokens, so it was left unchanged.
+**App version:** 1.30 (Android `versionCode` 30, release tag `apk-30`)
+**package.json version:** 1.30.0 — kept equal to the app version on purpose. It
+is sent as `app_version` with every push token and shown next to feedback in the
+owner panel, so it should read as the app version, not as a leftover 0.1.0.
+**Site:** built from `web-production`, deployed by Vercel to
+`gymak-eight.vercel.app`. The APK is served at `/download/GYMAK.apk`, and
+`/download/version.json` carries its tag, size, sha256, versionCode and name.
+**OTA (web bundle for installed apps):** one signed file per native line.
+`public/ota/stable.json` is the APK 29 line, `public/ota/stable-30.json` is the
+APK 30 line. Latest published at the time of writing: `web-290049` (native 30,
+2026-12-18). An OTA publish updates the bundled web app only; anything native
+still needs a new APK.
+**Database:** Supabase, migrations `0001` to `0089` in `supabase/migrations/`
+(68 files, some numbers have variants).
 
-**Version:** v1.0.0-beta.1
-**Release date:** July 28, 2026
-**Build type:** Public Beta (Android APK, sideload/limited distribution)
+## How a change reaches people
 
----
+1. Work on a branch, tests green (`npm test`, 1665 tests across 288 files).
+2. Merge into `web-production`. CI gates that branch and Vercel deploys it.
+3. Publish an OTA if the change is web-only and should reach installed apps
+   without reinstalling.
+4. A new APK only for native changes, built on GitHub Actions and published as
+   a `apk-N` release.
 
-## What's new in this release (Sprint 1 → Sprint 7)
+## Earlier beta
 
-This is the first beta build following a full engineering review and
-hardening pass across seven sprints:
-
-- **Live cross-device sync** — any screen open in the app now updates
-  immediately when data arrives from another device, not just after a
-  local change (Sprint 1).
-- **Cloud-backed profile pictures** — avatar/cover photos uploaded while
-  signed in now go to secure cloud storage instead of being embedded as
-  large text blobs in the database, cutting sync payload size significantly.
-  Offline or guest-mode users are unaffected (Sprint 2).
-- **Faster app screens on accounts with a lot of history** — repeated
-  reads of your data no longer re-parse it from scratch; benchmarked at
-  roughly 90%+ faster rendering on accounts with years of logged data
-  (Sprint 3).
-- **Production hardening pass** — dead code removed, environment/setup
-  documentation rewritten to match the app as it actually works, and a
-  full security/architecture audit performed (Sprint 4–6).
-- **Android security tightening** — automatic system backup of app data
-  disabled to protect signed-in session data (Sprint 6).
-- **Crash-reporting groundwork** — the app is now structured to plug in
-  real crash reporting in a future release without any further rework
-  (Sprint 6).
-
-## Known limitations (beta)
-
-- Automated tests exist now: about 211 test files run with `npm test`
-  (vitest), and CI runs them with the build on pull requests and on `main`.
-  Real-phone testing is still manual (see `TESTING_CHECKLIST.md`).
-- Crash reporting is not yet connected to a live service — unexpected
-  errors are only visible to the person experiencing them, not to us. Bug
-  reports from testers (see `BUG_REPORT_TEMPLATE.md`) are how we'll find
-  issues during this beta.
-- Very rare edge case: if you pick two different profile photos back-to-back
-  in quick succession while online, the very last one you picked always
-  wins on your screen and in your account — but in a rare timing scenario
-  the discarded photo may still briefly exist in cloud storage. This does
-  not affect what you or anyone else sees in the app.
-- Android release build does not yet use code shrinking (R8/ProGuard),
-  so the APK is somewhat larger than its final optimized size will be.
-
-## Future roadmap (post-beta)
-
-- Connect a real crash-reporting service.
-- Enable Android build optimization (smaller APK).
-- Expand feature set (see prior engineering reports for candidates:
-  body measurements, workout templates/calendar, push notification
-  reminders, barcode scanning for food logging).
+The first beta (`v1.0.0-beta.1`, 2026-07-28) is described in `CHANGELOG.md`. The
+app has moved well past it: Android APK 30, the OTA line above, and the site.

@@ -4,6 +4,42 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.30.0] - 2026-12-23
+
+### Changed
+- The English dictionary (`src/lib/i18n/en.js`, `enExtra.js`) is loaded with
+  `import()` on demand instead of sitting in the first bundle. `main.jsx` starts
+  the fetch with the boot and holds the first render until it settles, so an
+  English account never paints Arabic first.
+- `package.json` version is now `1.30.0`, equal to the app version it reports as
+  `app_version` with push tokens.
+- `VERSION.md` describes the current build, the two OTA lines and how a change
+  reaches people, instead of the 2026-07 beta.
+
+### Fixed
+- Twenty-one Arabic strings the AI coach could still show on an English account
+  (plan answers, the pain and sleep replies, the weight-change line, the
+  connector before a secondary muscle). A scan in
+  `tests/ai-coach-english.test.js` covers the answer engine from now on.
+
+### Added
+- `Content-Security-Policy-Report-Only` on every path, the proposal from
+  `ci-proposed/csp-proposed.txt`. Report-Only cannot block a request; nothing is
+  enforced yet.
+- `tests/i18n-lazy-dict.test.js` for the on-demand dictionary and its fallback.
+
+### Performance
+- The Food page is lazy-loaded like every other route, so it no longer ships in
+  the first bundle.
+
+### Removed
+- `served27/` (the compiled 2026-11-27 bundle kept in the repo) and
+  `scripts/use-verified27.mjs`, which only existed to copy it.
+- Eleven one-shot workflows that had already done their job and would publish an
+  outdated build if they ran again: `android-apk`, `apk25-private`,
+  `apk29-private`, `apk29-private-v3`, `apk29-push-candidate`,
+  `apk29-push-publish`, `apk29-redeploy`, and `ota-web-280001` to `ota-web-280005`.
+
 ## [v1.0.0-beta.1] — 2026-07-28
 
 ### Added
