@@ -35,7 +35,7 @@ export default function Achievements() {
         <div style={{ fontSize: 13, lineHeight: 1.9 }}>
           {challenge.complete
             ? <>{tx("خلصت تحدي الأسبوع 🎉 (")}{challenge.done}/{challenge.target} {tx("أيام)")}</>
-            : <>{tx("تمرنت")} {challenge.done} {tx("من")} {challenge.target} {tx("أيام الأسبوع ده — فاضل")} {challenge.left} {challenge.left === 1 ? tx("يوم") : tx("أيام")} {tx("في")} {challenge.daysLeft} {challenge.daysLeft === 1 ? tx("يوم") : tx("أيام")}</>}
+            : <>{tx("تمرنت")} {challenge.done} {tx("من")} {challenge.target} {tx("أيام الأسبوع ده — محتاج")} {challenge.left} {challenge.left === 1 ? tx("يوم كمان") : tx("أيام كمان")}{tx("، ومتبقي")} {challenge.daysLeft} {challenge.daysLeft === 1 ? tx("يوم في الأسبوع") : tx("أيام في الأسبوع")}</>}
         </div>
         <div className="hero-track" role="progressbar" aria-valuemin={0} aria-valuemax={challenge.target} aria-valuenow={challenge.done} style={{ marginTop: 8 }}>
           <div style={{ width: `${challenge.pct}%` }} />
