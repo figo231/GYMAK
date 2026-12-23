@@ -8,7 +8,7 @@ export function normalizeCheckIn(value, date = localISO()) {
   for (const [key, min, max] of [['sleep',0,24],['energy',1,5],['hunger',1,5],['adherence',0,100]]) {
     if (value[key] === '' || value[key] == null || !Number.isFinite(Number(value[key])) || Number(value[key]) < min || Number(value[key]) > max) throw Error('راجع القيم قبل الحفظ.');
     out[key] = Number(value[key]);
-    if (["energy","hunger"].includes(key) && !Number.isInteger(out[key])) throw Error("اختار درجة من1 لحد5.");
+    if (["energy","hunger"].includes(key) && !Number.isInteger(out[key])) throw Error("اختار درجة من 1 لحد 5.");
   }
   out.note = String(value.note || '').trim().slice(0,400);
   return out;

@@ -36,7 +36,7 @@ export default function Register() {
     e.preventDefault();
     if (inFlight.current || sent) return;
     setError(""); setDuplicate(false);
-    if(!validAge(identity.age)){setError(lang==='en'?'Enter your age in whole years (1–120).':'اكتب سنك بالسنين من1لـ120.');return;}if(!validSignupAge(identity.age)){setError(lang==='en'?`You must be at least ${MIN_SIGNUP_AGE} to create an account.`:`لازم يكون سنك ${MIN_SIGNUP_AGE} سنة على الأقل عشان تعمل حساب.`);return;}const invalid=validateIdentity(identity);if(invalid){setError(it[invalid]);return;}
+    if(!validAge(identity.age)){setError(lang==='en'?'Enter your age in whole years (1–120).':'اكتب سنك بالسنين من 1 لـ 120.');return;}if(!validSignupAge(identity.age)){setError(lang==='en'?`You must be at least ${MIN_SIGNUP_AGE} to create an account.`:`لازم يكون سنك ${MIN_SIGNUP_AGE} سنة على الأقل عشان تعمل حساب.`);return;}const invalid=validateIdentity(identity);if(invalid){setError(it[invalid]);return;}
     const mail = normalizeEmail(email);
     if (!agreed) { setError(tx("لازم توافق على شروط الاستخدام وسياسة الخصوصية عشان تكمل.")); return; }
     if (!mail || !password) { setError(tx("املا الإيميل والباسورد.")); return; }
