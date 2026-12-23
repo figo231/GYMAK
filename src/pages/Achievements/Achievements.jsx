@@ -26,7 +26,7 @@ export default function Achievements() {
       <div className="mx-head">
         <div>
           <div className="mx-title">{tx("الإنجازات 🏅")}</div>
-          <div className="mx-sub">{unlocked} {tx("من")} {achievements.length} {tx("وسام مفتوح — دوس على أي وسام مفتوح عشان تشاركه")}</div>
+          <div className="mx-sub">{unlocked} {tx("من")} {achievements.length} {unlocked > 0 ? tx("وسام مفتوح — دوس على أي وسام عشان تشاركه", "badges unlocked - tap one to share it") : tx("وسام — لسه مفيش وسام مفتوح. أول تمرين بيفتح أول وسام", "badges - none unlocked yet. Your first workout opens the first one")}</div>
         </div>
       </div>
 
