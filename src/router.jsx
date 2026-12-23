@@ -33,7 +33,6 @@ const ForgotPassword = lazy(() => import("./pages/Auth/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/Auth/ResetPassword"));
 const Account = lazy(() => import("./pages/Auth/Account"));
 const OwnerPanel = lazy(() => import("./pages/Owner/OwnerPanel"));
-import Food from "./pages/Food/Food";
 import TourPage from "./pages/TourPage";
 import Preview from "./pages/Preview/Preview";
 import PublicLibrary from "./pages/Public/PublicLibrary";
@@ -52,6 +51,7 @@ const MealPlan = lazy(() => import("./pages/Food/MealPlan"));
 const PrivateChat = lazy(() => import("./pages/PrivateChat/PrivateChat"));
 const Professionals = lazy(() => import("./pages/Professionals/Professionals"));
 const Supersets = lazy(() => import("./pages/Programs/Supersets"));
+const Food = lazy(() => import("./pages/Food/Food"));
 const FoodSwaps = lazy(() => import("./pages/Food/FoodSwaps"));
 const WeeklyCheckIn = lazy(() => import("./pages/FollowUp/WeeklyCheckIn"));
 const Coach = lazy(() => import("./pages/Coach/Coach"));
@@ -76,7 +76,7 @@ export const router = createBrowserRouter([
       { path: "/exercises/hidden", element: <HiddenExercises /> },
       { path: "/stats", element: <Stats /> },
       { path: "/profile", element: <Profile /> },
-      { path: "/food", element: <OtaRouteReady><Food /></OtaRouteReady> },
+      { path: "/food", element: <Food /> },
       { path: "/chat-profile", element: <ProtectedRoute><ChatProfile /></ProtectedRoute> },
       { path: "/chat-profile/:id", element: <ProtectedRoute><ChatProfile /></ProtectedRoute> },
       { path: "/friends", element: <ProtectedRoute><Friends /></ProtectedRoute> },

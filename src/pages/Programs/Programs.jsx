@@ -12,11 +12,9 @@ import SectionNav from "../../components/layout/SectionNav";
 import { programLink, programIdFromSearch, shareText } from "../../lib/shareLink";
 import ProgramDetailSheet from "./ProgramDetailSheet";
 import ProgramBuilder from "./ProgramBuilder";
-import { tx, txf } from "../../lib/i18n/tx";
+import { tx, txf, makeT } from "../../lib/i18n/tx";
 import { programDisplay } from "../../lib/i18n/programsEn";
 import { EQUIPMENT_CHOICES } from "../../lib/equipment";
-import { EN } from "../../lib/i18n/en";
-import { EN_EXTRA } from "../../lib/i18n/enExtra";
 import { getLang } from "../../lib/i18n/lang";
 
 const GOALS = [["all", tx("الكل")], ["bulk", tx("تضخيم")], ["cut", tx("تنشيف")], ["strength", tx("قوة")], ["fitness", tx("لياقة")], ["cardio", tx("كارديو")]];
@@ -47,8 +45,7 @@ function EquipmentStrip({ value, onChange }) {
   const { lang: uiLang } = useI18n();
   const lang = uiLang || (getLang() === "en" ? "en" : "ar");
   const labels = useMemo(() => {
-    const en = lang === "en";
-    const T = (s) => (en ? EN[s] || EN_EXTRA[s] || s : s);
+    const T = makeT(lang);
     return {
       head: T("أجهزة الجيم اللي عندك"),
       sub: T("البرامج بتتبني على اللي عندك. اختار اللي متاح في جيمك."),

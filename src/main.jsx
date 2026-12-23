@@ -4,6 +4,7 @@ import { installHomeWidget } from "./lib/native/homeWidget";
 import { router } from "./router";
 import { installA11yEnhance } from "./lib/a11yEnhance";
 import { installNativeValidationMessages } from "./lib/i18n/nativeValidation";
+import { loadDict } from "./lib/i18n/tx";
 import { installGlobalErrorBuffer } from "./lib/crashReporting";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -42,6 +43,11 @@ function renderApp(){ReactDOM.createRoot(document.getElementById("root")).render
     <App />
   </React.StrictMode>
 );}
-bootWithOta({render:renderApp,activate:async canCommit=>{const m=await import("./lib/update/otaUpdateStrategy");return m.activateOtaBeforeRender(canCommit);}});
+// The English dictionary is its own chunk (see lib/i18n/tx.js). Start it with
+// the boot rather than after it, and hold the first render until it settles, so
+// an English account never paints Arabic first and an Arabic account never
+// downloads it. The race is only a safety valve against a chunk fetch that hangs.
+const dictReady = Promise.race([loadDict(), new Promise((r) => setTimeout(r, 2000))]);
+bootWithOta({render:()=>{dictReady.then(renderApp);},activate:async canCommit=>{const m=await import("./lib/update/otaUpdateStrategy");return m.activateOtaBeforeRender(canCommit);}});
 
 import("./lib/content/remoteContent").then((m) => m.refreshRemoteContent()).catch(() => {});
