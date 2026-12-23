@@ -133,7 +133,8 @@
       "stage/apk29-private-v3": false,
       "stage/apk29-private-v3-r2": false,
       "stage/apk25-private": false,
-      "audit/fixes-dec23": false
+      "audit/fixes-dec23": false,
+      "stage/ota-290053": false
     }
   }
 }

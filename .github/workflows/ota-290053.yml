@@ -1,0 +1,75 @@
+name: Publish OTA web-290053 (native 30)
+# One-shot publisher for the web bundle of the 23 Dec audit fixes.
+# Gate order: install -> tests -> build -> sign -> release -> point stable-30 -> verify live.
+# Uses the existing OTA signing key from the repo secret; no key is created or rotated.
+# Nothing here touches the APK, the database or the 29 OTA line.
+on:
+  push:
+    branches: [stage/ota-290053]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-ota-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/stage/ota-290053'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "30"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Tests (gate before signing)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Sign the native-30 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290053 30 sideload https://github.com/figo231/GYMAK/releases/download/web-290053/bundle.zip
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290053 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290053 (native 30)"
+      - name: Point stable-30 at the new bundle
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          git merge --ff-only "$GITHUB_SHA" || true
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-30.json
+          git add public/ota/stable-30.json
+          git commit -m "Publish signed OTA web-290053 for native build 30"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+      - name: Verify live
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 20); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json -o s30.json || true
+            cmp -s s30.json "$RUNNER_TEMP/rel/stable.json" && break
+            sleep 15
+          done
+          cmp s30.json "$RUNNER_TEMP/rel/stable.json"
+          jq -r .payload s30.json | base64 -d | jq -e '.version=="web-290053" and .nativeBuild==30 and .channel=="sideload"'
+          for p in / /welcome /library /updates; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "https://gymak-eight.vercel.app$p")" = "200"
+          done
