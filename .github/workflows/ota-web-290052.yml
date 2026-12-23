@@ -37,9 +37,9 @@ jobs:
       - name: Source must be the font-fix merge commit plus only this workflow
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE" || { echo "HEAD $(git rev-parse HEAD) is not the pinned source $SOURCE" >&2; exit 1; }
-          test "$(git diff --name-only "$SOURCE"~1 "$SOURCE" | tr '\n' ' ')" = ".github/workflows/ota-web-290052.yml " || { echo "unexpected source diff" >&2; exit 1; }
-          echo "source ok: $(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$SOURCE" HEAD || { echo "$SOURCE is not an ancestor of HEAD" >&2; exit 1; }
+          test "$(git diff --name-only "$SOURCE" HEAD | tr '\n' ' ')" = ".github/workflows/ota-web-290052.yml " || { echo "unexpected source diff" >&2; exit 1; }
+          echo "source ok: $SOURCE plus this workflow"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
