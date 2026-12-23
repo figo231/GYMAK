@@ -9,8 +9,8 @@ owner panel, so it should read as the app version, not as a leftover 0.1.0.
 `/download/version.json` carries its tag, size, sha256, versionCode and name.
 **OTA (web bundle for installed apps):** one signed file per native line.
 `public/ota/stable.json` is the APK 29 line, `public/ota/stable-30.json` is the
-APK 30 line. Latest published at the time of writing: `web-290049` (native 30,
-2026-12-18). An OTA publish updates the bundled web app only; anything native
+APK 30 line. Latest published: `web-290050` (native 30, 2026-12-23, valid to
+2027-01-22). An OTA publish updates the bundled web app only; anything native
 still needs a new APK.
 **Database:** Supabase, migrations `0001` to `0089` in `supabase/migrations/`
 (68 files, some numbers have variants).

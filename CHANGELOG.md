@@ -32,6 +32,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Food page is lazy-loaded like every other route, so it no longer ships in
   the first bundle.
 
+### Published
+- OTA `web-290050` for the native 30 line, carrying the fixes above, signed and
+  live in `public/ota/stable-30.json` (valid to 2027-01-22).
+
 ### Removed
 - `served27/` (the compiled 2026-11-27 bundle kept in the repo) and
   `scripts/use-verified27.mjs`, which only existed to copy it.
