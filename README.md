@@ -37,13 +37,20 @@ same local data; it never replaces it.
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Run every SQL file in `supabase/migrations/` in numeric order (`0001` up to
-   the highest number there, currently `0067`; some numbers are skipped on
+   the highest number there, currently `0089`; some numbers are skipped on
    purpose) via the SQL editor or the Supabase CLI. They create the data
    tables with Row Level Security (every user can only read/write their own
    rows), the `avatars` Storage bucket and its policies, and the server
    functions. Files in `supabase/pending-approval/` and `supabase/proposed/`
-   are NOT part of this sequence: apply them only after review, on a test
-   project first.
+   are NOT part of this sequence, and running the sequence does not apply
+   them. Several of those files (for example `0064` and `0066`) were applied
+   by hand to the live project after a tested backup, so the notes inside
+   those folders describe the state when they were written, not the current
+   production state; the production database cannot be rebuilt from this
+   repository alone. Treat the folders as history, check the live project
+   before relying on either state, and apply anything from them only with the
+   project owner's explicit approval, a fresh tested backup, and a dry run on
+   a test project first.
 3. Copy `.env.example` to `.env` and fill in your project's URL and anon key
    (Project Settings → API in the Supabase dashboard).
 
