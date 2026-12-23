@@ -26,12 +26,12 @@ describe('android versionCode',()=>{
  });
  it('every workflow that runs gradle sets GYMAK_VERSION_CODE',()=>{
   const dir='.github/workflows';
-  const files=readdirSync(dir);
-  const builds=files.filter(f=>/GYMAK_VERSION_CODE/.test(readFileSync(`${dir}/${f}`,'utf8')));
-  expect(builds.length).toBeGreaterThan(0);
+  const files=readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile()&&/\.ya?ml$/.test(e.name)).map(e=>e.name);
+  const read=(f)=>readFileSync(`${dir}/${f}`,'utf8');
+  expect(files.filter(f=>/GYMAK_VERSION_CODE/.test(read(f))).length).toBeGreaterThan(0);
   // and nothing that runs gradle without it: gradle itself fails the build when it is missing
   for(const f of files){
-   const src=readFileSync(`${dir}/${f}`,'utf8');
+   const src=read(f);
    if(/gradlew|assembleRelease|bundleRelease/.test(src))expect(src,f).toContain('GYMAK_VERSION_CODE');
   }
  });
