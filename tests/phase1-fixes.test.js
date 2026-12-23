@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {currentPrivateAge} from '../src/lib/privateAge';
 
 const sw=readFileSync('public/firebase-messaging-sw.js','utf8');
@@ -25,8 +25,14 @@ describe('android versionCode',()=>{
   expect(gradle).not.toMatch(/GYMAK_VERSION_CODE"\)\s*\?:\s*"1"/);
  });
  it('every workflow that runs gradle sets GYMAK_VERSION_CODE',()=>{
-  for(const f of ['android-apk','android-play','apk25-private','apk29-private-v3','apk29-private','apk29-push-candidate','apk29-push-publish']){
-   expect(readFileSync(`.github/workflows/${f}.yml`,'utf8')).toContain('GYMAK_VERSION_CODE');
+  const dir='.github/workflows';
+  const files=readdirSync(dir);
+  const builds=files.filter(f=>/GYMAK_VERSION_CODE/.test(readFileSync(`${dir}/${f}`,'utf8')));
+  expect(builds.length).toBeGreaterThan(0);
+  // and nothing that runs gradle without it: gradle itself fails the build when it is missing
+  for(const f of files){
+   const src=readFileSync(`${dir}/${f}`,'utf8');
+   if(/gradlew|assembleRelease|bundleRelease/.test(src))expect(src,f).toContain('GYMAK_VERSION_CODE');
   }
  });
 });

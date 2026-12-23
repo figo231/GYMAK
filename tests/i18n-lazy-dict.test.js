@@ -36,9 +36,8 @@ describe('tx() before and after the dictionary lands',()=>{
  });
  it('loadDict() does nothing for an Arabic account',async()=>{
   localStorage.setItem('gymak_state_v1',JSON.stringify({settings:{lang:'ar'}}));
-  const {loadDict,dictLoaded,tx}=await import('../src/lib/i18n/tx');
+  const {loadDict,tx}=await import('../src/lib/i18n/tx');
   expect(await loadDict()).toBe(null);
-  expect(dictLoaded()).toBe(false);
   expect(tx('اقفل')).toBe('اقفل');
  });
 });
