@@ -1,6 +1,6 @@
 import {REVIEW_BACKEND_GATED,reviewBackendMessage} from "../../lib/reviewBuild";
 import {useI18n} from "../../hooks/useI18n";
-import {identityText} from "../../lib/accountIdentity";
+import {identityText,validateIdentity} from "../../lib/accountIdentity";
 import { useRef, useState } from "react";
 import { GRADIENTS } from "./badgeData";
 import { tx, txf } from "../../lib/i18n/tx";
@@ -17,7 +17,28 @@ export default function EditProfileSheet({ profile, onClose, onSave, onPickAvata
   const avatarInput = useRef(null);
   const coverInput = useRef(null);
 
-  async function handleSave() {setBusy(true);setError('');try{await onSave({ name, username, bio, gender });}catch(e){if(e.message==='review_backend_disabled'){setError(reviewBackendMessage(lang));return;}setError(it[Object.keys(it).find(k=>(e.message||'').includes(k))]||it.error);}finally{setBusy(false);}}
+  // Match the failure to a message by its own key. The old lookup took the first
+  // translation key that appeared anywhere inside the error text, so "invalid_username"
+  // matched "name" and the user was shown the single word "الاسم" instead of what to fix.
+  const ERROR_KEYS = ["review_backend_disabled", "invalid_username", "invalid_gender", "invalid_name", "username_taken", "signup_conflict", "identity_paused", "session_changed", "offline"];
+  function saveMessage(e) {
+    const msg = String(e?.message || "");
+    if (msg === "review_backend_disabled") return reviewBackendMessage(lang);
+    const key = ERROR_KEYS.find((k) => msg === k || msg.includes(k));
+    if (!key) return it.error;
+    if (key === "session_changed" || key === "offline" || key === "review_backend_disabled") return it.error;
+    return it[key] || it.error;
+  }
+  async function handleSave() {
+    // Check before calling out, so the user always gets the reason on the field itself
+    // instead of a save that silently does nothing.
+    const invalid = validateIdentity({ name, username, gender });
+    if (invalid) { setError(it[invalid] || it.error); return; }
+    setBusy(true); setError("");
+    try { await onSave({ name, username, bio, gender }); }
+    catch (e) { setError(saveMessage(e)); }
+    finally { setBusy(false); }
+  }
 
   return (
     <div className="modal-backdrop open" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
