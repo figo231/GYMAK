@@ -301,7 +301,7 @@ export default function Profile({ panel = null }) {
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z" /><circle cx="12" cy="13" r="4" /></svg>
             </button>
           </div>
-          <p className="p-name" style={{ cursor: "pointer" }} {...press(() => setShowEdit(true))}>{profile.name || tx("بطل الجيم")} {myIdentity?.verified && <VerifiedBadge developer={myIdentity.is_developer}/>}</p>
+          <h1 className="p-name" style={{ cursor: "pointer" }} {...press(() => setShowEdit(true))}>{profile.name || tx("بطل الجيم")} {myIdentity?.verified && <VerifiedBadge developer={myIdentity.is_developer}/>}</h1>
           {profile.username && <p className="p-username"><bdi dir="ltr">@{profile.username}</bdi></p>}
           {profile.bio && <p className="p-bio">{profile.bio}</p>}
           <Link className="pc-small" to="/chat-profile">{tx("صورتي وخصوصيتي في المحادثات")}</Link>
