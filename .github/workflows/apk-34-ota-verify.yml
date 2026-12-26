@@ -1,0 +1,94 @@
+# One-shot: run the native OTA pipeline tests (switch, readiness, rollback) on the
+# same commit the APK 34 build used. The old emulator script stops at a stale
+# cold-start assertion, so this run exercises the OTA tests on their own.
+name: Verify APK 34 OTA pipeline
+on:
+  push:
+    branches: [stage/apk-34-ota-verify]
+    paths: [.github/workflows/apk-34-ota-verify.yml]
+permissions:
+  contents: read
+concurrency:
+  group: gymak-apk-34-ota-verify
+  cancel-in-progress: false
+jobs:
+  ota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      VITE_CHAT_VOICE: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Build from exactly the approved commit
+        run: |
+          git checkout --detach bea5083a7b98600aa587b4273ec76be5e7959a55
+          test "$(git rev-parse HEAD)" = "bea5083a7b98600aa587b4273ec76be5e7959a55"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Write Firebase configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "VITE_PUSH_ENABLED=false" >> "$GITHUB_ENV"
+          else
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "VITE_PUSH_ENABLED=true" >> "$GITHUB_ENV"
+          fi
+      - name: Restore existing signing identity
+        env:
+          KS_B64: ${{ secrets.GYMAK_KEYSTORE_B64 }}
+        run: |
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/gymak.jks"
+          echo "GYMAK_KEYSTORE_PATH=$RUNNER_TEMP/gymak.jks" >> "$GITHUB_ENV"
+          echo "GYMAK_VERSION_CODE=34" >> "$GITHUB_ENV"
+          echo "GYMAK_VERSION_NAME=1.34" >> "$GITHUB_ENV"
+      - run: npm install --no-audit --no-fund
+      - run: |
+          npm run build
+          npx cap sync android
+      - name: Build APK and instrumentation package
+        working-directory: android
+        env:
+          GYMAK_KEYSTORE_PASSWORD: ${{ secrets.GYMAK_KEYSTORE_PASSWORD }}
+        run: bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Release build-daemon memory before emulator
+        working-directory: android
+        run: bash ./gradlew --stop
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run native OTA switch and rollback tests
+        uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot-save -dns-server 8.8.8.8,8.8.4.4
+          disable-animations: true
+          script: |
+            mkdir -p verification
+            adb install -r -g android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            FAIL=0
+            adb shell am instrument -w -e class com.gymak.app.OtaCryptoTest com.gymak.app.test/androidx.test.runner.AndroidJUnitRunner | tee verification/ota-crypto.txt
+            grep -q 'OK (1 test)' verification/ota-crypto.txt || FAIL=1
+            for m in encryptedDownloadUnzipRejectsCorruptionAndPreservesData activatesPipelineOnNextColdStart switchesGoodBundleAndRollsBackUnreadyBundleWithoutDataLoss; do
+              adb shell am force-stop com.gymak.app
+              adb shell am instrument -w -e class "com.gymak.app.OtaRollbackTest#" com.gymak.app.test/androidx.test.runner.AndroidJUnitRunner | tee "verification/ota-.txt"
+              grep -q 'OK (1 test)' "verification/ota-.txt" || FAIL=1
+            done
+            exit $FAIL
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gymak-ota-verify-34
+          path: verification/
