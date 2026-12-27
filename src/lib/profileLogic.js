@@ -20,10 +20,14 @@ export function bmiCategory(bmi) {
   return tx("سمنة");
 }
 
-const MONTHS = [tx("يناير"), tx("فبراير"), tx("مارس"), tx("أبريل"), tx("مايو"), tx("يونيو"), tx("يوليو"), tx("أغسطس"), tx("سبتمبر"), tx("أكتوبر"), tx("نوفمبر"), tx("ديسمبر")];
+const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+// Resolved per call: the month names used to be translated once at import, which
+// froze them in Arabic, so an English profile read "Member since 14 ديسمبر 2026".
 export function arDateFull(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
-  return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : iso || "";
+  if (!m) return iso || "";
+  if (isEn()) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `${+m[3]} ${tx(MONTHS[+m[2] - 1])} ${m[1]}`;
 }
 
 // Warning (never a block) shown after someone saves a goal weight that lands under the WHO "underweight"

@@ -2,6 +2,7 @@
 // labels, clean Arabic names, timed-exercise units, search aliases and filters.
 // Applied on read (Store.getExercises), so stored data is never rewritten.
 import { getExerciseEnglish } from "./exerciseImages";
+import { tx, txf } from "./i18n/tx";
 import { isEn } from "./i18n/lang";
 import { EXERCISES_EN } from "./i18n/exercisesEn";
 import { muscleEn, equipmentEn, difficultyEn } from "./i18n/maps";
@@ -159,17 +160,19 @@ export function validMediaUrl(u) {
 }
 
 // ----- last done -----
+// Relative "last done" label. Every branch goes through tx()/txf(): these strings
+// sit on every exercise card, and they used to come back in Arabic in English mode.
 export function daysAgoLabel(dateISO, todayISO) {
   if (!dateISO || !todayISO) return "";
   const d = Math.round((new Date(todayISO + "T00:00:00") - new Date(dateISO + "T00:00:00")) / 86400000);
   if (!Number.isFinite(d) || d < 0) return "";
-  if (d === 0) return "النهارده";
-  if (d === 1) return "امبارح";
-  if (d === 2) return "من يومين";
-  if (d <= 10) return `من ${d} أيام`;
-  if (d < 30) { const w = Math.round(d / 7); return w === 2 ? "من أسبوعين" : `من ${w} أسابيع`; }
-  if (d < 365) { const m = Math.round(d / 30); return m === 1 ? "من شهر" : m === 2 ? "من شهرين" : `من ${m} شهور`; }
-  return "من أكتر من سنة";
+  if (d === 0) return tx("النهارده");
+  if (d === 1) return tx("امبارح");
+  if (d === 2) return tx("من يومين");
+  if (d <= 10) return txf("من {0} أيام", [d]);
+  if (d < 30) { const w = Math.round(d / 7); return w === 2 ? tx("من أسبوعين") : txf("من {0} أسابيع", [w]); }
+  if (d < 365) { const m = Math.round(d / 30); return m === 1 ? tx("من شهر") : m === 2 ? tx("من شهرين") : txf("من {0} شهور", [m]); }
+  return tx("من أكتر من سنة");
 }
 
 // "3×12 تكرار" / "3×30 ثانية" as plain text (for sentences); use a dir="ltr" span in JSX.
