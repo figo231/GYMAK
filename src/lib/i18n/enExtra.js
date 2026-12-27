@@ -1,5 +1,12 @@
 // Extra English strings found by the overnight audit. Merged by tx().
 export const EN_EXTRA = {
+  "بيكتب…": "typing…",
+  "المؤرشفة": "Archived",
+  "{0} محادثة": "{0} chats",
+  "أرشفة المحادثة": "Archive chat",
+  "إلغاء الأرشفة": "Unarchive",
+  "اتأرشفت. هتلاقيها تحت في المؤرشفة.": "Archived. You will find it under Archived.",
+  "رجعت لمحادثاتك.": "Back in your chats.",
   "قعدة أغلب اليوم": "Mostly seated",
   "حركة خفيفة": "Light activity",
   "نشاط متوسط": "Moderate activity",

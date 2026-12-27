@@ -9,3 +9,11 @@
 .inbox-actions-backdrop{position:fixed}
 /* A long press on a row must not start a text selection instead. */
 .inbox-list .pc-thread{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* Archived chats: a local view under the main list, with the unread count kept. */
+.inbox-archive{margin-top:14px}
+.inbox-archive-head{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--border-soft);border-radius:16px;background:var(--bg-deep-2);color:var(--text-secondary);font:inherit;font-size:13px;text-align:start}
+.inbox-archive-head svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.inbox-archive-head span{flex:1 1 auto;font-weight:700;color:var(--text-primary)}
+.inbox-archive-head small{font-size:11px}
+.inbox-archive .inbox-list{margin-top:8px}
