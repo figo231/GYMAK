@@ -1,5 +1,14 @@
-// Dev-only harness: renders the real Splash and the real Dashboard (no login wall)
-// with sample local data, so the design can be screenshotted. Not part of the app build.
+// Dev-only harness: renders real app screens (no login wall) with sample local
+// data, so the design can be screenshotted before/after a change.
+// Not part of the app build.
+//
+// URL params:
+//   screen=home|programs|splash|exercises|food|stats|profile|history|
+//          achievements|measurements|strength|mealplan|rest|science|whatsnew
+//   data=full|empty      (full seeds a profile + weight history)
+//   theme=dark|light
+//   lang=en
+//   fig=legs|chest|...   (hero muscle, home only)
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
@@ -8,6 +17,8 @@ import "../../src/styles/pro.css";
 import "../../src/styles/athletic.css";
 import "../../src/styles/reorganization.css";
 import "../../src/styles/identity.css";
+import "../../src/styles/legibility.css";
+import "../../src/styles/polish.css";
 import { ThemeProvider } from "../../src/hooks/useTheme";
 import { I18nProvider } from "../../src/hooks/useI18n";
 import { ToastProvider } from "../../src/hooks/useToast";
@@ -17,6 +28,18 @@ import Dashboard from "../../src/pages/Dashboard/Dashboard";
 import SplashScreen from "../../src/components/SplashScreen";
 import { setAthleteDefaults } from "../../src/components/brand/Athlete";
 import Programs from "../../src/pages/Programs/Programs";
+import Exercises from "../../src/pages/Exercises/Exercises";
+import Food from "../../src/pages/Food/Food";
+import Stats from "../../src/pages/Stats/Stats";
+import Profile from "../../src/pages/Profile/Profile";
+import History from "../../src/pages/History/History";
+import Achievements from "../../src/pages/Achievements/Achievements";
+import Measurements from "../../src/pages/Measurements/Measurements";
+import Strength from "../../src/pages/Stats/Strength";
+import MealPlan from "../../src/pages/Food/MealPlan";
+import RestDay from "../../src/pages/Rest/RestDay";
+import ScienceLibrary from "../../src/pages/Science/ScienceLibrary";
+import WhatsNew from "../../src/pages/WhatsNew/WhatsNew";
 import BottomNav from "../../src/components/layout/BottomNav";
 
 const q = new URLSearchParams(location.search);
@@ -30,6 +53,24 @@ if (q.get("theme")) localStorage.setItem("gymak_theme_pref", q.get("theme"));
 setAthleteDefaults({ ...(q.get("pose") ? { pose: q.get("pose") } : {}), ...(q.get("view") ? { view: q.get("view") } : {}), ...(q.get("focus") ? { focus: q.get("focus") } : {}) });
 const screen = q.get("screen") || "home";
 const data = q.get("data") || "full";
+
+const SCREENS = {
+  home: ["/", Dashboard],
+  programs: ["/programs", Programs],
+  exercises: ["/exercises", Exercises],
+  food: ["/food", Food],
+  stats: ["/stats", Stats],
+  profile: ["/profile", Profile],
+  history: ["/history", History],
+  achievements: ["/achievements", Achievements],
+  measurements: ["/measurements", Measurements],
+  strength: ["/strength", Strength],
+  mealplan: ["/meal-plan", MealPlan],
+  rest: ["/rest", RestDay],
+  science: ["/science", ScienceLibrary],
+  whatsnew: ["/whats-new", WhatsNew],
+};
+
 try {
   if (data === "full") {
     Store.setProfileName("كريم");
@@ -40,11 +81,13 @@ try {
   }
 } catch (e) { console.warn(e); }
 
+const [route, Page] = SCREENS[screen] || SCREENS.home;
+
 function Frame() {
   return (
     <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
-      <MemoryRouter initialEntries={[screen === "programs" ? "/programs" : "/"]}>
-        <div className="app">{screen === "programs" ? <Programs /> : <Dashboard />}</div>
+      <MemoryRouter initialEntries={[route]}>
+        <div className="app"><Page /></div>
         <BottomNav />
       </MemoryRouter>
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
