@@ -36,12 +36,17 @@ export function weightTone(diff, startWeight, goal) {
   return Math.sign(diff) === Math.sign(gap) ? "good" : "bad";
 }
 
-export const PERIODS = [
-  { days: 7, label: tx("أسبوع"), long: tx("آخر 7 أيام") },
-  { days: 30, label: tx("شهر"), long: tx("آخر 30 يوم") },
-  { days: 90, label: tx("3 شهور"), long: tx("آخر 3 شهور") },
-  { days: 365, label: tx("سنة"), long: tx("آخر سنة") },
-];
+// Built per call, not at import: tx() reads the language from storage, so a
+// module-level array freezes the labels in whatever language was active when the
+// bundle loaded. English accounts were seeing Arabic period tabs because of it.
+export function periods() {
+  return [
+    { days: 7, label: tx("أسبوع"), long: tx("آخر 7 أيام") },
+    { days: 30, label: tx("شهر"), long: tx("آخر 30 يوم") },
+    { days: 90, label: tx("3 شهور"), long: tx("آخر 3 شهور") },
+    { days: 365, label: tx("سنة"), long: tx("آخر سنة") },
+  ];
+}
 
 // Time-proportional x positions (0..1). Equal spacing when all dates match.
 export function timeFractions(dates) {

@@ -22,7 +22,7 @@ import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import { useAuth } from "../../hooks/useAuth";
-import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, CHAT_ROLE_LABELS, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, touchChatPresence, fetchPeerPresence, starChatMessage, fetchStarredMessages, hideChatMessage, deleteChatForAll, deleteChatThread, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
+import { CHAT_HEALTH_NOTE, CHAT_MAX_LENGTH, CHAT_PRIVACY, chatRoleLabels, chatRoleLabel, answerChatRequest, acceptChatTerms, chatBootstrap, chatError, fetchChatContacts, fetchChatInbox, fetchChatMessages, fetchChatThread, markChatRead, mergeChatMessages, newChatNonce, safeChatUrl, sendChatMessage, editChatMessage, refreshChatMessages, splitChatLinks, startChat, subscribeChat, validateChatMessage, setChatMute, fetchChatMuteList, touchChatPresence, fetchPeerPresence, starChatMessage, fetchStarredMessages, hideChatMessage, deleteChatForAll, deleteChatThread, searchMyMessages, fetchChatHiddenIds, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions } from "../../lib/privateChat";
 import { TERMS_URL, blockChatUser, fetchMyChatBlocks, reportContent, unblockChatUser } from "../../lib/moderation";
 import ChatSearchPins, { chatToolsRpc } from "./ChatSearchPins";
 import TrainingHistory from "./TrainingHistory";
@@ -247,7 +247,7 @@ function Inbox({ role }) {
       {proReqs.map((r) => <div className="pc-thread inbox-pro-req" key={r.id}>
         <span className="pc-thread-main">
           <span className="inbox-title"><strong>{r.peer_label || tx("عضو")}</strong></span>
-          <span className="inbox-preview">{tx("عايز يتواصل معاك")}{CHAT_ROLE_LABELS[r.kind] ? " · " + CHAT_ROLE_LABELS[r.kind] : ""}</span>
+          <span className="inbox-preview">{tx("عايز يتواصل معاك")}{chatRoleLabels()[r.kind] ? " · " + chatRoleLabels()[r.kind] : ""}</span>
           <span className="inbox-request-actions">
             <button type="button" className="btn btn-primary" disabled={!!proBusy} onClick={() => answerProRequest(r, "accept")}>{proBusy === r.id + "accept" ? tx("بيتحفظ...") : tx("قبول")}</button>
             <button type="button" className="pc-small" disabled={!!proBusy} onClick={() => answerProRequest(r, "decline")}>{tx("رفض")}</button>
@@ -283,7 +283,7 @@ function Inbox({ role }) {
     <details className="inbox-start-fold"><summary>{isEn()?"Other available contacts":"جهات التواصل المتاحة"}</summary>
     <p className="pc-hint">{tx("الأشخاص اللي قبلوا طلب تواصلك، ومدربيك اللي وافقت على متابعتهم. الصفة مش توثيق مهني.")}</p>
     <div className="pc-list">{contacts.filter(c=>!c.is_developer).map((c) => <button type="button" className="pc-contact glass" key={`${c.user_id}-${c.kind}`} disabled={!!starting} onClick={() => open(c)}>
-      <span><strong>{c.label} {c.verified&&<VerifiedBadge/>}</strong><small>{CHAT_ROLE_LABELS[c.kind]}</small></span><span>{starting === c.user_id ? tx("بيفتح...") : tx("افتح المحادثة ←")}</span>
+      <span><strong>{c.label} {c.verified&&<VerifiedBadge/>}</strong><small>{chatRoleLabels()[c.kind]}</small></span><span>{starting === c.user_id ? tx("بيفتح...") : tx("افتح المحادثة ←")}</span>
     </button>)}</div>
     {contactsMore && <button type="button" className="pc-small" disabled={busy || contactsBusy} onClick={moreContacts}>{tx("جهات محادثة أكتر")}</button>}
     {busy && !rows.length && !contacts.length && <Skeleton rows={4} label={tx("بنحمّل المحادثات")}/>}

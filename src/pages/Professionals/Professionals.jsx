@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DetailTopBar } from '../../components/layout/DetailShell';
 import { useAuth } from '../../hooks/useAuth';
-import { CHAT_ROLE_LABELS, startChat } from '../../lib/privateChat';
+import { chatRoleLabels, startChat } from '../../lib/privateChat';
 import { answerProfessionalRequest, listProfessionalRequests, listProfessionals, professionalError, requestProfessional, REQUEST_LABELS } from '../../lib/professionals';
 import '../PrivateChat/privateChat.css';
 import '../Profile/chatProfile.css';
@@ -31,7 +31,7 @@ function Requests({ userId }) {
     {busy && <p role="status">{tx("بنحدّث الطلبات...")}</p>}
     {!busy && !err && !rows.length && <p className="pc-empty glass">{tx("لسه مفيش طلبات تواصل.")}</p>}
     <div className="pc-list">{rows.map(r => <article className="pro-card glass" key={r.id}>
-      <small>{r.incoming ? tx('طلب وارد من') : tx('طلبك إلى')}</small><h3>{r.peer_label}</h3><p className="pc-hint">{CHAT_ROLE_LABELS[r.kind]} · {REQUEST_LABELS[r.status]}{!r.available ? tx(' · الصفة أو خدمة الرسائل غير متاحة حاليا') : ''}</p>
+      <small>{r.incoming ? tx('طلب وارد من') : tx('طلبك إلى')}</small><h3>{r.peer_label}</h3><p className="pc-hint">{chatRoleLabels()[r.kind]} · {REQUEST_LABELS[r.status]}{!r.available ? tx(' · الصفة أو خدمة الرسائل غير متاحة حاليا') : ''}</p>
       {r.incoming && r.status === 'pending' && <p className="pc-hint">{tx("قبولك بيسمح للطرف ده يراسلك داخل التطبيق بس. راجع")} <Link to="/messages">{tx("تنبيه خصوصية الرسائل")}</Link> {tx("الأول.")}</p>}
       <div className="pro-actions">
         {r.incoming && r.status === 'pending' && <><button className="btn btn-primary" disabled={busy || !r.available} onClick={() => answer(r, 'accept')}>{tx("قبول التواصل")}</button><button className="pc-small" disabled={busy} onClick={() => answer(r, 'decline')}>{tx("رفض الطلب")}</button></>}
@@ -64,7 +64,7 @@ function Directory({ userId }) {
     {busy && <p role="status">{tx("بنحمّل الاقتراحات...")}</p>}
     {!busy && !err && !rows.length && <div className="pc-empty glass"><h2>{tx("الاقتراحات هتظهر هنا")}</h2><p>{tx("لسه مفيش مدربين أو دكاترة موثّقين. الحسابات الموثّقة بتظهر تلقائيًا.")}</p></div>}
     <div className="pc-list">{rows.map(r => <article className="pro-card glass" key={r.user_id}>
-      <div className="pro-card-head">{userId?<Link to={`/chat-profile/${r.user_id}`} aria-label={tx("الملف الشخصي")}><ChatAvatar className="pc-avatar" userId={r.user_id} label={r.name}/></Link>:<span className="pc-avatar" aria-hidden="true">{r.name.slice(0,1)}</span>}<div><small>{CHAT_ROLE_LABELS[r.kind]}</small><h2>{r.name} {r.verified&&<VerifiedBadge/>}</h2></div></div><p className="pro-bio">{cleanBio(r.bio) || tx('مفيش وصف مضاف لسه.')}</p>
+      <div className="pro-card-head">{userId?<Link to={`/chat-profile/${r.user_id}`} aria-label={tx("الملف الشخصي")}><ChatAvatar className="pc-avatar" userId={r.user_id} label={r.name}/></Link>:<span className="pc-avatar" aria-hidden="true">{r.name.slice(0,1)}</span>}<div><small>{chatRoleLabels()[r.kind]}</small><h2>{r.name} {r.verified&&<VerifiedBadge/>}</h2></div></div><p className="pro-bio">{cleanBio(r.bio) || tx('مفيش وصف مضاف لسه.')}</p>
       {r.request_status && <p className="pc-hint">{tx("طلب التواصل:")} {REQUEST_LABELS[r.request_status]}</p>}
       {!userId ? <Link className="pc-small" to="/auth/login">{tx("سجل الدخول لطلب التواصل")}</Link> : userId === r.user_id ? <p className="pc-hint">{tx("دي بطاقتك الظاهرة للمستخدمين.")}</p> : !r.ready ? <p className="pc-hint">{tx("التواصل لسه مش مفعّل للحساب ده.")}</p> : !r.request_status ? <button className="btn btn-primary" disabled={sending || busy} onClick={() => { setConfirm(r); setDone(''); }}>{tx("طلب تواصل")}</button> : <a className="pc-small" href="#contact-requests">{tx("شوف حالة طلبك ↓")}</a>}
       {confirm?.user_id === r.user_id && <div className="pro-confirm"><h3>{tx("تأكيد الطلب إلى")} {r.name}</h3><p>{tx("هيشوف اسمك الظاهر بس. لا إيميلك ولا بيانات تمرينك. مفيش رسالة أو التزام مدفوع في الطلب. المحادثة تبدأ بعد القبول، ومشاركة بيانات التمرين ليها موافقة منفصلة.")}</p><p>{tx("لازم تكون وافقت على")} <Link to="/messages">{tx("تنبيه خصوصية الرسائل")}</Link> {tx("الأول.")}</p><button className="btn btn-primary" disabled={sending} onClick={send}>{sending ? tx('بيتبعت...') : tx('تأكيد إرسال الطلب')}</button><button className="pc-small" disabled={sending} onClick={() => setConfirm(null)}>{tx("رجوع")}</button></div>}

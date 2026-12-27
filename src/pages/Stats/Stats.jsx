@@ -5,7 +5,7 @@ import Store from "../../lib/store/gymakStore";
 import { fmt } from "../../lib/format";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { localISO, shiftISO } from "../../lib/dateKey";
-import { PERIODS, arDate, capPct, fmtLoggedWeight, signed, weightTone } from "../../lib/stats/format";
+import { periods, arDate, capPct, fmtLoggedWeight, signed, weightTone } from "../../lib/stats/format";
 import WeightChart from "./WeightChart";
 import GoalCard, { goalTrajectory } from "./GoalCard";
 import MuscleHeatmap from "./MuscleHeatmap";
@@ -58,6 +58,7 @@ export default function Stats() {
   const [periodDays, setPeriodDays] = useState(30);
   const [mField, setMField] = useState(null);
   const [view, setView] = useState("overview");
+  const PERIODS = periods();
   const period = PERIODS.find((p) => p.days === periodDays) || PERIODS[1];
   const unit = Store.unitLabel();
 

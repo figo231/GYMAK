@@ -5,7 +5,11 @@ import { tx } from "./i18n/tx";
 
 export const CHAT_TERMS_VERSION = "2026-11-23-tou-v1";
 export const CHAT_MAX_LENGTH = 2000;
-export const CHAT_ROLE_LABELS = { support: tx("مطور التطبيق"), user: tx("مستخدم"), coach: tx("مدرب"), doctor: tx("دكتور تغذية") };
+// Resolved per call: as a module-level constant these labels were fixed in Arabic
+// when the bundle loaded, so an English account still read مدرب / دكتور تغذية.
+export function chatRoleLabels() {
+  return { support: tx("مطور التطبيق"), user: tx("مستخدم"), coach: tx("مدرب"), doctor: tx("دكتور تغذية") };
+}
 export const CHAT_PRIVACY = tx("الرسائل خاصة بالطرفين داخل التطبيق، ومحمية بـ HTTPS أثناء النقل. مش تشفير من الطرف للطرف (E2EE): مسؤول قاعدة البيانات يقدر تقنيًا يقرأ الرسائل المخزنة. صاحب التطبيق مش بيشوف محادثات غيره من لوحة الإدارة، والاستثناء الوحيد إنه يراجع المحتوى اللي مستخدم بلّغ عنه بالظبط عشان ياخد إجراء.");
 export const CHAT_HEALTH_NOTE = tx("إرشادات عامة، مش للطوارئ ولا بديل عن الكشف الطبي. مفيش ضمان لرد فوري. صفة دكتور أو مدرب بيحددها صاحب التطبيق، ومش توثيق لشهادة أو ترخيص. متبعتش مستندات طبية أو معلومات شخصية مش ضرورية.");
 
@@ -112,7 +116,7 @@ export function chatRoleLabel(row, isEn = () => false) {
   const role = row?.peer_role || row?.kind;
   if (role === "support") return isEn() ? "App developer" : tx("مطور التطبيق");
   if (role === "direct") return isEn() ? "Member" : tx("عضو");
-  return CHAT_ROLE_LABELS[role] ?? "";
+  return chatRoleLabels()[role] ?? "";
 }
 // Accepting or declining a message request is the recipient's call only.
 export const answerChatRequest = (conversationId, accept, client) => rpc("chat_request_answer_v1", { p_conversation: conversationId, p_accept: !!accept }, client);

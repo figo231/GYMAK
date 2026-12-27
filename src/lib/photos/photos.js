@@ -8,7 +8,9 @@ const DB = "gymak_photos_v1", STORE = "photos";
 // Nothing writes an owner onto an old row automatically; the marker only records
 // that the device was checked once, so the check is not repeated.
 const MIGRATED = "gymak_photos_owner_migrated_v1";
-export const POSES = [["front", tx("من الأمام")], ["side", tx("من الجنب")], ["back", tx("من الضهر")]];
+// Resolved per call. As a module-level constant the labels were fixed in Arabic at
+// import time, before the English dictionary could load.
+export function poses() { return [["front", tx("من الأمام")], ["side", tx("من الجنب")], ["back", tx("من الضهر")]]; }
 export const MAX_PHOTOS = 200;
 
 /** The account whose photos this device should show right now. */
@@ -79,7 +81,7 @@ export async function listPhotos(owner = photoScope()) {
 
 export async function addPhoto(blob, { date = todayKey(), pose = "front", owner = photoScope(), id = null, createdAt = null } = {}) {
   if (!blob || !blob.size) throw new Error("empty-photo");
-  if (!POSES.some(([k]) => k === pose)) pose = "front";
+  if (!poses().some(([k]) => k === pose)) pose = "front";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayKey();
   const existing = await ad().all();
   if (existing.some((r) => r && r.id === id && id)) throw new Error("photo_exists");

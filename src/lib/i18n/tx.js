@@ -32,10 +32,14 @@ export function dictLoaded() {
   return DICT !== null;
 }
 
-export function tx(ar) {
+export function tx(ar, en) {
   if (ar == null) return ar;
-  if (getLang() !== "en" || !DICT) return ar;
-  return DICT[ar] || ar;
+  if (getLang() !== "en") return ar;
+  if (DICT && DICT[ar]) return DICT[ar];
+  // Call sites may pass their English inline as a second argument. That argument
+  // used to be dropped silently, so a string the dictionary missed painted Arabic
+  // in an English account even though the English was right there at the call site.
+  return en == null ? ar : en;
 }
 
 /** One language read per render, for screens that draw many labels at once. */

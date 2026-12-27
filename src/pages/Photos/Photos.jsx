@@ -4,7 +4,7 @@ import { useToast } from "../../hooks/useToast";
 import { useConfirm } from "../../hooks/useDialog";
 import { compressImageToBlob } from "../../lib/imageCompress";
 import { drawBeforeAfter, canvasToBlob } from "../../lib/share/shareCard";
-import { POSES, addPhoto, compareSet, countOrphanPhotos, deletePhoto, listPhotos } from "../../lib/photos/photos";
+import { poses, addPhoto, compareSet, countOrphanPhotos, deletePhoto, listPhotos } from "../../lib/photos/photos";
 import { tx, txf } from "../../lib/i18n/tx";
 import { localISO } from "../../lib/dateKey";
 import Store from "../../lib/store/gymakStore";
@@ -140,7 +140,7 @@ export default function Photos() {
       )}
 
       <div className="ph-pose">
-        {POSES.map(([k, l]) => <button key={k} type="button" className={pose === k ? "on" : ""} onClick={() => { setPose(k); setFilter(k); }}>{l}</button>)}
+        {poses().map(([k, l]) => <button key={k} type="button" className={pose === k ? "on" : ""} onClick={() => { setPose(k); setFilter(k); }}>{l}</button>)}
       </div>
       {photos.length >= 2 && !cmp && <p className="ph-hint">{tx("محتاج صورتين من نفس الوضع عشان نقارن.")}</p>}
 
@@ -175,7 +175,7 @@ export default function Photos() {
           <div className="edit-sheet" style={{ maxHeight: "92vh", overflowY: "auto" }}>
             <div className="edit-sheet-handle" />
             <img src={urls[view.id]} alt={view.date} style={{ width: "100%", borderRadius: 14 }} />
-            <p className="notif-note" style={{ textAlign: "center" }}><span dir="ltr">{view.date}</span> · {POSES.find(([k]) => k === view.pose)?.[1]}</p>
+            <p className="notif-note" style={{ textAlign: "center" }}><span dir="ltr">{view.date}</span> · {poses().find(([k]) => k === view.pose)?.[1]}</p>
             <div className="edit-sheet-actions">
               <button type="button" onClick={() => setView(null)}>{tx("إغلاق")}</button>
               <button type="button" onClick={() => del(view)} style={{ color: "#dc2626" }}>{tx("مسح")}</button>
