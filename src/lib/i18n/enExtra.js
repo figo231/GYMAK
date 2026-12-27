@@ -835,4 +835,6 @@ export const EN_EXTRA = {
   "التغذية: بروتينك اليومي حوالي {0} جم.": "Nutrition: your daily protein is about {0} g.",
   "وزنك اتغيّر {0}{1} كجم آخر أسبوع (من {2} لـ {3}). الوزن بيتذبذب من يوم ليوم بسبب المياه والملح والأكل، فبُص على متوسط كذا أسبوع مش على يوم واحد.": "Your weight changed {0}{1} kg in the last week (from {2} to {3}). Weight swings day to day because of water, salt and food, so look at the average over a few weeks, not a single day.",
   " ومعاه ": " plus ",
+  "من شهرين": "2 months ago",
+  "من أكتر من سنة": "Over a year ago",
 };

@@ -29,7 +29,7 @@ export default function WeeklyCard() {
       <div className="weekly-head">{headline(w)}</div>
       <div className="weekly-grid">
         <div><b dir="ltr">{w.days}</b><span>{tx("أيام تمرين")} {delta && <bdi dir="ltr">({delta})</bdi>}</span></div>
-        <div><b dir="ltr">{w.sets}</b><span>{tx("مجموعة")}</span></div>
+        <div><b dir="ltr">{w.sets}</b><span>{tx("مجموعات")}</span></div>
         <div><b dir="ltr">{fmtLoggedWeight(w.peakWeight == null ? null : conv(w.peakWeight), unit)}</b><span>{tx("أعلى وزن شلته في مجموعة")}</span></div>
       </div>
       {review.length > 0 && (

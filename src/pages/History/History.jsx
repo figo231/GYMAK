@@ -1,4 +1,6 @@
 import { appLocale } from "../../lib/i18n/locale";
+import { getLang } from "../../lib/i18n/lang";
+import { getExerciseEnglish } from "../../lib/exerciseImages";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EmptyState from "../../components/ui/EmptyState";
@@ -22,6 +24,9 @@ const TABS = [
 ];
 
 export default function History() {
+  // Stored sets keep the Arabic name they were saved with, so an English account
+  // read Arabic exercise names here while the library showed them in English.
+  const exerciseName = (w) => (getLang() === "en" && getExerciseEnglish(w.exerciseId)) || w.name;
   const [version] = useStoreVersion();
   const [tab, setTab] = useState("workouts");
   const toast = useToast();
@@ -118,7 +123,7 @@ export default function History() {
         <>
           <div className="th-summary" data-testid="hist-summary">
             <div><b>{days.length}</b><span>{tx("يوم تمرين")}</span></div>
-            <div><b>{days.reduce((a, d) => a + d.sets, 0)}</b><span>{tx("مجموعة")}</span></div>
+            <div><b>{days.reduce((a, d) => a + d.sets, 0)}</b><span>{tx("مجموعات")}</span></div>
             <div><b>{new Set(workouts.map((w) => w.exerciseId)).size}</b><span>{tx("تمرين مختلف")}</span></div>
           </div>
           <WorkoutCalendar dayStats={dayStats} today={today} selected={selDay} onSelect={setSelDay} />
@@ -128,14 +133,14 @@ export default function History() {
             const groups = [];
             for (const w of d.items) {
               let g = groups.find((x) => x.id === w.exerciseId);
-              if (!g) { g = { id: w.exerciseId, name: w.name, sets: [] }; groups.push(g); }
+              if (!g) { g = { id: w.exerciseId, name: exerciseName(w), sets: [] }; groups.push(g); }
               g.sets.push(w);
             }
             return (
             <section key={d.date} className="th-day" aria-label={dayLabel(d.date, today)}>
               <div className="th-date"><b>{dt.getDate()}</b><span>{dt.toLocaleDateString(appLocale(), { month: "short" })}</span></div>
               <div className="th-card">
-                <div className="th-head"><span className="th-name">{dayLabel(d.date, today)}</span><span className="th-sum">{d.exercises} {d.exercises === 1 ? tx("تمرين") : tx("تمارين")} · {d.sets} {tx("مجموعة")}{d.volume > 0 ? ` · ${fmtKg(d.volume)}` : ""}</span></div>
+                <div className="th-head"><span className="th-name">{dayLabel(d.date, today)}</span><span className="th-sum">{d.exercises} {d.exercises === 1 ? tx("تمرين") : tx("تمارين")} · {d.sets} {d.sets === 1 ? tx("مجموعة") : tx("مجموعات")}{d.volume > 0 ? ` · ${fmtKg(d.volume)}` : ""}</span></div>
                 {groups.map((g) => (
                   <div className="th-ex" key={g.id}>
                     <Link to={`/exercise/${g.id}`} className="th-ex-name">{g.name}</Link>

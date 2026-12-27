@@ -39,7 +39,7 @@ export default function WeeklyReportCard() {
         </div>
       )}
       <div className="sub" style={{ fontSize: 11.5, color: "var(--text-dim)", fontWeight: 700, marginTop: 4 }}>
-        {tx("عن الأسبوع اللي فات:")} {tx("تمرين")} <bdi dir="ltr">{signed(w.daysDelta)}</bdi>
+        {tx("عن الأسبوع اللي فات:")} {tx("يوم تمرين")} <bdi dir="ltr">{signed(w.daysDelta)}</bdi>
         {w.kcalDelta != null && <> · {tx("سعرات")} <bdi dir="ltr">{signed(w.kcalDelta)}%</bdi></>}
         {w.tonnageDelta != null && <> · {tx("أوزان")} <bdi dir="ltr">{signed(w.tonnageDelta)}%</bdi></>}
       </div>
