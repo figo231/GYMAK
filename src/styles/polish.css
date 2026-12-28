@@ -465,3 +465,13 @@ html.pro-ui[data-theme="light"] .sheet-grip { background: rgba(17, 24, 39, .16);
 
 /* meta rows inside the weight card: same quiet tone as the other empty values */
 .weight-meta-row .is-empty { color: var(--text-dim); font-weight: 700; }
+
+/* light mode: the two spots that stayed too faint on white */
+html.pro-ui[data-theme="light"] .badge-card.locked { opacity: .82; }
+html.pro-ui[data-theme="light"] .badge-card.locked .badge-ic { background: rgba(17, 24, 39, .07); border: 1px solid rgba(17, 24, 39, .08); }
+html.pro-ui[data-theme="light"] .wchart-y { color: var(--text-secondary); }
+@media (prefers-color-scheme: light) {
+  html.pro-ui:not([data-theme="dark"]) .badge-card.locked { opacity: .82; }
+  html.pro-ui:not([data-theme="dark"]) .badge-card.locked .badge-ic { background: rgba(17, 24, 39, .07); border: 1px solid rgba(17, 24, 39, .08); }
+  html.pro-ui:not([data-theme="dark"]) .wchart-y { color: var(--text-secondary); }
+}
