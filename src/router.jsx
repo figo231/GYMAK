@@ -61,6 +61,12 @@ const RestDay = lazy(() => import("./pages/Rest/RestDay"));
 export const router = createBrowserRouter([
   { path: "/sign-in", element: <Navigate to="/auth/login" replace /> },
   { path: "/login", element: <Navigate to="/auth/login" replace /> },
+  // Guessed and old addresses: the Progress tab lives at /stats and the weight
+  // goal and height fields live on the profile, so send people there instead of
+  // dropping them on the not-found screen.
+  { path: "/progress", element: <Navigate to="/stats" replace /> },
+  { path: "/goal", element: <Navigate to="/profile" replace /> },
+  { path: "/target", element: <Navigate to="/profile" replace /> },
   { path: "/preview", element: <Preview /> }, // public, read-only: no account needed
   { path: "/library", element: <PublicLibrary /> }, // public, read-only promo page
   { path: "/updates", element: <PublicUpdates /> }, // public, read-only promo page

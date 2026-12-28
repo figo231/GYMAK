@@ -414,13 +414,13 @@ export default function Profile({ panel = null }) {
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--success)", color: "var(--success)" }} />{tx("نسبة الدهون")}</div>
           <div><span className="ib-val">{latest && latest.bodyFat != null ? latest.bodyFat + "%" : "—"}</span></div>
         </div>
-        <div className="inbody-row">
+        <div className="inbody-row" style={{ cursor: "pointer" }} {...press(handleBMIClick)}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--glow-purple)", color: "var(--glow-purple)" }} />{tx("مؤشر كتلة الجسم BMI")}</div>
-          <div><span className="ib-val" style={{ cursor: "pointer" }} {...press(handleBMIClick)}>{bmi != null ? bmi : tx("حدد طولك")}</span>{bmi != null && <small style={{ marginInlineStart: 6, fontSize: 11, color: "var(--text-dim)", fontWeight: 700 }}>{bmiCategory(bmi)}</small>}</div>
+          <div><span className="ib-val">{bmi != null ? bmi : tx("حدد طولك")}</span>{bmi != null && <small style={{ marginInlineStart: 6, fontSize: 11, color: "var(--text-dim)", fontWeight: 700 }}>{bmiCategory(bmi)}</small>}</div>
         </div>
-        <div className="inbody-row">
+        <div className="inbody-row" style={{ cursor: "pointer" }} {...press(handleGoalClick)}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--warn-text)", color: "var(--warn-text)" }} />{tx("هدف الوزن")}</div>
-          <div><span className="ib-val" style={{ cursor: "pointer" }} {...press(handleGoalClick)}>{goal != null ? Store.formatWeight(goal) : tx("حدد هدفك")}</span></div>
+          <div><span className="ib-val">{goal != null ? Store.formatWeight(goal) : tx("حدد هدفك")}</span></div>
         </div>
       </div><Link to="/measurements" className="settings-row" style={{ textDecoration: "none", color: "inherit" }}>
           <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17 17 3l4 4L7 21l-4-4Z" /><path d="m7 13 2 2M10 10l2 2M13 7l2 2" /></svg></div>
