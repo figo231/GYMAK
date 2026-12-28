@@ -8,7 +8,7 @@ const FIELDS = ["nutrition","weight","protein","hydration","supplements","body",
 describe("science library data file", () => {
   it("has the expected entries and unique ids and urls", () => {
     // 44 at the 2026-12-23 release; the 2026-12-27 women's batch adds four sourced cards.
-    expect(data.length).toBe(48);
+    expect(data.length).toBe(50);
     expect(new Set(data.map((r) => r.id)).size).toBe(data.length);
     expect(new Set(data.map((r) => r.url)).size).toBe(data.length);
   });

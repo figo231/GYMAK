@@ -27,6 +27,18 @@ export const WOMEN_NOTES_SOURCES = {
     label: "Mountjoy et al., 2023 IOC consensus statement on Relative Energy Deficiency in Sport (REDs) (Br J Sports Med, 2023)",
     url: "https://bjsm.bmj.com/content/57/17/1073",
   },
+  calcium: {
+    label: "NIH Office of Dietary Supplements, Calcium fact sheet for health professionals",
+    url: "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional",
+  },
+  vitaminD: {
+    label: "NIH Office of Dietary Supplements, Vitamin D fact sheet for health professionals",
+    url: "https://ods.od.nih.gov/factsheets/vitamind-HealthProfessional/",
+  },
+  protein: {
+    label: "Morton et al., A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength (Br J Sports Med, 2018)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+  },
 };
 
 export const WOMEN_NOTES = [
@@ -95,6 +107,39 @@ export const WOMEN_NOTES = [
     bodyEn:
       "When you eat far too little for the training you do, the body ends up in low energy availability, which can affect your cycle, hormones, bones and performance; the 2023 International Olympic Committee consensus statement calls this REDs. Signs include a late or missing period, constant tiredness and repeated injuries. The answer is not a bigger calorie deficit: talk to a doctor and eat more, with more rest.",
     source: WOMEN_NOTES_SOURCES.lowEnergy,
+  },
+  {
+    id: "calcium",
+    cardId: "ods-calcium",
+    titleAr: "الكالسيوم",
+    titleEn: "Calcium",
+    bodyAr:
+      "احتياج الست من الكالسيوم 1000 مجم في اليوم من 19 لـ50 سنة، وبيوصل 1200 مجم من 51 لـ70 سنة (توصيات الأكاديمية الوطنية للعلوم الأمريكية). اللبن والزبادي والجبنة القريش مصادر غنية، وفيه مصادر نباتية زي السمسم والطحينة والتين والبروكلي. تمرين المقاومة بيساعد العظام تستخدم الكالسيوم وتحافظ على كثافتها، والتكميل بالكالسيوم لوحده من غير نقص مش بديل عن أكل متنوع. لو بتاخدي مكمل، خليه في حدود الاحتياج وما تتعديهوش من غير دكتورة.",
+    bodyEn:
+      "Women need 1,000 mg of calcium a day from 19 to 50, rising to 1,200 mg from 51 to 70 (US National Academies recommendations). Milk, yoghurt and cottage cheese are rich sources, and plant sources include sesame and tahini, figs and broccoli. Resistance training helps bone use calcium and keep its density, and a calcium supplement on its own is not a substitute for a varied diet when you are not deficient. If you take a supplement, keep it within the requirement and do not exceed it without a doctor.",
+    source: WOMEN_NOTES_SOURCES.calcium,
+  },
+  {
+    id: "vitamin-d",
+    cardId: "ods-vitamin-d",
+    titleAr: "فيتامين د",
+    titleEn: "Vitamin D",
+    bodyAr:
+      "احتياج البالغين من فيتامين د 15 ميكروجرام في اليوم (600 وحدة دولية) لحد 70 سنة، وبيزيد لـ20 ميكروجرام (800 وحدة) بعد كده. الشمس مصدر مهم، والأكل فيه فيتامين د بكميات قليلة (سمك دهني وصفار البيض وألبان مدعمة). فيتامين د مهم لامتصاص الكالسيوم وللعظام والعضل. متاخديش جرعات عالية من غير تحليل: الزيادة منه مضرة، فاسألي دكتورة عن التحليل لو مش بتتعرضي للشمس.",
+    bodyEn:
+      "Adults need 15 mcg of vitamin D a day (600 IU) up to age 70, and 20 mcg (800 IU) after that. Sunlight is a major source, and food carries small amounts (oily fish, egg yolk, fortified dairy). Vitamin D matters for calcium absorption, bone and muscle. Do not take high doses without a test, because too much is harmful: ask a doctor about testing if you get little sun.",
+    source: WOMEN_NOTES_SOURCES.vitaminD,
+  },
+  {
+    id: "protein",
+    cardId: "morton-2018",
+    titleAr: "البروتين للستات",
+    titleEn: "Protein for women",
+    bodyAr:
+      "احتياج البروتين مش أقل عند الستات: تحليل تجميعي لـ49 تجربة (Morton 2018) لقى إن مكمل البروتين بيزوّد العضل والقوة مع تمرين المقاومة، والزيادة بتوقف عند حوالي 1.6 جرام لكل كيلو من وزن الجسم في اليوم. يعني ست وزنها 60 كيلو محتاجة حوالي 96 جرام بروتين في اليوم لو بتتمرن بأوزان. الأهم هو المجموع اليومي، لكن توزيعه على 3 لـ4 وجبات بيسهّل الوصول له.",
+    bodyEn:
+      "Women do not need less protein: a meta-analysis of 49 trials (Morton 2018) found protein supplementation increases muscle and strength alongside resistance training, with gains levelling off around 1.6 g per kg of body weight per day. A woman weighing 60 kg who lifts needs about 96 g of protein a day. The daily total matters most, and spreading it over 3 to 4 meals makes it easier to reach.",
+    source: WOMEN_NOTES_SOURCES.protein,
   },
 ];
 
