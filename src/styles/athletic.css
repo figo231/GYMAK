@@ -604,6 +604,14 @@ html.ath.pro-ui .onboarding-desc{line-height:1.85;font-size:15px;}
 .onboarding-demo-items span,.onboarding-demo-items button{font:inherit;font-size:13px;line-height:1.7;border:1px solid rgba(128,128,128,.3);border-radius:10px;padding:8px 11px;color:var(--text-primary);background:var(--bg-deep);}
 .onboarding-demo-items button.selected{border-color:var(--accent-text);color:var(--accent-text);}
 .onboarding-demo small{display:block;margin-top:12px;line-height:1.8;color:var(--text-secondary);}
+/* The tour's copy and its practice chips: full phone width for the paragraph
+   (three narrow lines read as a broken column), and the chips in one tidy row
+   of equal cells instead of two-up with one stranded underneath. */
+.onboarding-slide{max-width:360px;width:100%;}
+.onboarding-desc{max-width:360px;margin-inline:auto;}
+.onboarding-demo-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.onboarding-demo-items span,.onboarding-demo-items button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 6px;}
+.onboarding-demo-items:has(> :nth-child(4)){grid-template-columns:repeat(2,1fr);}
 .exercise-guide-block{padding:16px;margin:12px 0;text-align:start;}
 .exercise-guide-block h3{font-size:15px;margin:0 0 9px;color:var(--accent-text);}
 .exercise-guide-block p,.exercise-guide-block li{font-size:14px;line-height:1.95;margin:0;color:var(--text-secondary);}

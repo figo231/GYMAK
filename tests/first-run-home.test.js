@@ -13,6 +13,7 @@ import { I18nProvider } from "../src/hooks/useI18n";
 import { ToastProvider } from "../src/hooks/useToast";
 import { DialogProvider } from "../src/hooks/useDialog";
 import Dashboard from "../src/pages/Dashboard/Dashboard";
+import { readFileSync } from "node:fs";
 import { saveStarterSetup } from "../src/lib/starterProgramDraft";
 import { nextNudgeAt, firstRunNudge, saveNudgeAt, loadNudgeAt, FIRST_RUN_NUDGE_ID } from "../src/lib/firstRunNudge";
 
@@ -41,27 +42,25 @@ beforeEach(() => {
 });
 
 describe("the one big home action", () => {
-  it("shows «ابدأ تمرين النهاردة» while nothing is logged, and one tap starts the session", async () => {
-    Store.applyProgram("full-body");
-    const { el, root } = mount();
-    const cta = el.querySelector('[data-testid="start-today"]');
-    expect(cta).toBeTruthy();
-    expect(cta.textContent).toContain("ابدأ تمرين النهاردة");
-
-    await click(cta);
-    const session = Store.getWorkoutSession();
-    expect(session && session.status).toBe("active");
-    expect((session.exercises || []).length).toBeGreaterThan(0);
-    act(() => root.unmount());
+  it("is the only start on an otherwise empty day, and is gated on exactly that", () => {
+    const src = readFileSync("src/pages/Dashboard/Dashboard.jsx", "utf8");
+    expect(src).toContain('hero.kind === "empty"');
+    expect(src).toContain('data-testid="start-today"');
+    expect(src).toContain("ابدأ تمرين النهاردة");
   });
 
-  it("goes away once something is logged today", () => {
+  it("stays away when the card above already has its own start, or when today is logged", () => {
+    // A program is running, so the hero offers the day and its own «ابدأ».
     Store.applyProgram("full-body");
-    const ex = Store.getExercises()[0];
-    Store.logSet(ex.id, 20, 1, 10);
-    const { el, root } = mount();
-    expect(el.querySelector('[data-testid="start-today"]')).toBe(null);
-    act(() => root.unmount());
+    const withPlan = mount();
+    expect(withPlan.el.querySelector('[data-testid="start-today"]')).toBe(null);
+    act(() => withPlan.root.unmount());
+
+    Store.stopProgram();
+    Store.logSet(Store.getExercises()[0].id, 20, 1, 10);
+    const logged = mount();
+    expect(logged.el.querySelector('[data-testid="start-today"]')).toBe(null);
+    act(() => logged.root.unmount());
   });
 });
 

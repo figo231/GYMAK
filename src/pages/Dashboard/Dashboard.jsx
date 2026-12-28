@@ -215,7 +215,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {!trainedToday && (
+      {/* One big action only when the hero above has nothing to start: an empty
+          day. When a plan or a suggestion is on the card, its own «ابدأ» is the
+          action and a second button under it just repeats it. */}
+      {!trainedToday && hero.kind === "empty" && (
         <button type="button" className="start-today-cta" data-testid="start-today" onClick={() => {
           if (todayList.length) { startSession(tx("تمرين النهاردة"), todayList.map((x) => x.ex)); return; }
           if (hero.kind === "suggest") { startSuggested(); return; }
