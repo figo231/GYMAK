@@ -851,6 +851,7 @@ export const EN_EXTRA = {
   "خطوة كمان": "One more step",
   "ابدأ تمرين النهاردة": "Start today's workout",
   "تمرين النهاردة": "Today's workout",
+  "تفاصيل برنامجك": "Your program details",
   "برنامجك مستنيك": "Your program is waiting",
   "لسه ما سجلتش أول تمرين. 20 دقيقة تكفي تبدأ، والبرنامج محفوظ زي ما هو.": "You haven't logged your first workout yet. 20 minutes is enough to start, and your program stays as it is.",
   "ابدأ أول تمرين": "Start your first workout",

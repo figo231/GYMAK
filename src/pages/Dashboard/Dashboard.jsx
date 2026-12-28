@@ -186,7 +186,12 @@ export default function Dashboard() {
         </Link>
       </div>
 
-      <div className={"glass hero gx-hero" + (hero.kind === "done" ? " is-done" : "")} data-testid="hero">
+      <div
+        className={"glass hero gx-hero" + (hero.kind === "done" ? " is-done" : "") + (hero.kind === "done" ? "" : " tap")}
+        data-testid="hero"
+        {...(hero.kind === "done" ? {} : press(() => navigate("/programs")))}
+        aria-label={hero.kind === "done" ? undefined : tx("تفاصيل برنامجك")}
+      >
         <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /><HeroFigure muscle={(typeof window !== "undefined" && window.__gxFigure) || hero.next?.muscle || hero.exercises?.[0]?.muscle || todayList[0]?.ex?.muscle} /></div>
         <div className="gx-hero-body">
         <div className="hero-eyebrow">{hero.kind === "done" ? tx("تمرين النهارده") : hero.kind === "plan" ? tx("خطة النهارده") : hero.kind === "suggest" ? tx("مقترح النهارده") : tx("ابدأ")}</div>
@@ -200,25 +205,22 @@ export default function Dashboard() {
           <div className="hero-title">{hero.total} {exercisesWord(hero.total)} {tx("النهارده")}</div>
           <div className="hero-sub">{hero.done} {tx("من")} {hero.total} {tx("خلصوا. الجاي:")} {hero.next.name}</div>
           <div className="hero-track" role="progressbar" aria-valuemin={0} aria-valuemax={hero.total} aria-valuenow={hero.done}><div style={{ width: `${(hero.done / hero.total) * 100}%` }} /></div>
-          <Link to={`/exercise/${encodeURIComponent(hero.next.id)}`} className="btn btn-primary hero-cta">{hero.done ? tx("كمّل") : tx("ابدأ")}</Link>
         </>)}
         {hero.kind === "suggest" && (<>
           <div className="hero-title">{dayTitleEn(hero.title)}</div>
           <div className="hero-sub">{hero.exercises.length} {exercisesWord(hero.exercises.length)} {tx("مقترحة. الأول:")} {hero.exercises[0].name}</div>
-          <button type="button" className="btn btn-primary hero-cta" onClick={startSuggested}>{tx("ابدأ")}</button>
         </>)}
         {hero.kind === "empty" && (<>
           <div className="hero-title">{tx("اختار تمرينك")}</div>
           <div className="hero-sub">{tx("ابدأ بتمرين واحد النهارده، وسلسلتك تبدأ.")}</div>
-          <Link to="/exercises" className="btn btn-primary hero-cta">{tx("تسجيل تمرين")}</Link>
         </>)}
         </div>
       </div>
 
-      {/* One big action only when the hero above has nothing to start: an empty
-          day. When a plan or a suggestion is on the card, its own «ابدأ» is the
-          action and a second button under it just repeats it. */}
-      {!trainedToday && hero.kind === "empty" && (
+      {/* The one primary action of the home: full width, always here while
+          today is not logged. The card above is information only (it opens the
+          program), so there is never a second start button to choose between. */}
+      {!trainedToday && (
         <button type="button" className="start-today-cta" data-testid="start-today" onClick={() => {
           if (todayList.length) { startSession(tx("تمرين النهاردة"), todayList.map((x) => x.ex)); return; }
           if (hero.kind === "suggest") { startSuggested(); return; }

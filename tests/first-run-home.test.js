@@ -42,25 +42,29 @@ beforeEach(() => {
 });
 
 describe("the one big home action", () => {
-  it("is the only start on an otherwise empty day, and is gated on exactly that", () => {
-    const src = readFileSync("src/pages/Dashboard/Dashboard.jsx", "utf8");
-    expect(src).toContain('hero.kind === "empty"');
-    expect(src).toContain('data-testid="start-today"');
-    expect(src).toContain("ابدأ تمرين النهاردة");
+  it("is the only start button: full width, and one tap starts the session", async () => {
+    Store.applyProgram("full-body");
+    const { el, root } = mount();
+    const cta = el.querySelector('[data-testid="start-today"]');
+    expect(cta).toBeTruthy();
+    expect(cta.textContent).toContain("ابدأ تمرين النهاردة");
+    // The card above carries information, not a second start button.
+    expect(el.querySelector('[data-testid="hero"] .hero-cta')).toBe(null);
+    expect(el.querySelector('[data-testid="hero"]').getAttribute("role")).toBe("button");
+
+    await click(cta);
+    const session = Store.getWorkoutSession();
+    expect(session && session.status).toBe("active");
+    expect((session.exercises || []).length).toBeGreaterThan(0);
+    act(() => root.unmount());
   });
 
-  it("stays away when the card above already has its own start, or when today is logged", () => {
-    // A program is running, so the hero offers the day and its own «ابدأ».
+  it("goes away once something is logged today", () => {
     Store.applyProgram("full-body");
-    const withPlan = mount();
-    expect(withPlan.el.querySelector('[data-testid="start-today"]')).toBe(null);
-    act(() => withPlan.root.unmount());
-
-    Store.stopProgram();
     Store.logSet(Store.getExercises()[0].id, 20, 1, 10);
-    const logged = mount();
-    expect(logged.el.querySelector('[data-testid="start-today"]')).toBe(null);
-    act(() => logged.root.unmount());
+    const { el, root } = mount();
+    expect(el.querySelector('[data-testid="start-today"]')).toBe(null);
+    act(() => root.unmount());
   });
 });
 
