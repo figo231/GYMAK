@@ -1,5 +1,6 @@
 name: Publish OTA web-290057 (native 35, first run)
-# One-shot publisher for the new first run (28 Dec): three questions to a ready plan,
+# One-shot publisher for the new first run (28 Dec), second attempt after restoring
+# the 15 English entries the branch had dropped from enExtra.js: three questions to a ready plan,
 # a four-screen tour, one big start button, plus the /updates entries for web-290056
 # and web-290057.
 # Gate order: install -> tests -> build -> sign -> release -> stable-35 -> verify live.
