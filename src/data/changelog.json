@@ -1,6 +1,22 @@
 {
  "releases": [
   {
+   "version": "web-290058",
+   "date": "2026-12-28",
+   "ar": [
+    "بحث في «المدربين والدكاترة المقترحين»: اكتب اسم أو تخصص وتلاقي اللي بتدور عليه، ولو مفيش نتيجة بتقولك جرّب كلمة أقصر.",
+    "كارديو للستات: برنامجين جديدين، واحد بدون أي قفز وواحد كارديو مع حديد ٤ أيام، وتلميحات وملاحظات بمصادرها.",
+    "لمسة تصميم تالتة: رسائل أوضح لما مفيش بيانات، زرار مشاركة الشارة اتصلح، شيتات من تحت، وتنبيهات، وضوح أحسن في اللايت مود.",
+    "إصلاحات: كلمات العدد العربي للتكرارات والأيام بقت صح، وشارة الإنجاز الجاية بتظهر صح، والتعارضات المعلّقة بقت بتتحسب كغير متزامنة."
+   ],
+   "en": [
+    "Search in suggested coaches and doctors: type a name or a specialty and find who you need, with a clear hint when nothing matches.",
+    "Women's cardio: two new programs, one with no jumping at all and one four-day cardio plus weights, with tips and sourced notes.",
+    "Third design pass: clearer empty states, the share-badge button fixed, bottom sheets, toasts, and better light-mode contrast.",
+    "Fixes: Arabic count words for reps and days read correctly, the next achievement badge shows the right tier, and parked sync conflicts now count as unsynced."
+   ]
+  },
+  {
    "version": "web-290057",
    "date": "2026-12-28",
    "ar": [
