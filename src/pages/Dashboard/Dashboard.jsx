@@ -283,8 +283,8 @@ export default function Dashboard() {
         <Link to="/exercises" className="glass gx-card gx-c-train">
           <span className="gx-card-ic"><GxIcon name="dumbbell" size={20} /></span>
           <span className="gx-card-k">{tx("تمارين")}</span>
-          <b className="gx-card-v" dir="ltr">{todayList.length ? `${doneCount}/${todayList.length}` : "—"}</b>
-          <span className="gx-card-s">{tx("تمارين النهارده")}</span>
+          <b className="gx-card-v" dir="ltr">{todayList.length ? `${doneCount}/${todayList.length}` : "0"}</b>
+          <span className="gx-card-s">{todayList.length ? tx("تمارين النهارده") : tx("مفيش بيانات")}</span>
           <span className="gx-card-bar"><i style={{ width: `${todayList.length ? (doneCount / todayList.length) * 100 : 0}%` }} /></span>
         </Link>
         <Link to="/food" className="glass gx-card gx-c-food">
@@ -323,9 +323,9 @@ export default function Dashboard() {
             )}
           </div>
           <div className="weight-meta">
-            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : "—"}</span></div>
+            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : tx("لسه")}</span></div>
             <div className="weight-meta-row tap" {...press(handleGoalClick)} aria-label={tx("غيّر الوزن المستهدف")}>
-              <span>{tx("الهدف")}</span><span>{goal != null ? Store.formatWeight(goal) : "—"}</span>
+              <span>{tx("الهدف")}</span><span className={goal != null ? "" : "is-empty"}>{goal != null ? Store.formatWeight(goal) : tx("لسه")}</span>
             </div>
           </div>
         </div>
@@ -333,8 +333,8 @@ export default function Dashboard() {
         <Link to="/measurements" className="glass gx-card gx-c-meas">
           <span className="gx-card-ic"><GxIcon name="ruler" size={20} /></span>
           <span className="gx-card-k">{tx("المقاسات")}</span>
-          <b className="gx-card-v" dir="ltr">{bmi != null ? bmi : "—"}</b>
-          <span className="gx-card-s">{bmi != null ? `BMI · ${bmiCat}` : tx("حدد طولك")}</span>
+          <b className={"gx-card-v" + (bmi == null ? " is-empty" : "")} dir={bmi == null ? undefined : "ltr"}>{bmi != null ? bmi : tx("حدد طولك")}</b>
+          <span className="gx-card-s">{bmi != null ? `BMI · ${bmiCat}` : ""}</span>
           <span className="gx-card-bar"><i style={{ width: `${bmi != null ? Math.max(4, Math.min(100, ((bmi - 15) / 20) * 100)) : 0}%` }} /></span>
         </Link>
 
