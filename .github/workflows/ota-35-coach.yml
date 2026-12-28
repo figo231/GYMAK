@@ -1,5 +1,6 @@
 name: Publish OTA web-290058 (native 35, coach search)
-# One-shot publisher for the 28 Dec evening batch: coach/doctor search, women's cardio
+# One-shot publisher for the 28 Dec evening batch (re-run after the nine
+# missing English entries were added; the gate-only run 52334100270 was green): coach/doctor search, women's cardio
 # programs, design pass 3, and the audit fixes. Merge of the four branches plus the
 # /updates entry is already on this branch; this job gates on tests, signs the bundle,
 # releases it, points stable-35 at it and pushes once so the site deploys once.
