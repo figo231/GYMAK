@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Store from "../../lib/store/gymakStore";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { isEn } from "../../lib/i18n/lang";
+import { daysWord } from "../../lib/repsWord";
 import { DetailTopBar } from "../../components/layout/DetailShell";
 import {
   MOBILITY_ROUTINE,
@@ -37,7 +38,9 @@ export default function RestDay() {
         ? t("النهارده", "Today")
         : days === 1
           ? t("إمبارح", "Yesterday")
-          : t(`من ${days} أيام`, `${days} days ago`);
+          : days === 2
+            ? t("من يومين", "2 days ago")
+            : t(`من ${days} ${daysWord(days)}`, `${days} days ago`);
 
   return (
     <div className="rest-day">

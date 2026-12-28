@@ -25,6 +25,7 @@ import ExerciseThumb from "../Exercises/ExerciseThumb";
 import TrendChart from "../Stats/TrendChart";
 import { Link } from "react-router-dom";
 import { findAlternatives, equipmentOptions } from "../../lib/alternatives";
+import { repsWord } from "../../lib/repsWord";
 import { tx, txf } from "../../lib/i18n/tx";
 
 // Classifies a user-supplied media URL so we know whether to render a
@@ -355,7 +356,7 @@ function ExerciseDetail({ id }) {
               const diff = prev ? Math.round(((l.weight || 0) - (prev.weight || 0)) * 100) / 100 : null;
               return (
               <div className="log-today-row" key={l.i}>
-                <span>{fmtSet(l)}{l.rir!=null&&<small className="rir-tag">{tx("فاضل")} {l.rir===5?"5+":l.rir} {tx("عدة")}</small>}</span>
+                <span>{fmtSet(l)}{l.rir!=null&&<small className="rir-tag">{tx("فاضل")} {l.rir===5?"5+":l.rir} {repsWord(l.rir)}</small>}</span>
                 {prev && <small className="log-prev-col">
                   <span>{tx("السابق")}</span>
                   <bdi dir="ltr">{Store.toDisplayWeight(prev.weight || 0)}×{prev.sets}×{prev.reps}</bdi>
