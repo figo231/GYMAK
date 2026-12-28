@@ -1,0 +1,22 @@
+name: Gate only - full test suite (web-290058 batch)
+# Runs the whole suite on the batch that is about to ship and stops there.
+# Nothing is signed, released or pushed; the publish job is a separate workflow.
+on:
+  push:
+    branches: [stage/gate-36]
+    paths: [.github/workflows/gate-36.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/stage/gate-36'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npm test
