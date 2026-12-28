@@ -260,3 +260,6 @@
 .pc-head-search-count { flex:0 0 auto; font-size:11px; color:var(--text-secondary); }
 .pc-jump-bottom { position:sticky; margin-inline-start:auto; inset-inline-end:16px; bottom:104px; z-index:20; width:42px; height:42px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--border-soft); background:var(--bg-deep-2); color:var(--text-secondary); box-shadow:var(--glass-shadow); }
 .pc-jump-bottom svg { width:20px; height:20px; }
+
+/* The other side is typing: a realtime hint, never stored, gone on its own. */
+.pc-typing{color:var(--accent-text);font-weight:700}

@@ -38,6 +38,8 @@ import { readThreadCache, saveThreadCache, markDeletedForAll } from "../../lib/c
 import { fetchCareTimeline, mergeThreadItems, careCardPanel } from "../../lib/careTimeline";
 import { groupThreadItems, threadWindow, newMessagesIndex } from "../../lib/chatGroups";
 import { scheduleChatUnread } from "../../lib/chatUnread";
+import { listArchived, setArchived as saveArchived } from "../../lib/chatArchive";
+import { subscribeTyping } from "../../lib/chatTyping";
 
 function stamp(value) {
   try { return new Date(value).toLocaleString(appLocale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
@@ -106,11 +108,19 @@ function Inbox({ role }) {
   const isProfessional = role === "coach" || role === "doctor";
   // Long-press on one row opens a sheet with «امسح المحادثة» and its own confirm step.
   const [rowSheet, setRowSheet] = useState(null); const [rowConfirm, setRowConfirm] = useState(false); const [rowBusy, setRowBusy] = useState(false);
+  // Archived threads live on this device: the row leaves the main list and
+  // waits under «المؤرشفة» with its unread count intact. Nothing is deleted.
+  const [archived, setArchived] = useState([]); const [archiveOpen, setArchiveOpen] = useState(false); const [rowNote, setRowNote] = useState("");
   const rowPress = useRef(null); const rowPressedAt = useRef(0);
   // A brand new direct thread from a stranger waits here until it is accepted.
   const requests = rows.filter((r) => r.request_state === "pending" && r.requested_by && r.requested_by !== user?.id);
   const requestIds = new Set(requests.map((r) => r.id));
   const listRows = rows.filter((r) => !requestIds.has(r.id));
+  // Archive is a local view: a thread moves between these two lists and keeps
+  // its messages, its unread count and the other side's copy untouched.
+  const visibleRows = listRows.filter((r) => !archived.includes(r.id));
+  const archivedRows = listRows.filter((r) => archived.includes(r.id));
+  const archivedUnread = archivedRows.reduce((n, r) => n + Number(r.unread || 0), 0);
   async function answerProRequest(req, action) {
     if (proBusy) return;
     setProBusy(req.id + action); setProNote("");
@@ -129,7 +139,17 @@ function Inbox({ role }) {
     catch (e) { setErr(chatError(e)); }
     finally { setRequestBusy(""); }
   }
-  function openRowSheet(row) { setRowSheet(row); setRowConfirm(false); }
+  function openRowSheet(row) { setRowSheet(row); setRowConfirm(false); setRowNote(""); }
+  // Archive is a view on this device: the thread and its messages stay where
+  // they are, and the other side sees no change at all.
+  function toggleArchive(row) {
+    if (!row?.id || !user?.id) return;
+    const on = !archived.includes(row.id);
+    setArchived(saveArchived(user.id, row.id, on));
+    closeRowSheet();
+    setRowNote(on ? tx("اتأرشفت. هتلاقيها تحت في المؤرشفة.") : tx("رجعت لمحادثاتك."));
+  }
+  useEffect(() => { setArchived(listArchived(user?.id)); }, [user?.id]);
   function closeRowSheet() { setRowSheet(null); setRowConfirm(false); }
   function startRowPress(row, event) {
     if (event?.button != null && event.button !== 0) return;
@@ -222,6 +242,13 @@ function Inbox({ role }) {
     catch (e) { if (live.current) setErr(chatError(e)); }
     finally { if (live.current) setStarting(""); }
   }
+  // One row renders the same way in the main list and under «المؤرشفة».
+  const rowNode = (r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}
+      onPointerDown={(e)=>startRowPress(r,e)} onPointerMove={moveRowPress} onPointerUp={endRowPress} onPointerCancel={endRowPress} onPointerLeave={endRowPress}
+      onClick={rowClick} onContextMenu={(e)=>{e.preventDefault();openRowSheet(r);}}>
+      <span className="pc-avatar-wrap"><ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>{Number(r.unread)>0&&<span className="pc-unread-dot" role="img" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}/>}</span>
+      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}{mutes.includes(r.id)&&<span className="pc-muted-mark" role="img" aria-label={tx("مكتوم")} title={tx("مكتوم")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m2 2 20 20"/></svg></span>}</strong><span className="inbox-meta"><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span></span><span className="inbox-preview">{drafts[r.id]?<><strong className="pc-draft-tag">{tx("مسودة")}</strong> {drafts[r.id].slice(0,80)}</>:(r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة"))}</span><small>{chatRoleLabel(r,isEn)}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
+    </Link>;
   return <>
     <header className="inbox-head">
       <div className="inbox-head-top">
@@ -266,12 +293,17 @@ function Inbox({ role }) {
         </span>
       </div>)}
     </div>}
-    <div className="pc-list inbox-list">{listRows.map((r) => <Link key={r.id} to={`/messages/${r.id}`} state={location.state} className={"pc-thread" + (Number(r.unread) > 0 ? " unread" : "")}
-      onPointerDown={(e)=>startRowPress(r,e)} onPointerMove={moveRowPress} onPointerUp={endRowPress} onPointerCancel={endRowPress} onPointerLeave={endRowPress}
-      onClick={rowClick} onContextMenu={(e)=>{e.preventDefault();openRowSheet(r);}}>
-      <span className="pc-avatar-wrap"><ChatAvatar identityVersion={identityVersion} className="pc-avatar" userId={r.peer_id} label={r.peer_label} developer={r.is_developer}/>{Number(r.unread)>0&&<span className="pc-unread-dot" role="img" aria-label={txf(`{0} رسالة غير مقروءة`,[r.unread])}/>}</span>
-      <span className="pc-thread-main"><span className="inbox-title"><strong>{r.peer_label} {r.verified&&<VerifiedBadge developer={r.is_developer}/>}{mutes.includes(r.id)&&<span className="pc-muted-mark" role="img" aria-label={tx("مكتوم")} title={tx("مكتوم")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="m2 2 20 20"/></svg></span>}</strong><span className="inbox-meta"><time dateTime={r.last_message_at}>{new Date(r.last_message_at).toLocaleDateString()==new Date().toLocaleDateString()?new Date(r.last_message_at).toLocaleTimeString(isEn()?'en-GB':appLocale(),{hour:'2-digit',minute:'2-digit'}):new Date(r.last_message_at).toLocaleDateString(isEn()?'en-GB':appLocale(),{day:'numeric',month:'short'})}</time></span></span><span className="inbox-preview">{drafts[r.id]?<><strong className="pc-draft-tag">{tx("مسودة")}</strong> {drafts[r.id].slice(0,80)}</>:(r.preview||(isEn()?"Start your conversation":"ابدأ أول رسالة"))}</span><small>{chatRoleLabel(r,isEn)}{!r.writable?tx(" · للقراءة بس"):""}</small></span>
-    </Link>)}</div>
+    <div className="pc-list inbox-list">{visibleRows.map(rowNode)}</div>
+    {rowNote && <p className="pc-hint" role="status">{rowNote}</p>}
+    {archivedRows.length > 0 && <div className="inbox-archive">
+      <button type="button" className="inbox-archive-head" aria-expanded={archiveOpen} onClick={()=>setArchiveOpen(x=>!x)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
+        <span>{tx("المؤرشفة")}</span>
+        <small>{txf("{0} محادثة",[archivedRows.length])}</small>
+        {archivedUnread>0 && <span className="pc-unread-dot" role="img" aria-label={txf("{0} رسالة غير مقروءة",[archivedUnread])}/>}
+      </button>
+      {archiveOpen && <div className="pc-list inbox-list">{archivedRows.map(rowNode)}</div>}
+    </div>}
     {more && <button type="button" className="pc-small" disabled={busy} onClick={older}>{tx("محادثات أقدم")}</button>}
     {query.length >= 2 && <div className="inbox-msg-hits">
       <p className="pc-hint" role="status">{msgBusy ? tx("بيدور في رسايلك...") : msgHits.length ? txf(`رسايل فيها «{0}»`, [query]) : tx("مفيش رسايل فيها الكلمة دي.")}</p>
@@ -292,7 +324,8 @@ function Inbox({ role }) {
     {rowSheet && <div className="pc-actions-backdrop inbox-actions-backdrop" onClick={(e)=>{if(e.target===e.currentTarget)closeRowSheet();}}><section className="pc-actions-sheet" role="dialog" aria-modal="true" aria-label={tx("خيارات المحادثة")} onKeyDown={(e)=>{if(e.key==='Escape')closeRowSheet();if(e.key==='Tab'){const ns=[...e.currentTarget.querySelectorAll('button:not(:disabled)')];if(e.shiftKey&&document.activeElement===ns[0]){e.preventDefault();ns.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===ns.at(-1)){e.preventDefault();ns[0]?.focus();}}}}><span className="pc-sheet-handle"/><h2>{rowSheet.peer_label||tx("محادثة")}</h2><p className="pc-action-preview">{rowSheet.preview||tx("لسه مفيش رسائل")}</p>
       {rowConfirm
         ? <div className="pc-role-editor"><p>{tx("هتتشال من محادثاتك إنت بس. الطرف التاني مش هيحصله أي تغيير، ومفيش رسالة هتتمسح. لو وصلك منه رسالة جديدة، المحادثة هترجع تاني زي ما هي.")}</p><button type="button" disabled={rowBusy} onClick={()=>deleteThread(rowSheet)}>{rowBusy?tx("بيتمسح..."):tx("تأكيد")}</button><button type="button" disabled={rowBusy} onClick={()=>setRowConfirm(false)}>{tx("إلغاء")}</button></div>
-        : <button type="button" autoFocus disabled={rowBusy} onClick={()=>setRowConfirm(true)}>{tx("امسح المحادثة")}</button>}
+        : <><button type="button" autoFocus disabled={rowBusy} onClick={()=>toggleArchive(rowSheet)}>{archived.includes(rowSheet.id)?tx("إلغاء الأرشفة"):tx("أرشفة المحادثة")}</button>
+          <button type="button" disabled={rowBusy} onClick={()=>setRowConfirm(true)}>{tx("امسح المحادثة")}</button></>}
       {!rowConfirm && <button type="button" className="pc-action-cancel" onClick={closeRowSheet}>{tx("إلغاء")}</button>}</section></div>}
     <PrivacyNote />
   </>;
@@ -369,6 +402,8 @@ function Thread({ id, userId }) {
   const [showPlan,setShowPlan]=useState(false);
   const [showSearch,setShowSearch]=useState(false);
   const [pinBusy,setPinBusy]=useState(false);
+  // The other side is typing: a realtime hint, nothing stored anywhere.
+  const [peerTyping,setPeerTyping]=useState(false); const typing=useRef(null);
   const [editing,setEditing]=useState(null),[editText,setEditText]=useState(""),[editBusy,setEditBusy]=useState(false),[editErr,setEditErr]=useState("");
   const loadedRows=useRef([]); loadedRows.current=rows;
   // A search result opens the thread and lands on the message it found.
@@ -423,6 +458,14 @@ function Thread({ id, userId }) {
     return () => { live.current = false; request.current++; off(); document.removeEventListener("visibilitychange", update); window.removeEventListener("online", update); window.removeEventListener("offline", update); };
   }, [id, load]);
   useEffect(()=>subscribeIdentity(thread?.peer_id,load),[thread?.peer_id,load]);
+  // Typing rides on a broadcast channel for this conversation only, so it needs
+  // no table, no migration and no server deploy. A signal stops on its own.
+  useEffect(() => {
+    if (!id || !userId || !thread?.peer_id) return undefined;
+    const handle = subscribeTyping(id, userId, (on) => { if (live.current) setPeerTyping(!!on); });
+    typing.current = handle;
+    return () => { typing.current = null; setPeerTyping(false); handle.stop(); };
+  }, [id, userId, thread?.peer_id]);
   // Draft text and its pending nonce survive closing the page.
   useEffect(() => { const t = setTimeout(() => { saveChatDraft(userId, id, draft, pending.current?.id || null); }, 350); return () => clearTimeout(t); }, [draft, userId, id]);
   useEffect(() => () => { saveChatDraft(userId, id, draftRef.current, pending.current?.id || null); }, [userId, id]);
@@ -687,7 +730,7 @@ function Thread({ id, userId }) {
       </> : <>
       <Link to="/messages" className="pc-icon-button pc-chat-back" aria-label={tx("رجوع")}><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></Link>
       <Link to={`/chat-profile/${thread?.peer_id}`} aria-label={isEn()?"Open profile":"افتح الملف الشخصي"}><ChatAvatar identityVersion={identityVersion} className="pc-chat-avatar" userId={thread?.peer_id} label={thread?.peer_label} developer={thread?.is_developer}/></Link>
-      <button type="button" className="pc-star-open" aria-label={tx("الرسايل المميزة بنجمة")} onClick={()=>setStarredOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{presenceLine&&<span className="pc-last-msg"> · {presenceLine}</span>}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
+      <button type="button" className="pc-star-open" aria-label={tx("الرسايل المميزة بنجمة")} onClick={()=>setStarredOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><div className="pc-chat-person"><h1>{thread?.peer_label||tx("المحادثة")} {thread?.verified&&<VerifiedBadge developer={thread.is_developer}/>}</h1><span>{chatRoleLabel(thread,isEn)||tx("رسائل خاصة")}{peerTyping?<span className="pc-typing"> · {tx("بيكتب…")}</span>:presenceLine&&<span className="pc-last-msg"> · {presenceLine}</span>}{muted && <span className="pc-muted-chip">{tx("مكتوم")}</span>}</span></div>
       <button className="pc-icon-button" type="button" aria-label={tx("خيارات المحادثة")} aria-expanded={headMenu} onClick={()=>setHeadMenu(x=>!x)}><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button>
       {headMenu&&<div className="pc-head-menu" role="menu">
         <Link role="menuitem" to={`/chat-profile/${thread?.peer_id}`} onClick={()=>setHeadMenu(false)}>{tx("عرض الملف")}</Link>
@@ -786,7 +829,7 @@ function Thread({ id, userId }) {
     {thread?.writable && <div className="pc-composer-dock">{replyTo && <div className="pc-reply-strip" role="status"><span><b>{replyTo.author_id===userId?tx("أنت"):(thread?.peer_label||tx("الطرف التاني"))}</b><small>{replyTo.voice_id?tx("فويس نوت"):replyTo.photo_id?tx("صورة"):String(replyTo.body||"").slice(0,120)}</small></span><button type="button" className="pc-reply-cancel" aria-label={tx("إلغاء الرد")} onClick={()=>setReplyTo(null)}>✕</button></div>}<form className="pc-compose" onSubmit={send}>
       <div className="pc-pill pc-input-wrap">
       <button type="button" className="pc-pill-btn" aria-label={tx("ايموجي")} aria-expanded={emojiOpen} onClick={()=>{setEmojiOpen(x=>!x);setAttachOpen(false);}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".9" fill="currentColor"/><circle cx="15" cy="9.5" r=".9" fill="currentColor"/></svg></button>
-      <button type="button" className="pc-pill-btn" aria-label={tx("أرفق")} aria-expanded={attachOpen} onClick={()=>{setAttachOpen(x=>!x);setEmojiOpen(false);}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M20 11.5 12 19.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.5 0 0 1-2.1-2.1l7-7"/></svg></button>{draft.trim()?<button className="pc-send" type="submit" aria-label={sending?tx("بيتأكد الإرسال..."):pending.current&&sendErr?tx("إعادة المحاولة"):tx("إرسال")} disabled={sending || !online}>{sending?<span className="pc-send-wait">···</span>:<svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="m21 3-11.3 10.3"/></svg>}</button>:!CHAT_VOICE_ENABLED?null:rec?<button type="button" className={"pc-send pc-mic"+(rec.cancel?" armed":"")+(rec.locked?" locked":"")} aria-label={isEn()?"Recording, slide left to cancel":"بيسجل، اسحب لليسار للإلغاء"} onPointerMove={voiceMove} onPointerUp={voiceUp} onPointerCancel={voiceUp}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>:!voice?<button type="button" className="pc-send pc-mic" title={isEn()?"Hold to record":"اضغط مطوّل وسجّل"} aria-label={isEn()?"Hold to record a voice note":"اضغط مطوّل وسجّل فويس نوت"} disabled={voiceBusy||sending||!online} onPointerDown={voiceDown} onPointerUp={voiceUp} onPointerCancel={voiceUp}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>:null}<label className="pc-visually-hidden" htmlFor="private-chat-draft">{tx("رسالتك")}</label><textarea id="private-chat-draft" rows={1} maxLength={CHAT_MAX_LENGTH} value={draft} disabled={sending} onChange={(e) => { setDraft(e.target.value); setSendErr("");e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"; }} placeholder={tx("اكتب رسالة...")} />
+      <button type="button" className="pc-pill-btn" aria-label={tx("أرفق")} aria-expanded={attachOpen} onClick={()=>{setAttachOpen(x=>!x);setEmojiOpen(false);}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M20 11.5 12 19.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.5 0 0 1-2.1-2.1l7-7"/></svg></button>{draft.trim()?<button className="pc-send" type="submit" aria-label={sending?tx("بيتأكد الإرسال..."):pending.current&&sendErr?tx("إعادة المحاولة"):tx("إرسال")} disabled={sending || !online}>{sending?<span className="pc-send-wait">···</span>:<svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="m21 3-11.3 10.3"/></svg>}</button>:!CHAT_VOICE_ENABLED?null:rec?<button type="button" className={"pc-send pc-mic"+(rec.cancel?" armed":"")+(rec.locked?" locked":"")} aria-label={isEn()?"Recording, slide left to cancel":"بيسجل، اسحب لليسار للإلغاء"} onPointerMove={voiceMove} onPointerUp={voiceUp} onPointerCancel={voiceUp}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>:!voice?<button type="button" className="pc-send pc-mic" title={isEn()?"Hold to record":"اضغط مطوّل وسجّل"} aria-label={isEn()?"Hold to record a voice note":"اضغط مطوّل وسجّل فويس نوت"} disabled={voiceBusy||sending||!online} onPointerDown={voiceDown} onPointerUp={voiceUp} onPointerCancel={voiceUp}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>:null}<label className="pc-visually-hidden" htmlFor="private-chat-draft">{tx("رسالتك")}</label><textarea id="private-chat-draft" rows={1} maxLength={CHAT_MAX_LENGTH} value={draft} disabled={sending} onChange={(e) => { setDraft(e.target.value); setSendErr(""); typing.current?.notify();e.target.style.height="auto";e.target.style.height=Math.min(e.target.scrollHeight,130)+"px"; }} placeholder={tx("اكتب رسالة...")} />
       {draft.length>1800&&<small className="pc-char-count">{draft.length}/{CHAT_MAX_LENGTH}</small>}
       </div>
     </form><ErrorBox text={sendErr}/><ErrorBox text={photoError}/><ErrorBox text={voiceErr}/></div>}
