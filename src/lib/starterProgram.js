@@ -12,7 +12,7 @@
 //   plausible range, and it is recorded as the first weigh-in. On its own it is
 //   not evidence for choosing a split, so it does not pick the program.
 // The programs themselves are the app's own evidence-reviewed ones (frequency
-// and weekly volume: schoenfeld-2016-frequency and schoenfeld-2017-volume in the
+// and weekly volume: schoenfeld-2019-frequency and schoenfeld-2017-volume in the
 // Science Library, plus each program's own note). The goal-to-program table
 // below is a practical mapping between them, not a trial result.
 // All answers stay on this device.

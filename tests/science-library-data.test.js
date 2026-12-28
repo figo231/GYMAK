@@ -53,3 +53,37 @@ describe("welcome page wiring", () => {
     expect(html).toContain("اعتمدت GYMAK أو تتعاون معه");
   });
 });
+
+describe("training frequency card", () => {
+  // The card used to rest on Schoenfeld 2016 (10 studies), which said training a
+  // muscle twice a week beat once. The same team's 2019 review (25 studies)
+  // found no meaningful difference once weekly volume is equated, so the card
+  // was repointed at it on 2026-12-28.
+  it("cites the 2019 review, not the superseded 2016 one", () => {
+    const card = data.find((r) => r.id === "schoenfeld-2019-frequency");
+    expect(card).toBeTruthy();
+    expect(card.year).toBe(2019);
+    expect(card.authors).toContain("Grgic");
+    expect(card.url).toBe("https://pubmed.ncbi.nlm.nih.gov/30558493/");
+    expect(card.note).toContain("30558493");
+    expect(data.some((r) => r.url === "https://pubmed.ncbi.nlm.nih.gov/27102172/")).toBe(false);
+  });
+
+  it("says frequency is a personal choice at equal volume", () => {
+    const card = data.find((r) => r.id === "schoenfeld-2019-frequency");
+    expect(card.summary).toContain("مفيش فرق معنوي");
+    expect(card.summary).toContain("اختيار شخصي");
+  });
+
+  it("no card repeats the old claim that more frequent training grows more muscle", () => {
+    const oldClaims = [
+      "أعطى نموًا أفضل من مرة",
+      "أفضل من مرة واحدة",
+      "سبب تدريب كل عضلة مرتين أسبوعيًا في البرامج",
+    ];
+    for (const card of data) {
+      const text = [card.summary, card.used, card.note].join(" ");
+      for (const claim of oldClaims) expect(text, card.id).not.toContain(claim);
+    }
+  });
+});

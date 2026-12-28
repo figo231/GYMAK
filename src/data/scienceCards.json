@@ -285,19 +285,19 @@
   "note": "موقف جمعية علمية (إجماع خبراء مع تجارب)."
  },
  {
-  "id": "schoenfeld-2016-frequency",
-  "title": "Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis",
-  "authors": "Schoenfeld BJ, Ogborn D, Krieger JW",
+  "id": "schoenfeld-2019-frequency",
+  "title": "How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency",
+  "authors": "Schoenfeld BJ, Grgic J, Krieger JW",
   "org": "PubMed",
-  "year": 2016,
-  "venue": "Sports Med",
+  "year": 2019,
+  "venue": "J Sports Sci 37(11):1286-1295",
   "kind": "study",
   "type": "مراجعة منهجية وتحليل تجميعي",
   "field": "training",
-  "summary": "حللت عشر دراسات. عند تساوي حجم التدريب، تدريب العضلة مرتين أسبوعيًا أعطى نموًا أفضل من مرة واحدة. أما ثلاث مرات مقابل مرتين فلم يُحسم.",
-  "used": "سبب تدريب كل عضلة مرتين أسبوعيًا في البرامج.",
-  "url": "https://pubmed.ncbi.nlm.nih.gov/27102172/",
-  "note": "عدد الدراسات قليل (10). النتيجة اتجاه عام وليست قاعدة ثابتة."
+  "summary": "حللت 25 دراسة. عند تساوي حجم التدريب مفيش فرق معنوي في نمو العضل بين التردد العالي والواطي: لا في المبتدئين ولا في المتدربين ولا لما نفصل الجزء العلوي عن السفلي. أما لما الحجم مش متساوي، التردد الأعلى (3 أيام أو أكتر مقابل يوم) بيدي فرق بسيط. الخلاصة: عند حجم تدريب ثابت، توزيع الأيام على الأسبوع اختيار شخصي.",
+  "used": "بيوضح إن توزيع أيام التمرين على الأسبوع اختيار شخصي عند تساوي الحجم، مش قاعدة إن مرتين أحسن من مرة.",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/30558493/",
+  "note": "PMID 30558493 · 25 دراسة، ونتيجتها أقوى من مراجعة 2016 اللي كانت على 10 دراسات وبتفضّل مرتين على مرة."
  },
  {
   "id": "schoenfeld-2017-volume",
