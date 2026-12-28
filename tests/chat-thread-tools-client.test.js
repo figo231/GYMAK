@@ -15,7 +15,7 @@ vi.mock("../src/lib/supabaseClient", () => ({ supabase: null }));
 import { chatUnreadCount, refreshChatUnread, resetChatUnread, subscribeChatUnread } from "../src/lib/chatUnread";
 import { readChatDraft, saveChatDraft, clearChatDraft, listChatDrafts } from "../src/lib/chatDrafts";
 import { appointmentEvents, careCardPanel, fetchCareTimeline, mergeThreadItems, planEvents, trainingEvents } from "../src/lib/careTimeline";
-import { sendChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, chatError, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions, chatRoleLabel, answerChatRequest, actualFetchChatInbox as fetchChatInbox, CHAT_ROLE_LABELS } from "../src/lib/privateChat";
+import { sendChatMessage, setChatMute, fetchChatMuteList, hideChatMessage, fetchChatHiddenIds, chatError, CHAT_REACTIONS, reactToChatMessage, fetchChatReactions, chatRoleLabel, answerChatRequest, actualFetchChatInbox as fetchChatInbox, chatRoleLabels } from "../src/lib/privateChat";
 import { groupThreadItems, threadWindow, newMessagesIndex } from "../src/lib/chatGroups";
 import { cacheKey, trimForCache, readThreadCache, saveThreadCache, markDeletedForAll, purgeThreadCacheExcept, __setCacheBackend } from "../src/lib/chatCache";
 import { chatTargetFromNotification } from "../src/lib/push/pushService";
@@ -322,9 +322,9 @@ describe("the three review fixes stay fixed", () => {
 
 describe("inbox role line", () => {
   it("shows the other person's role, not the conversation kind", () => {
-    expect(chatRoleLabel({ kind: "support", peer_role: "coach" }, () => false)).toBe(CHAT_ROLE_LABELS.coach);
-    expect(chatRoleLabel({ kind: "support", peer_role: "doctor" }, () => false)).toBe(CHAT_ROLE_LABELS.doctor);
-    expect(chatRoleLabel({ kind: "support", peer_role: "user" }, () => false)).toBe(CHAT_ROLE_LABELS.user);
+    expect(chatRoleLabel({ kind: "support", peer_role: "coach" }, () => false)).toBe(chatRoleLabels().coach);
+    expect(chatRoleLabel({ kind: "support", peer_role: "doctor" }, () => false)).toBe(chatRoleLabels().doctor);
+    expect(chatRoleLabel({ kind: "support", peer_role: "user" }, () => false)).toBe(chatRoleLabels().user);
   });
 
   it("calls the developer the app developer for a user, and an ordinary user a user for the developer", () => {
@@ -336,7 +336,7 @@ describe("inbox role line", () => {
   it("falls back to the old kind labels when an older server sends no peer_role", () => {
     expect(chatRoleLabel({ kind: "support" }, () => false)).toBe("مطور التطبيق");
     expect(chatRoleLabel({ kind: "direct" }, () => false)).toBe("عضو");
-    expect(chatRoleLabel({ kind: "doctor" }, () => false)).toBe(CHAT_ROLE_LABELS.doctor);
+    expect(chatRoleLabel({ kind: "doctor" }, () => false)).toBe(chatRoleLabels().doctor);
     expect(chatRoleLabel({}, () => false)).toBe("");
   });
 
