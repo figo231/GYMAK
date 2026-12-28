@@ -323,9 +323,9 @@ export default function Dashboard() {
             )}
           </div>
           <div className="weight-meta">
-            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : tx("لسه")}</span></div>
+            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : "—"}</span></div>
             <div className="weight-meta-row tap" {...press(handleGoalClick)} aria-label={tx("غيّر الوزن المستهدف")}>
-              <span>{tx("الهدف")}</span><span className={goal != null ? "" : "is-empty"}>{goal != null ? Store.formatWeight(goal) : tx("لسه")}</span>
+              <span>{tx("الهدف")}</span><span className={goal != null ? "" : "is-empty"}>{goal != null ? Store.formatWeight(goal) : "—"}</span>
             </div>
           </div>
         </div>

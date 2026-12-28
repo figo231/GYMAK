@@ -61,7 +61,7 @@ function Detail({ trainee, onClose }) {
             <div style={{ display: "flex", gap: 2, margin: "4px 0 8px" }} aria-label={tx("نشاط آخر 30 يوم")}>
               {activityStrip(r.dayList, 30).map((d) => <span key={d.date} title={d.date} style={{ flex: 1, height: 14, borderRadius: 3, background: d.trained ? "var(--accent-text)" : "rgba(128,128,128,.25)" }} />)}
             </div>
-            <Row k={tx("آخر تمرين")} v={r.lastWorkout || tx("لسه")} />
+            <Row k={tx("آخر تمرين")} v={r.lastWorkout || "—"} />
             <Row k={tx("أيام التمرين آخر 7 أيام")} v={txf(`{0} من 7`, [r.last7])} />
             <Row k={tx("أيام متتالية")} v={r.streak} />
             <Row k={tx("أيام التمرين آخر 30 يوم")} v={r.days30} />
@@ -241,7 +241,7 @@ export default function Coach() {
                 <span style={dot(level)} />
                 <div style={{ flex: 1, minWidth: 0 }} onClick={() => t.status === "active" && t.trainee_id && setOpen(t)}>
                   <div dir="ltr" style={{ fontSize: 13, fontWeight: 700 }}>{r?.name || t.trainee_email}</div>
-                  <div style={{ fontSize: 11.5, opacity: 0.7 }}>{t.status === "pending" ? tx("في انتظار القبول") : r ? txf(`{0} · {1}/7 أيام، آخر تمرين {2}`, [LEVEL[level][1], r.last7, r.lastWorkout || tx("لسه")]) : "..."}</div>
+                  <div style={{ fontSize: 11.5, opacity: 0.7 }}>{t.status === "pending" ? tx("في انتظار القبول") : r ? txf(`{0} · {1}/7 أيام، آخر تمرين {2}`, [LEVEL[level][1], r.last7, r.lastWorkout || "—"]) : "..."}</div>
                 </div>
                 <button type="button" style={ghost} disabled={!!pendingAction} onClick={() => revoke(t.id)}>{t.status === "pending" ? tx("إلغاء") : tx("إزالة")}</button>
               </div>

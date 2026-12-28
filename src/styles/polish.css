@@ -475,3 +475,17 @@ html.pro-ui[data-theme="light"] .wchart-y { color: var(--text-secondary); }
   html.pro-ui:not([data-theme="dark"]) .badge-card.locked .badge-ic { background: rgba(17, 24, 39, .07); border: 1px solid rgba(17, 24, 39, .08); }
   html.pro-ui:not([data-theme="dark"]) .wchart-y { color: var(--text-secondary); }
 }
+
+/* Tap targets: nothing below 44x44 on phones (audit 2026-12-28).
+   Sizes only, so the look stays exactly as it is. */
+@media (max-width: 640px) {
+  html body .back-btn { width: 44px; height: 44px; }
+  html body .add-btn { width: 44px; height: 44px; }
+  html body .group-head-btn { min-height: 44px; padding: 12px 0; }
+  html body .p-tab { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  html body .xd-tab { min-height: 44px; }
+  html body .section-pill { min-height: 44px; }
+  html body .food-chips .section-pill { min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
+  html body .ex-act-btn, html body .ex-fav-btn { width: 44px; height: 44px; }
+  html.ath.pro-ui .exg .ex-act-btn { width: 44px; height: 44px; }
+}

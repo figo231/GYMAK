@@ -2021,7 +2021,7 @@ export const EN = {
 "لحم": "Meat",
 "لحمة مفرومة": "Minced meat",
 "لسان": "Tongue",
-"لسه": "Still",
+"لسه": "Not yet",
 "لسه صاحب التطبيق مضفش بطاقات منشورة في القسم ده. جرّب تاني بعدين.": "The app owner hasn't added published cards in this section yet. Try later.",
 "لسه ما اخترتش برنامج تدريب. تقدر تختار واحد من \"برامج التدريب الجاهزة\" في صفحة حسابي حسب مستواك وعدد أيامك المتاحة.": "You haven't picked a training program yet. Choose one from 'Ready-made programs' in Account based on your level & available days.",
 "لسه ما اخترتش برنامج. بناءً على بياناتك أقترحلك تجرب \"{*}\" ({*})، تقدر تطبّقه من \"برامج التدريب الجاهزة\" في صفحة حسابي.": "You haven't picked a program. Based on your data I suggest trying \"{*}\" ({*}) — apply it from 'Ready-made programs' in Account.",
