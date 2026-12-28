@@ -23,8 +23,8 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Build from exactly the approved commit
         run: |
-          git checkout --detach dde9859e1d632168cb89af3c00504bd042e13835
-          test "$(git rev-parse HEAD)" = "dde9859e1d632168cb89af3c00504bd042e13835"
+          git checkout --detach 1b47edc73b8255442d59f4d59d050a20b1bade94
+          test "$(git rev-parse HEAD)" = "1b47edc73b8255442d59f4d59d050a20b1bade94"
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
