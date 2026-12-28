@@ -1,6 +1,40 @@
 {
  "releases": [
   {
+   "version": "web-290057",
+   "date": "2026-12-28",
+   "ar": [
+    "أول فتح بقى ٣ أسئلة بس: هدفك ووزنك ومستواك، وأول ما تجاوبهم بتطلع بخطة جاهزة من برامج التطبيق، والوزن بيفضل على تليفونك.",
+    "بعد الخطة جولة ٤ شاشات (تمرين، أكل، وزن، تقدم) تقدر تعديها وتشوفها تاني من الإعدادات، ومفيش جولة ١٤ كارت قبل التسجيل.",
+    "الصفحة الرئيسية بقى فيها زرار واحد كبير «ابدأ تمرين النهاردة»، وكارت اليوم بقى معلومات: عنوان اليوم وتقدمك وتمارينك.",
+    "تذكير لطيف تاني يوم لو الخطة اتظبطت ومفيش تمرين اتسجل، وبيتلغي أول ما تسجل تمرين."
+   ],
+   "en": [
+    "First open now asks three questions: goal, weight and level. The third answer applies a ready plan from the app's own programs, and weight stays on your phone.",
+    "The plan is followed by a four-screen tour (workout, food, weight, progress) you can skip and replay from Settings. No 14-card tour before signup.",
+    "Home has one big «Start today's workout» button, and the day card is information: the day's title, your progress and its exercises.",
+    "A gentle day-two reminder when the plan is set and no workout has been logged yet, cancelled as soon as one lands."
+   ]
+  },
+  {
+   "version": "web-290056",
+   "date": "2026-12-28",
+   "ar": [
+    "«بيكتب…» في الشات على قناة realtime لكل محادثة، وبيطفي لوحده بعد ٦ ثواني.",
+    "أرشفة المحادثات من الضغط المطول: المحادثة تختفي من القائمة وتظهر تحت «المؤرشفة» بعددها وغير المقروء، وتقدر ترجّعها في أي وقت.",
+    "الترجمة الإنجليزية اتظبطت: الحساب الإنجليزي ما بقاش يطلع نصوص عربية، والتواريخ والشهور بلغة التطبيق، وصيغة المفرد والجمع صح.",
+    "لمسة تصميم: ستايل واحد لكل الحقول، كروت وأوسمة أنضف، ووضوح أحسن في اللايت مود.",
+    "قسم الستات: ٤ برامج جديدة و٦ تلميحات و٤ ملاحظات بمصادرها."
+   ],
+   "en": [
+    "Typing indicator in chat over a per-conversation realtime channel, turning itself off after six seconds.",
+    "Archive a conversation from the long-press sheet: it leaves the list and sits under «Archived» with its unread count, and you can bring it back any time.",
+    "English mode fixes: an English account no longer shows Arabic text, dates and months follow the app language, and singular and plural counts read correctly.",
+    "Design pass: one input style across every form, cleaner cards and badges, and better contrast in light mode.",
+    "Women's section: 4 new programs, 6 tips and 4 sourced notes."
+   ]
+  },
+  {
    "version": "web-290052",
    "date": "2026-12-23",
    "ar": [
