@@ -1740,7 +1740,7 @@ export const EN = {
 "عايز": "Want",
 "عايز تبدأ؟": "Want to start?",
 "عبارة": "Phrase",
-"عدة": "Several",
+"عدة": "reps",
 "عدد": "Number",
 "عدد الحسابات الموافقة والمؤهلة حاليًا:": "Currently consenting, eligible accounts:",
 "عدد المجموعات لازم يكون من 1 لـ {*}.": "Set count must be 1 to {*}.",

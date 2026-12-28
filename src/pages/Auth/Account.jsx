@@ -1,6 +1,7 @@
 import PrivateDraftReview from './PrivateDraftReview';
 import SyncConflictReview from './SyncConflictReview';
-import { useRef, useState } from "react";
+import { mutableConflicts } from "../../lib/sync/mutableConflictReview";
+import { useEffect, useRef, useState } from "react";
 import UpdateService from "../../lib/update/UpdateService";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -34,6 +35,11 @@ const STATUS_LABEL = {
 export default function Account() {
   const { user, signOut, resetPasswordForEmail, changePassword } = useAuth();
   const { status, lastSyncAt, lastError, lastErrorKind, lastDroppedCount, pendingChangeCount, isMigrated, lastMigration, syncNow } = useSyncStatus();
+  // Rows parked in "review sync differences" are unsynced too. The counter used
+  // to show 0 next to a pending conflict, so the panel claimed everything had
+  // gone up while the profile row was still waiting for a choice.
+  const [conflictCount, setConflictCount] = useState(0);
+  useEffect(() => { try { setConflictCount(user ? mutableConflicts(user.id).length : 0); } catch { setConflictCount(0); } }, [user, status, lastSyncAt]);
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const importRef = useRef(null);
@@ -207,7 +213,7 @@ export default function Account() {
         )}
         <div className="inbody-row" style={{ padding: "8px 0" }}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--purple-text)", color: "var(--purple-text)" }} />{tx("تغييرات لسه ماتزامنتش")}</div>
-          <div><span className="ib-val" style={{ fontSize: 12 }}>{pendingChangeCount}</span></div>
+          <div><span className="ib-val" style={{ fontSize: 12 }}>{pendingChangeCount + conflictCount}</span></div>
         </div>
         <div className="inbody-row" style={{ padding: "8px 0" }}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--success)", color: "var(--success)" }} />{tx("الجهاز ده")}</div>

@@ -124,7 +124,7 @@ export default function History() {
           <div className="th-summary" data-testid="hist-summary">
             <div><b>{days.length}</b><span>{tx("يوم تمرين")}</span></div>
             <div><b>{days.reduce((a, d) => a + d.sets, 0)}</b><span>{tx("مجموعات")}</span></div>
-            <div><b>{new Set(workouts.map((w) => w.exerciseId)).size}</b><span>{tx("تمرين مختلف")}</span></div>
+            <div><b>{new Set(workouts.map((w) => w.exerciseId)).size}</b><span>{new Set(workouts.map((w) => w.exerciseId)).size === 1 ? tx("تمرين مختلف") : tx("تمارين مختلفة")}</span></div>
           </div>
           <WorkoutCalendar dayStats={dayStats} today={today} selected={selDay} onSelect={setSelDay} />
           <div className="th-rail">
