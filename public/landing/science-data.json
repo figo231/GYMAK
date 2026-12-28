@@ -719,5 +719,35 @@
   "used": "ملاحظة «طاقة قليلة والدورة» في شاشة التمارين، وتلميح الطاقة القليلة في نصائح النساء.",
   "url": "https://bjsm.bmj.com/content/57/17/1073",
   "note": "بيان إجماع خبراء مبني على مراجعة أدبيات كبيرة، وفيه تصحيح منشور في 2024. التطبيق بيستخدمه كتنبيه للعلامات بس، مش كتشخيص."
+ },
+ {
+  "id": "ods-calcium",
+  "title": "Calcium - Health Professional Fact Sheet",
+  "authors": "Office of Dietary Supplements, National Institutes of Health",
+  "org": "NIH (ODS)",
+  "year": 2024,
+  "venue": "ods.od.nih.gov fact sheet, reviewed periodically",
+  "kind": "official",
+  "type": "صفحة توعوية",
+  "field": "nutrition",
+  "summary": "مرجع رسمي لاحتياج الكالسيوم: التوصيات اليومية للبالغين من 1000 لـ1200 مجم حسب السن، وللست 1000 مجم من 19 لـ50 سنة و1200 مجم من 51 لـ70. بيسرد المصادر الغذائية (لبن وزبادي وجبنة وسمسم وخضار ورقي) وبيوضح إن المكمل لوحده من غير نقص مش بديل عن أكل متنوع، وإن الزيادة منه ليها مخاطر.",
+  "used": "ملاحظة «الكالسيوم» في شاشة التمارين، ونصائح الكالسيوم للستات، وربطها بتحميل العظام في التمرين.",
+  "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional",
+  "note": "الأرقام اللي في التطبيق هي التوصيات اليومية للبالغين، مأخوذة من جدول الصفحة. الصفحة مرجع توعوي رسمي مش تجربة، ومكتوب فيها إن قرار المكمل يرجع للطبيب."
+ },
+ {
+  "id": "ods-vitamin-d",
+  "title": "Vitamin D - Health Professional Fact Sheet",
+  "authors": "Office of Dietary Supplements, National Institutes of Health",
+  "org": "NIH (ODS)",
+  "year": 2024,
+  "venue": "ods.od.nih.gov fact sheet, reviewed periodically",
+  "kind": "official",
+  "type": "صفحة توعوية",
+  "field": "nutrition",
+  "summary": "مرجع رسمي لفيتامين د: التوصية اليومية للبالغين 15 ميكروجرام (600 وحدة دولية) لحد 70 سنة، و20 ميكروجرام (800 وحدة) بعد كده. بيشرح إن الشمس مصدر أساسي عند ناس كتير، وإن الأكل فيه كميات صغيرة، وبيحذر من الجرعات العالية من غير متابعة.",
+  "used": "ملاحظة «فيتامين د» في شاشة التمارين، وتلميح فيتامين د في نصائح النساء.",
+  "url": "https://ods.od.nih.gov/factsheets/vitamind-HealthProfessional/",
+  "note": "الاحتياج هنا هو التوصية اليومية (RDA) مش هدف دم، والتطبيق مش بيطلب تحاليل ولا بيوصف جرعة. الصفحة مرجع توعوي رسمي."
  }
 ]
