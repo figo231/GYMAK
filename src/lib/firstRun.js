@@ -2,11 +2,12 @@
    the notification ask and the starter-program question. They are a sequence,
    not a stack, so they take turns through this queue.
 
-   Order: import, then notifications, then the starter program. A later step can
-   never take the screen from an earlier one; it waits for the release and tries
-   again. Only one holder at a time, and a holder that unmounts releases. */
+   Order: import, then the three-question setup (which produces the plan), then
+   the four-screen tour, then the notification ask. A later step can never take
+   the screen from an earlier one; it waits for the release and tries again.
+   Only one holder at a time, and a holder that unmounts releases. */
 
-const ORDER = ["import", "notify", "starter"];
+const ORDER = ["import", "setup", "tour", "notify"];
 let holder = null;
 // A step that has had its answer (or decided it has nothing to ask) is done, and
 // the step behind it may go ahead.

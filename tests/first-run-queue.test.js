@@ -7,24 +7,27 @@ describe("first-run queue", () => {
   it("the device-data transfer holds the screen first", () => {
     expect(takeFirstRun("import")).toBe(true);
     expect(firstRunHolder()).toBe("import");
-    expect(canTakeFirstRun("notify")).toBe(false);
-    expect(takeFirstRun("notify")).toBe(false);
-    expect(takeFirstRun("starter")).toBe(false);
+    expect(canTakeFirstRun("setup")).toBe(false);
+    expect(takeFirstRun("setup")).toBe(false);
+    expect(takeFirstRun("tour")).toBe(false);
   });
 
-  it("notifications come next, then the starter program", () => {
+  it("then the three questions, then the tour, then the notification ask", () => {
     takeFirstRun("import");
     markFirstRunDone("import");
-    expect(takeFirstRun("starter")).toBe(false);
+    expect(takeFirstRun("tour")).toBe(false);
+    expect(takeFirstRun("setup")).toBe(true);
+    markFirstRunDone("setup");
+    expect(takeFirstRun("tour")).toBe(true);
+    expect(takeFirstRun("notify")).toBe(false);
+    markFirstRunDone("tour");
     expect(takeFirstRun("notify")).toBe(true);
-    markFirstRunDone("notify");
-    expect(takeFirstRun("starter")).toBe(true);
   });
 
   it("a step that has nothing to ask does not hold the ones behind it", () => {
     markFirstRunDone("import");
-    markFirstRunDone("notify");
-    expect(takeFirstRun("starter")).toBe(true);
+    markFirstRunDone("setup");
+    expect(takeFirstRun("tour")).toBe(true);
   });
 
   it("releasing someone else's turn does nothing", () => {
@@ -39,8 +42,8 @@ describe("first-run queue", () => {
     takeFirstRun("import");
     releaseFirstRun("import");
     markFirstRunDone("import");
-    takeFirstRun("notify");
+    takeFirstRun("setup");
     off();
-    expect(seen).toEqual(["import", null, null, "notify"]);
+    expect(seen).toEqual(["import", null, null, "setup"]);
   });
 });

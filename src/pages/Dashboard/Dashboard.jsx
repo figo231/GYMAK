@@ -27,6 +27,8 @@ import { todayWorkoutCardData } from "../../lib/share/shareCard";
 import { pickExerciseOfTheDay, unitLabel } from "../../lib/exerciseMeta";
 import { pickQuickWorkout, quickWorkoutMinutes } from "../../lib/quickWorkout";
 import { daysSinceLastWorkout } from "../../lib/push/inactivity";
+import { loadStarterSetup } from "../../lib/starterProgramDraft";
+import "../../components/firstRun.css";
 import { tx, txf } from "../../lib/i18n/tx";
 import { dayTitleEn } from "../../lib/i18n/programsEn";
 
@@ -125,6 +127,20 @@ export default function Dashboard() {
   const waterPct = Math.min(100, Math.round((water.ml / water.goal) * 100));
   const doneCount = todayList.filter((x) => x.done).length;
   const awayDays = daysSinceLastWorkout(Store.getRawStateForSync().workoutDays);
+  // Day two after the plan was set and nothing logged yet: the same "your plan
+  // is waiting" nudge the phone notification carries, for whoever is on the web
+  // or opened the app before it fired.
+  const starterNudge = (() => {
+    const owner = (() => { try { return localStorage.getItem("gymak_local_data_owner_v1"); } catch { return null; } })();
+    if (!owner) return null;
+    const setup = loadStarterSetup(owner, localStorage, profile.gender === "female" ? "female" : "male");
+    if (!setup || setup.status !== "done" || !setup.programId) return null;
+    const days = Store.getRawStateForSync().workoutDays || [];
+    if (days.length) return null;
+    if (!setup.updatedAt) return null;
+    const setOn = localISO(new Date(setup.updatedAt));
+    return setOn < today ? setup : null;
+  })();
   // One tap starts the whole session in workout mode. An open session is
   // resumed instead of starting a second one, and nothing opens an exercise page.
   const startSession = (title, exercises) => {
@@ -199,6 +215,23 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {!trainedToday && (
+        <button type="button" className="start-today-cta" data-testid="start-today" onClick={() => {
+          if (todayList.length) { startSession(tx("تمرين النهاردة"), todayList.map((x) => x.ex)); return; }
+          if (hero.kind === "suggest") { startSuggested(); return; }
+          navigate("/exercises");
+        }}>
+          <GxIcon name="dumbbell" size={20} />{tx("ابدأ تمرين النهاردة")}
+        </button>
+      )}
+
+      {starterNudge && !trainedToday && (
+        <div className="glass comeback-card" data-testid="starter-nudge">
+          <b>{tx("برنامجك مستنيك")}</b>
+          <span>{tx("لسه ما سجلتش أول تمرين. 20 دقيقة تكفي تبدأ، والبرنامج محفوظ زي ما هو.")}</span>
+        </div>
+      )}
+
       {awayDays != null && awayDays >= 3 && !trainedToday && (
         <div className="glass comeback-card" data-testid="comeback-card">
           <b>{txf("وحشتنا! عدّى {0} أيام من غير تمرين.", [awayDays])}</b>
@@ -225,7 +258,7 @@ export default function Dashboard() {
         <button type="button" className="ts-item" onClick={() => {const b=document.querySelector('[aria-controls="home-section-daily"]');if(b?.getAttribute('aria-expanded')==='false')b.click();setTimeout(()=>document.querySelector('[data-testid="water-card"]')?.scrollIntoView({behavior:'smooth',block:'center'}),50);}}><GxIcon name="drop" size={16} /><b dir="ltr">{waterPct}%</b><span>{tx("مياه")}</span><i className="gx-strip-bar"><u style={{ width: `${waterPct}%` }} /></i></button>
       </div>
 
-      {recent.length === 0 && (
+      {recent.length === 0 && !starterNudge && (
         <div className="glass start-card" data-testid="start-card">
           <div className="start-title">{tx("ابدأ في 3 خطوات")}</div>
           {[

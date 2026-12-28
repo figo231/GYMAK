@@ -14,3 +14,14 @@ export const SLIDES_EN = [
  {title:"Data and backups",desc:"Local logging works offline, but sync and chat need internet. Make a backup before changing devices. Reset and delete are different from sign-out. Read each confirmation carefully.",demo:"Before deleting",items:["Check your backup","Read the confirmation","Do not rush deletion"]},
  {title:"Come back whenever you need",desc:"Open Profile, then Settings, for Help and the introduction tour. You can also find common questions and contact support. Skip now and replay later whenever you need.",demo:"Ready to start?",items:["Profile > Settings > Introduction tour"]}
 ];
+
+export const WELCOME_SLIDES_EN = [
+  {title:"Welcome to GYMAK",desc:"Your training, food and weight in one place. Create an account in a minute and we'll set up your plan.",demo:"Next step",items:["Your goal, weight and level","A ready program straight away"]},
+];
+
+export const FIRST_RUN_SLIDES_EN = [
+  {title:"Log your workout",desc:"In Train: open the exercise, enter weight and reps, and tap Log set after each set. Today's workout is waiting on Home.",demo:"Three steps",items:["Pick an exercise","Enter weight and reps","Log the set"]},
+  {title:"Log your food",desc:"In Food: search for the food or type your meal in words, check the amount and save. Calories and protein are added up for you.",demo:"One meal",items:["Choose the food","Check the amount","Save the meal"]},
+  {title:"Log your weight",desc:"One weigh-in a week is enough. Log it from Home or from Progress, and judge the change over a month, not a day.",demo:"Once a week",items:["Home > log weight","Progress > measurements"]},
+  {title:"Follow your progress",desc:"In Progress: history takes you back to your days, measurements and photos show the change, and your personal records fall one at a time.",demo:"Everything saved",items:["History","Measurements","Personal records"]},
+];

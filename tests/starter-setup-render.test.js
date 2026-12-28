@@ -7,24 +7,22 @@ import { MemoryRouter } from "react-router-dom";
 
 vi.mock("../src/lib/supabaseClient", () => ({ supabase: null }));
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => false }, registerPlugin: () => ({}) }));
-const user = { id: "00000000-0000-4000-8000-000000000001" };
-vi.mock("../src/hooks/useAuth", () => ({ useAuth: () => ({ user, isPasswordRecovery: false }) }));
 
 import Store from "../src/lib/store/gymakStore";
 import { I18nProvider } from "../src/hooks/useI18n";
-import { ToastProvider } from "../src/hooks/useToast";
-import { DialogProvider } from "../src/hooks/useDialog";
-import StarterSetup from "../src/pages/Programs/StarterSetup";
+import FirstRunSetup from "../src/components/FirstRunSetup";
 import { loadStarterSetup } from "../src/lib/starterProgramDraft";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-function mount() {
+const owner = "00000000-0000-4000-8000-000000000001";
+
+function mount(props = {}) {
   const el = document.createElement("div");
   document.body.appendChild(el);
   const root = createRoot(el);
   act(() => {
-    root.render(h(MemoryRouter, { initialEntries: ["/programs/setup"] }, h(I18nProvider, null, h(ToastProvider, null, h(DialogProvider, null, h(StarterSetup))))));
+    root.render(h(MemoryRouter, { initialEntries: ["/"] }, h(I18nProvider, null, h(FirstRunSetup, { owner, ...props }))));
   });
   return { el, root };
 }
@@ -38,73 +36,89 @@ function type(input, value) {
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("gymak_local_data_owner_v1", user.id);
+  localStorage.setItem("gymak_local_data_owner_v1", owner);
   Store.invalidateCache();
   Store.resetAllData();
+  Store.setGender("male");
   document.body.innerHTML = "";
 });
 
-describe("the starting-program screen", () => {
-  it("walks weight and activity to an applied program, and keeps the answers on the device", async () => {
-    const { el, root } = mount();
-    expect(el.textContent).toContain("برنامج البداية");
+describe("the three-question first run", () => {
+  it("walks goal, weight and level to an applied program with no extra confirmation", async () => {
+    const done = vi.fn();
+    const { el, root } = mount({ onDone: done });
+
+    expect(el.textContent).toContain("هدفك إيه؟");
     expect(el.textContent).toContain("خطوة 1 من 3");
+
+    await click(byText(el, "تنشيف"));
+    expect(el.textContent).toContain("وزنك كام؟");
 
     type(el.querySelector('input[type="number"]'), "78");
     await click(byText(el, "التالي"));
-    expect(el.textContent).toContain("نشاطك اليومي");
+    expect(el.textContent).toContain("مستواك إيه؟");
 
-    await click(el.querySelector('input[type="radio"][value="moderate"]').closest("label"));
-    await click(byText(el, "التالي"));
-    expect(el.textContent).toContain("البرنامج المقترح");
-    expect(el.textContent).toContain("Upper Lower");
+    await click(byText(el, "مبتدئ"));
 
-    // Not applied until the note is accepted.
-    await click(byText(el, "طبّق البرنامج"));
-    expect(Store.getActiveProgram()).toBe(null);
-    expect(el.textContent).toContain("راجع التنبيه ووافق عليه الأول");
-
-    const ack = [...el.querySelectorAll('input[type="checkbox"]')].pop();
-    await click(ack);
-    await click(byText(el, "طبّق البرنامج"));
-
-    expect(Store.getActiveProgram().id).toBe("upper-lower");
+    // Three answers in: the plan exists before any further tap.
+    expect(Store.getActiveProgram()).toBeTruthy();
+    expect(Store.getActiveProgram().id).toBe("fat-loss");
+    expect(Store.getGoalMode()).toBe("cut");
     expect(el.textContent).toContain("برنامجك جاهز");
-    const saved = loadStarterSetup(user.id);
+    expect(el.querySelector('[data-testid="first-run-ready"]')).toBeTruthy();
+
+    const saved = loadStarterSetup(owner, localStorage, "male");
     expect(saved.status).toBe("done");
-    expect(saved.programId).toBe("upper-lower");
-    expect(saved.answers).toMatchObject({ weight: "78", activity: "moderate", ack: true });
-    // The weight is nowhere in the synced app state.
-    expect(JSON.stringify(Store.getRawStateForSync())).not.toContain("78");
+    expect(saved.programId).toBe("fat-loss");
+    expect(saved.answers).toMatchObject({ goal: "cut", weight: "78", level: "beginner" });
+
+    await click(el.querySelector('[data-testid="first-run-continue"]'));
+    expect(done).toHaveBeenCalledWith({ done: true, programId: "fat-loss" });
     act(() => root.unmount());
   });
 
   it("stops at a specialist when the medical question is flagged", async () => {
     const { el, root } = mount();
+    await click(byText(el, "تنشيف"));
     type(el.querySelector('input[type="number"]'), "80");
     await click(byText(el, "التالي"));
-    await click(el.querySelector('input[type="radio"][value="low"]').closest("label"));
-    const medical = [...el.querySelectorAll('input[type="checkbox"]')][0];
-    await click(medical);
-    await click(byText(el, "التالي"));
+    await click(el.querySelector('input[type="checkbox"]'));
+    await click(byText(el, "مبتدئ"));
 
     expect(el.textContent).toContain("الحالة دي محتاجة مختص");
-    expect(el.querySelector('[data-testid="starter-specialist"]')).toBeTruthy();
-    expect(el.querySelector('[data-testid="starter-review"]')).toBe(null);
+    expect(el.querySelector('[data-testid="first-run-specialist"]')).toBeTruthy();
     expect(Store.getActiveProgram()).toBe(null);
-    expect(loadStarterSetup(user.id).status).toBe("specialist");
+    expect(loadStarterSetup(owner, localStorage, "male").status).toBe("specialist");
     act(() => root.unmount());
   });
 
-  it("is skippable at the first step and comes back where it stopped", async () => {
-    const first = mount();
-    type(first.el.querySelector('input[type="number"]'), "91");
-    await click(byText(first.el, "بعدين"));
-    expect(loadStarterSetup(user.id).answers.weight).toBe("91");
-    act(() => first.root.unmount());
+  it("refuses an impossible weight and stays on the step", async () => {
+    const { el, root } = mount();
+    await click(byText(el, "تنشيف"));
+    type(el.querySelector('input[type="number"]'), "3");
+    await click(byText(el, "التالي"));
+    expect(el.textContent).toContain("اكتب وزنك بالكيلو");
+    expect(el.textContent).toContain("وزنك كام؟");
+    act(() => root.unmount());
+  });
 
-    const again = mount();
-    expect(again.el.querySelector('input[type="number"]').value).toBe("91");
-    act(() => again.root.unmount());
+  it("can be skipped, and the answers are kept on the device", async () => {
+    const done = vi.fn();
+    const { el, root } = mount({ onDone: done });
+    await click(byText(el, "تنشيف"));
+    type(el.querySelector('input[type="number"]'), "91");
+    await click(byText(el, "تخطي"));
+    expect(done).toHaveBeenCalledWith({ skipped: true });
+    const saved = loadStarterSetup(owner, localStorage, "male");
+    expect(saved.status).toBe("asked");
+    expect(saved.answers.weight).toBe("91");
+    act(() => root.unmount());
+  });
+
+  it("asks the same three questions in the embedded settings screen", async () => {
+    const { el, root } = mount({ embedded: true });
+    expect(el.textContent).toContain("هدفك إيه؟");
+    expect(el.querySelector(".fr-screen")).toBe(null);
+    act(() => root.unmount());
   });
 });

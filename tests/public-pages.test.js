@@ -69,6 +69,6 @@ describe("public promo pages", () => {
   it("does not let the first-run tour cover them, and keeps it everywhere else", () => {
     expect(app).toContain('const PUBLIC_PROMO_PATHS = ["/library", "/updates", "/preview"]');
     expect(app).toContain("!PUBLIC_PROMO_PATHS.includes(window.location.pathname");
-    expect(app).toContain("<Onboarding onFinish={finishOnboarding} />");
+    expect(app).toContain("<Onboarding onFinish={finishOnboarding} slides={WELCOME_SLIDES}");
   });
 });

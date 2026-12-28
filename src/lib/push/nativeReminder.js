@@ -71,6 +71,7 @@ export async function disableNativeReminder() {
 
 import { ALL_IDS, buildNotifications, missedNotification } from "./reminders";
 import { INACTIVITY_ID, inactivityNotification } from "./inactivity";
+import { FIRST_RUN_NUDGE_ID, firstRunNudge } from "../firstRunNudge";
 import { WEEKLY_REPORT_ID, weeklyReportNotification } from "./weeklyReport";
 import { WEEKLY_PHOTO_ID, weeklyPhotoNotification } from "../photos/photoReminder";
 
@@ -111,6 +112,22 @@ export async function syncInactivityReminder(trainedDates, { time = "19:00", lan
     if (!enabled) return false;
     if (appVisible) return false;
     const n = inactivityNotification({ trainedDates, time, lang });
+    if (!n) return false;
+    const perm = await LN.checkPermissions();
+    if (perm.display !== "granted") return false;
+    await LN.schedule({ notifications: [{ id: n.id, isExactNotification: false, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true } }] });
+    return true;
+  } catch { return false; }
+}
+
+// The day-two nudge after the first-run plan is set. One shot for tomorrow at
+// the reminder hour, cancelled as soon as a workout lands or its moment passes.
+export async function syncFirstRunNudge({ dueAt = null, lang = "ar", trainedToday = false, enabled = true } = {}) {
+  try {
+    const { LN } = await plugin();
+    await LN.cancel({ notifications: [{ id: FIRST_RUN_NUDGE_ID }] });
+    if (!enabled) return false;
+    const n = firstRunNudge({ dueAt, now: new Date(), lang, trainedToday });
     if (!n) return false;
     const perm = await LN.checkPermissions();
     if (perm.display !== "granted") return false;
@@ -162,5 +179,5 @@ export async function syncPhotoReminder(photos, { time = "10:00", lang = "ar" } 
 export async function cancelAllAppReminders() {
   if (!isNative()) return;
   const {LN}=await plugin();
-  await LN.cancel({notifications:[4101,INACTIVITY_ID,WEEKLY_REPORT_ID,WEEKLY_PHOTO_ID,...ALL_IDS,...Array.from({length:7},(_,i)=>4200+i)].map(id=>({id}))});
+  await LN.cancel({notifications:[4101,INACTIVITY_ID,FIRST_RUN_NUDGE_ID,WEEKLY_REPORT_ID,WEEKLY_PHOTO_ID,...ALL_IDS,...Array.from({length:7},(_,i)=>4200+i)].map(id=>({id}))});
 }

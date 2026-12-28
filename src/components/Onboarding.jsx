@@ -17,12 +17,15 @@ const ICONS = {
   lock: <svg viewBox="0 0 24 24" width="56" height="56" {...P}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>,
 };
 
-export default function Onboarding({ onFinish }) {
+// `slides` lets the first-open welcome and the four-screen first-run tour reuse
+// this screen; the default is the full fourteen-card tour (replayable from
+// حسابي ← الإعدادات ← الجولة التعريفية).
+export default function Onboarding({ onFinish, slides = SLIDES, slidesEn = SLIDES_EN, label = "جولة التطبيق" }) {
   const [step, setStep] = useState(0);
   const [demoChoice, setDemoChoice] = useState(null);
-  const last = step === SLIDES.length - 1;
+  const last = step === slides.length - 1;
   const en = isEn();
-  const slide = en ? { ...SLIDES[step], ...SLIDES_EN[step] } : SLIDES[step];
+  const slide = en ? { ...slides[step], ...(slidesEn[step] || {}) } : slides[step];
   const next = () => (last ? onFinish() : setStep((s) => s + 1));
   const back = () => setStep((s) => Math.max(0, s - 1));
   const ref = useRef(null);
@@ -34,7 +37,7 @@ export default function Onboarding({ onFinish }) {
   }, [onFinish]);
 
   return (
-    <div className="onboarding-screen" role="dialog" aria-modal="true" aria-label={tx("جولة التطبيق")} dir={en ? "ltr" : "rtl"}>
+    <div className="onboarding-screen" role="dialog" aria-modal="true" aria-label={tx(label)} dir={en ? "ltr" : "rtl"}>
       <button type="button" className="onboarding-skip" onClick={onFinish}>{tx("تخطي")}</button>
       <div className="onboarding-slide" key={step} tabIndex={-1} ref={ref}>
         <div className="onboarding-illo">{ICONS[slide.icon]}</div>
@@ -48,9 +51,9 @@ export default function Onboarding({ onFinish }) {
           {slide.interactive&&<small aria-live="polite">{demoChoice===null?(en?"Tap to try. No data will be saved.":"اضغط للتجربة، من غير حفظ أي بيانات"):(en?"Done! This is practice only. Your data is unchanged.":"تمام! دي تجربة بس، بياناتك زي ما هي.")}</small>}
         </div>
       </div>
-      <div className="onboarding-count" dir="ltr">{step + 1} / {SLIDES.length}</div>
+      <div className="onboarding-count" dir="ltr">{step + 1} / {slides.length}</div>
       <div className="onboarding-dots" aria-hidden="true">
-        {SLIDES.map((_, i) => <span key={i} className={"onboarding-dot" + (i === step ? " active" : "")} />)}
+        {slides.map((_, i) => <span key={i} className={"onboarding-dot" + (i === step ? " active" : "")} />)}
       </div>
       <div className="onboarding-actions">
         {step > 0 && <button type="button" className="onboarding-back" onClick={back}>{tx("السابق")}</button>}

@@ -4,7 +4,7 @@ import PrivateAgePrompt from './components/PrivateAgePrompt';
 import NativeReminderLifecycle from "./components/NativeReminderLifecycle";
 import AnnouncementNotice from "./components/AnnouncementNotice";
 import NotificationAsk from "./components/NotificationAsk";
-import StarterSetupAsk from "./components/StarterSetupAsk";
+import FirstRunFlow from "./components/FirstRunFlow";
 import StorageFullNotice from "./components/StorageFullNotice";
 import ForegroundPushBanner from "./components/ForegroundPushBanner";
 import ChatPushRouter from "./components/ChatPushRouter";
@@ -22,6 +22,8 @@ import { ThemeProvider } from "./hooks/useTheme";
 import ErrorBoundary from "./components/ErrorBoundary";
 import SplashScreen from "./components/SplashScreen";
 import Onboarding from "./components/Onboarding";
+import { WELCOME_SLIDES } from "./components/onboardingSlides";
+import { WELCOME_SLIDES_EN } from "./components/onboardingSlidesEn";
 import PWAUpdatePrompt from "./components/PWAUpdatePrompt";
 import CompleteIdentityPrompt from "./components/CompleteIdentityPrompt";
 import ApkUpdateSheet from "./components/ApkUpdateSheet";
@@ -112,13 +114,13 @@ export default function App() {
                 {!showSplash && !locked && onboarded && <><CompleteIdentityPrompt key={"identity"} /><PrivateAgePrompt key={"private-age"}/></>}
                 {!showSplash && !locked && onboarded && <AnnouncementNotice />}
                 {!showSplash && !locked && onboarded && <NotificationAsk />}
-                {!showSplash && !locked && onboarded && <StarterSetupAsk />}
+                {!showSplash && !locked && onboarded && <FirstRunFlow />}
                 <StorageFullNotice />
                 <RestTimer />
                 <Celebration />
                 {showSplash && <SplashScreen />}
                 {locked && <LockScreen onUnlock={() => setLocked(false)} />}
-                {!showSplash && !locked && !onboarded && !PUBLIC_PROMO_PATHS.includes(window.location.pathname.replace(/\/$/, "")) && <Onboarding onFinish={finishOnboarding} />}
+                {!showSplash && !locked && !onboarded && !PUBLIC_PROMO_PATHS.includes(window.location.pathname.replace(/\/$/, "")) && <Onboarding onFinish={finishOnboarding} slides={WELCOME_SLIDES} slidesEn={WELCOME_SLIDES_EN} label="أهلًا بيك في GYMAK" />}
               </AuthProvider>
             </DialogProvider>
           </ToastProvider>

@@ -1,7 +1,8 @@
 import {useEffect} from 'react';
 import {useAuth} from '../hooks/useAuth';
 import Store from '../lib/store/gymakStore';
-import {isNative,cancelAllAppReminders,applyExtraReminders,enableNativeReminder,disableNativeReminder,syncMissedReminder,syncInactivityReminder,syncWeeklyReportReminder} from '../lib/push/nativeReminder';
+import {isNative,cancelAllAppReminders,applyExtraReminders,enableNativeReminder,disableNativeReminder,syncMissedReminder,syncInactivityReminder,syncWeeklyReportReminder,syncFirstRunNudge} from '../lib/push/nativeReminder';
+import { loadNudgeAt } from '../lib/firstRunNudge';
 import {getSmartReminder,syncSmartReminder} from '../lib/push/smartReminder';
 import {mayScheduleReminders} from '../lib/push/reminderAccount';
 import {buildWeekly} from '../lib/stats/weekly';
@@ -24,6 +25,8 @@ export default function NativeReminderLifecycle(){
    if(settings.notifEnabled)await enableNativeReminder(settings.notifTime,Store.getLang(),{requestPermission:false});else await disableNativeReminder();
    if(!live)return;
    await syncMissedReminder(Store.getReminderPrefs(),Store.trainedOn(),!document.hidden);
+   await syncFirstRunNudge({dueAt:loadNudgeAt(localStorage.getItem('gymak_local_data_owner_v1')),lang:Store.getLang(),trainedToday:Store.trainedOn()});
+   if(!live)return;
    await syncInactivityReminder(Store.getRawStateForSync().workoutDays,{time:settings.notifTime||'19:00',lang:Store.getLang(),appVisible:!document.hidden,enabled:settings.inactivityOn!==false});
    if(!live)return;
    await syncWeeklyReportReminder({time:'20:00',lang:Store.getLang(),week:buildWeekly(Store,[]),enabled:settings.weeklyReportOn!==false});
