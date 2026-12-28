@@ -306,3 +306,88 @@ html.ath.pro-ui .weight-meta-row { font-size: var(--pol-t-micro); }
 .nav-item span { font-size: 11px; font-weight: 700; letter-spacing: 0; }
 .nav-item svg { width: 22px; height: 22px; }
 .nav-item.active { border-radius: 16px; }
+
+/* =========================================================
+   Batch 2 (2026-12-28): the screens a first-time user sees
+   after the home tab — programs, measurements, achievements,
+   rest day — plus light-mode separation.
+   ========================================================= */
+
+/* ---------- forms: one input everywhere ---------- */
+.edit-field label, .edit-field > span { font-size: var(--pol-t-small); font-weight: 700; color: var(--text-secondary); }
+.edit-field input, .edit-field textarea, .edit-field select {
+  min-height: 46px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: var(--pol-t-body);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.edit-field textarea { min-height: 68px; height: auto; }
+.edit-field input:focus, .edit-field textarea:focus, .edit-field select:focus {
+  outline: none;
+  border-color: rgba(var(--acc-rgb), .55);
+  box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .14);
+}
+.edit-field input[type="date"] { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- section headings, one size ---------- */
+.section-title h2 { font-size: var(--pol-t-title); font-weight: 800; letter-spacing: 0; }
+.section-sub { font-size: var(--pol-t-small); font-weight: 700; color: var(--text-secondary); }
+.ms-card { padding: 16px; border-radius: var(--pol-r-card); }
+.ms-card-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+
+/* ---------- programs ---------- */
+.pg-card { border-radius: 20px; margin-bottom: 10px; }
+.pg-days { width: 58px; height: 68px; border-radius: 15px; }
+.pg-days b { font-size: 26px; }
+.pg-days span { font-size: var(--pol-t-micro); }
+.pg-name { font-size: 15px; font-weight: 800; line-height: 1.35; }
+.pg-meta { font-size: var(--pol-t-micro); line-height: 1.5; }
+.pg-apply { width: 68px; font-size: var(--pol-t-small); font-weight: 800; }
+.equip-chip { min-height: 32px; border-radius: var(--pol-r-pill); font-size: var(--pol-t-micro); font-weight: 700; padding: 0 12px; }
+.goal-tab { font-size: var(--pol-t-small); font-weight: 700; }
+
+/* ---------- measurements ---------- */
+.wchart-y { font-size: 10px; font-weight: 700; opacity: .8; left: 6px; }
+.wchart-y.bot { bottom: 3px; }
+.heat-legend, .food-foot { font-size: var(--pol-t-micro); }
+
+/* ---------- achievements ---------- */
+.badge-card { padding: 12px 4px 10px; }
+.badge-card.locked { opacity: .62; }
+.badge-card.locked .badge-ic { background: rgba(var(--ink), .06); }
+.badge-ic { width: 42px; height: 42px; border-radius: 13px; }
+.badge-name { font-size: var(--pol-t-micro); line-height: 1.35; }
+
+/* ---------- rest day ---------- */
+.rd-group { border-radius: 18px; padding: 14px; }
+.rd-group-top { align-items: center; gap: 8px; }
+.rd-note { font-size: var(--pol-t-small); line-height: 1.75; }
+
+/* ---------- light mode: cards need an edge on a cream page ---------- */
+html.pro-ui[data-theme="light"] .glass,
+html.pro-ui[data-theme="light"] .pg-card,
+html.pro-ui[data-theme="light"] .ms-card,
+html.pro-ui[data-theme="light"] .rd-group,
+html.pro-ui[data-theme="light"] .weekly-card,
+html.pro-ui[data-theme="light"] .food-add {
+  border-color: rgba(17, 24, 39, .10);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 10px 26px rgba(17, 24, 39, .05);
+}
+html.pro-ui[data-theme="light"] .food-macros div,
+html.pro-ui[data-theme="light"] .sx-hero-row div { background: rgba(255, 255, 255, .34); }
+html.pro-ui[data-theme="light"] .section-pill:not(.active),
+html.pro-ui[data-theme="light"] .m-chip:not(.active) { background: #fff; border: 1px solid rgba(17, 24, 39, .10); }
+@media (prefers-color-scheme: light) {
+  html.pro-ui:not([data-theme="dark"]) .glass,
+  html.pro-ui:not([data-theme="dark"]) .pg-card,
+  html.pro-ui:not([data-theme="dark"]) .ms-card,
+  html.pro-ui:not([data-theme="dark"]) .rd-group,
+  html.pro-ui:not([data-theme="dark"]) .weekly-card,
+  html.pro-ui:not([data-theme="dark"]) .food-add {
+    border-color: rgba(17, 24, 39, .10);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 10px 26px rgba(17, 24, 39, .05);
+  }
+  html.pro-ui:not([data-theme="dark"]) .food-macros div,
+  html.pro-ui:not([data-theme="dark"]) .sx-hero-row div { background: rgba(255, 255, 255, .34); }
+}
