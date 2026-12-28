@@ -914,4 +914,11 @@ export const EN_EXTRA = {
   "فيتامين د للبالغين 15 ميكروجرام في اليوم (600 وحدة دولية)، والشمس مصدر مهم. لو مش بتتعرضي للشمس كتير، اسألي دكتورة عن التحليل قبل أي مكمل ☀️": "Adults need 15 mcg of vitamin D a day (600 IU), and sunlight is a major source. If you get little sun, ask a doctor about a test before any supplement ☀️",
   "لو القفز بيتعبك أو بيسرّب بول، الكارديو بدون قفز شغال: مشي سريع وعجلة وإليبتيكال وشادو بوكس. 150 دقيقة مجهود متوسط في الأسبوع هي توصية منظمة الصحة العالمية 🚶‍♀️": "If jumping bothers you or you leak urine, no-jump cardio works: brisk walking, bike, elliptical and shadow boxing. 150 minutes of moderate activity a week is the World Health Organization recommendation 🚶‍♀️",
   "الكارديو على معدة فاضية مش بيحرق دهون أكتر: تجربة 4 أسابيع ما لقتش فرق. اللي بيفرق هو مجموع عجز السعرات على مدار الأسبوع 🔥": "Fasted cardio does not burn more fat: a 4-week trial found no difference. What counts is your total calorie deficit over the week 🔥",
+  "مفيش بيانات": "No data yet",
+  "ابحث في المدربين والدكاترة": "Search coaches and doctors",
+  "ابحث بالاسم أو بكلمة في الوصف": "Search by name or a word in the description",
+  "مفيش حد بالكلمة دي": "Nobody matches that word",
+  "جرّب كلمة أقصر، أو اختار الكل وابحث بالاسم.": "Try a shorter word, or pick All and search by name.",
+  "طلب الانضمام كمدرب أو دكتور": "Request to join as a coach or doctor",
+  "دخّل وزن وعدّاته من أي مجموعة صعبة (لحد 12 عدّة أدق). هنقدّر أقصى وزن ترفعه مرة واحدة، ونديك أوزان الشغل. التقدير تقريبي، مش لازم تجرّب المرة الواحدة فعلًا.": "Enter the weight and reps from any hard set (up to 12 reps is most accurate). We estimate the heaviest weight you can lift once and give you your working weights. The estimate is approximate, you do not have to actually test a single rep.",
 };
