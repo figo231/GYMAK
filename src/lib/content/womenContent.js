@@ -2,6 +2,7 @@ import { WOMEN_GYM_EXPANSION_MORE, WOMEN_GYM_EXPANSION_MORE_EN } from "./gymExpa
 import {WOMEN_GYM_EXPANSION,WOMEN_GYM_EXPANSION_EN} from "./gymExpansion";
 import { WOMEN_EXPANSION_42, WOMEN_EXPANSION_42_EN } from "./womenExpansion42";
 import { WOMEN_TEMPLATES_42, WOMEN_PROGRAMS_42, WOMEN_PROGRAMS_42_EN } from "./womenPrograms42";
+import { WOMEN_TEMPLATES_DEC27, WOMEN_PROGRAMS_DEC27, WOMEN_PROGRAMS_DEC27_EN } from "./womenProgramsDec27";
 // Women-specific built-in content. Everything here carries only: "female" and
 // is hidden from every other user at read time (the store filters on `only`).
 // Stored data is never touched: these are plain built-in seeds, like the rest.
@@ -64,6 +65,7 @@ export const WOMEN_EXERCISES = [
 // Program days: ids refer to built-in exercises (shared + women-only).
 export const WOMEN_TEMPLATES = {
   ...WOMEN_TEMPLATES_42,
+  ...WOMEN_TEMPLATES_DEC27,
   "w-beginner-start": [
     { title: "جسم كامل خفيف", exerciseIds: ["goblet-squat", "knee-pushup", "one-arm-dumbbell-row", "frog-pump", "bird-dog"] },
     { title: "أرداف وبطن", exerciseIds: ["donkey-kicks", "fire-hydrant", "frog-pump", "standing-oblique-crunch"] },
@@ -112,6 +114,7 @@ export const WOMEN_TEMPLATES = {
 
 export const WOMEN_PROGRAMS = [
   ...WOMEN_PROGRAMS_42,
+  ...WOMEN_PROGRAMS_DEC27,
   { id: "w-beginner-start", goal: "fitness", name: "بداية للبنات", level: "مبتدئ", daysPerWeek: "3 أيام / أسبوع", only: "female",
     dayChips: ["جسم كامل خفيف", "أرداف وبطن", "أرجل وسحب وكور"],
     desc: "أول خطوة مظبوطة لو لسه بتبدأي. تمارين بسيطة ومتدرجة بوزن الجسم وشوية دمبل، بتبني القوة والثبات وتجهزك للبرامج الأقوى." },
@@ -164,6 +167,7 @@ export const WOMEN_EXERCISES_EN = {
 
 export const WOMEN_PROGRAMS_EN = {
   ...WOMEN_PROGRAMS_42_EN,
+  ...WOMEN_PROGRAMS_DEC27_EN,
   "w-beginner-start": { name: "Beginner Start for Women", level: "Beginner", daysPerWeek: "3 days / week", dayChips: ["Light full body", "Glutes & abs", "Legs, pull & core"],
     desc: "A solid first step if you are just starting. Simple, gradual moves with bodyweight and light dumbbells that build strength and stability." },
   "w-home-glutes": { name: "Glutes at Home", level: "Beginner", daysPerWeek: "3 days / week", dayChips: ["Glutes, no equipment", "Thighs & toning", "Glutes & core"],

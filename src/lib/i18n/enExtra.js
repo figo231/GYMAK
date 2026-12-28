@@ -844,4 +844,10 @@ export const EN_EXTRA = {
   " ومعاه ": " plus ",
   "من شهرين": "2 months ago",
   "من أكتر من سنة": "Over a year ago",
+  "نقص الحديد شايع في الست اللي بتتمرن: في مراجعة 2019 كان حوالي 15 لـ35% من الرياضيات عندهم نقص حديد، مقابل 5 لـ11% من الرياضيين. لو بتتعبي بسرعة، صورة دم كاملة وفيريتين أدق من التخمين، واسألي دكتورة قبل أي مكمل 🩸": "Iron deficiency is common in women who train: in a 2019 review about 15 to 35% of female athletes were deficient, against 5 to 11% of male athletes. If you tire quickly, a full blood count plus ferritin says more than a guess, and ask a doctor before any supplement 🩸",
+  "بروتينك اليومي أهم من توقيته، بس توزيعه على 3 لـ4 وجبات (حوالي 20 لـ30 جرام في الوجبة) بيسهّل إنك توصلي لمجموعك اليومي 🍳": "Your daily protein matters more than its timing, but spreading it over 3 to 4 meals (about 20 to 30 g each) makes your daily total easier to hit 🍳",
+  "تمارين المقاومة مش بتحمي العضل بس، بتخلي العظام تشتغل وتتحمّل أكتر. ده مهم في كل عمر، وأهم قبل انقطاع الطمث 🦴": "Resistance training does more than protect muscle: it makes your bones work and take load. That matters at every age, and especially before menopause 🦴",
+  "لو بيسرب بول وانتي بتسعلي أو بتقفزي، تمارين قاع الحوض بتساعد بدرجة كبيرة في سلس البول، ومش حاجة لازم تتعايشي معاها. اسألي دكتورة أو أخصائية علاج طبيعي 🤍": "If you leak urine when you cough or jump, pelvic floor training helps a lot with urinary incontinence, and it is not something you have to live with. Ask a doctor or a pelvic health physiotherapist 🤍",
+  "أكل قليل جدًا بالنسبة لمجهودك ممكن يخلي الدورة تتغير أو تقف والتعب يزيد. لو ده بيحصل معاكي، زوّدي أكل وكلّمي دكتورة، مش تعملي عجز أكبر 🍽️": "Eating far too little for your training can change or stop your period and make you more tired. If that is happening, eat more and talk to a doctor, do not cut further 🍽️",
+  "الكرياتين مش هرمون ومش بيخليكي رجولي، وبيزوّد القوة مع تمرين المقاومة عند الستات زي الرجالة. لو عندك مشكلة في الكلى استشيري دكتورة الأول 💊": "Creatine is not a hormone and does not make you masculine, and it adds strength alongside resistance training in women just as in men. If you have a kidney condition, ask a doctor first 💊",
 };

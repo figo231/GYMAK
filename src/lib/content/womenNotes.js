@@ -11,6 +11,22 @@ export const WOMEN_NOTES_SOURCES = {
     label: "Mottola et al., 2019 Canadian guideline for physical activity throughout pregnancy (Br J Sports Med, 2018)",
     url: "https://bjsm.bmj.com/content/52/21/1339",
   },
+  iron: {
+    label: "Sim et al., Iron considerations for the athlete: a narrative review (Eur J Appl Physiol, 2019)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/31055680/",
+  },
+  bone: {
+    label: "Brooke-Wavell et al., Strong, steady and straight: UK consensus statement on physical activity and exercise for osteoporosis (Br J Sports Med, 2022)",
+    url: "https://bjsm.bmj.com/content/56/15/837",
+  },
+  pelvicFloor: {
+    label: "Dumoulin, Cacciari & Hay-Smith, Cochrane review: pelvic floor muscle training for urinary incontinence in women (2018)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/30288727/",
+  },
+  lowEnergy: {
+    label: "Mountjoy et al., 2023 IOC consensus statement on Relative Energy Deficiency in Sport (REDs) (Br J Sports Med, 2023)",
+    url: "https://bjsm.bmj.com/content/57/17/1073",
+  },
 };
 
 export const WOMEN_NOTES = [
@@ -35,6 +51,50 @@ export const WOMEN_NOTES = [
     bodyEn:
       "The 2019 Canadian guideline for physical activity throughout pregnancy (published in BJSM in 2018): a pregnant woman with no contraindications should get at least 150 minutes of moderate-intensity activity a week, spread over at least 3 days. Absolute contraindications mean no strenuous activity; relative ones mean discussing the benefits and risks with your obstetric provider first. This app does not know your status, so ask your doctor before continuing.",
     source: WOMEN_NOTES_SOURCES.pregnancy,
+  },
+  {
+    id: "iron",
+    cardId: "sim-2019-iron",
+    titleAr: "الحديد والتعب",
+    titleEn: "Iron and tiredness",
+    bodyAr:
+      "نقص الحديد من أشيع أسباب التعب في الست اللي بتتمرن: في مراجعة 2019 كان حوالي 15 لـ35% من الرياضيات عندهم نقص حديد، مقابل 5 لـ11% من الرياضيين. المجهود الشديد بيرفع هرمون الهبسيدين بعد التمرين لساعات، والهرمون ده بيقلل امتصاص الحديد، فالوجبة الغنية بالحديد بعيدة عن التمرين التقيل أحسن. الحديد من العدس والسبانخ والكبدة بيتمتص أحسن مع حاجة فيها فيتامين C، والشاي والقهوة مع الأكل بيقللوا الامتصاص. متاخديش مكمل حديد من غير تحليل، لأن زيادة الحديد مضرة: اسألي دكتورة عن صورة دم كاملة وفيريتين لو بتتعبي بسرعة.",
+    bodyEn:
+      "Iron deficiency is one of the commonest reasons women who train feel tired: in a 2019 review about 15 to 35% of female athletes were deficient, against 5 to 11% of male athletes. Hard training raises the hormone hepcidin for hours afterwards, and hepcidin lowers iron absorption, so an iron-rich meal is better placed away from a heavy session. Iron from lentils, spinach and liver is absorbed better with a source of vitamin C, and tea or coffee with a meal lowers absorption. Do not take an iron supplement without a test, because too much iron is harmful: ask a doctor for a full blood count and ferritin if you tire quickly.",
+    source: WOMEN_NOTES_SOURCES.iron,
+  },
+  {
+    id: "bone",
+    cardId: "brooke-wavell-2022-bone",
+    titleAr: "العظام",
+    titleEn: "Your bones",
+    bodyAr:
+      "تمارين المقاومة والحركات اللي فيها تحميل للعظام (زي القفز الخفيف والمشي السريع) بتحفّز العظام، ومعاها تمارين التوازن اللي بتقلل الوقوع. ده إجماع بريطاني 2022 لناس عندهم هشاشة عظام، ونفس المبدأ بينفع كوقاية في كل عمر. لو عندك هشاشة أو كسر قديم من غير سبب قوي، الإجماع بينصح بتجنب الانحناء الشديد للعمود الفقري في التمرين وفي الحياة اليومية، فاسألي دكتورتك قبل حركات زي الكرانش أو اللف بوزن. التطبيق مش خطة علاج لهشاشة.",
+    bodyEn:
+      "Resistance training and moves that load the bones (such as light jumping and brisk walking) stimulate bone, together with balance work that reduces falls. This is a 2022 UK consensus statement written for people who have osteoporosis, and the same principle works as prevention at any age. If you have osteoporosis or an old fracture from a minor cause, the statement advises avoiding deep spinal flexion in training and daily life, so ask your doctor before moves like crunches or loaded twisting. The app is not a treatment plan for osteoporosis.",
+    source: WOMEN_NOTES_SOURCES.bone,
+  },
+  {
+    id: "pelvic-floor",
+    cardId: "dumoulin-2018-pelvic-floor",
+    titleAr: "قاع الحوض",
+    titleEn: "Pelvic floor",
+    bodyAr:
+      "لو بيسرب بول وانتي بتسعلي أو بتقفزي أو بتحملي تقيل، ده مش حاجة لازم تتعايشي معاها. مراجعة كوشران 2018 (31 تجربة و1817 ست) لقت إن تمارين قاع الحوض بتحسّن سلس البول بشكل واضح مقارنة بعدم العلاج، خصوصًا في السلس الإجهادي والمختلط. التطبيق مش بيعلمك التمرين ده، وأخصائية علاج طبيعي تقدر تعلمك الطريقة الصح وتتابعك.",
+    bodyEn:
+      "If you leak urine when you cough, jump or lift something heavy, that is not something you have to live with. A 2018 Cochrane review (31 trials, 1817 women) found pelvic floor muscle training clearly improves urinary incontinence compared with no treatment, especially for stress and mixed incontinence. The app does not teach this training, and a pelvic health physiotherapist can teach you the right technique and follow you up.",
+    source: WOMEN_NOTES_SOURCES.pelvicFloor,
+  },
+  {
+    id: "low-energy",
+    cardId: "mountjoy-2023-reds",
+    titleAr: "طاقة قليلة والدورة",
+    titleEn: "Low energy and your cycle",
+    bodyAr:
+      "لما الأكل يكون قليل جدًا بالنسبة لمجهودك، الجسم بيدخل حالة طاقة منخفضة، وده ممكن يأثر على الدورة والهرمونات والعظام والأداء، وده اللي بيسميه بيان اللجنة الأولمبية الدولية 2023 REDs. من العلامات: دورة اتأخرت أو وقفت، تعب مستمر، وإصابات متكررة. الحل مش عجز أكبر في الأكل: كلّمي دكتورة وزوّدي الأكل والراحة.",
+    bodyEn:
+      "When you eat far too little for the training you do, the body ends up in low energy availability, which can affect your cycle, hormones, bones and performance; the 2023 International Olympic Committee consensus statement calls this REDs. Signs include a late or missing period, constant tiredness and repeated injuries. The answer is not a bigger calorie deficit: talk to a doctor and eat more, with more rest.",
+    source: WOMEN_NOTES_SOURCES.lowEnergy,
   },
 ];
 

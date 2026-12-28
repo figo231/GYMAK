@@ -6,7 +6,9 @@ const data = JSON.parse(readFileSync("public/landing/science-data.json", "utf8")
 
 describe("women notes", () => {
   it("has a cycle note and a pregnancy note, in both languages", () => {
-    expect(WOMEN_NOTES.map((n) => n.id)).toEqual(["cycle", "pregnancy"]);
+    // The original two come first; the 2026-12-27 batch adds four more (iron, bone,
+    // pelvic floor, low energy), all held to the same shape by the loop below.
+    expect(WOMEN_NOTES.map((n) => n.id)).toEqual(["cycle", "pregnancy", "iron", "bone", "pelvic-floor", "low-energy"]);
     for (const n of WOMEN_NOTES) {
       expect(n.titleAr.length).toBeGreaterThan(3);
       expect(n.titleEn.length).toBeGreaterThan(3);
