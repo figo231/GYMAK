@@ -55,6 +55,7 @@ export function isArchived(userId, threadId) {
 
 /** Archive or unarchive one thread; returns the new list. */
 export function setArchived(userId, threadId, on) {
+  if (!userId) return [];
   const id = cleanId(threadId);
   if (!id) return readAll(userId);
   const rest = readAll(userId).filter((x) => x !== id);
