@@ -1,0 +1,92 @@
+name: Publish OTA web-290056 (native 35)
+# One-shot publisher for the APK 35 batch (28 Dec): typing indicator + archived chats,
+# English-mode fixes, design polish, women's programs.
+# Gate order: install -> tests -> build -> sign -> release -> stable-35 -> verify live.
+# Uses the existing OTA signing key from the repo secret; no key is created or rotated.
+# The site's own download files are produced at build time by scripts/prepare-web-apk.mjs
+# from the latest GitHub release, which is apk-35 (SHA-256 030e16a5...4339b).
+# The 29 and 30 OTA lines keep their own manifests untouched.
+on:
+  push:
+    branches: [stage/ota-35-publish]
+    paths: [.github/workflows/ota-35.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-ota-publish-35
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/stage/ota-35-publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "35"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Tests (gate before signing)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Sign the native-35 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290056 35 sideload https://github.com/figo231/GYMAK/releases/download/web-290056/bundle.zip
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290056 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290056 (native 35)"
+      - name: Point stable-35 at the new bundle
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          git merge --ff-only "$GITHUB_SHA"
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-35.json
+          git add public/ota/stable-35.json
+          git commit -m "Publish signed OTA web-290056 for native build 35"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+      - name: Verify live
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 30); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-35.json -o s35.json || true
+            cmp -s s35.json "$RUNNER_TEMP/rel/stable.json" && break
+            sleep 15
+          done
+          cmp s35.json "$RUNNER_TEMP/rel/stable.json"
+          jq -r .payload s35.json | base64 -d | jq -e '.version=="web-290056" and .nativeBuild==35 and .channel=="sideload"'
+          for n in $(seq 1 40); do
+            V=$(curl -fsSL https://gymak-eight.vercel.app/download/version.json || true)
+            echo "$V" | grep -q '"tag":"apk-35"' && break
+            sleep 15
+          done
+          echo "version.json: $V"
+          echo "$V" | grep -q '"sha256":"030e16a52beafac9dca4793ed0a5c002a3dc472ade616c29a558c2a117d4339b"'
+          echo "$V" | grep -q '"versionCode":35'
+          curl -fsSL https://gymak-eight.vercel.app/download/GYMAK.apk -o live.apk
+          echo "live apk sha256: $(sha256sum live.apk | cut -d' ' -f1)"
+          test "$(sha256sum live.apk | cut -d' ' -f1)" = "030e16a52beafac9dca4793ed0a5c002a3dc472ade616c29a558c2a117d4339b"
+          for p in / /welcome /library /updates; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "https://gymak-eight.vercel.app$p")" = "200"
+          done
+          curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json -o s30.json
+          jq -r .payload s30.json | base64 -d | jq -e '.nativeBuild==30'
