@@ -1,6 +1,6 @@
 # One-shot: build a private, signed APK 35 from an exact commit and keep it as a
 # workflow artifact. No release, no tag, no site or OTA change: nothing reaches users.
-name: Build private APK 35
+name: Build private APK 35 retry
 on:
   push:
     branches: [stage/apk-35-build]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gymak-apk-35-build
+  group: gymak-apk-35-build-retry
   cancel-in-progress: false
 jobs:
   apk:
