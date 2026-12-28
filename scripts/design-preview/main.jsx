@@ -40,6 +40,7 @@ import MealPlan from "../../src/pages/Food/MealPlan";
 import RestDay from "../../src/pages/Rest/RestDay";
 import ScienceLibrary from "../../src/pages/Science/ScienceLibrary";
 import WhatsNew from "../../src/pages/WhatsNew/WhatsNew";
+import WeightLogSheet from "../../src/pages/Dashboard/WeightLogSheet";
 import BottomNav from "../../src/components/layout/BottomNav";
 
 const q = new URLSearchParams(location.search);
@@ -83,6 +84,21 @@ try {
 
 const [route, Page] = SCREENS[screen] || SCREENS.home;
 
+// screen=sheet renders the real bottom sheet and a real toast on top of the
+// dashboard, so the sheet/toast styling can be screenshotted.
+function SheetFrame() {
+  return (
+    <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
+      <MemoryRouter initialEntries={["/"]}>
+        <div className="app"><Dashboard /></div>
+        <BottomNav />
+        <WeightLogSheet initialWeight="80.1" lastBodyFat="17.5" unitLabel="كجم" onClose={() => {}} onSave={() => null} />
+        <div className="toast-stack"><div className="toast">اتسجّل الوزن</div></div>
+      </MemoryRouter>
+    </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
+  );
+}
+
 function Frame() {
   return (
     <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
@@ -93,7 +109,11 @@ function Frame() {
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
   );
 }
-ReactDOM.createRoot(document.getElementById("root")).render(screen === "splash" ? <ThemeProvider><SplashScreen /></ThemeProvider> : <Frame />);
+ReactDOM.createRoot(document.getElementById("root")).render(
+  screen === "splash" ? <ThemeProvider><SplashScreen /></ThemeProvider>
+  : screen === "sheet" ? <SheetFrame />
+  : <Frame />
+);
 
 // preview only: make the sample hero text match the muscle shown
 const T = { legs: ["تمرين رجل", "سكوات بالبار"], shoulders: ["تمرين أكتاف", "رفرفة جانبي"], arms: ["تمرين ذراع", "بايسبس بالدمبل"], core: ["تمرين بطن", "بلانك"], chest: ["تمرين صدر", "بنش برس"], back: ["تمرين ظهر", "سحب أمامي"] }[q.get("fig")];
