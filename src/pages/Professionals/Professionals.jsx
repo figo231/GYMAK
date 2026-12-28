@@ -12,6 +12,7 @@ import '../Profile/chatProfile.css';
 import './professionals.css';
 import { tx, txf } from "../../lib/i18n/tx";
 import { filterProfessionals, shouldLoadMoreForSearch } from "../../lib/professionalSearch";
+import RoleRequestPanel from "../../components/RoleRequestPanel";
 
 function Requests({ userId }) {
   const nav = useNavigate(), [rows, setRows] = useState([]), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [more, setMore] = useState(false);
@@ -83,6 +84,7 @@ function Directory({ userId }) {
     </article>)}</div>
     {more && <button className="pc-small" disabled={busy || sending} onClick={() => load(rows.at(-1).user_id)}>{tx("اقتراحات أكتر")}</button>}
     {userId && <div id="contact-requests"><Requests key={`${userId}-${bump}`} userId={userId} /></div>}
+    {userId && <details className="role-request-fold"><summary>{tx("طلب الانضمام كمدرب أو دكتور")}</summary><RoleRequestPanel/></details>}
     <p className="pc-hint"><Link to="/messages">{tx("رسائلي")}</Link> · <Link to="/coach">{tx("متابعة التمرين مع مدربيني")}</Link>{tx(". خدمات مختلفة، وبيانات التمرين مش بتتشارك بمجرد طلب التواصل.")}</p>
   </>;
 }

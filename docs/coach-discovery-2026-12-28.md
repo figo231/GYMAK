@@ -43,7 +43,7 @@ code that exists today, then the smallest complete slice that ships on
 5. **Applying to become a coach/doctor is buried in the chat tab.**
    `RoleRequestPanel` lives in the chat inbox; the directory, where a user
    looking for professionals actually lands, never mentions it.
-   Fix: link the panel from the directory. Size: S.
+   Fix: link the panel from the directory. Size: S. **Built in this branch.**
 6. **No count anywhere.** A pending request is visible only on `/professionals`;
    neither the chat tab nor the bottom nav carries a number.
    Fix: reuse the existing unread badge for pending incoming requests. Size: S.
@@ -59,9 +59,12 @@ code that exists today, then the smallest complete slice that ships on
   "no professionals exist".
 - `tests/professional-search.test.js`: 7 cases over the matching and the paging
   rule, plus source checks that the page uses them.
+- The directory now links `RoleRequestPanel` (item 5), so someone who wants to
+  be listed can apply from the page where a user looks for professionals
+  instead of only from inside the chat tab.
 
 ## Not done, on purpose
 
 - No new tables, no columns, no publish, no merge.
 - Items 2, 4 need a database migration, which needs Kareem's approval.
-- Items 3, 5, 6 are small and client-only; they are the next slice.
+- Items 3 and 6 are small and client-only; they are the next slice.
