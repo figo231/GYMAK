@@ -1,6 +1,7 @@
 # One-shot: build a private, signed APK 35 from an exact commit and keep it as a
-# workflow artifact. No release, no tag, no site or OTA change: nothing reaches users.
-name: Build private APK 35 retry
+# workflow artifact. Same build settings as the published APK 30/34 (sideload
+# channel, OTA on, native build line 35), recorder hidden. No release, no tag, no site or OTA change: nothing reaches users.
+name: Build private APK 35 v3
 on:
   push:
     branches: [stage/apk-35-build]
@@ -8,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gymak-apk-35-build-retry
+  group: gymak-apk-35-build-v3
   cancel-in-progress: false
 jobs:
   apk:
@@ -17,6 +18,11 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "35"
       VITE_CHAT_VOICE: "false"
     steps:
       - uses: actions/checkout@v4
