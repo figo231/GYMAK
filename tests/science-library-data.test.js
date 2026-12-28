@@ -69,6 +69,17 @@ describe("training frequency card", () => {
     expect(data.some((r) => r.url === "https://pubmed.ncbi.nlm.nih.gov/27102172/")).toBe(false);
   });
 
+  it("carries the 2019 paper's own title, not the 2016 one", () => {
+    // The 2019 card was first written with the 2016 title
+    // ("Effects of Resistance Training Frequency on Measures of Muscle
+    // Hypertrophy"), which belongs to Schoenfeld, Ogborn and Krieger 2016.
+    const card = data.find((r) => r.id === "schoenfeld-2019-frequency");
+    expect(card.title.startsWith("How many times per week should a muscle be trained")).toBe(true);
+    expect(card.title).toContain("resistance training frequency");
+    expect(card.title).not.toContain("Measures of Muscle Hypertrophy");
+    expect(card.venue).toContain("37(11):1286-1295");
+  });
+
   it("says frequency is a personal choice at equal volume", () => {
     const card = data.find((r) => r.id === "schoenfeld-2019-frequency");
     expect(card.summary).toContain("مفيش فرق معنوي");
