@@ -1,0 +1,55 @@
+name: Screenshot the settings row (walkthrough button)
+# Builds the dev-only design harness and screenshots the real Profile settings screen
+# with headless Chrome, so the button can be reviewed before anything ships.
+# Nothing is signed, released or pushed.
+on:
+  push:
+    branches: [stage/shot-walkthrough]
+    paths: [.github/workflows/shot-walkthrough.yml]
+permissions:
+  contents: read
+jobs:
+  shot:
+    if: github.ref == 'refs/heads/stage/shot-walkthrough'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Build the harness
+        run: |
+          set -euo pipefail
+          cat > preview.config.mjs <<'CFG'
+          import { defineConfig } from "vite";
+          import react from "@vitejs/plugin-react";
+          export default defineConfig({
+            root: "scripts/design-preview",
+            publicDir: "../../public",
+            plugins: [react()],
+            build: { outDir: "../../dist-preview", emptyOutDir: true },
+          });
+          CFG
+          npx vite build --config preview.config.mjs
+          ls dist-preview | head
+      - name: Serve and screenshot
+        run: |
+          set -euo pipefail
+          (cd dist-preview && python3 -m http.server 4173 >/tmp/serve.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/index.html -o /dev/null && break; sleep 1; done
+          mkdir -p shots
+          shoot () {
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+              --window-size=390,1400 --virtual-time-budget=12000 \
+              --screenshot="shots/$1.png" "http://127.0.0.1:4173/index.html?screen=settings&lang=$2"
+            ls -l "shots/$1.png"
+          }
+          shoot settings-ar ar
+          shoot settings-en en
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walkthrough-shots
+          path: shots/

@@ -10,6 +10,8 @@ import {syncManager} from '../../lib/sync/syncManager';
 import {saveIdentity} from "../../lib/accountIdentity";
 import ActivityPreference from './ActivityPreference';
 import { shareText, APP_URL } from "../../lib/shareLink";
+// The explainer reel Kareem publishes on the app's Instagram.
+const WALKTHROUGH_URL = "https://www.instagram.com/gymak_app/reel/DhhyGOuRjau/";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Store from "../../lib/store/gymakStore";
@@ -366,6 +368,11 @@ export default function Profile({ panel = null }) {
           <span className="settings-name">{tx("تواصل مع المطور")}</span>
           <svg className="settings-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>
         </a></div></section><section className="ux-group"><h3 className="legacy-settings-title">{tx("عن التطبيق والمشاركة")}</h3><div className="ux-group-body">
+          <a href={WALKTHROUGH_URL} target="_blank" rel="noreferrer" className="settings-row" style={{ textDecoration: "none", color: "inherit" }}>
+            <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l6-3.5-6-3.5Z" fill="var(--accent-text)" stroke="none" /></svg></div>
+            <span className="settings-name">{tx("شاهد الشرح")}</span>
+            <svg className="settings-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 18 6-6-6-6" /></svg>
+          </a>
           <Link to="/whats-new" className="settings-row" style={{ textDecoration: "none", color: "inherit" }}>
             <div className="settings-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8v5l3 2" /><circle cx="12" cy="12" r="9" /></svg></div>
             <span className="settings-name">{tx("الجديد في التطبيق")}</span>

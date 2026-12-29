@@ -921,4 +921,5 @@ export const EN_EXTRA = {
   "جرّب كلمة أقصر، أو اختار الكل وابحث بالاسم.": "Try a shorter word, or pick All and search by name.",
   "طلب الانضمام كمدرب أو دكتور": "Request to join as a coach or doctor",
   "دخّل وزن وعدّاته من أي مجموعة صعبة (لحد 12 عدّة أدق). هنقدّر أقصى وزن ترفعه مرة واحدة، ونديك أوزان الشغل. التقدير تقريبي، مش لازم تجرّب المرة الواحدة فعلًا.": "Enter the weight and reps from any hard set (up to 12 reps is most accurate). We estimate the heaviest weight you can lift once and give you your working weights. The estimate is approximate, you do not have to actually test a single rep.",
+  "شاهد الشرح": "Watch the walkthrough",
 };
