@@ -114,10 +114,7 @@ function SettingsDrive() {
       if (btn) {
         btn.click();
         clearInterval(t);
-        setTimeout(() => {
-          const row = [...document.querySelectorAll("a, button, div")].find((n) => (n.textContent || "").trim().startsWith("شاهد الشرح"));
-          if (row) row.scrollIntoView({ block: "center" });
-        }, 600);
+        // no scroll: the tall screenshot captures the whole page
       }
     }, 300);
     return () => clearInterval(t);
