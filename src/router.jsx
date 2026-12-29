@@ -65,8 +65,8 @@ export const router = createBrowserRouter([
   // goal and height fields live on the profile, so send people there instead of
   // dropping them on the not-found screen.
   { path: "/progress", element: <Navigate to="/stats" replace /> },
-  { path: "/goal", element: <Navigate to="/profile" replace /> },
-  { path: "/target", element: <Navigate to="/profile" replace /> },
+  { path: "/goal", element: <Navigate to="/profile?focus=goal" replace /> },
+  { path: "/target", element: <Navigate to="/profile?focus=goal" replace /> },
   { path: "/preview", element: <Preview /> }, // public, read-only: no account needed
   { path: "/library", element: <PublicLibrary /> }, // public, read-only promo page
   { path: "/updates", element: <PublicUpdates /> }, // public, read-only promo page

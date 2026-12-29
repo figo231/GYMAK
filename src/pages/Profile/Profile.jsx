@@ -65,6 +65,8 @@ export default function Profile({ panel = null }) {
   const [isOwner, setIsOwner] = useState(false);
   const [showCoach, setShowCoach] = useState(false);
   const [card, setCard] = useState(null);
+  const goalRowRef = useRef(null);
+  const [goalFlash, setGoalFlash] = useState(false);
   function openCard(kind) {
     const d = kind === "weight"
       ? weightCardData(Store.getWeightEntries(), Store.unitLabel(), (x) => Store.toDisplayWeight(x))
@@ -81,6 +83,24 @@ export default function Profile({ panel = null }) {
   }
   useEffect(() => { if (user && panel !== "body" && panel !== "ach") isCoach().then(setShowCoach); }, [user?.id, panel]);
   useEffect(() => { if (!panel) isOwnerAdmin(user?.id).then(setIsOwner); }, [user?.id, panel]);
+  // /goal and /target redirect here with ?focus=goal, so bring the weight-goal
+  // row into view and flash it instead of dropping the person at the top of the page.
+  const focusTarget = searchParams.get("focus");
+  useEffect(() => {
+    if (focusTarget !== "goal") return;
+    const t = setTimeout(() => {
+      const el = goalRowRef.current;
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      setGoalFlash(true);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [focusTarget]);
+  useEffect(() => {
+    if (!goalFlash) return;
+    const off = setTimeout(() => setGoalFlash(false), 2400);
+    return () => clearTimeout(off);
+  }, [goalFlash]);
   const [showNotif, setShowNotif] = useState(() => searchParams.get("notif") === "1");
   const [showAppearance, setShowAppearance] = useState(false);
   const [showLock, setShowLock] = useState(false);
@@ -418,7 +438,7 @@ export default function Profile({ panel = null }) {
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--glow-purple)", color: "var(--glow-purple)" }} />{tx("مؤشر كتلة الجسم BMI")}</div>
           <div><span className="ib-val">{bmi != null ? bmi : tx("حدد طولك")}</span>{bmi != null && <small style={{ marginInlineStart: 6, fontSize: 11, color: "var(--text-dim)", fontWeight: 700 }}>{bmiCategory(bmi)}</small>}</div>
         </div>
-        <div className="inbody-row" style={{ cursor: "pointer" }} {...press(handleGoalClick)}>
+        <div className="inbody-row" ref={goalRowRef} style={{ cursor: "pointer", ...(goalFlash ? { boxShadow: "0 0 0 2px var(--warn-text)", borderRadius: 14 } : null) }} {...press(handleGoalClick)}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--warn-text)", color: "var(--warn-text)" }} />{tx("هدف الوزن")}</div>
           <div><span className="ib-val">{goal != null ? Store.formatWeight(goal) : tx("حدد هدفك")}</span></div>
         </div>

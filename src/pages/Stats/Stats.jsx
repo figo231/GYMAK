@@ -5,6 +5,7 @@ import Store from "../../lib/store/gymakStore";
 import { fmt } from "../../lib/format";
 import { useStoreVersion } from "../../hooks/useStoreVersion";
 import { localISO, shiftISO } from "../../lib/dateKey";
+import { setsWord } from "../../lib/setsWord";
 import { periods, arDate, capPct, fmtLoggedWeight, signed, weightTone } from "../../lib/stats/format";
 import WeightChart from "./WeightChart";
 import GoalCard, { goalTrajectory } from "./GoalCard";
@@ -156,7 +157,7 @@ export default function Stats() {
             </div>
             <div className="sx-hero-row">
               <div><b>{summary.days}</b><span>{tx("يوم تمرين")}</span></div>
-              <div><b>{summary.sets}</b><span>{tx("مجموعة")}</span></div>
+              <div><b>{summary.sets}</b><span>{setsWord(summary.sets)}</span></div>
               <div><b>{summary.prCount}</b><span>{tx("رقم قياسي")}</span></div>
             </div>
           </div>

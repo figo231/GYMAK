@@ -2027,6 +2027,7 @@ export const EN = {
 "لسه ما اخترتش برنامج. بناءً على بياناتك أقترحلك تجرب \"{*}\" ({*})، تقدر تطبّقه من \"برامج التدريب الجاهزة\" في صفحة حسابي.": "You haven't picked a program. Based on your data I suggest trying \"{*}\" ({*}) — apply it from 'Ready-made programs' in Account.",
 "لسه ما اخترتش برنامج. بناءً على بياناتك أقترحلك تجرب \"{0}\" ({1})، تقدر تطبّقه من \"برامج التدريب الجاهزة\" في صفحة حسابي.": "You have not picked a program yet. Based on your data I suggest trying \"{0}\" ({1}); you can apply it from \"Ready-made training programs\" on your account page.",
 "لسه ما سجلتش أي تمرين": "You haven't logged any workouts yet",
+"لسه مفيش بيانات أحللها: مفيش تمرين ولا وزن مسجل. سجّل أول تمرين أو وزن من الصفحة الرئيسية وأنا أرجع أحلل تقدمك بالأرقام.": "There is nothing to analyse yet: no workout and no weight logged. Log your first workout or weight from Home and I will analyse your progress in numbers.",
 "لسه ما ضفتش تمارين خاصة بيك": "You haven't added custom exercises yet",
 "لسه متمرنتش النهاردة. حتى 20 دقيقة تفرق.": "You haven't worked out today. Even 20 minutes count.",
 "لسه محتاج مساعدة؟ تواصل معانا": "Still need help? Contact us",

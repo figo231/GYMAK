@@ -243,12 +243,18 @@ export function answerFor(q) {
     return tx("النوم مهم للاستشفاء — الجهات المتخصصة بتنصح البالغين بـ7 ساعات أو أكتر، وخلي بين كل تمرين لنفس العضلة يوم أو يومين راحة على الأقل عشان تسترجع صح.");
   }
 
-  if (text.includes("حلل") || text.includes("تقدم") || text.includes("إحصائ") || text.includes("احصائ")) {
+  if (text.includes("حلل") || text.includes("تقدم") || text.includes("إحصائ") || text.includes("احصائ") || text.includes("analyze") || text.includes("progress") || text.includes("stats")) {
     const streak = Store.getStreak();
     const best = Store.getBestStreak();
     const tonnage = Math.round(Store.getTonnage(30));
     const top = Store.getStrengthProgress(1)[0];
     const bmi = Store.getBMI();
+    // The suggestion card and the quick chip send this branch a translated
+    // question, so an English account arrived here as "Analyze my progress" and
+    // fell through to the generic help text. The keywords cover both languages.
+    if (!streak && !best && !tonnage && !top) {
+      return tx("لسه مفيش بيانات أحللها: مفيش تمرين ولا وزن مسجل. سجّل أول تمرين أو وزن من الصفحة الرئيسية وأنا أرجع أحلل تقدمك بالأرقام.");
+    }
     let msg = txf(`ستريكك الحالي {0} يوم (أعلى رقم {1}). إجمالي الأوزان المرفوعة آخر 30 يوم: {2} كجم.`, [streak, best, fmt(tonnage)]);
     if (top) msg += txf(` أكتر تمرين تحسّن فيه: {0} ({1}{2}%).`, [top.name, top.pct > 0 ? "+" : "", top.pct]);
     if (bmi) msg += txf(` مؤشر كتلة جسمك حاليًا {0}.`, [bmi]);

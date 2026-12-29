@@ -1,5 +1,6 @@
 import MuscleFigure from "../../lib/muscleFigure";
 import { tx } from "../../lib/i18n/tx";
+import { setsWord } from "../../lib/setsWord";
 // Body-map heatmap: front and back silhouettes (same visual language as
 // MuscleIllustration) with each muscle group tinted by its share of logged
 // sets in the selected period. Untrained groups stay faint, so neglect shows.
@@ -19,7 +20,7 @@ export default function MuscleHeatmap({ sets }) {
       </div>
       {max ? (
         <p style={{ fontSize: 12, color: "var(--text-dim)", textAlign: "center", margin: "8px 0 0", lineHeight: 1.8 }}>
-          {tx("الأكثر تمرينًا:")} <b style={{ color: "var(--text-primary)" }}>{ZONE_LABEL[top]} ({sets[top]} {tx("مجموعة)")}</b>
+          {tx("الأكثر تمرينًا:")} <b style={{ color: "var(--text-primary)" }}>{ZONE_LABEL[top]} ({sets[top]} {setsWord(sets[top])})</b>
           {bottom && bottom !== top ? <> {tx("· الأقل:")} <b style={{ color: "var(--text-primary)" }}>{ZONE_LABEL[bottom]}</b> {tx("— اديها شوية حب الأسبوع الجاي 💛")}</> : null}
         </p>
       ) : (

@@ -49,7 +49,10 @@ export function coachLine(workoutDays, today = localISO()) {
   while (gap < 60 && !set.has(shiftISO(today, -gap))) gap++;
   if (gap === 1) return tx("اسأله إيه تمرين النهارده بعد تمرينة امبارح");
   if (gap >= 60) return tx("ارجع للتمرين. اسأله يبدّيك منين");
-  return txf(`عدّى {0} {1} من آخر تمرين. اسأله إيه تمرين النهارده`, [gap, gap <= 10 ? "أيام" : "يوم"]);
+  // The unit is part of the sentence, so it has to be translated with it:
+  // passing the Arabic "أيام" straight through printed "2 أيام since your last
+  // workout" on an English account.
+  return txf(`عدّى {0} {1} من آخر تمرين. اسأله إيه تمرين النهارده`, [gap, gap <= 10 ? tx("أيام", "days") : tx("يوم", "day")]);
 }
 
 // Local keys wiped by "reset all data" (identity, theme and sync bookkeeping stay).
