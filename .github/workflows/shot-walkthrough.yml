@@ -1,7 +1,7 @@
 name: Screenshot walkthrough row
 # Builds the dev-only design harness and screenshots the real Profile settings screen
 # with headless Chrome, so the new row can be reviewed before anything ships.
-# Nothing is signed, released or pushed. (bump 4: settings tab clicked before the shot)
+# Nothing is signed, released or pushed. (bump 5: about row scrolled into view)
 on:
   push:
     branches: [stage/shot-walkthrough]

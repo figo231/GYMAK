@@ -111,7 +111,14 @@ function SettingsDrive() {
   useEffect(() => {
     const t = setInterval(() => {
       const btn = [...document.querySelectorAll("button, [role=tab]")].find((b) => (b.textContent || "").trim() === "الإعدادات");
-      if (btn) { btn.click(); clearInterval(t); }
+      if (btn) {
+        btn.click();
+        clearInterval(t);
+        setTimeout(() => {
+          const row = [...document.querySelectorAll("a, button, div")].find((n) => (n.textContent || "").trim().startsWith("شاهد الشرح"));
+          if (row) row.scrollIntoView({ block: "center" });
+        }, 600);
+      }
     }, 300);
     return () => clearInterval(t);
   }, []);
