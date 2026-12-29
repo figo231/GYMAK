@@ -33,6 +33,9 @@ jobs:
             '});' > preview.config.mjs
           cat preview.config.mjs
       - name: Build the harness
+        env:
+          VITE_SUPABASE_URL: https://preview.supabase.co
+          VITE_SUPABASE_ANON_KEY: preview-anon-key
         run: |
           npx vite build --config preview.config.mjs
           ls dist-preview | head

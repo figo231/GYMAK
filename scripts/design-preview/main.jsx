@@ -116,6 +116,14 @@ function Frame() {
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
   );
 }
+// preview only: surface a render crash in the DOM so a headless screenshot shows it
+window.addEventListener("error", (e) => {
+  const d = document.createElement("pre");
+  d.setAttribute("data-preview-error", "1");
+  d.style.cssText = "color:#b00;background:#fff;font:12px monospace;white-space:pre-wrap;padding:8px";
+  d.textContent = "PREVIEW ERROR: " + (e.message || e.error) + "\n" + ((e.error && e.error.stack) || "");
+  document.body.appendChild(d);
+});
 const root = ReactDOM.createRoot(document.getElementById("root"));
 if (screen === "splash") root.render(<ThemeProvider><SplashScreen /></ThemeProvider>);
 else if (screen === "firstrun") root.render(<ThemeProvider><I18nProvider><FirstRunSetup owner={owner} onDone={() => {}} /><AutoDrive step={frStep} /></I18nProvider></ThemeProvider>);
