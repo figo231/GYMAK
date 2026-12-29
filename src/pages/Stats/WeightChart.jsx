@@ -13,11 +13,11 @@ export default function WeightChart({ history, goal = null, goalTo = null, perio
   const unit = Store.unitLabel();
   const disp = (kg) => Store.toDisplayWeight(kg);
   if (history.length < 2) {
-    const last = history.length ? fmt(disp(history.at(-1).weight)) : "—";
+    const last = history.length ? fmt(disp(history.at(-1).weight)) : null;
     return (
       <div className="glass chart-card">
         <div className="chart-head">
-          <span className="chart-now">{last} <small style={{ fontSize: 12, color: "var(--text-dim)" }}>{unit}</small></span>
+          <span className="chart-now">{last ? <>{last} <small style={{ fontSize: 12, color: "var(--text-dim)" }}>{unit}</small></> : <span className="pol-empty">{tx("مفيش بيانات")}</span>}</span>
         </div>
         <div style={{ padding: "24px 0", textAlign: "center", color: "var(--text-dim)", fontSize: 12 }}>
           {history.length ? txf(`محتاج قياسين على الأقل في {0} عشان يظهر الرسم.`, [periodLabel || tx("الفترة دي")]) : tx("سجّل وزنك مرتين على الأقل عشان يظهر الرسم البياني.")}

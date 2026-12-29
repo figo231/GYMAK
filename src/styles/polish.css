@@ -489,3 +489,44 @@ html.pro-ui[data-theme="light"] .wchart-y { color: var(--text-secondary); }
   html body .ex-act-btn, html body .ex-fav-btn { width: 44px; height: 44px; }
   html.ath.pro-ui .exg .ex-act-btn { width: 44px; height: 44px; }
 }
+
+/* =========================================================
+   Batch 4 (2026-12-29, design/polish3): the chip strip no
+   longer cuts a word, «طبق» is a real footer button, and the
+   last value placeholders read as words instead of a dash.
+   ========================================================= */
+
+/* the strip scrolled under a hairline fade that was too narrow to read as
+   "there is more here", so the next chip looked cut off mid-word */
+.section-nav {
+  padding-inline-end: 26px;
+  scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(to left, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 62%, transparent 100%);
+}
+.section-nav > * { scroll-snap-align: start; }
+
+/* a value that is genuinely missing reads as a quiet word, never as a dash */
+.pol-empty {
+  font-size: var(--pol-t-micro);
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* «طبق» was a 68px flag glued to the card's inline edge; it is the card's
+   action, so it gets the card's full width at the bottom */
+.pg-card { flex-wrap: wrap; }
+.pg-apply {
+  order: 9;
+  flex: 1 0 100%;
+  width: auto;
+  min-height: 46px;
+  border-inline-start: none;
+  border-top: 1px solid var(--border-soft);
+  border-radius: 0;
+  font-size: var(--pol-t-body);
+}
+.pg-card.feature .pg-apply { min-height: 48px; border-radius: 0; }
+.pg-apply.on { background: rgba(var(--ink), .04); }

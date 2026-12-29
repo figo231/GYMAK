@@ -408,11 +408,11 @@ export default function Profile({ panel = null }) {
       <div className="glass inbody-detail">
         <div className="inbody-row">
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--glow-blue)", color: "var(--glow-blue)" }} />{tx("الوزن الحالي")}</div>
-          <div><span className="ib-val">{latest ? Store.formatWeight(latest.weight) : "—"}</span></div>
+          <div><span className="ib-val">{latest ? Store.formatWeight(latest.weight) : tx("مفيش")}</span></div>
         </div>
         <div className="inbody-row">
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--success)", color: "var(--success)" }} />{tx("نسبة الدهون")}</div>
-          <div><span className="ib-val">{latest && latest.bodyFat != null ? latest.bodyFat + "%" : "—"}</span></div>
+          <div><span className="ib-val">{latest && latest.bodyFat != null ? latest.bodyFat + "%" : tx("مفيش")}</span></div>
         </div>
         <div className="inbody-row" style={{ cursor: "pointer" }} {...press(handleBMIClick)}>
           <div className="ib-label"><span className="ib-dot" style={{ background: "var(--glow-purple)", color: "var(--glow-purple)" }} />{tx("مؤشر كتلة الجسم BMI")}</div>
