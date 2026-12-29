@@ -15,6 +15,7 @@ import { DialogProvider } from "../../src/hooks/useDialog";
 import Store from "../../src/lib/store/gymakStore";
 import Dashboard from "../../src/pages/Dashboard/Dashboard";
 import Profile from "../../src/pages/Profile/Profile";
+import { AuthProvider } from "../../src/hooks/useAuth";
 import SplashScreen from "../../src/components/SplashScreen";
 import { setAthleteDefaults } from "../../src/components/brand/Athlete";
 import Programs from "../../src/pages/Programs/Programs";
@@ -110,7 +111,7 @@ function Frame() {
   return (
     <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
       <MemoryRouter initialEntries={[screen === "programs" ? "/programs" : screen === "settings" ? "/profile" : "/"]}>
-        <div className="app">{screen === "programs" ? <Programs /> : screen === "settings" ? <Profile /> : <Dashboard />}</div>
+        <div className="app">{screen === "programs" ? <Programs /> : screen === "settings" ? <AuthProvider><Profile /></AuthProvider> : <Dashboard />}</div>
         <BottomNav />
       </MemoryRouter>
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
