@@ -1,0 +1,110 @@
+name: Publish OTA web-290059 (native 35, tap targets and redirects)
+# One-shot publisher for the 28 Dec evening batch (re-run after the nine
+# missing English entries were added; the gate-only run 52334100270 was green): coach/doctor search, women's cardio
+# programs, design pass 3, and the audit fixes. Merge of the four branches plus the
+# /updates entry is already on this branch; this job gates on tests, signs the bundle,
+# releases it, points stable-35 at it and pushes once so the site deploys once.
+# Uses the existing OTA signing key from the repo secret; no key is created or rotated.
+# The 29 and 30 OTA lines keep their own manifests untouched. No migrations, no DB change.
+on:
+  push:
+    branches: [stage/ota-35-audit2]
+    paths: [.github/workflows/ota-35-audit2.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-ota-publish-35-audit2
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/stage/ota-35-audit2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "35"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Tests (gate before signing)
+        run: npm test
+      - name: No database change in this batch
+        run: |
+          set -euo pipefail
+          git fetch origin web-production --depth=1
+          CHANGED=$(git diff --name-only origin/web-production HEAD)
+          echo "$CHANGED" | grep -E '^(supabase/migrations/|supabase/functions/)' && { echo "this batch must not change migrations or functions" >&2; exit 1; } || true
+          echo "no migration or function files changed"
+      - name: Build
+        run: npm run build
+      - name: The built bundle carries this release
+        run: |
+          set -euo pipefail
+          grep -rqF 'web-290059' dist/assets || { echo "built web is missing the new changelog entry" >&2; exit 1; }
+      - name: Sign the native-35 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290059 35 sideload https://github.com/figo231/GYMAK/releases/download/web-290059/bundle.zip
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290059 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290058 (native 35)"
+      - name: Point stable-35 at the new bundle
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          git merge --ff-only "$GITHUB_SHA"
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-35.json
+          git add public/ota/stable-35.json
+          git commit -m "Publish signed OTA web-290059 for native build 35 (tap targets, redirects, science card)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+          echo "web-production now $(git rev-parse HEAD)"
+      - name: Verify live
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 30); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-35.json -o s35.json || true
+            cmp -s s35.json "$RUNNER_TEMP/rel/stable.json" && break
+            sleep 15
+          done
+          cmp s35.json "$RUNNER_TEMP/rel/stable.json"
+          jq -r .payload s35.json | base64 -d | jq -e '.version=="web-290059" and .nativeBuild==35 and .channel=="sideload"'
+          for n in $(seq 1 40); do
+            A=$(curl -fsSL https://gymak-eight.vercel.app/ | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+            LIVE=$(curl -fsSL "https://gymak-eight.vercel.app/$A" | grep -c 'web-290059' || true)
+            [ "$LIVE" = "1" ] && break
+            sleep 15
+          done
+          echo "live bundle carries web-290059: $LIVE"
+          test "$LIVE" = "1"
+          V=$(curl -fsSL https://gymak-eight.vercel.app/download/version.json)
+          echo "version.json: $V"
+          echo "$V" | grep -q '"tag":"apk-35"'
+          echo "$V" | grep -q '"sha256":"030e16a52beafac9dca4793ed0a5c002a3dc472ade616c29a558c2a117d4339b"'
+          curl -fsSL https://gymak-eight.vercel.app/download/GYMAK.apk -o live.apk
+          test "$(sha256sum live.apk | cut -d' ' -f1)" = "030e16a52beafac9dca4793ed0a5c002a3dc472ade616c29a558c2a117d4339b"
+          for p in / /welcome /library /updates; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "https://gymak-eight.vercel.app$p")" = "200"
+          done
+          curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json -o s30.json
+          jq -r .payload s30.json | base64 -d | jq -e '.nativeBuild==30 and .version=="web-290055"'
+          curl -fsSL https://gymak-eight.vercel.app/ota/stable.json -o s29.json
+          jq -r .payload s29.json | base64 -d | jq -e '.nativeBuild==29'
