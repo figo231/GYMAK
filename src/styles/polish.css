@@ -464,7 +464,14 @@ html.pro-ui[data-theme="light"] .sheet-grip { background: rgba(17, 24, 39, .16);
 }
 
 /* meta rows inside the weight card: same quiet tone as the other empty values */
-.weight-meta-row .is-empty { color: var(--text-dim); font-weight: 700; }
+/* the value cell is styled by global.css `.weight-meta-row span:last-child`
+   (primary colour, bold), which outranks a plain class; an empty value has to
+   read as absence, so the selector matches that weight and stays quiet */
+html.ath.pro-ui .weight-meta-row span.is-empty,
+html.ath.pro-ui .weight-meta-row span.is-empty:last-child {
+  color: var(--text-dim);
+  font-weight: 600;
+}
 
 /* light mode: the two spots that stayed too faint on white */
 html.pro-ui[data-theme="light"] .badge-card.locked { opacity: .82; }
