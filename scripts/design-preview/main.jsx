@@ -107,11 +107,22 @@ function TourDrive({ slide }) {
   return null;
 }
 
+function SettingsDrive() {
+  useEffect(() => {
+    const t = setInterval(() => {
+      const btn = [...document.querySelectorAll("button, [role=tab]")].find((b) => (b.textContent || "").trim() === "الإعدادات");
+      if (btn) { btn.click(); clearInterval(t); }
+    }, 300);
+    return () => clearInterval(t);
+  }, []);
+  return null;
+}
+
 function Frame() {
   return (
     <ThemeProvider><I18nProvider><ToastProvider><DialogProvider>
       <MemoryRouter initialEntries={[screen === "programs" ? "/programs" : screen === "settings" ? "/profile" : "/"]}>
-        <div className="app">{screen === "programs" ? <Programs /> : screen === "settings" ? <AuthProvider><Profile /></AuthProvider> : <Dashboard />}</div>
+        <div className="app">{screen === "programs" ? <Programs /> : screen === "settings" ? <AuthProvider><Profile /><SettingsDrive /></AuthProvider> : <Dashboard />}</div>
         <BottomNav />
       </MemoryRouter>
     </DialogProvider></ToastProvider></I18nProvider></ThemeProvider>
