@@ -45,9 +45,12 @@ jobs:
       - name: Screenshot
         run: |
           mkdir -p shots
-          google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,1500 --virtual-time-budget=15000 --screenshot=shots/settings-ar.png "http://127.0.0.1:4173/index.html?screen=settings&lang=ar"
-          google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,1500 --virtual-time-budget=15000 --screenshot=shots/settings-en.png "http://127.0.0.1:4173/index.html?screen=settings&lang=en"
-          ls -l shots
+          CHROME="google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,1500 --virtual-time-budget=15000"
+          $CHROME --screenshot=shots/home-ar.png "http://127.0.0.1:4173/index.html?lang=ar"
+          $CHROME --screenshot=shots/settings-ar.png "http://127.0.0.1:4173/index.html?screen=settings&lang=ar"
+          $CHROME --dump-dom "http://127.0.0.1:4173/index.html?screen=settings&lang=ar" > shots/dom-settings.html || true
+          $CHROME --enable-logging=stderr --v=0 --screenshot=shots/probe.png "http://127.0.0.1:4173/index.html?screen=settings&lang=ar" 2> shots/console.log || true
+          ls -l shots; head -c 400 shots/console.log || true
       - uses: actions/upload-artifact@v4
         with:
           name: walkthrough-shots
