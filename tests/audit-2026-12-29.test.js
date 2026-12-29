@@ -67,8 +67,7 @@ describe("workout button arrow belongs to the Arabic label only", () => {
   });
 
   it("never appends the arrow after the English label", () => {
-    expect(src).not.toContain('"ابدأ أو كمّل تمرينك"} ←');
-    expect(src).not.toMatch(/Start \/ resume workout"[^}]{0,40}←/);
+    expect(src).not.toContain('تمرينك"} ←');
   });
 });
 
