@@ -1,6 +1,22 @@
 {
  "releases": [
   {
+   "version": "web-290059",
+   "date": "2026-12-29",
+   "ar": [
+    "في «حسابي»: كارت الهدف وكارت الطول بقوا بيتفتحوا بالضغط على الكارت كله، مش على النص بس، ومساحات الضغط في شاشة البروفايل بقت ٤٤ بكسل على الموبايل.",
+    "الروابط القديمة بقت تروح مكانها: progress و goal و target بيفتحوا الصفحة الصح بدل صفحة فاضية.",
+    "القيم الفاضية في الرئيسية وكارت المدرب بقت تظهر كشرطة بدل ما تبان فاضية.",
+    "كارت «مرتين في الأسبوع» في مكتبة العلوم اتحدّث على مراجعة 2019، والنص بقى ملتزم بالملخص."
+   ],
+   "en": [
+    "In Profile: the goal tile and the height tile now open from the whole card, not just the text, and the tap targets on that screen are 44 px on phones.",
+    "Old addresses land where they should: progress, goal and target open the right screen instead of an empty page.",
+    "Empty values on the home and the coach card read as a dash instead of a blank.",
+    "The twice-a-week card in the science library now rests on the 2019 review, and its summary sticks to the abstract."
+   ]
+  },
+  {
    "version": "web-290058",
    "date": "2026-12-28",
    "ar": [
