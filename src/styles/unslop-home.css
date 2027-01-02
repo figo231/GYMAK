@@ -674,3 +674,56 @@ html.ath.pro-ui .gx-home .sw-day.today {
 html.ath.pro-ui .gx-home .sw-day.today {
   box-shadow: inset 0 0 0 1px rgba(255, 106, 26, .40) !important;
 }
+
+/* ==========================================================================
+   Round four: the header reads cleanly at 390, and the quiet secondary button
+   reads as a control on paper. Nothing here touches the today card.
+   ========================================================================== */
+
+/* The level badge sat on top of the avatar's arc, half of it behind the ring.
+   It gets its own line under the avatar: avatar 60, badge below it, nothing
+   overlapping in either theme. */
+html.ath.pro-ui .gx-home .gx-top { gap: 16px !important; }
+html.ath.pro-ui .gx-home .avatar-wrap { width: 60px !important; height: 80px !important; }
+html.ath.pro-ui .gx-home .avatar-wrap .avatar-ring {
+  inset: 0 0 auto 0 !important;
+  width: 60px !important;
+  height: 60px !important;
+}
+html.ath.pro-ui .gx-home .avatar-wrap .level-badge {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: block !important;
+  line-height: 1.25 !important;
+  padding: 1px 7px !important;
+  border-radius: 999px !important;
+  background: var(--u-raised) !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text-2) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+/* The sub line ("فاضل ٢٠ تمرين للمستوى ٢") keeps its distance from the avatar:
+   real breathing room, and it wraps instead of pressing against it. */
+html.ath.pro-ui .gx-home .header-info { padding-inline-end: 12px !important; }
+html.ath.pro-ui .gx-home .header-sub { flex-wrap: wrap !important; row-gap: 2px !important; }
+
+/* On paper the reminder's secondary button was raised by 1% of luminance, so it
+   read disabled. It gets an edge, a warm surface one step below the card, and
+   the primary ink: quiet, unmistakably tappable, same shape as in the dark. */
+html.ath.pro-ui[data-theme="light"] .gx-home .comeback-card .btn,
+html.ath.pro-ui[data-theme="light"] .gx-home .comeback-card .btn-primary,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .comeback-card .btn,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .comeback-card .btn-primary {
+  background: #F2ECE1 !important;
+  background-image: none !important;
+  border: 1px solid rgba(31, 27, 22, .22) !important;
+  color: #1F1B16 !important;
+  box-shadow: 0 1px 1px rgba(60, 45, 25, .07) !important;
+  opacity: 1 !important;
+}
