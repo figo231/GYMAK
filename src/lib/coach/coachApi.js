@@ -21,13 +21,14 @@ export async function isCoach() {
 /* ---- trainee side ---- */
 export async function myInvites() {
   const u = await me();
-  const { data, error } = await supabase.from("coach_links").select("id,coach_email,status,created_at").eq("trainee_email", u.email).neq("status", "revoked").order("created_at", { ascending: false });
+  if (!u.id) return [];
+  const { data, error } = await supabase.from("coach_links").select("id,coach_email,status,created_at").eq("trainee_id", u.id).neq("status", "revoked").order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data || [];
 }
 export async function respondInvite(id, accept) {
   const u = await me();
-  const { error } = await supabase.from("coach_links").update({ status: accept ? "active" : "revoked", trainee_id: u.id }).eq("id", id);
+  const { error } = await supabase.from("coach_links").update({ status: accept ? "active" : "revoked" }).eq("id", id).eq("trainee_id", u.id);
   if (error) throw new Error(error.message);
 }
 
@@ -37,8 +38,14 @@ export async function inviteTrainee(email) {
   const e = lower(email);
   if (!/^\S+@\S+\.\S+$/.test(e)) throw new Error(tx("إيميل غير صحيح"));
   if (e === u.email) throw new Error(tx("مينفعش تدعو نفسك"));
-  const { error } = await supabase.from("coach_links").insert({ coach_id: u.id, coach_email: u.email, trainee_email: e, status: "pending" });
-  if (error) throw new Error(error.code === "23505" ? tx("الدعوة دي اتبعتت قبل كده") : error.message);
+  const { error } = await supabase.rpc("invite_trainee_by_email", { p_email: e });
+  if (error) {
+    const m = String(error.message || "");
+    if (m.includes("no_account_for_email")) throw new Error(tx("الإيميل ده مش متسجل في جيمك — لازم يعمل حساب الأول"));
+    if (m.includes("cannot_invite_self")) throw new Error(tx("مينفعش تدعو نفسك"));
+    if (m.includes("not_a_coach")) throw new Error(tx("الحساب ده مش مدرب"));
+    throw new Error(m);
+  }
 }
 export async function myTrainees() {
   const u = await me();

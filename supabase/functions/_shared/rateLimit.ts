@@ -21,27 +21,17 @@ export async function checkAndIncrementRateLimit(
 ): Promise<{ allowed: boolean; count: number; limit: number }> {
   const windowStart = currentWindowStart();
 
-  const { data: existing, error: selectError } = await serviceClient
-    .from("admin_rate_limits")
-    .select("send_count")
-    .eq("admin_id", adminId)
-    .eq("window_start", windowStart)
-    .maybeSingle();
+  // One statement does the check and the increment, so two parallel sends
+  // cannot both read the same counter and both pass. The row only moves when
+  // the window still has room; no returned row means the limit is used up.
+  const { data, error } = await serviceClient.rpc("consume_admin_send_quota", {
+    p_admin: adminId,
+    p_limit: MAX_SENDS_PER_WINDOW,
+    p_window: windowStart,
+  });
+  if (error) throw new Error(`rate limit check failed: ${error.message}`);
 
-  if (selectError) throw new Error(`rate limit check failed: ${selectError.message}`);
-
-  const currentCount = existing?.send_count ?? 0;
-  if (currentCount >= MAX_SENDS_PER_WINDOW) {
-    return { allowed: false, count: currentCount, limit: MAX_SENDS_PER_WINDOW };
-  }
-
-  const { error: upsertError } = await serviceClient
-    .from("admin_rate_limits")
-    .upsert(
-      { admin_id: adminId, window_start: windowStart, send_count: currentCount + 1 },
-      { onConflict: "admin_id,window_start" }
-    );
-  if (upsertError) throw new Error(`rate limit increment failed: ${upsertError.message}`);
-
-  return { allowed: true, count: currentCount + 1, limit: MAX_SENDS_PER_WINDOW };
+  const row = Array.isArray(data) ? data[0] : data;
+  const count = Number(row?.send_count ?? 0);
+  return { allowed: row?.allowed === true, count, limit: MAX_SENDS_PER_WINDOW };
 }
