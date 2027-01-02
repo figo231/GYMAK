@@ -39,6 +39,18 @@ export const WOMEN_NOTES_SOURCES = {
     label: "Morton et al., A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength (Br J Sports Med, 2018)",
     url: "https://pubmed.ncbi.nlm.nih.gov/28698222/",
   },
+  water: {
+    label: "EFSA, Dietary reference values for water (2010)",
+    url: "https://www.efsa.europa.eu/en/press/news/nda100326",
+  },
+  caffeine: {
+    label: "Guest et al., International society of sports nutrition position stand: caffeine and exercise performance (J Int Soc Sports Nutr, 2021)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/33388079/",
+  },
+  aroundTraining: {
+    label: "Schoenfeld et al., Body composition changes associated with fasted versus non-fasted aerobic exercise (J Int Soc Sports Nutr, 2014)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/25429252/",
+  },
 };
 
 export const WOMEN_NOTES = [
@@ -140,6 +152,39 @@ export const WOMEN_NOTES = [
     bodyEn:
       "Women do not need less protein: a meta-analysis of 49 trials (Morton 2018) found protein supplementation increases muscle and strength alongside resistance training, with gains levelling off around 1.6 g per kg of body weight per day. A woman weighing 60 kg who lifts needs about 96 g of protein a day. The daily total matters most, and spreading it over 3 to 4 meals makes it easier to reach.",
     source: WOMEN_NOTES_SOURCES.protein,
+  },
+  {
+    id: "water",
+    cardId: "efsa-water-2010",
+    titleAr: "المية",
+    titleEn: "Water",
+    bodyAr:
+      "المرجع الأوروبي (EFSA 2010) بيقول إن 2 لتر مية في اليوم كافية للست البالغة، و2.5 لتر للراجل، وده شامل السوائل اللي في الأكل والمشروبات التانية مش المية لوحدها. الحاجة بتزيد مع الحر والتمرين والرضاعة. التطبيق بيستخدم 2 لتر كهدف افتراضي للستات، وده هدف عملي مش رقم محسوب لجسمك. علامة بسيطة إنك شارية: لون البول فاتح.",
+    bodyEn:
+      "The European reference (EFSA 2010) says 2 litres of water a day is adequate for adult women and 2.5 for men, and that includes water from food and other drinks, not drinking water alone. Needs rise with heat, training and breastfeeding. The app uses 2 litres as the default target for women, which is a practical target rather than a number calculated for your body. A simple sign you are hydrated: pale urine.",
+    source: WOMEN_NOTES_SOURCES.water,
+  },
+  {
+    id: "caffeine",
+    cardId: "issn-caffeine-2021",
+    titleAr: "الكافيين",
+    titleEn: "Caffeine",
+    bodyAr:
+      "جرعات الكافيين اللي بتفيد الأداء في الدراسات بين 3 و6 مجم لكل كيلو من وزن الجسم، وأقل جرعة فعالة حوالي 2 مجم/كجم، والجرعات العالية جدًا (حوالي 9 مجم/كجم) مرتبطة بأعراض جانبية أكتر. يعني ست وزنها 60 كيلو: من 120 لـ360 مجم في اليوم حول التمرين. الكافيين مش سحري: بيفرق شوية في التمرين، ومش بيحرق دهون لوحده، وقلة النوم بتضيّع الفايدة. لو حامل أو عندك مشكلة في القلب أو ضغط، اسألي دكتورة قبل الجرعات العالية.",
+    bodyEn:
+      "Caffeine doses that helped performance in studies are 3 to 6 mg per kg of body weight, the lowest effective dose is about 2 mg/kg, and very high doses (about 9 mg/kg) are linked to more side effects. For a 60 kg woman that is 120 to 360 mg a day around training. Caffeine is not magic: it makes a small to moderate difference to training, does not burn fat on its own, and poor sleep cancels the benefit. If you are pregnant or have a heart condition or high blood pressure, ask a doctor before higher doses.",
+    source: WOMEN_NOTES_SOURCES.caffeine,
+  },
+  {
+    id: "around-training",
+    cardId: "schoenfeld-2014-fasted",
+    titleAr: "الأكل حوالين التمرين",
+    titleEn: "Eating around training",
+    bodyAr:
+      "التمرين على معدة فاضية مش بيحرق دهون أكتر: تجربة 4 أسابيع على 20 ست ما لقتش فرق في دهون الجسم بين الكارديو الصايم وغير الصايم. اللي بيفرق هو مجموع الأكل على مدار اليوم. عمليًا: لو التمرين خفيف أو متوسط ومش بيضايقك، مفيش مشكلة تمرني قبل الأكل. لو تمرين تقيل أو حديد، وجبة فيها بروتين وكارب قبلها بساعة أو ساعتين بتخليك أقوى، وبروتينك اليومي حوالي 1.6 جرام لكل كيلو بيساعد العضل يكبر.",
+    bodyEn:
+      "Training on an empty stomach does not burn more fat: a 4-week trial in 20 women found no difference in body fat between fasted and fed cardio. What matters is your total intake over the day. In practice: if the session is easy or moderate and it does not bother you, training before eating is fine. For a hard session or weights, a meal with protein and carbs an hour or two before makes you stronger, and a daily protein intake of about 1.6 g per kg helps muscle grow.",
+    source: WOMEN_NOTES_SOURCES.aroundTraining,
   },
 ];
 
