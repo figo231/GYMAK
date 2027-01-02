@@ -1,0 +1,119 @@
+name: Publish OTA web-290060 (native 35, home redesign and the security fixes)
+# One-shot publisher for the 2 Jan 2027 release: the home-screen redesign
+# (design/unslop-home-2027-01-02) and the six security-audit fixes
+# (fix/security-audit-2027-01-02), merged into one branch.
+# This job gates on tests, builds and signs the bundle, publishes the release,
+# APPLIES MIGRATION 0090 to the production database, then points stable-35 at the
+# new bundle and pushes once so the site deploys once. The migration runs here,
+# a few seconds before the client goes out, so an old client never talks to the
+# new schema for more than a moment. It is additive and idempotent.
+# Uses the existing OTA signing key from the repo secret; no key is created or rotated.
+on:
+  push:
+    branches: [stage/ota-35-final]
+    paths: [.github/workflows/ota-35-final.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-ota-publish-35-final
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/stage/ota-35-final'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "35"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Tests (gate before signing)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: The built bundle carries this release
+        run: |
+          set -euo pipefail
+          grep -rqF 'web-290060' dist/assets || { echo "built web is missing the new changelog entry" >&2; exit 1; }
+      - name: Sign the native-35 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290060 35 sideload https://github.com/figo231/GYMAK/releases/download/web-290060/bundle.zip
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290060 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290060 (native 35)"
+      - name: Apply migration 0090 to the production database, then prove it landed
+        env: { DB_URL: "${{ secrets.SUPABASE_DB_URL }}" }
+        run: |
+          set -euo pipefail
+          if [ -z "${DB_URL:-}" ]; then echo "::error::SUPABASE_DB_URL secret is missing"; exit 1; fi
+          command -v psql >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client; }
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0090_security_audit_20270102.sql
+          echo "migration 0090 applied"
+          fn=$(psql "$DB_URL" -tAc "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='invite_trainee_by_email'")
+          quota=$(psql "$DB_URL" -tAc "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='consume_admin_send_quota'")
+          col=$(psql "$DB_URL" -tAc "select count(*) from information_schema.columns where table_schema='public' and table_name='coach_links' and column_name='trainee_id'")
+          pol=$(psql "$DB_URL" -tAc "select count(*) from pg_policies where schemaname='public' and tablename='coach_links' and policyname in ('coach_links: trainee respond','coach_links: trainee read')")
+          oldpol=$(psql "$DB_URL" -tAc "select count(*) from pg_policies where schemaname='public' and tablename='coach_links' and policyname='coach_links: coach invite'")
+          oracle=$(psql "$DB_URL" -tAc "select (prosrc like '%auth.uid()%')::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='is_admin'")
+          fb=$(psql "$DB_URL" -tAc "select string_agg(column_name, ',' order by column_name) from information_schema.column_privileges where table_schema='public' and table_name='feedback' and grantee='authenticated' and privilege_type='UPDATE'")
+          cap=$(psql "$DB_URL" -tAc "select file_size_limit from storage.buckets where id='avatars'")
+          echo "invite_rpc=$fn quota_rpc=$quota trainee_id=$col trainee_policies=$pol old_coach_policy=$oldpol is_admin_caller_only=$oracle feedback_update_cols=$fb avatar_cap=$cap"
+          test "$fn" = "1"; test "$quota" = "1"; test "$col" = "1"; test "$pol" = "2"; test "$oldpol" = "0"; test "$oracle" = "true"
+          test "$fb" = "admin_reply,replied_at,status"; test "$cap" = "2097152"
+          echo "0090 verified on production"
+      - name: Point stable-35 at the new bundle
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          git merge --ff-only "$GITHUB_SHA"
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-35.json
+          git add public/ota/stable-35.json
+          git commit -m "Publish signed OTA web-290060 for native build 35 (home redesign, six security fixes)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+          echo "web-production now $(git rev-parse HEAD)"
+      - name: Verify live
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 40); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-35.json -o s35.json || true
+            cmp -s s35.json "$RUNNER_TEMP/rel/stable.json" && break
+            sleep 15
+          done
+          cmp s35.json "$RUNNER_TEMP/rel/stable.json"
+          jq -r .payload s35.json | base64 -d | jq -e '.version=="web-290060" and .nativeBuild==35 and .channel=="sideload"'
+          for n in $(seq 1 40); do
+            A=$(curl -fsSL https://gymak-eight.vercel.app/ | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+            LIVE=$(curl -fsSL "https://gymak-eight.vercel.app/$A" | grep -c 'web-290060' || true)
+            [ "$LIVE" = "1" ] && break
+            sleep 15
+          done
+          echo "live bundle carries web-290060: $LIVE"
+          test "$LIVE" = "1"
+          for p in / /welcome /library /updates /whats-new /auth/login /coach; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "https://gymak-eight.vercel.app$p")" = "200"
+          done
+          curl -fsSL https://gymak-eight.vercel.app/ota/stable-30.json -o s30.json
+          jq -r .payload s30.json | base64 -d | jq -e '.nativeBuild==30 and .version=="web-290055"'
+          curl -fsSL https://gymak-eight.vercel.app/ota/stable.json -o s29.json
+          jq -r .payload s29.json | base64 -d | jq -e '.nativeBuild==29'

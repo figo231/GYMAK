@@ -1,6 +1,20 @@
 {
  "releases": [
   {
+   "version": "web-290060",
+   "date": "2027-01-02",
+   "ar": [
+    "الرئيسية بقت أهدى وأوضح: كارت النهاردة بقى كلام وشرطة طباشير لكل تمرين بدل الصورة، وسطوع واحد خفيف وراه، وسطر تمرين النهاردة هو أوضح سطر على الشاشة.",
+    "الوضع الفاتح بقى ورق دافي مش نسخة مغسولة من الغامق، والأقسام المطوية بقت متسقة مع باقي الشاشة، وشارة اليوم بقت بنفس الشكل في كل الكروت.",
+    "أمان: دعوة المدرب بقت مربوطة بحساب المتدرب نفسه، وحد إرسال الإشعارات بيتحسب مرة واحدة حتى لو الإرسال اتكرر، ونهاية تتبع الإشعارات بقت محمية، وتعديل الفيدباك بقى للرد بس، ورفع الصور محدود بـ٢ ميجا."
+   ],
+   "en": [
+    "The home screen is calmer and clearer: today's card is type now, a chalk stroke per exercise instead of a picture, one soft light behind it, and today's workout is the loudest line on the screen.",
+    "Light mode is warm paper instead of a washed-out copy of dark, the folded sections match the rest of the screen, and the day chip looks the same on every card.",
+    "Security: coach invites are bound to the trainee's own account, the broadcast send limit counts once even when sends run in parallel, the notification tracking endpoint is closed, feedback edits are limited to the reply, and image uploads are capped at 2 MB."
+   ]
+  },
+  {
    "version": "web-290059",
    "date": "2026-12-29",
    "ar": [

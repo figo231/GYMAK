@@ -119,9 +119,14 @@ grant update (status, admin_reply, replied_at) on public.feedback to authenticat
 -- Uploads were only limited by the client. The bucket now caps size and type
 -- itself, so any client that talks to Storage directly hits the same wall.
 -- ---------------------------------------------------------------------------
-update storage.buckets
-   set file_size_limit = 2097152,
-       allowed_mime_types = array['image/jpeg','image/png','image/webp']
- where id = 'avatars';
+-- Production never had this bucket: 0003's storage half did not land there, so
+-- profile uploads have always fallen back to the local path. Create it if it is
+-- missing and set the limits either way. Uploads stay governed by the
+-- storage.objects policies, which this migration does not add or change.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update
+   set file_size_limit = excluded.file_size_limit,
+       allowed_mime_types = excluded.allowed_mime_types;
 
 notify pgrst, 'reload schema';
