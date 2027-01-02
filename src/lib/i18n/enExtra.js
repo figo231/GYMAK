@@ -927,4 +927,10 @@ export const EN_EXTRA = {
   "الجرعة اللي بتفرق في الأداء من الكافيين من 3 لـ6 مجم لكل كيلو من وزنك. لو حامل أو عندك مشكلة في القلب أو الضغط، اسألي دكتورة الأول ☕": "The caffeine dose that makes a difference to performance is 3 to 6 mg per kg of your body weight. If you are pregnant or have a heart condition or high blood pressure, ask a doctor first ☕",
   "7 ساعات نوم أو أكتر بانتظام هي توصية أكاديمية النوم الأمريكية، وقلة النوم المنتظمة مرتبطة بزيادة الوزن 😴": "7 hours of sleep or more, regularly, is the American Academy of Sleep Medicine recommendation, and regular short sleep is linked to weight gain 😴",
   "عجز أكبر من 500 سعرة في اليوم ممكن يمنع بناء العضل وانتي بتخسي، فالعجز البسيط أحسن لو عايزة تحافظي على عضلاتك ⚖️": "A deficit bigger than 500 kcal a day can block muscle gain while you lose, so a smaller deficit is better if you want to keep your muscle ⚖️",
+  "مفيش تمرين النهارده": "No workout today",
+  "مفيش وزن مسجّل": "No weight logged",
+  "مفيش قياس": "No reading yet",
+  "حدّد طولك": "Set your height",
+  "مفيش تمارين مسجّلة": "No workouts logged",
+  "وحشتنا. عدّى {0} أيام من غير تمرين": "We missed you. {0} days without training",
 };

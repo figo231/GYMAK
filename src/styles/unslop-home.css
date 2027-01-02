@@ -1,0 +1,676 @@
+/* ==========================================================================
+   unslop pass — GYMAK home screen only
+   Derived from unslop (Damir Sokolovsky, CC BY 4.0), applied per its SKILL.md,
+   references/signs.md, references/tokens.md and references/rtl.md.
+   Direction: gym floor at night — warm graphite, one sodium light, chalk.
+   Scope: html.ath.pro-ui .home.gx-home and the bottom nav on that screen.
+   Nine passes, in the tool's order: spacing, color, icons, copy (JSX), type,
+   layout, details, visuals, motion.
+   ========================================================================== */
+
+/* ---------- Ramp + scale (tokens.md, warm row; rtl.md type sizes) ---------- */
+html.ath.pro-ui .home.gx-home {
+  --u-page: #12110F;          /* page background */
+  --u-card: #1C1A18;          /* card */
+  --u-raised: #262421;        /* raised row / input / secondary button */
+  --u-line: rgba(239, 233, 222, .08);   /* hairline: primary text at 8% */
+  --u-text: #EFE9DE;          /* primary text */
+  --u-text-2: #AAA398;        /* secondary text */
+  --u-text-3: #8A847A;        /* muted text + icons */
+  --u-accent: #FF6A1A;        /* brand accent, unchanged */
+  --u-accent-ink: #150700;    /* dark text on the accent, 8.4:1 */
+  --u-r-ctl: 10px;            /* control */
+  --u-r-card: 14px;           /* card */
+  --u-r-panel: 16px;          /* panel */
+  --u-tally: rgba(239, 233, 222, .16);     /* unfilled chalk stroke */
+  --u-ease: cubic-bezier(.22, 1, .36, 1);  /* one curve, tokens.md */
+  --u-t-fast: 140ms;
+  --u-t-mid: 180ms;
+  --u-t-in: 320ms;
+  background: var(--u-page) !important;
+  color: var(--u-text);
+  padding-inline: 20px !important;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------- 1. Spacing: 4px grid, equal things equal ---------- */
+html.ath.pro-ui .gx-home .gx-top { padding: 8px 0 16px !important; gap: 12px !important; }
+html.ath.pro-ui .gx-home > * { margin-block: 0 12px !important; }
+html.ath.pro-ui .gx-home .section-title { margin: 24px 0 12px !important; }
+html.ath.pro-ui .gx-home .gx-cards { gap: 12px !important; margin-bottom: 16px !important; }
+html.ath.pro-ui .gx-home .gx-actions { gap: 12px !important; }
+html.ath.pro-ui .gx-home .gx-strip { gap: 12px !important; margin-bottom: 16px !important; }
+html.ath.pro-ui .gx-home .gx-strip .ts-item { padding: 12px 8px !important; border-radius: var(--u-r-card) !important; }
+html.ath.pro-ui .gx-home .gx-card { padding: 16px !important; gap: 4px !important; min-height: 0 !important; }
+html.ath.pro-ui .gx-home .comeback-card { padding: 16px !important; gap: 8px !important; margin: 0 0 12px !important; }
+html.ath.pro-ui .gx-home .gx-quick { padding: 14px 16px !important; margin: 0 0 12px !important; }
+html.ath.pro-ui .gx-home .inbody-grid { gap: 12px !important; }
+html.ath.pro-ui .gx-home .inbody-card { padding: 16px 12px !important; }
+html.ath.pro-ui .gx-home .streak-card { padding: 16px !important; margin: 0 0 12px !important; }
+html.ath.pro-ui .gx-home .home-fold { margin: 0 0 12px !important; padding-top: 0 !important; border-top: 0 !important; }
+html.ath.pro-ui .gx-home .home-fold-toggle { padding: 16px 0 !important; }
+html.ath.pro-ui .gx-home .plan-row { padding: 12px 0 !important; }
+html.ath.pro-ui .gx-home .today-row { padding: 12px 0 !important; }
+
+/* ---------- 2. Color: one warm neutral ramp, one accent used rarely ---------- */
+/* remove the page-level radial wash */
+html.ath.pro-ui .gx-home::before { display: none !important; }
+
+/* every surface: solid card, hairline, no shadow, no gradient */
+html.ath.pro-ui .gx-home .glass,
+html.ath.pro-ui .gx-home .gx-card,
+html.ath.pro-ui .gx-home .gx-act,
+html.ath.pro-ui .gx-home .inbody-card,
+html.ath.pro-ui .gx-home .streak-card,
+html.ath.pro-ui .gx-home .weight-card,
+html.ath.pro-ui .gx-home .start-card {
+  background: var(--u-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  box-shadow: none !important;
+  color: var(--u-text);
+}
+html.ath.pro-ui .gx-home .gx-card::after { display: none !important; }
+
+/* the hero keeps its photo; the card around it goes quiet */
+html.ath.pro-ui .gx-home .gx-hero {
+  background: var(--u-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  box-shadow: none !important;
+}
+
+/* accent leaves the chrome: one filled primary action on the screen */
+html.ath.pro-ui .gx-home > .start-today-cta {
+  background: var(--u-accent) !important;
+  background-image: none !important;
+  color: var(--u-accent-ink) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .comeback-card { border-color: var(--u-line) !important; }
+html.ath.pro-ui .gx-home .comeback-card .btn,
+html.ath.pro-ui .gx-home .comeback-card .btn-primary {
+  background: var(--u-raised) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .gx-quick {
+  background: var(--u-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text) !important;
+}
+html.ath.pro-ui .gx-home .gx-quick .gx-ic { color: var(--u-text-3) !important; }
+
+/* level badge, avatar ring, bell: quiet */
+html.ath.pro-ui .gx-home .level-badge {
+  background: none !important;
+  border: 0 !important;
+  color: var(--u-text-3) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: tabular-nums;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .gx-top .avatar-ring {
+  border: 1px solid var(--u-line) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .gx-bell {
+  background: var(--u-card) !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text-2) !important;
+  border-radius: var(--u-r-ctl) !important;
+}
+
+/* progress: neutral track, one accent fill, no glow */
+html.ath.pro-ui .gx-home .xp-track,
+html.ath.pro-ui .gx-home .gx-card-bar,
+html.ath.pro-ui .gx-home .gx-strip-bar,
+html.ath.pro-ui .gx-home .hero-track {
+  background: var(--u-raised) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .xp-fill,
+html.ath.pro-ui .gx-home .gx-card-bar i,
+html.ath.pro-ui .gx-home .gx-strip-bar u,
+html.ath.pro-ui .gx-home .hero-track > div {
+  background: var(--u-accent) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* quiet action chips and links */
+html.ath.pro-ui .gx-home .inbody-btn {
+  background: transparent !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text-2) !important;
+}
+html.ath.pro-ui .gx-home .section-title a { color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .gx-act-ic {
+  background: var(--u-raised) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text-2) !important;
+}
+html.ath.pro-ui .gx-home .ts-item .gx-ic { color: var(--u-text-3) !important; }
+html.ath.pro-ui .gx-home .is-empty,
+html.ath.pro-ui .gx-home .pol-empty { color: var(--u-text-3) !important; }
+
+/* the flame is a real object, not a rainbow: one colour */
+html.ath.pro-ui .gx-home .streak-flame { color: var(--u-text-3); }
+html.ath.pro-ui .gx-home .streak-flame svg { animation: none !important; }
+html.ath.pro-ui .gx-home .streak-flame svg path { fill: currentColor !important; }
+
+/* ---------- 3. Icons: one set, one size, one stroke ---------- */
+html.ath.pro-ui .gx-home .gx-card-ic { display: none !important; }   /* decoration on every card */
+html.ath.pro-ui .gx-home svg { stroke-width: 1.5 !important; }
+html.ath.pro-ui .gx-home .inbody-ic { color: var(--u-text-3) !important; }
+
+/* ---------- 5. Type: one family, 400/500, Arabic sizes and spacing ---------- */
+html.ath.pro-ui .gx-home .gx-greet small {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-3) !important;
+}
+html.ath.pro-ui .gx-home .gx-greet b {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  color: var(--u-text) !important;
+}
+html.ath.pro-ui .gx-home .header-sub {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px 6px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: var(--u-text-2) !important;
+}
+html.ath.pro-ui .gx-home .header-sub span { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; white-space: nowrap; }
+html.ath.pro-ui .gx-home .gx-card-k,
+html.ath.pro-ui .gx-home .gx-card-s { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .gx-card-v {
+  font-size: 28px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  color: var(--u-text) !important;
+  font-variant-numeric: tabular-nums;
+}
+html.ath.pro-ui .gx-home .section-title h2 {
+  font-size: 17px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  color: var(--u-text) !important;
+}
+html.ath.pro-ui .gx-home .section-title a { font-size: 13px !important; font-weight: 400 !important; }
+html.ath.pro-ui .gx-home .hero-eyebrow {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-3) !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+html.ath.pro-ui .gx-home .gx-hero .hero-title {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  color: var(--u-text) !important;
+}
+html.ath.pro-ui .gx-home .gx-hero .hero-sub {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 1.7 !important;
+  color: var(--u-text-2) !important;
+}
+html.ath.pro-ui .gx-home .gx-hero.is-done .hero-title { color: var(--u-text) !important; }
+html.ath.pro-ui .gx-home .gx-hero .btn,
+html.ath.pro-ui .gx-home .gx-hero .hero-cta {
+  background: var(--u-raised) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .streak-num,
+html.ath.pro-ui .gx-home .rec-num { font-family: inherit !important; font-weight: 500 !important; color: var(--u-text) !important; }
+html.ath.pro-ui .gx-home .streak-num { font-size: 28px !important; line-height: 1.35 !important; font-variant-numeric: tabular-nums; }
+html.ath.pro-ui .gx-home .rec-num { font-size: 15px !important; }
+html.ath.pro-ui .gx-home .streak-label,
+html.ath.pro-ui .gx-home .rec-txt { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .plan-name { font-size: 15px !important; font-weight: 500 !important; color: var(--u-text) !important; }
+html.ath.pro-ui .gx-home .plan-sub { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .plan-weight { font-size: 15px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+html.ath.pro-ui .gx-home .inbody-val { font-size: 24px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; color: var(--u-text) !important; }
+html.ath.pro-ui .gx-home .inbody-name { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .inbody-sub { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-3) !important; }
+html.ath.pro-ui .gx-home .inbody-btn { font-size: 13px !important; font-weight: 400 !important; }
+html.ath.pro-ui .gx-home .home-fold-toggle strong { font-size: 15px !important; font-weight: 500 !important; }
+html.ath.pro-ui .gx-home .home-fold-toggle small { font-size: 13px !important; font-weight: 400 !important; }
+html.ath.pro-ui .gx-home .sw-day { font-size: 13px !important; font-weight: 500 !important; }
+html.ath.pro-ui .gx-home .ts-item b { font-size: 18px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+html.ath.pro-ui .gx-home .ts-item span { font-size: 13px !important; font-weight: 400 !important; }
+html.ath.pro-ui .gx-home .empty-t { font-size: 15px !important; font-weight: 500 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .btn { font-size: 15px !important; font-weight: 500 !important; border-radius: var(--u-r-ctl) !important; }
+
+/* Arabic: letter spacing is always 0 (rtl.md) */
+html.ath.pro-ui .gx-home *,
+html.ath.pro-ui .gx-home *::before,
+html.ath.pro-ui .gx-home *::after { letter-spacing: 0 !important; }
+
+/* ---------- 6. Layout: real app proportions, every block kept ---------- */
+html.ath.pro-ui .gx-home .gx-hero {
+  min-height: 200px !important;
+  padding: 16px !important;
+  border-radius: var(--u-r-panel) !important;
+}
+html.ath.pro-ui .gx-home .gx-hero-body { max-width: 64% !important; }
+html.ath.pro-ui .gx-home .today-strip .ts-item { min-height: 44px; }
+
+/* ---------- 7. Details: nested radius math, quiet counts ---------- */
+html.ath.pro-ui .gx-home .gx-card,
+html.ath.pro-ui .gx-home .gx-act,
+html.ath.pro-ui .gx-home .inbody-card,
+html.ath.pro-ui .gx-home .streak-card,
+html.ath.pro-ui .gx-home .comeback-card,
+html.ath.pro-ui .gx-home .start-card,
+html.ath.pro-ui .gx-home .gx-quick { border-radius: var(--u-r-card) !important; }
+html.ath.pro-ui .gx-home .gx-card-bar,
+html.ath.pro-ui .gx-home .gx-strip-bar,
+html.ath.pro-ui .gx-home .hero-track { height: 4px !important; border-radius: 2px !important; overflow: hidden; }
+html.ath.pro-ui .gx-home .gx-card-bar i,
+html.ath.pro-ui .gx-home .gx-strip-bar u,
+html.ath.pro-ui .gx-home .hero-track > div { border-radius: 2px !important; }
+html.ath.pro-ui .gx-home .gx-act-ic,
+html.ath.pro-ui .gx-home .gx-bell { border-radius: var(--u-r-ctl) !important; }
+html.ath.pro-ui .gx-home .inbody-btn { border-radius: var(--u-r-ctl) !important; }
+
+/* signature: the chalk stroke. A section marker and the week tally only. */
+html.ath.pro-ui .gx-home .section-title h2::before {
+  content: "" !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(78deg, transparent 44%, var(--u-text-3) 44% 54%, transparent 54%) 0 0 / 9px 100% no-repeat,
+    linear-gradient(78deg, transparent 44%, var(--u-text-3) 44% 54%, transparent 54%) 7px 0 / 9px 100% no-repeat !important;
+}
+html.ath.pro-ui .gx-home .gx-week { gap: 8px !important; height: 24px !important; align-items: center !important; }
+html.ath.pro-ui .gx-home .gx-week i {
+  width: 3px !important;
+  height: 14px !important;
+  border-radius: 0 !important;
+  background: var(--u-tally) !important;
+  transform: skewX(-12deg);
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .gx-week i.on { height: 20px !important; background: var(--u-accent) !important; }
+html.ath.pro-ui .gx-home .sw-day { border-radius: 4px !important; }
+
+
+/* ---------- 9. Motion: one curve, one entrance, no loops ---------- */
+html.ath.pro-ui .gx-home *,
+html.ath.pro-ui .gx-home *::before,
+html.ath.pro-ui .gx-home *::after { animation: none !important; transition: none !important; }
+html.ath.pro-ui .gx-home .gx-card,
+html.ath.pro-ui .gx-home .gx-act,
+html.ath.pro-ui .gx-home .gx-quick,
+html.ath.pro-ui .gx-home .inbody-card,
+html.ath.pro-ui .gx-home .ts-item,
+html.ath.pro-ui .gx-home .start-today-cta,
+html.ath.pro-ui .gx-home .btn {
+  transition: background-color var(--u-t-fast) var(--u-ease),
+              border-color var(--u-t-fast) var(--u-ease),
+              transform var(--u-t-fast) var(--u-ease) !important;
+}
+html.ath.pro-ui .gx-home .gx-card:active,
+html.ath.pro-ui .gx-home .gx-act:active,
+html.ath.pro-ui .gx-home .inbody-card:active,
+html.ath.pro-ui .gx-home .start-today-cta:active,
+html.ath.pro-ui .gx-home .gx-quick:active { transform: scale(.985) !important; }
+html.ath.pro-ui .gx-home .gx-card:hover,
+html.ath.pro-ui .gx-home .gx-act:hover,
+html.ath.pro-ui .gx-home .inbody-card:hover { border-color: rgba(239, 233, 222, .14) !important; }
+@keyframes u-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html.ath.pro-ui .gx-home .gx-cards > * { animation: u-rise var(--u-t-in) var(--u-ease) both !important; }
+html.ath.pro-ui .gx-home .gx-cards > *:nth-child(2) { animation-delay: 50ms !important; }
+html.ath.pro-ui .gx-home .gx-cards > *:nth-child(3) { animation-delay: 100ms !important; }
+html.ath.pro-ui .gx-home .gx-cards > *:nth-child(4) { animation-delay: 150ms !important; }
+html.ath.pro-ui .gx-home .gx-cards > *:nth-child(5) { animation-delay: 200ms !important; }
+html.ath.pro-ui .gx-home .gx-cards > *:nth-child(6) { animation-delay: 250ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.ath.pro-ui .gx-home .gx-cards > * { animation: none !important; }
+}
+
+/* ---------- Bottom nav: same place, quiet chrome ---------- */
+html.ath.pro-ui .home.gx-home ~ .bottom-nav .bottom-nav-inner,
+html.ath.pro-ui .bottom-nav .bottom-nav-inner {
+  background: var(--nav-inner-bg);
+  border: 1px solid rgba(239, 233, 222, .08);
+  box-shadow: none;
+}
+html.ath.pro-ui .bottom-nav .nav-item {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--u-text-3);
+  transition: color var(--u-t-fast) var(--u-ease), background-color var(--u-t-fast) var(--u-ease);
+}
+html.ath.pro-ui .bottom-nav .nav-item svg { stroke-width: 1.5; }
+html.ath.pro-ui .bottom-nav .nav-item.active {
+  background: var(--u-raised);
+  color: var(--u-text);
+  transform: none;
+}
+html.ath.pro-ui .bottom-nav .nav-item.active::before { display: none; }
+html.ath.pro-ui .bottom-nav .nav-item.active svg { transform: none; color: var(--u-accent); }
+
+/* ---------- follow-up: no wrapping inside controls ---------- */
+html.ath.pro-ui .gx-home .inbody-btn {
+  white-space: nowrap !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+html.ath.pro-ui .gx-home .gx-card-v.is-empty {
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-3) !important;
+  line-height: 1.7 !important;
+}
+html.ath.pro-ui .gx-home .gx-act { gap: 8px !important; }
+html.ath.pro-ui .gx-home .gx-act > span:last-child { font-size: 13px !important; font-weight: 400 !important; white-space: nowrap; }
+html.ath.pro-ui .gx-home .gx-act-ic { width: 28px !important; height: 28px !important; }
+
+
+/* ---------- Light theme: the same ramp, light row (tokens.md) ---------- */
+html[data-theme="light"] .home.gx-home {
+  --u-page: #F7F4EE !important;
+  --u-card: #FDFBF7 !important;
+  --u-raised: #EFE9DF !important;
+  --u-line: rgba(31, 27, 22, .08) !important;
+  --u-text: #1F1B16 !important;
+  --u-text-2: #5E554A !important;
+  --u-text-3: #7B7266 !important;
+  --u-tally: rgba(31, 27, 22, .14) !important;
+}
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .home.gx-home {
+    --u-page: #F7F4EE !important;
+    --u-card: #FDFBF7 !important;
+    --u-raised: #EFE9DF !important;
+    --u-line: rgba(31, 27, 22, .08) !important;
+    --u-text: #1F1B16 !important;
+    --u-text-2: #5E554A !important;
+    --u-text-3: #7B7266 !important;
+    --u-tally: rgba(31, 27, 22, .14) !important;
+  }
+}
+
+
+/* The hero is the screen's one moment: a surface, a type scale, a chalk tally. */
+html.ath.pro-ui .gx-home .gx-hero { background: #1C1A18 !important; border-color: rgba(239, 233, 222, .10) !important; }
+html.ath.pro-ui .gx-home .gx-hero .hero-title { color: #EFE9DE !important; }
+html.ath.pro-ui .gx-home .gx-hero .hero-sub { color: #AAA398 !important; }
+html.ath.pro-ui .gx-home .gx-hero .hero-eyebrow { color: #8A847A !important; }
+html.ath.pro-ui .gx-home .gx-hero .btn,
+html.ath.pro-ui .gx-home .gx-hero .hero-cta { background: #262421 !important; border-color: rgba(239, 233, 222, .10) !important; color: #EFE9DE !important; }
+html.ath.pro-ui .gx-home .gx-hero .hero-track { background: rgba(239, 233, 222, .18) !important; }
+
+
+/* ==========================================================================
+   Round two: depth, hierarchy, signature, warmth. Still inside the direction.
+   ========================================================================== */
+
+html.ath.pro-ui .gx-home .gx-hero { box-shadow: 0 16px 36px -18px rgba(0, 0, 0, .75) !important; }
+html[data-theme="light"] .home.gx-home .gx-hero { box-shadow: 0 14px 30px -16px rgba(70, 45, 20, .35) !important; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .home.gx-home .gx-hero { box-shadow: 0 14px 30px -16px rgba(70, 45, 20, .35) !important; }
+}
+
+/* 2. Hierarchy by size, and one heavier weight for the one line that matters. */
+html.ath.pro-ui .gx-home .gx-hero .hero-title {
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+html.ath.pro-ui .gx-home .gx-card-v { font-size: 30px !important; }
+html.ath.pro-ui .gx-home .gx-greet b {
+  font-size: 21px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+html.ath.pro-ui .gx-home .gx-hello {
+  display: block;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-3) !important;
+  line-height: 1.5 !important;
+}
+
+/* 3. Signature: chalk on a board, big enough to read at 390. */
+html.ath.pro-ui .gx-home .gx-week { gap: 9px !important; height: 26px !important; }
+html.ath.pro-ui .gx-home .gx-week i {
+  width: 4px !important;
+  height: 15px !important;
+  border-radius: 1px !important;
+  background: var(--u-tally) !important;
+  transform: skewX(-13deg);
+}
+html.ath.pro-ui .gx-home .gx-week i.on { height: 22px !important; background: var(--u-accent) !important; }
+html.ath.pro-ui .gx-home .section-title h2::before {
+  width: 20px !important;
+  height: 18px !important;
+  background:
+    linear-gradient(78deg, transparent 38%, var(--u-text-3) 38% 64%, transparent 64%) 0 0 / 13px 100% no-repeat,
+    linear-gradient(78deg, transparent 38%, var(--u-text-3) 38% 64%, transparent 64%) 9px 0 / 13px 100% no-repeat !important;
+}
+
+/* 4. Warmth: hairline between rows, so lists read as a board of entries. */
+html.ath.pro-ui .gx-home .plan-row + .plan-row,
+html.ath.pro-ui .gx-home .today-row + .today-row { border-top: 1px solid var(--u-line) !important; }
+html.ath.pro-ui .gx-home .weight-meta-row + .weight-meta-row { border-top: 1px solid var(--u-line) !important; }
+
+/* Light theme: paper with a real edge, not a washed copy. */
+html[data-theme="light"] .home.gx-home,
+html:not([data-theme="dark"]) .home.gx-home { --u-line: rgba(31, 27, 22, .10) !important; }
+html.ath.pro-ui .gx-home .gx-card,
+html.ath.pro-ui .gx-home .inbody-card,
+html.ath.pro-ui .gx-home .streak-card { box-shadow: 0 1px 2px rgba(0, 0, 0, .18) !important; }
+html[data-theme="light"] .home.gx-home .gx-card,
+html[data-theme="light"] .home.gx-home .inbody-card,
+html[data-theme="light"] .home.gx-home .streak-card { box-shadow: 0 1px 2px rgba(60, 45, 25, .07) !important; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .home.gx-home .gx-card,
+  html:not([data-theme="dark"]) .home.gx-home .inbody-card,
+  html:not([data-theme="dark"]) .home.gx-home .streak-card { box-shadow: 0 1px 2px rgba(60, 45, 25, .07) !important; }
+}
+
+/* ---------- shared chips that the home still borrows from older styles ---------- */
+html.ath.pro-ui .gx-home .inbody-ic {
+  background: var(--u-raised) !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text-3) !important;
+}
+html.ath.pro-ui .gx-home .plan-weight {
+  background: var(--u-raised) !important;
+  color: var(--u-text) !important;
+  border: 1px solid var(--u-line) !important;
+  box-shadow: none !important;
+  border-radius: var(--u-r-ctl) !important;
+  font-variant-numeric: tabular-nums;
+}
+html.ath.pro-ui .gx-home .plan-icon-chip { background: var(--u-raised) !important; border-color: var(--u-line) !important; }
+html.ath.pro-ui .gx-home .muscle-dot { box-shadow: none !important; }
+html.ath.pro-ui .gx-home .today-check { border-color: var(--u-line) !important; }
+html.ath.pro-ui .gx-home .gx-card-bar { border-radius: 2px !important; }
+
+/* ==========================================================================
+   Round three: the today card is typographic, the folds join the same system.
+   ========================================================================== */
+
+/* the card no longer holds a picture: full width text, the tally is the visual */
+html.ath.pro-ui .gx-home .gx-hero { min-height: 0 !important; padding: 20px !important; }
+html.ath.pro-ui .gx-home .gx-hero-body { max-width: 100% !important; }
+html.ath.pro-ui .gx-home .chalk-tally {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 9px !important;
+  margin-top: 20px !important;
+}
+html.ath.pro-ui .gx-home .chalk-tally i {
+  display: block !important;
+  width: 5px !important;
+  height: 24px !important;
+  border-radius: 1px !important;
+  background: var(--u-tally) !important;
+  transform: skewX(-13deg);
+}
+html.ath.pro-ui .gx-home .chalk-tally i.on {
+  height: 34px !important;
+  background: var(--u-accent) !important;
+}
+
+/* folds: one system with the screen above them */
+html.ath.pro-ui .gx-home .home-fold-toggle strong { font-size: 17px !important; font-weight: 500 !important; }
+html.ath.pro-ui .gx-home .home-fold-toggle small { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-3) !important; }
+html.ath.pro-ui .gx-home .home-fold-toggle svg { color: var(--u-text-3) !important; }
+html.ath.pro-ui .gx-home .home-fold > div > .glass,
+html.ath.pro-ui .gx-home .home-fold .glass { border-radius: var(--u-r-card) !important; }
+html.ath.pro-ui .gx-home .chal-top { font-size: 15px !important; font-weight: 500 !important; color: var(--u-text) !important; }
+html.ath.pro-ui .gx-home .chal-count { font-size: 28px !important; font-weight: 500 !important; line-height: 1.35 !important; font-variant-numeric: tabular-nums; color: var(--u-text) !important; }
+html.ath.pro-ui .gx-home .chal-sub { font-size: 13px !important; font-weight: 400 !important; line-height: 1.7 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .chal-bar { height: 4px !important; border-radius: 2px !important; background: var(--u-raised) !important; }
+html.ath.pro-ui .gx-home .chal-bar > * { background: var(--u-accent) !important; background-image: none !important; box-shadow: none !important; border-radius: 2px !important; }
+html.ath.pro-ui .gx-home .chal-badge {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-2) !important;
+  background: transparent !important;
+  border: 1px solid var(--u-line) !important;
+  border-radius: var(--u-r-ctl) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .home-fold .btn,
+html.ath.pro-ui .gx-home .home-fold .btn-primary,
+html.ath.pro-ui .gx-home .home-fold .btn-secondary,
+html.ath.pro-ui .gx-home .home-fold .hist-btn {
+  background: var(--u-raised) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text) !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  border-radius: var(--u-r-ctl) !important;
+}
+html.ath.pro-ui .gx-home .home-fold button:not(.home-fold-toggle) {
+  background: var(--u-raised) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text) !important;
+  box-shadow: none !important;
+  border-radius: var(--u-r-ctl) !important;
+  font-weight: 500 !important;
+}
+html.ath.pro-ui .gx-home .home-fold button[aria-pressed="true"],
+html.ath.pro-ui .gx-home .home-fold button.is-active,
+html.ath.pro-ui .gx-home .home-fold button[aria-selected="true"] {
+  background: var(--u-card) !important;
+  border-color: rgba(255, 106, 26, .40) !important;
+  color: var(--u-accent) !important;
+}
+html.ath.pro-ui .gx-home .streak-flame {
+  background: var(--u-raised) !important;
+  border: 1px solid var(--u-line) !important;
+  border-radius: var(--u-r-ctl) !important;
+  color: var(--u-text-3) !important;
+}
+html.ath.pro-ui .gx-home .tip-card {
+  background: var(--u-card) !important;
+  background-image: none !important;
+  border: 1px solid var(--u-line) !important;
+  border-radius: var(--u-r-card) !important;
+}
+html.ath.pro-ui .gx-home .tip-line-icon { color: var(--u-text-3) !important; }
+html.ath.pro-ui .gx-home .sw-day {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: var(--u-text-3) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .sw-day.on { color: var(--u-accent) !important; background: rgba(255, 106, 26, .12) !important; }
+html.ath.pro-ui .gx-home .sw-day.today { box-shadow: inset 0 0 0 1px var(--u-line) !important; }
+html.ath.pro-ui .gx-home .chalk-tally i { height: 26px !important; }
+html.ath.pro-ui .gx-home .chalk-tally i.on { height: 38px !important; }
+
+/* The diagonal hatch belonged to the image era; with a typographic card it only
+   reads as a panel. One warm light (::before) stays, the hatch goes. */
+
+/* The today card is the one surface that must follow the theme: on paper it is
+   paper, with an edge, not a black slab borrowed from the dark screen. */
+html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero {
+  background: #fffdf9 !important;
+  border-color: rgba(31, 27, 22, .12) !important;
+  box-shadow: 0 14px 30px -18px rgba(70, 45, 20, .30) !important;
+}
+html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .hero-title,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .hero-title { color: #191510 !important; }
+html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .hero-sub,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .hero-sub { color: #5a5348 !important; }
+html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .hero-eyebrow,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .hero-eyebrow { color: #7d7466 !important; }
+html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .chalk-tally i,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .chalk-tally i { background: rgba(31, 27, 22, .16) !important; }
+html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .chalk-tally i.on,
+html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .chalk-tally i.on { background: #d9541a !important; }
+
+/* The flame and leaf tiles carried a warm glow each; that is the last of the
+   eleven. They become quiet raised tiles, the icon alone carries the meaning. */
+html.ath.pro-ui .gx-home .streak-flame,
+html.ath.pro-ui .gx-home .streak-flame * {
+  box-shadow: none !important;
+  background-image: none !important;
+  filter: none !important;
+}
+html.ath.pro-ui .gx-home .streak-flame {
+  background: var(--u-raised) !important;
+  border: 1px solid var(--u-line) !important;
+  border-radius: 12px !important;
+  color: var(--u-text-2) !important;
+}
+
+/* ==========================================================================
+   Round three, final: the card is a surface, a type scale and a chalk tally.
+   Nothing is drawn behind it. The athletic identity's ring and hatch were
+   resurrected by an earlier ::before rule of ours; they are gone for good.
+   ========================================================================== */
+html.ath.pro-ui .gx-home .gx-hero::before,
+html.ath.pro-ui .gx-home .gx-hero::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  border: 0 !important;
+}
+html.ath.pro-ui .gx-home .gx-hero { background-image: none !important; }
+
+/* Day chips agree everywhere: the same tint and the same ink for a logged day
+   and for today, in the streak card and the food card alike. */
+html.ath.pro-ui .gx-home .sw-day.on,
+html.ath.pro-ui .gx-home .sw-day.today {
+  background: rgba(255, 106, 26, .14) !important;
+  background-image: none !important;
+  color: var(--u-accent) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .sw-day.today {
+  box-shadow: inset 0 0 0 1px rgba(255, 106, 26, .40) !important;
+}

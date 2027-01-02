@@ -3,8 +3,9 @@ import { parseNumberInput } from "../../lib/numInput";
 import HomeSection from "../../components/HomeSection";
 import LineIcon from "../../components/LineIcon";
 import GxIcon from "../../components/brand/GxIcon";
-import HeroFigure from "../../components/brand/HeroFigure";
 import "./dashboard25.css";
+import "../../styles/unslop-home.css";
+import { getLang } from "../../lib/i18n/lang";
 import { useMemo, useState } from "react";
 import { localISO } from "../../lib/dateKey";
 import { Link, useNavigate } from "react-router-dom";
@@ -33,6 +34,16 @@ import { tx, txf } from "../../lib/i18n/tx";
 import { dayTitleEn } from "../../lib/i18n/programsEn";
 
 const press = (fn) => ({ role: "button", tabIndex: 0, onClick: fn, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } } });
+// The screen's signature: one chalk stroke per exercise, filled when it is done.
+function ChalkTally({ total, done }) {
+  const n = Math.min(Math.max(total, 0), 8);
+  return (
+    <div className="chalk-tally" aria-hidden="true">
+      {Array.from({ length: n }).map((_, i) => <i key={i} className={i < done ? "on" : ""} />)}
+    </div>
+  );
+}
+
 const DAY_LETTERS = [tx("ح"), tx("ن"), tx("ث"), tx("ر"), tx("خ"), tx("ج"), tx("س")]; // Sun..Sat
 
 
@@ -119,6 +130,7 @@ export default function Dashboard() {
   const xp = xpToNext(profile);
   const atRisk = streakAtRisk(streak, week);
   const today = localISO();
+  const todayTitle = new Intl.DateTimeFormat(getLang() === "en" ? "en-GB" : "ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const bmiCat = bmiCategory(bmi);
   const trainedToday = !!(week[week.length - 1] && week[week.length - 1].done);
   const hero = heroState({ trainedToday, todayList, eotd, streak });
@@ -126,6 +138,8 @@ export default function Dashboard() {
   const water = getWater();
   const waterPct = Math.min(100, Math.round((water.ml / water.goal) * 100));
   const doneCount = todayList.filter((x) => x.done).length;
+  const tallyTotal = hero.total || (hero.exercises ? hero.exercises.length : 0) || todayList.length || 0;
+  const tallyDone = hero.kind === "done" ? tallyTotal : doneCount;
   const awayDays = daysSinceLastWorkout(Store.getRawStateForSync().workoutDays);
   // Day two after the plan was set and nothing logged yet: the same "your plan
   // is waiting" nudge the phone notification carries, for whoever is on the web
@@ -173,9 +187,9 @@ export default function Dashboard() {
           <div className="level-badge">Lv. {profile.level}</div>
         </div>
         <div className="header-info">
-          <p className="header-name gx-greet"><small>{tx("أهلاً،")}</small><b>{profile.name || tx("بطل الجيم")}</b></p>
+          <p className="header-name gx-greet"><b>{todayTitle}</b><span className="gx-hello">{tx("أهلاً،")} {profile.name || tx("بطل الجيم")}</span></p>
           <p className="header-sub">
-            <span>{fmt(profile.xp)} / {fmt(profile.xpNext)} XP</span>
+            <span><bdi dir="ltr">{fmt(profile.xp)} / {fmt(profile.xpNext)} XP</bdi></span>
             <span style={{ color: "var(--text-dim)" }}>·</span>
             <span>{xp.capped ? tx("وصلت سقف الـXP النهارده") : txf(`فاضل {0} {1} للمستوى {2}`, [xp.exercises, exercisesWord(xp.exercises), xp.nextLevel])}</span>
           </p>
@@ -192,7 +206,6 @@ export default function Dashboard() {
         {...(hero.kind === "done" ? {} : press(() => navigate("/programs")))}
         aria-label={hero.kind === "done" ? undefined : tx("تفاصيل برنامجك")}
       >
-        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /><HeroFigure muscle={(typeof window !== "undefined" && window.__gxFigure) || hero.next?.muscle || hero.exercises?.[0]?.muscle || todayList[0]?.ex?.muscle} /></div>
         <div className="gx-hero-body">
         <div className="hero-eyebrow">{hero.kind === "done" ? tx("تمرين النهارده") : hero.kind === "plan" ? tx("خطة النهارده") : hero.kind === "suggest" ? tx("مقترح النهارده") : tx("ابدأ")}</div>
         {hero.kind === "done" && (<>
@@ -214,6 +227,7 @@ export default function Dashboard() {
           <div className="hero-title">{tx("اختار تمرينك")}</div>
           <div className="hero-sub">{tx("ابدأ بتمرين واحد النهارده، وسلسلتك تبدأ.")}</div>
         </>)}
+        {tallyTotal > 0 && <ChalkTally total={tallyTotal} done={tallyDone} />}
         </div>
       </div>
 
@@ -239,7 +253,7 @@ export default function Dashboard() {
 
       {awayDays != null && awayDays >= 3 && !trainedToday && (
         <div className="glass comeback-card" data-testid="comeback-card">
-          <b>{txf("وحشتنا! عدّى {0} أيام من غير تمرين.", [awayDays])}</b>
+          <b>{txf("وحشتنا. عدّى {0} أيام من غير تمرين", [awayDays])}</b>
           <span>{tx("10 دقايق بس تكفي ترجّع الإيقاع. تمرين سريع من غير تفكير.")}</span>
           <button type="button" className="btn btn-primary" onClick={startQuick10}>{tx("تمرين سريع · 10 دقايق")}</button>
         </div>
@@ -284,7 +298,7 @@ export default function Dashboard() {
           <span className="gx-card-ic"><GxIcon name="dumbbell" size={20} /></span>
           <span className="gx-card-k">{tx("تمارين")}</span>
           <b className="gx-card-v" dir="ltr">{todayList.length ? `${doneCount}/${todayList.length}` : "0"}</b>
-          <span className="gx-card-s">{todayList.length ? tx("تمارين النهارده") : tx("مفيش بيانات")}</span>
+          <span className="gx-card-s">{todayList.length ? tx("تمارين النهارده") : tx("مفيش تمرين النهارده")}</span>
           <span className="gx-card-bar"><i style={{ width: `${todayList.length ? (doneCount / todayList.length) * 100 : 0}%` }} /></span>
         </Link>
         <Link to="/food" className="glass gx-card gx-c-food">
@@ -317,13 +331,13 @@ export default function Dashboard() {
               )}
             </>) : (
               <div className="empty-mini">
-                <div className="empty-t">{tx("لسه مسجلتش وزنك")}</div>
+                <div className="empty-t">{tx("مفيش وزن مسجّل")}</div>
                 <button type="button" className="btn btn-secondary empty-btn" onClick={() => setShowWeightSheet(true)}>{tx("سجّل أول وزن")}</button>
               </div>
             )}
           </div>
           <div className="weight-meta">
-            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : tx("مفيش")}</span></div>
+            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : tx("مفيش قياس")}</span></div>
             <div className="weight-meta-row tap" {...press(handleGoalClick)} aria-label={tx("غيّر الوزن المستهدف")}>
               <span>{tx("الهدف")}</span><span className={goal != null ? "" : "is-empty"}>{goal != null ? Store.formatWeight(goal) : tx("حدّد")}</span>
             </div>
@@ -333,7 +347,7 @@ export default function Dashboard() {
         <Link to="/measurements" className="glass gx-card gx-c-meas">
           <span className="gx-card-ic"><GxIcon name="ruler" size={20} /></span>
           <span className="gx-card-k">{tx("المقاسات")}</span>
-          <b className={"gx-card-v" + (bmi == null ? " is-empty" : "")} dir={bmi == null ? undefined : "ltr"}>{bmi != null ? bmi : tx("حدد طولك")}</b>
+          <b className={"gx-card-v" + (bmi == null ? " is-empty" : "")} dir={bmi == null ? undefined : "ltr"}>{bmi != null ? bmi : tx("حدّد طولك")}</b>
           <span className="gx-card-s">{bmi != null ? `BMI · ${bmiCat}` : ""}</span>
           <span className="gx-card-bar"><i style={{ width: `${bmi != null ? Math.max(4, Math.min(100, ((bmi - 15) / 20) * 100)) : 0}%` }} /></span>
         </Link>
@@ -366,14 +380,7 @@ export default function Dashboard() {
       <div className={"glass streak-card" + (trainedToday ? " lit" : "")}>
         <div className="streak-flame">
           <svg viewBox="0 0 24 24" width="30" height="30">
-            <defs>
-              <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#EF4444" />
-                <stop offset="55%" stopColor="#F97316" />
-                <stop offset="100%" stopColor="#FBBF24" />
-              </linearGradient>
-            </defs>
-            <path fill="url(#flameGrad)" d="M12 2c1 3-2 4.2-2 7 0 1.7 1.3 3 3 3s3-1.3 3-3c1.5 1.5 2.5 3.6 2.5 5.8 0 3.6-2.9 6.7-6.5 6.7S5.5 19.4 5.5 15.8c0-2.6 1.2-4.4 2.4-6.1C9.2 7.7 10 5.3 12 2Z" />
+            <path fill="currentColor" d="M12 2c1 3-2 4.2-2 7 0 1.7 1.3 3 3 3s3-1.3 3-3c1.5 1.5 2.5 3.6 2.5 5.8 0 3.6-2.9 6.7-6.5 6.7S5.5 19.4 5.5 15.8c0-2.6 1.2-4.4 2.4-6.1C9.2 7.7 10 5.3 12 2Z" />
           </svg>
         </div>
         <div className="streak-body">
@@ -458,7 +465,7 @@ export default function Dashboard() {
           </>) : (<>
             <div className="inbody-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" /></svg></div>
             <div className="inbody-name">BMI</div>
-            <span className="inbody-btn">{tx("حدد طولك")}</span>
+            <span className="inbody-btn">{tx("حدّد طولك")}</span>
           </>)}
         </div>
       </div>
@@ -498,7 +505,7 @@ export default function Dashboard() {
         {!recent.length ? (
           <div className="empty-mini wide">
             <div className="empty-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M2 10v4M22 10v4M6 12h12" /></svg></div>
-            <div className="empty-t">{tx("لسه ما سجلتش أي تمرين")}</div>
+            <div className="empty-t">{tx("مفيش تمارين مسجّلة")}</div>
             <Link to="/exercises" className="btn btn-secondary empty-btn">{tx("سجّل أول تمرين")}</Link>
           </div>
         ) : (
