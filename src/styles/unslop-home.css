@@ -71,10 +71,7 @@ html.ath.pro-ui .gx-home .start-card {
   box-shadow: none !important;
   color: var(--u-text);
 }
-html.ath.pro-ui .gx-home .gx-card::after,
-html.ath.pro-ui .gx-home .gx-hero-orb,
-html.ath.pro-ui .gx-home .gx-hero-slash,
-html.ath.pro-ui .gx-home .gx-hero-lattice { display: none !important; }
+html.ath.pro-ui .gx-home .gx-card::after { display: none !important; }
 
 /* the hero keeps its photo; the card around it goes quiet */
 html.ath.pro-ui .gx-home .gx-hero {
@@ -83,8 +80,6 @@ html.ath.pro-ui .gx-home .gx-hero {
   border: 1px solid var(--u-line) !important;
   box-shadow: none !important;
 }
-html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete,
-html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete * { filter: none !important; }
 
 /* accent leaves the chrome: one filled primary action on the screen */
 html.ath.pro-ui .gx-home > .start-today-cta {
@@ -276,8 +271,6 @@ html.ath.pro-ui .gx-home .gx-hero {
   border-radius: var(--u-r-panel) !important;
 }
 html.ath.pro-ui .gx-home .gx-hero-body { max-width: 64% !important; }
-html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete,
-html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete * { left: auto !important; inset-inline-end: 8px !important; bottom: -24px !important; top: auto !important; }
 html.ath.pro-ui .gx-home .today-strip .ts-item { min-height: 44px; }
 
 /* ---------- 7. Details: nested radius math, quiet counts ---------- */
@@ -320,8 +313,6 @@ html.ath.pro-ui .gx-home .gx-week i {
 html.ath.pro-ui .gx-home .gx-week i.on { height: 20px !important; background: var(--u-accent) !important; }
 html.ath.pro-ui .gx-home .sw-day { border-radius: 4px !important; }
 
-/* ---------- 8. Visuals: one moment. The hero photo, nothing else ---------- */
-html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete { opacity: .92; max-width: 46%; height: auto; }
 
 /* ---------- 9. Motion: one curve, one entrance, no loops ---------- */
 html.ath.pro-ui .gx-home *,
@@ -422,15 +413,8 @@ html[data-theme="light"] .home.gx-home {
 }
 
 
-/* The hero is the screen's one moment: a photo panel that stays dark in both
-   themes, with a scrim under the text so it always reads. */
+/* The hero is the screen's one moment: a surface, a type scale, a chalk tally. */
 html.ath.pro-ui .gx-home .gx-hero { background: #1C1A18 !important; border-color: rgba(239, 233, 222, .10) !important; }
-html.ath.pro-ui .gx-home .gx-hero .gx-hero-bg::after {
-  content: "" !important;
-  position: absolute; inset: 0;
-  background: linear-gradient(to left, rgba(12, 11, 10, .92) 0%, rgba(12, 11, 10, .62) 42%, rgba(12, 11, 10, .10) 72%);
-  pointer-events: none;
-}
 html.ath.pro-ui .gx-home .gx-hero .hero-title { color: #EFE9DE !important; }
 html.ath.pro-ui .gx-home .gx-hero .hero-sub { color: #AAA398 !important; }
 html.ath.pro-ui .gx-home .gx-hero .hero-eyebrow { color: #8A847A !important; }
@@ -443,20 +427,6 @@ html.ath.pro-ui .gx-home .gx-hero .hero-track { background: rgba(239, 233, 222, 
    Round two: depth, hierarchy, signature, warmth. Still inside the direction.
    ========================================================================== */
 
-/* 1. One restrained warm light source, on the today card only. */
-html.ath.pro-ui .gx-home .gx-hero::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(125% 100% at 86% -14%,
-              rgba(255, 106, 26, .20) 0%,
-              rgba(255, 106, 26, .06) 40%,
-              rgba(255, 106, 26, 0) 68%);
-}
 html.ath.pro-ui .gx-home .gx-hero { box-shadow: 0 16px 36px -18px rgba(0, 0, 0, .75) !important; }
 html[data-theme="light"] .home.gx-home .gx-hero { box-shadow: 0 14px 30px -16px rgba(70, 45, 20, .35) !important; }
 @media (prefers-color-scheme: light) {
@@ -547,7 +517,6 @@ html.ath.pro-ui .gx-home .gx-card-bar { border-radius: 2px !important; }
 /* the card no longer holds a picture: full width text, the tally is the visual */
 html.ath.pro-ui .gx-home .gx-hero { min-height: 0 !important; padding: 20px !important; }
 html.ath.pro-ui .gx-home .gx-hero-body { max-width: 100% !important; }
-html.ath.pro-ui .gx-home .gx-hero .gx-hero-bg::after { display: none !important; }
 html.ath.pro-ui .gx-home .chalk-tally {
   display: flex !important;
   align-items: flex-end !important;
@@ -644,10 +613,6 @@ html.ath.pro-ui .gx-home .chalk-tally i.on { height: 38px !important; }
 
 /* The diagonal hatch belonged to the image era; with a typographic card it only
    reads as a panel. One warm light (::before) stays, the hatch goes. */
-html.ath.pro-ui .gx-home .gx-hero::after { display: none !important; }
-html.ath.pro-ui .gx-home .gx-hero::before { background-image: radial-gradient(120% 90% at 88% -20%, rgba(255, 138, 61, .10), transparent 62%) !important; }
-html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero::before,
-html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero::before { background-image: radial-gradient(120% 90% at 88% -20%, rgba(255, 106, 26, .07), transparent 60%) !important; }
 
 /* The today card is the one surface that must follow the theme: on paper it is
    paper, with an edge, not a black slab borrowed from the dark screen. */
@@ -667,9 +632,6 @@ html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .chalk-tally i,
 html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .chalk-tally i { background: rgba(31, 27, 22, .16) !important; }
 html.ath.pro-ui[data-theme="light"] .gx-home .gx-hero .chalk-tally i.on,
 html.ath.pro-ui:not([data-theme="dark"]) .gx-home .gx-hero .chalk-tally i.on { background: #d9541a !important; }
-/* The figure never renders in this branch; if a stale bundle ever puts it back,
-   the card stays typographic. */
-html.ath.pro-ui .gx-home .gx-hero-bg > * { display: none !important; }
 
 /* The flame and leaf tiles carried a warm glow each; that is the last of the
    eleven. They become quiet raised tiles, the icon alone carries the meaning. */
@@ -684,4 +646,31 @@ html.ath.pro-ui .gx-home .streak-flame {
   border: 1px solid var(--u-line) !important;
   border-radius: 12px !important;
   color: var(--u-text-2) !important;
+}
+
+/* ==========================================================================
+   Round three, final: the card is a surface, a type scale and a chalk tally.
+   Nothing is drawn behind it. The athletic identity's ring and hatch were
+   resurrected by an earlier ::before rule of ours; they are gone for good.
+   ========================================================================== */
+html.ath.pro-ui .gx-home .gx-hero::before,
+html.ath.pro-ui .gx-home .gx-hero::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  border: 0 !important;
+}
+html.ath.pro-ui .gx-home .gx-hero { background-image: none !important; }
+
+/* Day chips agree everywhere: the same tint and the same ink for a logged day
+   and for today, in the streak card and the food card alike. */
+html.ath.pro-ui .gx-home .sw-day.on,
+html.ath.pro-ui .gx-home .sw-day.today {
+  background: rgba(255, 106, 26, .14) !important;
+  background-image: none !important;
+  color: var(--u-accent) !important;
+  box-shadow: none !important;
+}
+html.ath.pro-ui .gx-home .sw-day.today {
+  box-shadow: inset 0 0 0 1px rgba(255, 106, 26, .40) !important;
 }

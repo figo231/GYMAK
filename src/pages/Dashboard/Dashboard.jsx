@@ -206,7 +206,6 @@ export default function Dashboard() {
         {...(hero.kind === "done" ? {} : press(() => navigate("/programs")))}
         aria-label={hero.kind === "done" ? undefined : tx("تفاصيل برنامجك")}
       >
-        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /></div>
         <div className="gx-hero-body">
         <div className="hero-eyebrow">{hero.kind === "done" ? tx("تمرين النهارده") : hero.kind === "plan" ? tx("خطة النهارده") : hero.kind === "suggest" ? tx("مقترح النهارده") : tx("ابدأ")}</div>
         {hero.kind === "done" && (<>
