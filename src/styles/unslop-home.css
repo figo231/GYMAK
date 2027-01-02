@@ -437,3 +437,86 @@ html.ath.pro-ui .gx-home .gx-hero .hero-eyebrow { color: #8A847A !important; }
 html.ath.pro-ui .gx-home .gx-hero .btn,
 html.ath.pro-ui .gx-home .gx-hero .hero-cta { background: #262421 !important; border-color: rgba(239, 233, 222, .10) !important; color: #EFE9DE !important; }
 html.ath.pro-ui .gx-home .gx-hero .hero-track { background: rgba(239, 233, 222, .18) !important; }
+
+
+/* ==========================================================================
+   Round two: depth, hierarchy, signature, warmth. Still inside the direction.
+   ========================================================================== */
+
+/* 1. One restrained warm light source, on the today card only. */
+html.ath.pro-ui .gx-home .gx-hero::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(125% 100% at 86% -14%,
+              rgba(255, 106, 26, .20) 0%,
+              rgba(255, 106, 26, .06) 40%,
+              rgba(255, 106, 26, 0) 68%);
+}
+html.ath.pro-ui .gx-home .gx-hero { box-shadow: 0 16px 36px -18px rgba(0, 0, 0, .75) !important; }
+html[data-theme="light"] .home.gx-home .gx-hero { box-shadow: 0 14px 30px -16px rgba(70, 45, 20, .35) !important; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .home.gx-home .gx-hero { box-shadow: 0 14px 30px -16px rgba(70, 45, 20, .35) !important; }
+}
+
+/* 2. Hierarchy by size, and one heavier weight for the one line that matters. */
+html.ath.pro-ui .gx-home .gx-hero .hero-title {
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+html.ath.pro-ui .gx-home .gx-card-v { font-size: 30px !important; }
+html.ath.pro-ui .gx-home .gx-greet b {
+  font-size: 21px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+html.ath.pro-ui .gx-home .gx-hello {
+  display: block;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-3) !important;
+  line-height: 1.5 !important;
+}
+
+/* 3. Signature: chalk on a board, big enough to read at 390. */
+html.ath.pro-ui .gx-home .gx-week { gap: 9px !important; height: 26px !important; }
+html.ath.pro-ui .gx-home .gx-week i {
+  width: 4px !important;
+  height: 15px !important;
+  border-radius: 1px !important;
+  background: var(--u-tally) !important;
+  transform: skewX(-13deg);
+}
+html.ath.pro-ui .gx-home .gx-week i.on { height: 22px !important; background: var(--u-accent) !important; }
+html.ath.pro-ui .gx-home .section-title h2::before {
+  width: 20px !important;
+  height: 18px !important;
+  background:
+    linear-gradient(78deg, transparent 38%, var(--u-text-3) 38% 64%, transparent 64%) 0 0 / 13px 100% no-repeat,
+    linear-gradient(78deg, transparent 38%, var(--u-text-3) 38% 64%, transparent 64%) 9px 0 / 13px 100% no-repeat !important;
+}
+
+/* 4. Warmth: hairline between rows, so lists read as a board of entries. */
+html.ath.pro-ui .gx-home .plan-row + .plan-row,
+html.ath.pro-ui .gx-home .today-row + .today-row { border-top: 1px solid var(--u-line) !important; }
+html.ath.pro-ui .gx-home .weight-meta-row + .weight-meta-row { border-top: 1px solid var(--u-line) !important; }
+
+/* Light theme: paper with a real edge, not a washed copy. */
+html[data-theme="light"] .home.gx-home,
+html:not([data-theme="dark"]) .home.gx-home { --u-line: rgba(31, 27, 22, .10) !important; }
+html.ath.pro-ui .gx-home .gx-card,
+html.ath.pro-ui .gx-home .inbody-card,
+html.ath.pro-ui .gx-home .streak-card { box-shadow: 0 1px 2px rgba(0, 0, 0, .18) !important; }
+html[data-theme="light"] .home.gx-home .gx-card,
+html[data-theme="light"] .home.gx-home .inbody-card,
+html[data-theme="light"] .home.gx-home .streak-card { box-shadow: 0 1px 2px rgba(60, 45, 25, .07) !important; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .home.gx-home .gx-card,
+  html:not([data-theme="dark"]) .home.gx-home .inbody-card,
+  html:not([data-theme="dark"]) .home.gx-home .streak-card { box-shadow: 0 1px 2px rgba(60, 45, 25, .07) !important; }
+}

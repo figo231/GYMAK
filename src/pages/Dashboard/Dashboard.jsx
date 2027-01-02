@@ -176,7 +176,7 @@ export default function Dashboard() {
           <div className="level-badge">Lv. {profile.level}</div>
         </div>
         <div className="header-info">
-          <p className="header-name gx-greet"><small>{todayTitle}</small><b>{tx("النهارده")}</b></p>
+          <p className="header-name gx-greet"><b>{todayTitle}</b><span className="gx-hello">{tx("أهلاً،")} {profile.name || tx("بطل الجيم")}</span></p>
           <p className="header-sub">
             <span><bdi dir="ltr">{fmt(profile.xp)} / {fmt(profile.xpNext)} XP</bdi></span>
             <span style={{ color: "var(--text-dim)" }}>·</span>
