@@ -323,9 +323,9 @@ export default function Dashboard() {
             )}
           </div>
           <div className="weight-meta">
-            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : "—"}</span></div>
+            <div className="weight-meta-row"><span>{tx("الدهون")}</span><span className={bodyFat ? "" : "is-empty"}>{bodyFat ? <bdi dir="ltr">{bodyFat.value}%</bdi> : tx("مفيش")}</span></div>
             <div className="weight-meta-row tap" {...press(handleGoalClick)} aria-label={tx("غيّر الوزن المستهدف")}>
-              <span>{tx("الهدف")}</span><span className={goal != null ? "" : "is-empty"}>{goal != null ? Store.formatWeight(goal) : "—"}</span>
+              <span>{tx("الهدف")}</span><span className={goal != null ? "" : "is-empty"}>{goal != null ? Store.formatWeight(goal) : tx("حدّد")}</span>
             </div>
           </div>
         </div>
@@ -445,7 +445,7 @@ export default function Dashboard() {
             {monthView && monthView.dir !== "flat" && (
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" style={{ transform: monthView.dir === "up" ? "rotate(180deg)" : "none" }}><path d="M12 4v16M6 14l6 6 6-6" /></svg>
             )}
-            {monthView ? <>{monthView.diff > 0 ? "+" : ""}{monthView.diff}<small>{unit}</small></> : "—"}
+            {monthView ? <>{monthView.diff > 0 ? "+" : ""}{monthView.diff}<small>{unit}</small></> : <span className="pol-empty">{tx("مفيش")}</span>}
           </span>
           <div className="inbody-name">{monthView.label === "الشهر" ? tx("تغيّر الشهر") : txf(`تغيّر {0}`, [monthView.label])}</div>
           </>)}

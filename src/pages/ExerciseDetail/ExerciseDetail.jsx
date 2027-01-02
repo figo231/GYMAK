@@ -339,9 +339,9 @@ function ExerciseDetail({ id }) {
               <span style={{ fontSize: 13, color: "var(--text-dim)" }}>{sessionPoints.length} {tx("جلسة")}</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 12 }}>
-              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{best > 0 ? Store.formatWeight(best) : "—"}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("أفضل وزن")}</span></div>
-              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{actualSingle > 0 ? Store.formatWeight(actualSingle) : "—"}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("أفضل تكرار واحد")}</span></div>
-              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{orm ? Store.formatWeight(orm.value) : "—"}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("1RM مقدّر")}</span></div>
+              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{best > 0 ? Store.formatWeight(best) : <span className="pol-empty">{tx("مفيش")}</span>}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("أفضل وزن")}</span></div>
+              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{actualSingle > 0 ? Store.formatWeight(actualSingle) : <span className="pol-empty">{tx("مفيش")}</span>}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("أفضل تكرار واحد")}</span></div>
+              <div><b style={{ display: "block", fontSize: 18 }} dir="ltr">{orm ? Store.formatWeight(orm.value) : <span className="pol-empty">{tx("مفيش")}</span>}</b><span style={{ fontSize: 13, color: "var(--text-dim)" }}>{tx("1RM مقدّر")}</span></div>
             </div>
             <TrendChart points={sessionPoints} unit={unit} label={exercise.name} />
           </section>

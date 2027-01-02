@@ -1,5 +1,7 @@
 // Extra English strings found by the overnight audit. Merged by tx().
 export const EN_EXTRA = {
+  "مفيش": "None",
+  "حدّد": "Set",
   "قعدة أغلب اليوم": "Mostly seated",
   "حركة خفيفة": "Light activity",
   "نشاط متوسط": "Moderate activity",
