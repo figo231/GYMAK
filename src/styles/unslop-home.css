@@ -520,3 +520,22 @@ html[data-theme="light"] .home.gx-home .streak-card { box-shadow: 0 1px 2px rgba
   html:not([data-theme="dark"]) .home.gx-home .inbody-card,
   html:not([data-theme="dark"]) .home.gx-home .streak-card { box-shadow: 0 1px 2px rgba(60, 45, 25, .07) !important; }
 }
+
+/* ---------- shared chips that the home still borrows from older styles ---------- */
+html.ath.pro-ui .gx-home .inbody-ic {
+  background: var(--u-raised) !important;
+  border: 1px solid var(--u-line) !important;
+  color: var(--u-text-3) !important;
+}
+html.ath.pro-ui .gx-home .plan-weight {
+  background: var(--u-raised) !important;
+  color: var(--u-text) !important;
+  border: 1px solid var(--u-line) !important;
+  box-shadow: none !important;
+  border-radius: var(--u-r-ctl) !important;
+  font-variant-numeric: tabular-nums;
+}
+html.ath.pro-ui .gx-home .plan-icon-chip { background: var(--u-raised) !important; border-color: var(--u-line) !important; }
+html.ath.pro-ui .gx-home .muscle-dot { box-shadow: none !important; }
+html.ath.pro-ui .gx-home .today-check { border-color: var(--u-line) !important; }
+html.ath.pro-ui .gx-home .gx-card-bar { border-radius: 2px !important; }
