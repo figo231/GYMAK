@@ -187,8 +187,16 @@ html.ath.pro-ui .gx-home .gx-greet b {
   font-weight: 500 !important;
   color: var(--u-text) !important;
 }
-html.ath.pro-ui .gx-home .header-sub,
-html.ath.pro-ui .gx-home .header-sub span { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; }
+html.ath.pro-ui .gx-home .header-sub {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px 6px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  color: var(--u-text-2) !important;
+}
+html.ath.pro-ui .gx-home .header-sub span { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; white-space: nowrap; }
 html.ath.pro-ui .gx-home .gx-card-k,
 html.ath.pro-ui .gx-home .gx-card-s { font-size: 13px !important; font-weight: 400 !important; color: var(--u-text-2) !important; }
 html.ath.pro-ui .gx-home .gx-card-v {
@@ -312,7 +320,7 @@ html.ath.pro-ui .gx-home .gx-week i.on { height: 20px !important; background: va
 html.ath.pro-ui .gx-home .sw-day { border-radius: 4px !important; }
 
 /* ---------- 8. Visuals: one moment. The hero photo, nothing else ---------- */
-html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete { opacity: .92; }
+html.ath.pro-ui .gx-home .gx-hero-bg .gx-athlete { opacity: .92; max-width: 46%; height: auto; }
 
 /* ---------- 9. Motion: one curve, one entrance, no loops ---------- */
 html.ath.pro-ui .gx-home *,
@@ -370,3 +378,19 @@ html.ath.pro-ui .bottom-nav .nav-item.active {
 }
 html.ath.pro-ui .bottom-nav .nav-item.active::before { display: none; }
 html.ath.pro-ui .bottom-nav .nav-item.active svg { transform: none; color: #FF6A1A; }
+
+/* ---------- follow-up: no wrapping inside controls ---------- */
+html.ath.pro-ui .gx-home .inbody-btn {
+  white-space: nowrap !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+html.ath.pro-ui .gx-home .gx-card-v.is-empty {
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: var(--u-text-3) !important;
+  line-height: 1.7 !important;
+}
+html.ath.pro-ui .gx-home .gx-act { gap: 8px !important; }
+html.ath.pro-ui .gx-home .gx-act > span:last-child { font-size: 13px !important; font-weight: 400 !important; white-space: nowrap; }
+html.ath.pro-ui .gx-home .gx-act-ic { width: 28px !important; height: 28px !important; }

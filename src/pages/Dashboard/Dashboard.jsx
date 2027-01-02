@@ -178,7 +178,7 @@ export default function Dashboard() {
         <div className="header-info">
           <p className="header-name gx-greet"><small>{todayTitle}</small><b>{tx("النهارده")}</b></p>
           <p className="header-sub">
-            <span>{fmt(profile.xp)} / {fmt(profile.xpNext)} XP</span>
+            <span><bdi dir="ltr">{fmt(profile.xp)} / {fmt(profile.xpNext)} XP</bdi></span>
             <span style={{ color: "var(--text-dim)" }}>·</span>
             <span>{xp.capped ? tx("وصلت سقف الـXP النهارده") : txf(`فاضل {0} {1} للمستوى {2}`, [xp.exercises, exercisesWord(xp.exercises), xp.nextLevel])}</span>
           </p>
