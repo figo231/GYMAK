@@ -3,7 +3,6 @@ import { parseNumberInput } from "../../lib/numInput";
 import HomeSection from "../../components/HomeSection";
 import LineIcon from "../../components/LineIcon";
 import GxIcon from "../../components/brand/GxIcon";
-import HeroFigure from "../../components/brand/HeroFigure";
 import "./dashboard25.css";
 import "../../styles/unslop-home.css";
 import { getLang } from "../../lib/i18n/lang";
@@ -35,6 +34,16 @@ import { tx, txf } from "../../lib/i18n/tx";
 import { dayTitleEn } from "../../lib/i18n/programsEn";
 
 const press = (fn) => ({ role: "button", tabIndex: 0, onClick: fn, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } } });
+// The screen's signature: one chalk stroke per exercise, filled when it is done.
+function ChalkTally({ total, done }) {
+  const n = Math.min(Math.max(total, 0), 8);
+  return (
+    <div className="chalk-tally" aria-hidden="true">
+      {Array.from({ length: n }).map((_, i) => <i key={i} className={i < done ? "on" : ""} />)}
+    </div>
+  );
+}
+
 const DAY_LETTERS = [tx("ح"), tx("ن"), tx("ث"), tx("ر"), tx("خ"), tx("ج"), tx("س")]; // Sun..Sat
 
 
@@ -129,6 +138,8 @@ export default function Dashboard() {
   const water = getWater();
   const waterPct = Math.min(100, Math.round((water.ml / water.goal) * 100));
   const doneCount = todayList.filter((x) => x.done).length;
+  const tallyTotal = hero.total || (hero.exercises ? hero.exercises.length : 0) || todayList.length || 0;
+  const tallyDone = hero.kind === "done" ? tallyTotal : doneCount;
   const awayDays = daysSinceLastWorkout(Store.getRawStateForSync().workoutDays);
   // Day two after the plan was set and nothing logged yet: the same "your plan
   // is waiting" nudge the phone notification carries, for whoever is on the web
@@ -195,7 +206,7 @@ export default function Dashboard() {
         {...(hero.kind === "done" ? {} : press(() => navigate("/programs")))}
         aria-label={hero.kind === "done" ? undefined : tx("تفاصيل برنامجك")}
       >
-        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /><HeroFigure muscle={(typeof window !== "undefined" && window.__gxFigure) || hero.next?.muscle || hero.exercises?.[0]?.muscle || todayList[0]?.ex?.muscle} /></div>
+        <div className="gx-hero-bg" aria-hidden="true"><span className="gx-hero-lattice" /><span className="gx-hero-orb" /><span className="gx-hero-slash" /></div>
         <div className="gx-hero-body">
         <div className="hero-eyebrow">{hero.kind === "done" ? tx("تمرين النهارده") : hero.kind === "plan" ? tx("خطة النهارده") : hero.kind === "suggest" ? tx("مقترح النهارده") : tx("ابدأ")}</div>
         {hero.kind === "done" && (<>
@@ -217,6 +228,7 @@ export default function Dashboard() {
           <div className="hero-title">{tx("اختار تمرينك")}</div>
           <div className="hero-sub">{tx("ابدأ بتمرين واحد النهارده، وسلسلتك تبدأ.")}</div>
         </>)}
+        {tallyTotal > 0 && <ChalkTally total={tallyTotal} done={tallyDone} />}
         </div>
       </div>
 
