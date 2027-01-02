@@ -1,0 +1,141 @@
+name: Publish OTA web-290061 (native 35, home header fit)
+# One-shot publisher for the header polish merged as PR #37 (eac27b0).
+# Web-only CSS change, so it ships as a new OTA version on the native 35 line
+# instead of a new APK: the app and the site stay one build.
+# Gates on tests, builds and signs the bundle, publishes the release, adds the
+# changelog entry, points stable-35 at the new bundle and pushes once so the
+# site deploys once. No database change in this release.
+on:
+  push:
+    branches: [ota-35-header]
+    paths: [.github/workflows/ota-35-header.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gymak-ota-publish-35-header
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/ota-35-header'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VITE_DISTRIBUTION_CHANNEL: sideload
+      VITE_OTA_ENABLED: "true"
+      VITE_REVIEW_BACKEND_GATED: "false"
+      VITE_PUSH_ENABLED: "true"
+      VITE_NATIVE_BUILD: "35"
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Changelog entry for web-290061 and the guard that follows it
+        run: |
+          set -euo pipefail
+          cat > /tmp/entry-290061.mjs <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const VERSION = 'web-290061';
+          const clPath = 'src/data/changelog.json';
+          const cl = JSON.parse(readFileSync(clPath, 'utf8'));
+          if (cl.releases[0].version !== VERSION) {
+            cl.releases.unshift({
+              version: VERSION,
+              date: '2027-01-02',
+              ar: [
+                'الهيدر بقى أريح: شارة المستوى بقت في سطر لوحدها تحت الصورة ومش متغطية بحلقة الـXP، وسطر «فاضل كام تمرين للمستوى اللي بعده» بقى تحتها بمسافة مريحة.',
+                'الوضع الفاتح: زر «تمرين سريع» في كارت التذكير بقى شكله زرار بيتضغط، مش شبه الكارت.'
+              ],
+              en: [
+                'The header breathes: the level badge now sits on its own line under the avatar instead of behind the XP ring, and the workouts-to-the-next-level line has room under it.',
+                'Light mode: the quick workout button on the reminder card now reads as a button you can tap instead of blending into the card.'
+              ]
+            });
+            writeFileSync(clPath, JSON.stringify(cl, null, 1) + '\n');
+          }
+          const tPath = 'tests/whats-new.test.js';
+          let t = readFileSync(tPath, 'utf8');
+          t = t.replace('expect(newest.version).toContain("web-290060");', 'expect(newest.version).toContain("web-290061");');
+          t = t.replace('expect([...dates].sort().reverse()).toEqual(dates);', 'for (let i = 1; i < dates.length; i += 1) expect(dates[i - 1] >= dates[i]).toBe(true);');
+          if (!t.includes('web-290061') || !t.includes('dates[i - 1] >= dates[i]')) {
+            console.error('the changelog guard was not updated');
+            process.exit(1);
+          }
+          writeFileSync(tPath, t);
+          console.log('changelog entry and guard updated for ' + VERSION);
+          JS
+          node /tmp/entry-290061.mjs
+      - name: Commit the release change on the publish branch
+        run: |
+          set -euo pipefail
+          git config user.name figo231
+          git config user.email 89879739+figo231@users.noreply.github.com
+          git add src/data/changelog.json tests/whats-new.test.js
+          git commit -m "release: web-290061 (home header fit, light secondary button)"
+          echo "release commit $(git rev-parse HEAD)"
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Tests (gate before signing)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: The built bundle carries this release
+        run: |
+          set -euo pipefail
+          grep -rqF 'web-290061' dist/assets || { echo "built web is missing the new changelog entry" >&2; exit 1; }
+      - name: Sign the native-35 web bundle
+        env: { GYMAK_OTA_PRIVATE_KEY: "${{ secrets.GYMAK_OTA_PRIVATE_KEY }}" }
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rel"
+          (cd dist && zip -qr "$RUNNER_TEMP/rel/exact.zip" .)
+          node scripts/ota/sign-bundle.mjs "$RUNNER_TEMP/rel/exact.zip" "$RUNNER_TEMP/rel" web-290061 35 sideload https://github.com/figo231/GYMAK/releases/download/web-290061/bundle.zip
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh release create web-290061 -R figo231/GYMAK "$RUNNER_TEMP/rel/bundle.zip" "$RUNNER_TEMP/rel/stable.json" --target "$GITHUB_SHA" --latest=false --title "GYMAK web 290061 (native 35)"
+      - name: Point stable-35 at the new bundle
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          REL=$(git rev-parse HEAD)
+          git config user.name figo231 && git config user.email 89879739+figo231@users.noreply.github.com
+          git fetch origin web-production
+          git checkout -B ota-publish origin/web-production
+          git merge --ff-only "$REL"
+          cp "$RUNNER_TEMP/rel/stable.json" public/ota/stable-35.json
+          git add public/ota/stable-35.json
+          git commit -m "Publish signed OTA web-290061 for native build 35 (home header fit, light secondary button)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/figo231/GYMAK.git" HEAD:web-production
+          echo "web-production now $(git rev-parse HEAD)"
+      - name: Verify live
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 40); do
+            curl -fsSL https://gymak-eight.vercel.app/ota/stable-35.json -o s35.json || true
+            cmp -s s35.json "$RUNNER_TEMP/rel/stable.json" && break
+            sleep 15
+          done
+          cmp s35.json "$RUNNER_TEMP/rel/stable.json"
+          jq -r .payload s35.json | base64 -d | jq -e '.version=="web-290061" and .nativeBuild==35 and .channel=="sideload"'
+          for n in $(seq 1 40); do
+            A=$(curl -fsSL https://gymak-eight.vercel.app/ | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+            LIVE=$(curl -fsSL "https://gymak-eight.vercel.app/$A" | grep -c 'web-290061' || true)
+            [ "$LIVE" = "1" ] && break
+            sleep 15
+          done
+          echo "live bundle carries web-290061: $LIVE"
+          test "$LIVE" = "1"
+          C=$(curl -fsSL https://gymak-eight.vercel.app/ | grep -oE 'assets/index-[A-Za-z0-9_-]+\.css' | head -1)
+          echo "live css: $C"
+          test "$C" != "assets/index-CiEXh3fM.css"
+          test "$(curl -fsSL "https://gymak-eight.vercel.app/$C" | wc -c)" -gt 1000
+          for p in / /welcome /updates /whats-new /auth/login /coach; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "https://gymak-eight.vercel.app$p")" = "200"
+          done
+          echo "verified live"
