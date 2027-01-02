@@ -32,6 +32,47 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: "Token does not belong to the caller" }), { status: 403 });
   }
 
+  // The event must belong to a notification that actually exists and that was
+  // actually sent, and to a token that notification targeted. Without this a
+  // signed-in user could inflate campaign numbers with made-up ids.
+  const { data: notification, error: notificationError } = await ctx.serviceClient
+    .from("notifications")
+    .select("id, status")
+    .eq("id", notificationId)
+    .maybeSingle();
+
+  if (notificationError) {
+    return new Response(JSON.stringify({ error: notificationError.message }), { status: 500 });
+  }
+  if (!notification || !["sending", "sent"].includes(notification.status)) {
+    return new Response(JSON.stringify({ error: "Notification not found" }), { status: 404 });
+  }
+
+  const { data: delivery, error: deliveryError } = await ctx.serviceClient
+    .from("notification_deliveries")
+    .select("id")
+    .eq("notification_id", notificationId)
+    .eq("token_id", tokenId)
+    .maybeSingle();
+
+  if (deliveryError) {
+    return new Response(JSON.stringify({ error: deliveryError.message }), { status: 500 });
+  }
+  if (!delivery) {
+    // Topic broadcasts carry no delivery rows; a token-targeted campaign does,
+    // and then the caller's token has to be one of the targets.
+    const { count, error: countError } = await ctx.serviceClient
+      .from("notification_deliveries")
+      .select("id", { count: "exact", head: true })
+      .eq("notification_id", notificationId);
+    if (countError) {
+      return new Response(JSON.stringify({ error: countError.message }), { status: 500 });
+    }
+    if ((count ?? 0) > 0) {
+      return new Response(JSON.stringify({ error: "Notification was not sent to this token" }), { status: 403 });
+    }
+  }
+
   const { error: insertError } = await ctx.serviceClient.from("notification_events").insert({
     notification_id: notificationId,
     token_id: tokenId,

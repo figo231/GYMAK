@@ -355,6 +355,8 @@ export const EN = {
 "إيقاف التواصل بيوقف الرسائل الجديدة من الطلب ده، والسجل بيفضل للطرفين. لو بينكم متابعة تمرين نشطة، إيقافها منفصل من مدربيني.": "Stopping contact stops new messages from this request; the log stays for both sides. If you have active coaching, stopping it is separate under My coaches.",
 "إيقاف المتابعة": "Stop coaching",
 "إيميل": "Email",
+"الإيميل ده مش متسجل في جيمك — لازم يعمل حساب الأول": "That email has no GYMAK account yet - it has to sign up first",
+"الحساب ده مش مدرب": "This account is not a coach",
 "إيميل غير صحيح": "Invalid email",
 "ابتدا": "Start",
 "ابحث عن مدرب": "Search for a coach",
