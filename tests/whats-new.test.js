@@ -11,13 +11,13 @@ describe("what's new page", () => {
     expect(new Set(versions).size).toBe(versions.length);
     for (const v of versions) expect(v).toMatch(/^web-\d{6}( · web-\d{6})?$/);
     const dates = changelog.releases.map((r) => r.date);
-    expect([...dates].sort().reverse()).toEqual(dates);
+    for (let i = 1; i < dates.length; i += 1) expect(dates[i - 1] >= dates[i]).toBe(true);
   });
   it("the newest entry is the newest release we published", () => {
     // Guards against the page silently drifting: the release list is data, so a
     // new OTA publish must add its line here in the same change.
     const newest = changelog.releases[0];
-    expect(newest.version).toContain("web-290060");
+    expect(newest.version).toContain("web-290061");
     expect(newest.date).toBe("2027-01-02");
   });
   it("every release has dated Arabic and English lines of the same length", () => {

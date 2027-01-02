@@ -1,6 +1,18 @@
 {
  "releases": [
   {
+   "version": "web-290061",
+   "date": "2027-01-02",
+   "ar": [
+    "الهيدر بقى أريح: شارة المستوى بقت في سطر لوحدها تحت الصورة ومش متغطية بحلقة الـXP، وسطر «فاضل كام تمرين للمستوى اللي بعده» بقى تحتها بمسافة مريحة.",
+    "الوضع الفاتح: زر «تمرين سريع» في كارت التذكير بقى شكله زرار بيتضغط، مش شبه الكارت."
+   ],
+   "en": [
+    "The header breathes: the level badge now sits on its own line under the avatar instead of behind the XP ring, and the workouts-to-the-next-level line has room under it.",
+    "Light mode: the quick workout button on the reminder card now reads as a button you can tap instead of blending into the card."
+   ]
+  },
+  {
    "version": "web-290060",
    "date": "2027-01-02",
    "ar": [
